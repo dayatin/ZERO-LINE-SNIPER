@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_boulder_cluster_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Biome_GraniteSlate",
+    "MAT_Biome_LichenMoss",
+    "MAT_Biome_WeatheredScree"
+  ],
+  "triangles": {
+    "LOD0": 1120,
+    "LOD1": 280,
+    "LOD2": 100,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 6000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

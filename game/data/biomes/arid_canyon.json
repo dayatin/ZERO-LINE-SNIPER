@@ -1,0 +1,17 @@
+{
+  "id": "arid_canyon",
+  "display_name": "Arid Sandstone Canyon",
+  "altitude_m": 820.0,
+  "temperature_c": 34.0,
+  "humidity_pct": 18.0,
+  "base_wind_mps": [4.5, 0.0, 0.8],
+  "height_scale_m": 22.0,
+  "peak_elevation_m": 16.0,
+  "cliff_slope_threshold": 0.68,
+  "color_ground": [0.48, 0.36, 0.23, 1.0],
+  "color_rock": [0.39, 0.24, 0.16, 1.0],
+  "color_peak": [0.56, 0.44, 0.30, 1.0],
+  "roughness_ground": 0.93,
+  "roughness_rock": 0.86,
+  "ballistic_material": "soil"
+}

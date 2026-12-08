@@ -152,6 +152,8 @@ REQUIRED_WORKFLOWS = [
     "tools/blender/build_operator_sniper_character.py",
     "tools/blender/build_enemy_rifleman_character.py",
     "tools/blender/build_humanoid_locomotion_anims.py",
+    "tools/blender/build_boulder_cluster_asset.py",
+    "tools/blender/build_cliff_modular_asset.py",
     "tests/asset/test_asset_pipeline.py",
 ]
 

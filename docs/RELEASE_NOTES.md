@@ -107,3 +107,11 @@
 
 ### Subphase 3.6 — Facial Animation, Hit/Death Reactions & Stage 3 Visual QA (2026-12-08)
 - **Stage 3 Complete:** Added ARKit facial blendshapes (`eyeBlinkLeft`/`eyeBlinkRight`/`jawOpen`), directional hit-flinch & skeletal death collapse (`CharacterDamageReactor`) bound to skeletal `HitZoneTarget` colliders, Stage 3 E2E regression tests (`110/110` passing), Intel Arc `130T` GPU telemetry (**`667.1 FPS`**, `1.50 ms` avg, `1.52 ms` p99 uncapped on `Medium` tier), and 5-platform standalone verification exports (`dist/stage3/`).
+
+---
+
+## Stage 4 — World & Environment (In Progress)
+
+### Subphase 4.1 — Terrain Pipeline & Modular Biome Kit Foundation (2026-12-08)
+- Implemented data-driven biome heightmap & physics terrain pipeline (`TerrainBiomeSpec`, `terrain_biome_splat.gdshader`, `TerrainChunkBuilder` with `HeightMapShape3D` collision synced 1:1 with `sample_height_at` and Foot IK rays).
+- Produced modular Blender `4.5.10 LTS` `env_boulder_cluster_v1.glb` and `env_cliff_modular_v1.glb` biome kit assets (`12/12` registered assets) and verified `117/117` tests passing.

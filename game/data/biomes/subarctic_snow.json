@@ -1,0 +1,17 @@
+{
+  "id": "subarctic_snow",
+  "display_name": "Sub-Arctic Tundra",
+  "altitude_m": 420.0,
+  "temperature_c": -12.0,
+  "humidity_pct": 64.0,
+  "base_wind_mps": [5.4, 0.0, -2.0],
+  "height_scale_m": 15.0,
+  "peak_elevation_m": 5.0,
+  "cliff_slope_threshold": 0.76,
+  "color_ground": [0.52, 0.56, 0.60, 1.0],
+  "color_rock": [0.16, 0.17, 0.20, 1.0],
+  "color_peak": [0.76, 0.80, 0.84, 1.0],
+  "roughness_ground": 0.82,
+  "roughness_rock": 0.80,
+  "ballistic_material": "soil"
+}

@@ -56,15 +56,15 @@
 | **3.3** | Skeletons, Rigging, Skin Weights & Deformation QA | 3.2 | `Completed` | 65 min | ~8 min | 26k–38k (cap 55k) | ~26k (est.) | Approved |
 | **3.4** | Locomotion Animation Suite, State Machines & Motion Blending | 3.3 | `Completed` | 80 min | ~8 min | 28k–42k (cap 60k) | ~26k (est.) | Approved |
 | **3.5** | Full-Body/Foot IK, Procedural Aiming & Motion Warping | 3.4 | `Completed` | 65 min | ~6 min | 26k–38k (cap 55k) | ~24k (est.) | Approved |
-| **3.6** | Facial Animation, Hit/Death Reactions & Stage 3 Visual QA | 3.5 | `Completed` | 80 min | ~8 min | 28k–42k (cap 60k) | ~26k (est.) | Pending User Approval |
+| **3.6** | Facial Animation, Hit/Death Reactions & Stage 3 Visual QA | 3.5 | `Completed` | 80 min | ~8 min | 28k–42k (cap 60k) | ~26k (est.) | Approved |
 
 ---
 
 ## Stage 4 — World & Environment
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **4.1** | Terrain Pipeline & Modular Biome Kit Foundation | Stage 3 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **4.1** | Terrain Pipeline & Modular Biome Kit Foundation | Stage 3 | `Completed` | 80 min | ~8 min | 28k–42k (cap 60k) | ~26k (est.) | Pending User Approval |
 | **4.2** | Production Environments (Core Biomes, Interiors & Props) | 4.1 | `Pending` | Locked |
 | **4.3** | PBR Material Library (Material Maker / ArmorPaint / Blender) | 4.1 | `Pending` | Locked |
 | **4.4** | Dynamic Weather, Day/Night Cycle & Atmospheric Lighting | 4.2, 4.3 | `Pending` | Locked |

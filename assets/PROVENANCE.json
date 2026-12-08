@@ -150,6 +150,34 @@
       "author": "Zero Line Rigging & Animation / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved (8 cyclic locomotion NLA actions validated on 27-bone rig)"
+    },
+    {
+      "id": "env_boulder_cluster_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_boulder_cluster_v1.glb",
+      "source_file": "art-source/environments/env_boulder_cluster_v1.blend",
+      "generator_script": "tools/blender/build_boulder_cluster_asset.py",
+      "preview_render": "art-source/environments/previews/env_boulder_cluster_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_boulder_cluster_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (sculpted granite/scree cluster with ground-hugging base)"
+    },
+    {
+      "id": "env_cliff_modular_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_cliff_modular_v1.glb",
+      "source_file": "art-source/environments/env_cliff_modular_v1.blend",
+      "generator_script": "tools/blender/build_cliff_modular_asset.py",
+      "preview_render": "art-source/environments/previews/env_cliff_modular_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_cliff_modular_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (3-tier stratified cliff retaining block with buttresses)"
     }
   ]
 }

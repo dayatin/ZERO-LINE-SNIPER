@@ -289,3 +289,12 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=110 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU benchmarks (`tests/performance/stage3_benchmark_*.json`): uncapped `--no-vsync` `Forward+` achieved **`667.1 FPS`** (`1.50 ms` avg, `1.52 ms` p99, `62.8 MB` peak RAM, `137` draw calls) on `Medium` tier; VSync `Forward+` (`32.4 FPS`, `57.35 ms` p99); `Forward Mobile` (`32.4 FPS`, `39.08 ms` p99, `46` draw calls, `54.9 MB` peak RAM); standalone `ZeroLine.exe` (`32.2 FPS`, `68.27 ms` p99).
 - Verified 5-platform exports (`dist/stage3/{windows,linux,macos,android,ios}`) + `SHA256SUMS.txt` + `build-metadata.json`; `validate_repo.py`, `audit_security_licenses.py`, and `test_asset_pipeline.py` (`10/10` assets) all passed (`exit 0`).
+
+## [Stage 4 — Subphase 4.1] — 2026-12-08
+### Added
+- Created multi-biome JSON configs (`game/data/biomes/{boreal_alpine,arid_canyon,subarctic_snow}.json`), `TerrainBiomeSpec` (`game/world/terrain_biome_spec.gd`), slope/altitude splat shader `game/world/shaders/terrain_biome_splat.gdshader`, and `TerrainChunkBuilder` (`game/world/terrain_chunk_builder.gd`) building synchronized `ArrayMesh` + `HeightMapShape3D` physics terrain chunks.
+- Created Blender `4.5.10 LTS` modular biome kit generators `tools/blender/build_boulder_cluster_asset.py` (`env_boulder_cluster_v1`, `1,120` LOD0 tris, `PASS`) and `tools/blender/build_cliff_modular_asset.py` (`env_cliff_modular_asset.py` / `env_cliff_modular_v1`, `792` LOD0 tris, `PASS`); verified Cycles previews, registered in `assets/PROVENANCE.json` (`12/12` assets) & `tools/validate_repo.py`, and synced to `game/assets/`.
+- Added `tests/unit/test_terrain_pipeline.gd` and `tests/integration/test_terrain_and_biome_kit_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=117 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`terrain_chunk_builder.gdc`, `terrain_biome_spec.gdc`, & biome `.glb`s verified packed), `test_asset_pipeline.py` (`12/12` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).
