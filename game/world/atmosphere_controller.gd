@@ -27,6 +27,7 @@ var acoustic_masking_factor: float = 1.0
 var solar_glint_multiplier: float = 1.0
 var effective_fog_density: float = 0.00055
 var current_wetness: float = 0.0
+var current_snow_cover: float = 0.0
 var cloud_coverage: float = 0.44
 
 var world_env: WorldEnvironment = null
@@ -40,6 +41,7 @@ var _rain_particles: CPUParticles3D = null
 var _snow_particles: CPUParticles3D = null
 var _precip_materials: Array[Material] = []
 var _interior_zones: Array[InteriorExposureZone] = []
+var terrain_materials: Array[ShaderMaterial] = []
 var _active_interior_blend: float = 0.0
 var _cloud_wind_offset: Vector2 = Vector2.ZERO
 var _quality_tier_idx: int = int(QualityAdapter.Tier.MEDIUM)
@@ -73,11 +75,19 @@ func _exit_tree() -> void:
 		EventBus.quality_tier_changed.disconnect(_on_quality_tier_changed)
 	_precip_materials.clear()
 	_interior_zones.clear()
+	terrain_materials.clear()
 
 
 func register_interior_zone(zone: InteriorExposureZone) -> void:
 	if zone != null and not _interior_zones.has(zone):
 		_interior_zones.append(zone)
+
+
+func register_terrain_material(mat: ShaderMaterial) -> void:
+	if mat != null and not terrain_materials.has(mat):
+		terrain_materials.append(mat)
+		mat.set_shader_parameter("wetness_01", current_wetness)
+		mat.set_shader_parameter("snow_cover_01", current_snow_cover)
 
 
 func apply_quality_tier(tier_idx: int) -> void:
@@ -295,6 +305,13 @@ func apply_atmosphere() -> void:
 
 	if pbr_library != null:
 		pbr_library.apply_weather_wetness(current_wetness)
+	var p_kind: String = str(_to_params.get("precipitation", "none"))
+	var p_int: float = clampf(float(_current_params.get("precipitation_intensity", 0.0)), 0.0, 1.0)
+	current_snow_cover = p_int if p_kind == "snow" else (0.15 if current_weather_id == "clear_day" else 0.0)
+	for tmat: ShaderMaterial in terrain_materials:
+		if is_instance_valid(tmat):
+			tmat.set_shader_parameter("wetness_01", current_wetness)
+			tmat.set_shader_parameter("snow_cover_01", current_snow_cover)
 
 	# 4. Couple Atmosphere -> BallisticsSolver + WindField3D
 	var wind_mult: float = float(_current_params.get("wind_multiplier", 1.0))

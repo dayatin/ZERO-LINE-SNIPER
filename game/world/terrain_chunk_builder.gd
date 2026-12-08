@@ -153,6 +153,10 @@ func _build_visual_mesh(res: int, cell_m: float, half_m: float) -> void:
 		shader_material.set_shader_parameter("peak_elevation_m", biome_spec.peak_elevation_m)
 		shader_material.set_shader_parameter("roughness_ground", biome_spec.roughness_ground)
 		shader_material.set_shader_parameter("roughness_rock", biome_spec.roughness_rock)
+		shader_material.set_shader_parameter("uv_world_scale", 0.22)
+		shader_material.set_shader_parameter("wetness_01", 0.0)
+		shader_material.set_shader_parameter("snow_cover_01", 0.0)
+		shader_material.set_shader_parameter("water_level_y", -999.0)
 		var pbr_lib := PbrMaterialLibrary.new()
 		pbr_lib.apply_to_terrain_shader(shader_material, biome_spec.id)
 		mesh_instance.material_override = shader_material

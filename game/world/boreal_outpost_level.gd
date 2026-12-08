@@ -98,6 +98,9 @@ func _build_terrain() -> void:
 	add_child(water_body_controller)
 	var bed_y: float = terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y)
 	water_body_controller.create_lake_basin("AlpineTarn", Vector3(TARN_BASIN_XZ.x, bed_y + 1.05, TARN_BASIN_XZ.y), Vector2(13.0, 13.0))
+	var water_surface_y: float = bed_y + 1.05
+	if terrain_chunk.shader_material != null:
+		terrain_chunk.shader_material.set_shader_parameter("water_level_y", water_surface_y)
 	for wmat: Material in water_body_controller.collect_materials():
 		if not warmup_materials.has(wmat):
 			warmup_materials.append(wmat)
@@ -122,6 +125,8 @@ func _build_terrain() -> void:
 		perim.enable_collider = false
 		perim.position = Vector3(off_xz.x, 0.0, off_xz.y)
 		perim.build_chunk(biome_spec)
+		if perim.shader_material != null:
+			perim.shader_material.set_shader_parameter("water_level_y", water_surface_y)
 		add_child(perim)
 		perimeter_chunks.append(perim)
 
@@ -202,6 +207,11 @@ func _build_atmosphere_and_sun() -> void:
 	atmosphere_controller.name = "AtmosphereController"
 	atmosphere_controller.time_of_day_hours = 10.5
 	atmosphere_controller.pbr_library = pbr_library
+	if terrain_chunk != null and terrain_chunk.shader_material != null:
+		atmosphere_controller.register_terrain_material(terrain_chunk.shader_material)
+	for pchunk: TerrainChunkBuilder in perimeter_chunks:
+		if pchunk != null and pchunk.shader_material != null:
+			atmosphere_controller.register_terrain_material(pchunk.shader_material)
 	add_child(atmosphere_controller)
 	atmosphere_controller.bind_world(world_environment, sun_light, projectile_manager.solver, biome_spec)
 	if water_body_controller != null:
@@ -598,6 +608,16 @@ func _setup_living_details() -> void:
 
 	streaming_controller.register_sector("WestFlankSector", Vector3(-24.0, terrain_chunk.sample_height_at(-24.0, -52.0), -52.0), 70.0, 92.0, west_nodes, true)
 	streaming_controller.register_sector("EastFlankSector", Vector3(24.0, terrain_chunk.sample_height_at(24.0, -52.0), -52.0), 70.0, 92.0, east_nodes, true)
+	for pchunk: TerrainChunkBuilder in perimeter_chunks:
+		if pchunk != null:
+			streaming_controller.register_async_chunk(
+				pchunk.name,
+				pchunk.position,
+				360.0,
+				430.0,
+				pchunk,
+				true
+			)
 	for hm: Material in streaming_controller.warmup_materials:
 		if not warmup_materials.has(hm):
 			warmup_materials.append(hm)

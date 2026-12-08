@@ -289,3 +289,9 @@
 
 ### Subphase 13.2 — Blender-Sculpted Cliffs, Rock Outcrops, Scree, Riverbanks & Walkable Caves (2026-12-08)
 - Replaced blocky cliff prisms (`DEFECT-004` geological half) with Blender `4.5.10 LTS` Voronoi-cleaved granite/basalt cliff massifs, moss-capped outcrops, half-submerged riverbank cobbles, and an open walkable rock cave sniper hideout (`LOD0` `3,680–5,100` tris → `LOD1–LOD3` + non-blocking multi-part `_COL`), mapped onto shared `1024x1024` PBR textures with `0` `Forward Mobile` SSS warnings (`78` mobile draw calls, `67/67` verified assets, `331/331` tests passing twice cleanly).
+
+
+
+
+### Subphase 13.3 — Triplanar Macro-Variation Terrain Shader, Async Sector Streaming & HLOD Impostors (2026-12-08)
+- **Stage 13 Complete:** Upgraded `terrain_biome_splat.gdshader` with $C^2$ simplex stochastic anti-tiling, macro valley variation, steep-slope triplanar projection, wet shoreline edges, and weather snow/rain coupling; added bounded async chunk streaming and colored AABB HLOD impostors in `WorldLodAndStreamingController`; visually verified zero tiling at `1x` and `16x` magnification (`74–221` draw calls) and passed `345/345` tests twice cleanly (`p99 <= 16.6 ms` across 3-sector traverse).

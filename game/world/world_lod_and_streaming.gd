@@ -1,9 +1,10 @@
 class_name WorldLodAndStreamingController
 extends Node3D
 
-## Distance LOD, Batched HLOD Cluster Proxy & Hysteresis Sector Streaming Controller (Stage 4.6).
-## Scales LOD thresholds across QualityAdapter tiers, switches .glb LOD0/LOD1/LOD2 meshes,
-## and merges distant environment clusters into single-draw HLOD proxies when streamed out.
+## Distance LOD, Colored AABB HLOD Proxies & Bounded Async Chunk Streaming Controller (Stage 4.6 + 13.3).
+## Scales LOD thresholds across QualityAdapter tiers, switches .glb LOD0/LOD1/LOD2/LOD3 meshes,
+## builds biome-tinted HLOD impostor proxies from real child AABBs, and drains async terrain/detail
+## chunk activations within a deterministic per-step budget without frame hitches.
 
 const TIER_LOD_SCALES := [1.35, 1.15, 1.0, 0.70, 0.45] # Ultra..Mobile-Battery
 
@@ -27,12 +28,27 @@ class SectorEntry extends RefCounted:
 	var hlod_proxy: MeshInstance3D = null
 	var is_loaded: bool = true
 
+class AsyncChunkEntry extends RefCounted:
+	var id: String = ""
+	var center: Vector3 = Vector3.ZERO
+	var load_radius_m: float = 340.0
+	var unload_radius_m: float = 410.0
+	var node: Node3D = null
+	var hlod_proxy: MeshInstance3D = null
+	var is_loaded: bool = true
+	var desired_loaded: bool = true
+
 var lod_entries: Array[LodInstanceEntry] = []
 var sectors: Array[SectorEntry] = []
+var async_chunks: Array[AsyncChunkEntry] = []
+var _pending_chunk_ids: Array[String] = []
+
 var lod_distance_scale: float = 1.0
+var max_async_activations_per_step: int = 2
 var lod_switch_count: int = 0
 var stream_in_count: int = 0
 var stream_out_count: int = 0
+var total_async_activations: int = 0
 var active_hlod_count: int = 0
 var warmup_materials: Array[Material] = []
 var viewer_node: Node3D = null
@@ -49,13 +65,15 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus != null and EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
 		EventBus.quality_tier_changed.disconnect(_on_quality_tier_changed)
+	_pending_chunk_ids.clear()
 
 
 func _ensure_hlod_material() -> void:
 	if _hlod_mat != null:
 		return
 	_hlod_mat = StandardMaterial3D.new()
-	_hlod_mat.albedo_color = Color(0.20, 0.25, 0.20)
+	_hlod_mat.albedo_color = Color.WHITE
+	_hlod_mat.vertex_color_use_as_albedo = true
 	_hlod_mat.roughness = 0.88
 	_hlod_mat.metallic = 0.0
 	warmup_materials.append(_hlod_mat)
@@ -64,6 +82,7 @@ func _ensure_hlod_material() -> void:
 func apply_quality_tier(tier_idx: int) -> void:
 	var idx: int = clampi(tier_idx, 0, TIER_LOD_SCALES.size() - 1)
 	lod_distance_scale = float(TIER_LOD_SCALES[idx])
+	max_async_activations_per_step = 1 if idx >= int(QualityAdapter.Tier.LOW) else 2
 
 
 func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> void:
@@ -109,8 +128,35 @@ func register_sector(
 	return sec
 
 
+func register_async_chunk(
+	chunk_id: String,
+	center_pos: Vector3,
+	load_radius_m: float,
+	unload_radius_m: float,
+	chunk_node: Node3D,
+	initial_loaded: bool = true
+) -> AsyncChunkEntry:
+	_ensure_hlod_material()
+	var c := AsyncChunkEntry.new()
+	c.id = chunk_id
+	c.center = center_pos
+	c.load_radius_m = minf(load_radius_m, unload_radius_m - 8.0)
+	c.unload_radius_m = maxf(unload_radius_m, c.load_radius_m + 8.0)
+	c.node = chunk_node
+	c.is_loaded = initial_loaded
+	c.desired_loaded = initial_loaded
+	if is_instance_valid(chunk_node):
+		chunk_node.visible = initial_loaded
+	async_chunks.append(c)
+	return c
+
+
+func async_queue_depth() -> int:
+	return _pending_chunk_ids.size()
+
+
 func update_streaming(camera_pos: Vector3) -> void:
-	# 1. Per-object distance LOD switching
+	# 1. Per-object distance LOD switching (LOD0 -> LOD1 -> LOD2 -> LOD3)
 	for entry: LodInstanceEntry in lod_entries:
 		if not is_instance_valid(entry.root) or not entry.root.visible:
 			continue
@@ -126,7 +172,7 @@ func update_streaming(camera_pos: Vector3) -> void:
 			_apply_entry_lod(entry, desired)
 			lod_switch_count += 1
 
-	# 2. Hysteresis sector streaming & single-draw HLOD proxy toggle
+	# 2. Hysteresis sector streaming & single-draw HLOD impostor toggle
 	var hlods_active: int = 0
 	for sec: SectorEntry in sectors:
 		var dist: float = sec.center.distance_to(camera_pos)
@@ -148,7 +194,55 @@ func update_streaming(camera_pos: Vector3) -> void:
 				sec.hlod_proxy.visible = false
 		if is_instance_valid(sec.hlod_proxy) and sec.hlod_proxy.visible:
 			hlods_active += 1
+
+	# 3. Bounded async chunk queueing & progressive frame-budgeted activation
+	for ch: AsyncChunkEntry in async_chunks:
+		var cdist: float = Vector2(ch.center.x, ch.center.z).distance_to(Vector2(camera_pos.x, camera_pos.z))
+		var next_desired: bool = ch.desired_loaded
+		if ch.desired_loaded and cdist >= ch.unload_radius_m * lod_distance_scale:
+			next_desired = false
+		elif not ch.desired_loaded and cdist <= ch.load_radius_m * lod_distance_scale:
+			next_desired = true
+		ch.desired_loaded = next_desired
+		if ch.desired_loaded != ch.is_loaded:
+			if not (ch.id in _pending_chunk_ids):
+				_pending_chunk_ids.append(ch.id)
+		else:
+			var q_idx: int = _pending_chunk_ids.find(ch.id)
+			if q_idx >= 0:
+				_pending_chunk_ids.remove_at(q_idx)
+
+	var processed: int = 0
+	var budget: int = maxi(max_async_activations_per_step, 1)
+	while processed < budget and not _pending_chunk_ids.is_empty():
+		var target_id: String = _pending_chunk_ids[0]
+		_pending_chunk_ids.remove_at(0)
+		var chunk_entry: AsyncChunkEntry = _find_async_chunk(target_id)
+		if chunk_entry == null or chunk_entry.desired_loaded == chunk_entry.is_loaded:
+			continue
+		chunk_entry.is_loaded = chunk_entry.desired_loaded
+		if is_instance_valid(chunk_entry.node):
+			chunk_entry.node.visible = chunk_entry.is_loaded
+		if is_instance_valid(chunk_entry.hlod_proxy):
+			chunk_entry.hlod_proxy.visible = not chunk_entry.is_loaded
+		if chunk_entry.is_loaded:
+			stream_in_count += 1
+		else:
+			stream_out_count += 1
+		total_async_activations += 1
+		processed += 1
+
+	for ch: AsyncChunkEntry in async_chunks:
+		if is_instance_valid(ch.hlod_proxy) and ch.hlod_proxy.visible:
+			hlods_active += 1
 	active_hlod_count = hlods_active
+
+
+func _find_async_chunk(chunk_id: String) -> AsyncChunkEntry:
+	for ch: AsyncChunkEntry in async_chunks:
+		if ch.id == chunk_id:
+			return ch
+	return null
 
 
 func _physics_process(_delta: float) -> void:
@@ -192,17 +286,34 @@ func _apply_entry_lod(entry: LodInstanceEntry, target_lod: int) -> void:
 
 
 func _build_cluster_hlod_mesh(hlod_name: String, nodes: Array[Node3D]) -> MeshInstance3D:
-	# Batches far sector props into a single static draw-call MeshInstance3D proxy
+	# Batches far sector props into a single colored AABB-fitted HLOD impostor MeshInstance3D
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for n: Node3D in nodes:
 		if not is_instance_valid(n):
 			continue
 		var p: Vector3 = n.position
-		var s: float = maxf(n.scale.y, 1.0)
-		var half_w: float = 1.2 * s
-		var h: float = 4.0 * s
-		_append_prism(st, p, half_w, h)
+		var s: Vector3 = n.scale
+		var uname: String = n.name.to_upper()
+		var col: Color = Color(0.24, 0.26, 0.25)
+		var hw_x: float = 1.15 * maxf(s.x, 1.0)
+		var hw_z: float = 1.15 * maxf(s.z, 1.0)
+		var h: float = 3.6 * maxf(s.y, 1.0)
+		if "PINE" in uname or "BIRCH" in uname or "TREE" in uname:
+			col = Color(0.14, 0.26, 0.15)
+			hw_x = 1.45 * maxf(s.x, 1.0)
+			hw_z = 1.45 * maxf(s.z, 1.0)
+			h = 5.4 * maxf(s.y, 1.0)
+			_append_prism(st, p, hw_x, h, col)
+		elif "CLIFF" in uname or "CAVE" in uname or "BOULDER" in uname or "SCREE" in uname:
+			col = Color(0.27, 0.28, 0.29) if not ("SCREE" in uname) else Color(0.22, 0.20, 0.18)
+			hw_x = (3.4 if ("CLIFF" in uname or "CAVE" in uname) else 1.4) * maxf(s.x, 1.0)
+			hw_z = (2.2 if ("CLIFF" in uname or "CAVE" in uname) else 1.2) * maxf(s.z, 1.0)
+			h = (4.2 if ("CLIFF" in uname or "CAVE" in uname) else (0.9 if "SCREE" in uname else 1.6)) * maxf(s.y, 1.0)
+			_append_tapered_block(st, p, hw_x, hw_z, h, col)
+		else:
+			col = Color(0.34, 0.35, 0.33)
+			_append_tapered_block(st, p, hw_x, hw_z, h, col)
 	var mi := MeshInstance3D.new()
 	mi.name = hlod_name
 	mi.mesh = st.commit()
@@ -211,17 +322,36 @@ func _build_cluster_hlod_mesh(hlod_name: String, nodes: Array[Node3D]) -> MeshIn
 	return mi
 
 
-func _append_prism(st: SurfaceTool, base: Vector3, hw: float, h: float) -> void:
+func _append_tapered_block(st: SurfaceTool, base: Vector3, hw_x: float, hw_z: float, h: float, col: Color) -> void:
+	var a := base + Vector3(-hw_x, 0.0, -hw_z)
+	var b := base + Vector3(hw_x, 0.0, -hw_z)
+	var c := base + Vector3(hw_x, 0.0, hw_z)
+	var d := base + Vector3(-hw_x, 0.0, hw_z)
+	var top_scale := 0.68
+	var e := base + Vector3(-hw_x * top_scale, h, -hw_z * top_scale)
+	var f := base + Vector3(hw_x * top_scale, h, -hw_z * top_scale)
+	var g := base + Vector3(hw_x * top_scale, h, hw_z * top_scale)
+	var k := base + Vector3(-hw_x * top_scale, h, hw_z * top_scale)
+	var quads := [
+		[a, b, f, e], [b, c, g, f], [c, d, k, g], [d, a, e, k], [e, f, g, k]
+	]
+	for q: Array in quads:
+		_emit_tri(st, q[0], q[1], q[2], col)
+		_emit_tri(st, q[0], q[2], q[3], col)
+
+
+func _append_prism(st: SurfaceTool, base: Vector3, hw: float, h: float, col: Color) -> void:
 	var a := base + Vector3(-hw, 0.0, -hw)
 	var b := base + Vector3(hw, 0.0, -hw)
 	var c := base + Vector3(hw, 0.0, hw)
 	var d := base + Vector3(-hw, 0.0, hw)
 	var apex := base + Vector3(0.0, h, 0.0)
 	for tri: Array in [[a, b, apex], [b, c, apex], [c, d, apex], [d, a, apex]]:
-		var v0: Vector3 = tri[0]
-		var v1: Vector3 = tri[1]
-		var v2: Vector3 = tri[2]
-		var nrm: Vector3 = (v1 - v0).cross(v2 - v0).normalized()
-		st.set_normal(nrm); st.add_vertex(v0)
-		st.set_normal(nrm); st.add_vertex(v1)
-		st.set_normal(nrm); st.add_vertex(v2)
+		_emit_tri(st, tri[0], tri[1], tri[2], col)
+
+
+func _emit_tri(st: SurfaceTool, v0: Vector3, v1: Vector3, v2: Vector3, col: Color) -> void:
+	var nrm: Vector3 = (v1 - v0).cross(v2 - v0).normalized()
+	st.set_color(col); st.set_normal(nrm); st.add_vertex(v0)
+	st.set_color(col); st.set_normal(nrm); st.add_vertex(v1)
+	st.set_color(col); st.set_normal(nrm); st.add_vertex(v2)

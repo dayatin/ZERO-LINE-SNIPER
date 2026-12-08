@@ -253,7 +253,7 @@
       ],
       "risks": ["RISK-003"],
       "defects": ["Closed geological half of DEFECT-004 (blocky cliff prisms replaced by sculpted granite/basalt strata, cave shelter, boulders & scree; outpost architecture half remains targeted in 15.1)"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "13.3",
@@ -264,14 +264,27 @@
       "objective": "Eliminate terrain texture tiling via stochastic/macro noise triplanar splatting and wire seamless async chunk/HLOD streaming across connected sectors.",
       "dependencies": ["13.2"],
       "agents": ["graphics-rendering-engineer", "gameplay-engine-engineer", "qa-performance-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {},
-      "deliverables": ["game/world/shaders/terrain_biome_splat.gdshader", "game/world/world_lod_and_streaming.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.60, "elapsed_hours": 0.50, "tokens_est": 30000},
+      "deliverables": [
+        "game/world/shaders/terrain_biome_splat.gdshader",
+        "game/world/terrain_chunk_builder.gd",
+        "game/world/world_lod_and_streaming.gd",
+        "game/world/atmosphere_controller.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/core/app_root.gd",
+        "game/core/test_harness.gd",
+        "tests/unit/test_terrain_anti_tiling_and_streaming.gd",
+        "tests/visual_baseline/subphase_13_3/"
+      ],
+      "evidence": [
+        "Passed=345 Failed=0 twice consecutively in headless Godot 4.7.2-stable (shader uniforms, weather wetness/snow coupling, bounded async chunk queue, hysteresis, colored HLOD proxies, 30-step multi-sector p99 <= 16.6 ms)",
+        "Intel Arc 130T Vulkan screenshots visually inspected at 1x wide vista (221 draw calls Forward+, 78 mobile tag <= 250 cap) & 16x optic zoom (4.5 deg FOV, 74 draw calls): verified C2-continuous simplex UV anti-tiling with zero grid lines or seams"
+      ],
       "risks": ["RISK-004"],
-      "defects": [],
-      "approval": "PENDING"
+      "defects": ["Replaced grid-cell UV jump seam spotted in initial 16x zoom pass with C2-continuous 3-vertex simplex blending"],
+      "approval": "NEEDS_REVIEW"
     },
     {
       "id": "14.1",
@@ -282,7 +295,7 @@
       "objective": "Replace cone pine trees (DEFECT-002) with multi-branch Blender trees featuring buttress roots, textured bark, layered alpha-tested leaf/needle cards, LOD0-LOD3, and wind sway.",
       "dependencies": ["13.3"],
       "agents": ["environment-artist", "technical-artist-pipeline", "graphics-rendering-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.60, "elapsed_hours": 1.00, "tokens_best": 38000, "tokens_cap": 56000},
       "actuals": {},
       "deliverables": ["tools/blender/build_pine_tree_asset.py", "tools/blender/build_birch_tree_asset.py", "tools/blender/build_fallen_log_asset.py", "game/world/shaders/foliage_wind_sway.gdshader"],

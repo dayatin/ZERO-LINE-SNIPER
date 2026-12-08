@@ -45,6 +45,7 @@ var _smoke_frames: int = 0
 var _visual_baseline_dir: String = ""
 var _visual_baseline_scene: String = "proving_ground"
 var _visual_baseline_tag: String = "forward_plus"
+var _visual_baseline_fov: float = 0.0
 var _visual_baseline_frames: int = 0
 var _bench_mode: bool = false
 var _bench_stage_label: String = "1.6"
@@ -119,6 +120,8 @@ func _ready() -> void:
 			_visual_baseline_scene = a.substr("--baseline-scene=".length())
 		elif a.begins_with("--baseline-tag="):
 			_visual_baseline_tag = a.substr("--baseline-tag=".length())
+		elif a.begins_with("--baseline-fov="):
+			_visual_baseline_fov = float(a.substr("--baseline-fov=".length()))
 
 	_bootstrap_services()
 	_build_bootstrap_world_and_player()
@@ -526,6 +529,8 @@ func _process(delta: float) -> void:
 		return
 
 	if not _visual_baseline_dir.is_empty():
+		if _visual_baseline_fov > 0.5 and get_viewport() != null and get_viewport().get_camera_3d() != null:
+			get_viewport().get_camera_3d().fov = _visual_baseline_fov
 		_visual_baseline_frames += 1
 		if _visual_baseline_frames >= 12:
 			_capture_visual_baseline_and_quit()

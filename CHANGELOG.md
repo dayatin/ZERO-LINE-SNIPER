@@ -704,3 +704,14 @@
 ### Validated
 - Inspected all 4 Cycles studio previews + `validate_asset.py` `PASS` reports (`art-source/environments/previews/`); `assets/PROVENANCE.json` (`67` assets / `55,099,122` bytes), `test_asset_pipeline.py` (`67/67`), `audit_provenance_and_deps.py`, `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` passed (`exit 0`).
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=331 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan captures visually inspected (`BorealOutpost` `221` draw calls `forward_plus` / `78` draw calls `mobile` tag, zero mobile SSS warnings).
+
+
+
+## [Stage 13 — Subphase 13.3] — 2026-12-08 (Stage 13 Macro Terrain, Geology & World Streaming Complete)
+### Added / Updated
+- Upgraded [`terrain_biome_splat.gdshader`](file:///h:/sniper/game/world/shaders/terrain_biome_splat.gdshader) with $C^2$-continuous 3-vertex simplex rotated UV anti-tiling (`textureGrad`), dual-scale macro color/roughness variation (`60 m` / `160 m`), steep-slope triplanar cliff wall projection (`slope > 38 deg`), `water_level_y` damp shoreline darkening, and weather-driven `wetness_01` / `snow_cover_01` uniforms.
+- Upgraded [`world_lod_and_streaming.gd`](file:///h:/sniper/game/world/world_lod_and_streaming.gd) with bounded async chunk activation (`register_async_chunk`, `max_async_activations_per_step`, hysteresis deduplication) and biome-tinted AABB-fitted HLOD impostor clusters (`vertex_color_use_as_albedo`), and registered all 8 `256 m` perimeter chunks + terrain shaders in [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd) & [`atmosphere_controller.gd`](file:///h:/sniper/game/world/atmosphere_controller.gd).
+- Added `--baseline-fov=` magnified visual capture flag in [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) and registered [`test_terrain_anti_tiling_and_streaming.gd`](file:///h:/sniper/tests/unit/test_terrain_anti_tiling_and_streaming.gd) in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Visually inspected Intel Arc `130T` Vulkan captures at `1x` (`221` draw calls `forward_plus` / `78` draw calls `mobile` tag) and `16x` optic zoom (`4.5 deg` FOV, `74` draw calls) in `tests/visual_baseline/subphase_13_3/`, confirming elimination of a center grid seam spotted on first `16x` capture.
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=345 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings), plus `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, and `tests/asset/test_asset_pipeline.py` (`exit 0`).
