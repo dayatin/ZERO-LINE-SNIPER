@@ -41,6 +41,12 @@ func run_tests_with_host(host: Node) -> Dictionary:
 	await tree.process_frame
 
 	hud.update_state(player, solver, solver.wind_field, snap, "Medium", "OP FROSTLINE")
+	await tree.process_frame
+	var wp_end: float = hud._weapon_panel.position.x + hud._weapon_panel.size.x
+	var tc_start: float = hud._top_center_panel.position.x
+	var tc_end: float = tc_start + hud._top_center_panel.size.x
+	var vp_start: float = hud._vitals_panel.position.x
+	var hud_no_overlap: bool = (hud._weapon_panel.position.x >= 0.0 and wp_end < tc_start and tc_end < vp_start)
 	hud.toggle_dope_card(true)
 	EventBus.dialogue_line_started.emit("c1", "OVERWATCH", "Hold steady.", 2.0)
 	var sub_on: bool = hud.subtitle_active
@@ -50,11 +56,11 @@ func run_tests_with_host(host: Node) -> Dictionary:
 	EventBus.dialogue_line_finished.emit("c1")
 	var restored_ok: bool = not hud.is_cutscene_hidden and hud.dope_card.visible and not hud.subtitle_active
 
-	if sub_on and hidden_ok and restored_ok and hud.dope_card.rows.size() == 10:
+	if hud_no_overlap and sub_on and hidden_ok and restored_ok and hud.dope_card.rows.size() == 10:
 		passed += 1
 	else:
 		failed += 1
-		errors.append("TacticalHudController dialogue, DOPE card, or cutscene visibility transition failed")
+		errors.append("TacticalHudController layout/overlap or cutscene failed: wp_end=%.1f tc=%.1f..%.1f vp=%.1f" % [wp_end, tc_start, tc_end, vp_start])
 
 	# 2. Functional Pause/Settings menu mutations + persistent Touch/Gyro profile reload
 	var init_tier: int = int(platform.quality.current_tier)

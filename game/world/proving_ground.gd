@@ -22,6 +22,8 @@ var placed_targets: Array[Node3D] = []
 var projectile_manager: ProjectileManager
 var impact_vfx_manager: ImpactVfxManager
 var acoustic_controller: AcousticBallisticsController
+var atmosphere_controller: AtmosphereController = null
+var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 
 
 func _ready() -> void:
@@ -82,6 +84,16 @@ func _build_atmosphere_and_sun() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 450.0
 	add_child(sun)
+
+	atmosphere_controller = AtmosphereController.new()
+	atmosphere_controller.name = "RangeAtmosphereController"
+	atmosphere_controller.time_of_day_hours = 10.5
+	atmosphere_controller.pbr_library = pbr_library
+	add_child(atmosphere_controller)
+	atmosphere_controller.bind_world(world_env, sun, projectile_manager.solver, null)
+	for p_mat: Material in atmosphere_controller.collect_materials():
+		if not warmup_materials.has(p_mat):
+			warmup_materials.append(p_mat)
 
 
 func _build_range_terrain() -> void:

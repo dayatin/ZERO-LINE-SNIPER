@@ -89,6 +89,42 @@ func run_tests() -> Dictionary:
 			hot_rho, cold_rho, hot_wind, mid_blend_wind, cold_wind, ac.visibility_factor
 		])
 
+	# 4. Stage 12.2: Volumetric cloud shader binding, PbrMaterialLibrary wetness coupling & InteriorExposureZone
+	var pbr := PbrMaterialLibrary.new()
+	ac.pbr_library = pbr
+	ac.transition_weather("heavy_rain", 0.0)
+	var rain_cov: float = ac.cloud_coverage
+	var rain_wet: float = pbr.current_wetness
+	ac.transition_weather("clear_day", 0.0)
+	var clear_cov: float = ac.cloud_coverage
+	var clear_wet: float = pbr.current_wetness
+
+	var iz := InteriorExposureZone.new()
+	iz.zone_size = Vector3(6.0, 4.0, 6.0)
+	iz.transition_margin_m = 2.0
+	var blend_in: float = iz.evaluate_blend_at(Vector3.ZERO)
+	var blend_edge: float = iz.evaluate_blend_at(Vector3(4.0, 0.0, 0.0))
+	var blend_out: float = iz.evaluate_blend_at(Vector3(10.0, 0.0, 0.0))
+
+	if (
+		ac.sky_shader_material != null
+		and we.environment.sky.sky_material == ac.sky_shader_material
+		and rain_cov >= 0.85
+		and clear_cov < rain_cov
+		and rain_wet >= 0.80
+		and is_equal_approx(clear_wet, 0.0)
+		and is_equal_approx(blend_in, 1.0)
+		and blend_edge > 0.25 and blend_edge < 0.75
+		and is_equal_approx(blend_out, 0.0)
+	):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("Stage 12.2 volumetric sky / wetness / interior zone check failed: wet=%.2f->%.2f blend=%.2f/%.2f/%.2f" % [
+			rain_wet, clear_wet, blend_in, blend_edge, blend_out
+		])
+
+	iz.free()
 	we.free()
 	sun.free()
 	ac.free()

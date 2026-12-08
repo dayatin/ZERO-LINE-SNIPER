@@ -661,3 +661,14 @@
 - Visually inspected all `10` Blender shader-ball previews (`fixed mat_tactical_fabric` ripstop weave `18 -> 48` before acceptance).
 - `python tests/asset/test_asset_pipeline.py` (`65/65`: `17 .glb`, `48 PNGs`), `python tools/audit_provenance_and_deps.py` (`53,495,934` bytes SHA-256 verified), `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` passed (`exit 0`).
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=276 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
+
+
+## [Stage 12 — Subphase 12.2] — 2026-12-08 (Physical Sky, Volumetrics & HUD Fix)
+### Added / Fixed
+- Created `game/world/shaders/sky_volumetric_clouds.gdshader` (Rayleigh/Mie scattering, wind-animated FBM cumulus/cirrus clouds, night stars, horizon mist) and `InteriorExposureZone` (`game/world/interior_exposure_zone.gd`) with `ReflectionProbe` and smooth interior/exterior exposure blending.
+- Upgraded `AtmosphereController` (`game/world/atmosphere_controller.gd`), `BorealOutpostLevel` (`game/world/boreal_outpost_level.gd`), and `ProvingGroundLevel` (`game/world/proving_ground.gd`) with volumetric sky uniforms, tier-gated `Forward+` volumetric fog & SSAO, aerial perspective, and automatic rain/snow-melt coupling into `PbrMaterialLibrary.apply_weather_wetness()`.
+- Closed `DEFECT-001` (clipped/overlapping top-left HUD) by adding a responsive `HBoxContainer` header cluster in `TacticalHudController` (`game/ui/tactical_hud_controller.gd`) and `SIZE_EXPAND_FILL` sizing on `hud_box` in `AppRoot` (`game/core/app_root.gd`), plus regression checks in `test_atmosphere_and_weather.gd` & `test_hud_menus_and_touch_ergonomics.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=277 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
+- Captured and visually inspected 4 Intel Arc `130T` Vulkan screenshots (`tests/visual_baseline/subphase_12_2/`): confirmed sunlit clouds, Rayleigh sky, and crisp non-overlapping HUD (`33–59` draw calls on `Forward Mobile`, `89–170` on `Forward+`, zero mobile SSAO warnings).
+- `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, and `test_asset_pipeline.py` passed cleanly.

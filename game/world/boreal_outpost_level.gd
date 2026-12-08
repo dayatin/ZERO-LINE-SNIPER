@@ -48,6 +48,8 @@ var nav_manager: TacticalNavManager = null
 var cover_graph: TacticalCoverGraph = null
 var world_environment: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
+var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
+var outpost_interior_zone: InteriorExposureZone = null
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
@@ -145,6 +147,7 @@ func _build_atmosphere_and_sun() -> void:
 	atmosphere_controller = AtmosphereController.new()
 	atmosphere_controller.name = "AtmosphereController"
 	atmosphere_controller.time_of_day_hours = 10.5
+	atmosphere_controller.pbr_library = pbr_library
 	add_child(atmosphere_controller)
 	atmosphere_controller.bind_world(world_environment, sun_light, projectile_manager.solver, biome_spec)
 	for p_mat: Material in atmosphere_controller.collect_materials():
@@ -187,6 +190,13 @@ func _spawn_production_kits() -> void:
 	if field_outpost != null:
 		field_outpost.set_meta("ballistic_material", "concrete")
 		_attach_outpost_window_and_console(field_outpost)
+		outpost_interior_zone = InteriorExposureZone.new()
+		outpost_interior_zone.zone_id = "boreal_field_outpost"
+		outpost_interior_zone.zone_size = Vector3(6.5, 3.6, 6.5)
+		outpost_interior_zone.position = Vector3(OUTPOST_PAD_XZ.x, outpost_y + 1.6, OUTPOST_PAD_XZ.y)
+		add_child(outpost_interior_zone)
+		if atmosphere_controller != null:
+			atmosphere_controller.register_interior_zone(outpost_interior_zone)
 
 	# 2. Tactical Radar Dish Objective on Northern Ridge Pad
 	var radar_y: float = terrain_chunk.sample_height_at(RADAR_PAD_XZ.x, RADAR_PAD_XZ.y)

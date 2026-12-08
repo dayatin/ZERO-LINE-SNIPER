@@ -15,6 +15,7 @@ var show_speaker_tags: bool = true
 var show_wind_hint: bool = false
 var auto_listen_events: bool = true
 
+var _top_bar: HBoxContainer
 var _weapon_panel: PanelContainer
 var _weapon_label: Label
 var _top_center_panel: PanelContainer
@@ -28,7 +29,7 @@ var _cached_sig: String = ""
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_clusters()
 	if auto_listen_events and EventBus != null:
@@ -66,31 +67,46 @@ func _build_clusters() -> void:
 	if _weapon_panel != null:
 		return
 
+	_top_bar = HBoxContainer.new()
+	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_top_bar.offset_left = 12.0
+	_top_bar.offset_top = 8.0
+	_top_bar.offset_right = -12.0
+	_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_theme_constant_override("separation", 16)
+	add_child(_top_bar)
+
 	_weapon_panel = PanelContainer.new()
-	_weapon_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_weapon_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_weapon_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_weapon_panel)
+	_top_bar.add_child(_weapon_panel)
 	_weapon_label = Label.new()
 	_weapon_label.text = "WEAPON READY"
 	_weapon_panel.add_child(_weapon_label)
 
+	var left_spacer := Control.new()
+	left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_child(left_spacer)
+
 	_top_center_panel = PanelContainer.new()
-	_top_center_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_top_center_panel.offset_left = -240.0
-	_top_center_panel.offset_right = 240.0
+	_top_center_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_top_center_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_top_center_panel)
+	_top_bar.add_child(_top_center_panel)
 	_top_center_label = Label.new()
 	_top_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_top_center_label.text = "OPTIC / WIND / MISSION"
 	_top_center_panel.add_child(_top_center_label)
 
+	var right_spacer := Control.new()
+	right_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_child(right_spacer)
+
 	_vitals_panel = PanelContainer.new()
-	_vitals_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_vitals_panel.offset_left = -280.0
-	_vitals_panel.offset_right = 0.0
+	_vitals_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_vitals_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_vitals_panel)
+	_top_bar.add_child(_vitals_panel)
 	_vitals_label = Label.new()
 	_vitals_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_vitals_label.text = "STAND | STAM 100% | 62 BPM"

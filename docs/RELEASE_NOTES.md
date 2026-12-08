@@ -267,3 +267,8 @@
 
 ### Subphase 12.1 — Expanded High-Resolution PBR Material Library & Surface Weathering (2026-12-08)
 - Baked and registered `10` new `1024x1024` Blender `4.5.10 LTS` PBR material families (`30` PNG textures -> `65` total verified assets, `53.5 MB` SHA-256 verified) with dynamic rain wetness (`PbrMaterialLibrary.apply_weather_wetness()`) and subsurface scattering hooks (`276/276` tests passing).
+
+
+
+### Subphase 12.2 — Physical Sun/Sky, Volumetric Clouds, Aerial Fog, GI Transitions & HUD Fix (2026-12-08)
+- Added Rayleigh/Mie `sky_volumetric_clouds.gdshader`, `InteriorExposureZone` proximity light/reflection probes, automatic weather-to-`PbrMaterialLibrary` wetness coupling, and permanently fixed top-left HUD clipping (`DEFECT-001`); visually inspected Intel Arc `130T` `Forward+` & `Forward Mobile` frames and passed `277/277` tests cleanly.

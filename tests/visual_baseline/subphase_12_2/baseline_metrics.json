@@ -1,0 +1,73 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "boreal_outpost_forward_plus": {
+      "avg_fps": 22.4,
+      "draw_calls": 170.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3247.0,
+      "png_file": "boreal_outpost_forward_plus.png",
+      "primitives_in_frame": 152804.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "boreal_outpost",
+      "shader_warmup_ms": 41.33,
+      "static_ram_mb": 95.5,
+      "tag": "forward_plus",
+      "video_mem_mb": 684.5
+    },
+    "boreal_outpost_mobile": {
+      "avg_fps": 26.5,
+      "draw_calls": 59,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 3246,
+      "png_file": "boreal_outpost_mobile.png",
+      "primitives_in_frame": 152806,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "boreal_outpost",
+      "shader_warmup_ms": 56.95,
+      "static_ram_mb": 87.2,
+      "tag": "mobile",
+      "video_mem_mb": 372.3
+    },
+    "proving_ground_forward_plus": {
+      "avg_fps": 23.5,
+      "draw_calls": 89.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 2712.0,
+      "png_file": "proving_ground_forward_plus.png",
+      "primitives_in_frame": 21276.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 35.9,
+      "static_ram_mb": 86.4,
+      "tag": "forward_plus",
+      "video_mem_mb": 116.7
+    },
+    "proving_ground_mobile": {
+      "avg_fps": 29.8,
+      "draw_calls": 33.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 2711.0,
+      "png_file": "proving_ground_mobile.png",
+      "primitives_in_frame": 21278.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 52.41,
+      "static_ram_mb": 78.4,
+      "tag": "mobile",
+      "video_mem_mb": 73.3
+    }
+  }
+}

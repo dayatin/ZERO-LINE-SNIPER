@@ -192,6 +192,8 @@ func _build_bootstrap_world_and_player() -> void:
 			_boreal_outpost.streaming_controller.viewer_node = _player
 	else:
 		_player.position = Vector3(0.0, 0.08, 0.0)
+		if _proving_ground != null and _proving_ground.atmosphere_controller != null:
+			_proving_ground.atmosphere_controller.precipitation_anchor = _player
 	add_child(_player)
 
 
@@ -204,6 +206,8 @@ func _build_bootstrap_overlay() -> void:
 
 	var hud_box := Control.new()
 	hud_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hud_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_safe_container.add_child(hud_box)
 
@@ -468,11 +472,13 @@ func _on_interaction_prompt_changed(is_visible: bool, prompt_text: String) -> vo
 		_prompt_label.text = "[F / USE] " + prompt_text if is_visible else ""
 
 
-func _on_quality_tier_changed(_new_tier: int, _tier_name: String, _render_scale: float) -> void:
+func _on_quality_tier_changed(new_tier: int, _tier_name: String, _render_scale: float) -> void:
 	if _scope_overlay != null and platform != null:
 		_scope_overlay.configure_pip_mode(platform.quality.pip_scope_enabled, self)
 		if _player != null and _player._camera_rig != null:
 			_player._camera_rig.pip_scope_active = _scope_overlay.pip_mode_enabled
+	if _proving_ground != null and _proving_ground.atmosphere_controller != null:
+		_proving_ground.atmosphere_controller.apply_quality_tier(new_tier)
 
 
 func _on_memory_pressure_warning(_level: int) -> void:

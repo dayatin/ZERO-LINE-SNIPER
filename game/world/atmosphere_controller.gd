@@ -6,6 +6,7 @@ extends Node3D
 ## CPU-tiered rain/snow precipitation, BallisticsSolver air density, and WindField3D gusts.
 
 const WEATHER_STATES_PATH := "res://data/weather/weather_states.json"
+const SKY_VOLUMETRIC_SHADER_PATH := "res://world/shaders/sky_volumetric_clouds.gdshader"
 
 var weather_states: Dictionary = {}
 var current_weather_id: String = "clear_day"
@@ -25,15 +26,23 @@ var visibility_factor: float = 1.0
 var acoustic_masking_factor: float = 1.0
 var solar_glint_multiplier: float = 1.0
 var effective_fog_density: float = 0.00055
+var current_wetness: float = 0.0
+var cloud_coverage: float = 0.44
 
 var world_env: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 var ballistics_solver: BallisticsSolver = null
 var precipitation_anchor: Node3D = null
+var pbr_library: PbrMaterialLibrary = null
+var sky_shader_material: ShaderMaterial = null
 
 var _rain_particles: CPUParticles3D = null
 var _snow_particles: CPUParticles3D = null
 var _precip_materials: Array[Material] = []
+var _interior_zones: Array[InteriorExposureZone] = []
+var _active_interior_blend: float = 0.0
+var _cloud_wind_offset: Vector2 = Vector2.ZERO
+var _quality_tier_idx: int = int(QualityAdapter.Tier.MEDIUM)
 
 var _from_params: Dictionary = {}
 var _to_params: Dictionary = {}
@@ -63,13 +72,27 @@ func _exit_tree() -> void:
 	if EventBus != null and EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
 		EventBus.quality_tier_changed.disconnect(_on_quality_tier_changed)
 	_precip_materials.clear()
+	_interior_zones.clear()
+
+
+func register_interior_zone(zone: InteriorExposureZone) -> void:
+	if zone != null and not _interior_zones.has(zone):
+		_interior_zones.append(zone)
 
 
 func apply_quality_tier(tier_idx: int) -> void:
+	_quality_tier_idx = clampi(tier_idx, 0, 4)
 	var scales := [1.0, 1.0, 0.75, 0.50, 0.25]
-	_quality_precip_scale = float(scales[clampi(tier_idx, 0, scales.size() - 1)])
+	_quality_precip_scale = float(scales[_quality_tier_idx])
 	if is_instance_valid(sun_light):
-		sun_light.shadow_enabled = (tier_idx < int(QualityAdapter.Tier.MOBILE_BATTERY))
+		sun_light.shadow_enabled = (_quality_tier_idx < int(QualityAdapter.Tier.MOBILE_BATTERY))
+	if is_instance_valid(world_env) and world_env.environment != null:
+		var env: Environment = world_env.environment
+		var active_method: String = RenderingServer.get_current_rendering_method() if DisplayServer.get_name() != "headless" else str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "forward_plus"))
+		var is_fp_rend: bool = (active_method == "forward_plus")
+		env.volumetric_fog_enabled = is_fp_rend and _quality_tier_idx <= int(QualityAdapter.Tier.HIGH)
+		env.ssao_enabled = is_fp_rend and _quality_tier_idx <= int(QualityAdapter.Tier.MEDIUM)
+		env.glow_enabled = _quality_tier_idx <= int(QualityAdapter.Tier.MEDIUM)
 	_update_precipitation(base_wind_mps)
 
 
@@ -119,7 +142,9 @@ func bind_world(
 		base_humidity_pct = p_solver.humidity_pct
 		base_wind_mps = p_solver.wind_field.base_wind_mps
 		base_gust_mps = p_solver.wind_field.gust_amplitude_mps
+	_ensure_sky_shader()
 	apply_atmosphere()
+	apply_quality_tier(_quality_tier_idx)
 
 
 func set_time_of_day(hour_24: float) -> void:
@@ -157,6 +182,18 @@ func step_atmosphere(delta_s: float) -> void:
 		dirty = true
 	if is_instance_valid(precipitation_anchor):
 		global_position = precipitation_anchor.global_position
+		var best_blend: float = 0.0
+		for z: InteriorExposureZone in _interior_zones:
+			if is_instance_valid(z):
+				best_blend = maxf(best_blend, z.evaluate_blend_at(precipitation_anchor.global_position))
+		if absf(best_blend - _active_interior_blend) > 0.01:
+			_active_interior_blend = lerpf(_active_interior_blend, best_blend, minf(delta_s * 5.0, 1.0))
+			dirty = true
+	var wind_mult: float = float(_current_params.get("wind_multiplier", 1.0))
+	var wind_xz := Vector2(base_wind_mps.x, base_wind_mps.z) * wind_mult
+	_cloud_wind_offset += wind_xz * delta_s * 0.0025
+	if sky_shader_material != null:
+		sky_shader_material.set_shader_parameter("cloud_wind_offset", _cloud_wind_offset)
 	if dirty:
 		apply_atmosphere()
 
@@ -179,8 +216,13 @@ func apply_atmosphere() -> void:
 	visibility_factor = float(_current_params.get("visibility_factor", 1.0)) * lerpf(0.45, 1.0, day_factor)
 	acoustic_masking_factor = float(_current_params.get("acoustic_masking_factor", 1.0))
 	solar_glint_multiplier = float(_current_params.get("solar_glint_factor", 1.0)) * clampf(solar_elevation_deg / 30.0, 0.0, 1.0)
+	current_wetness = _compute_wetness_factor()
+	cloud_coverage = _compute_cloud_coverage()
 
 	# 2. Directional sun / moonlight (always clamps elevation >= 10 deg above horizon for moon so shadows stay downward)
+	var sun_dir_vec := Vector3(0.45, 0.55, -0.70).normalized()
+	var active_light_col := Color(1.0, 0.96, 0.90)
+	var active_light_energy: float = 1.25
 	if is_instance_valid(sun_light):
 		if solar_elevation_deg >= 2.0:
 			var elev: float = maxf(solar_elevation_deg, 4.0)
@@ -188,32 +230,71 @@ func apply_atmosphere() -> void:
 			var dawn_col := Color(1.0, 0.66, 0.38)
 			var noon_col := Color(1.0, 0.97, 0.92)
 			sun_light.rotation_degrees = Vector3(-elev, sun_az_deg, 0.0)
-			sun_light.light_color = dawn_col.lerp(noon_col, horizon_w)
-			sun_light.light_energy = lerpf(0.42, 1.32, horizon_w) * sun_scale
+			active_light_col = dawn_col.lerp(noon_col, horizon_w)
+			active_light_energy = lerpf(0.42, 1.32, horizon_w) * sun_scale
+			sun_light.light_color = active_light_col
+			sun_light.light_energy = active_light_energy
 		else:
 			var moon_elev: float = clampf(-solar_elevation_deg * 0.75 + 14.0, 14.0, 52.0)
 			sun_light.rotation_degrees = Vector3(-moon_elev, sun_az_deg + 165.0, 0.0)
-			sun_light.light_color = Color(0.56, 0.68, 0.90)
-			sun_light.light_energy = 0.24 * sky_dim
+			active_light_col = Color(0.56, 0.68, 0.90)
+			active_light_energy = 0.24 * sky_dim
+			sun_light.light_color = active_light_col
+			sun_light.light_energy = active_light_energy
+		sun_dir_vec = sun_light.global_transform.basis.z.normalized() if sun_light.is_inside_tree() else Vector3(
+			sin(deg_to_rad(sun_az_deg)) * cos(deg_to_rad(maxf(solar_elevation_deg, 4.0))),
+			sin(deg_to_rad(maxf(solar_elevation_deg, 4.0))),
+			cos(deg_to_rad(sun_az_deg)) * cos(deg_to_rad(maxf(solar_elevation_deg, 4.0)))
+		).normalized()
 
-	# 3. Procedural Sky & Fog grading
+	# 3. Physical Volumetric Sky, Aerial Fog & Exposure Adaptation
+	var night_top := Color(0.03, 0.05, 0.11)
+	var day_top := Color(0.08, 0.21, 0.46)
+	var dawn_hor := Color(0.76, 0.44, 0.28)
+	var day_hor: Color = fog_tint
+	var twilight_w: float = clampf(1.0 - absf(solar_elevation_deg) / 14.0, 0.0, 1.0)
+	var comp_top: Color = night_top.lerp(day_top * sky_dim, day_factor)
+	var hor_base: Color = Color(0.06, 0.09, 0.16).lerp(day_hor * sky_dim, day_factor)
+	var comp_hor: Color = hor_base.lerp(dawn_hor * sky_dim, twilight_w * 0.65)
+	var comp_ground: Color = Color(0.03, 0.04, 0.04).lerp(Color(0.12, 0.14, 0.11) * sky_dim, day_factor)
+
 	if is_instance_valid(world_env) and world_env.environment != null:
 		var env: Environment = world_env.environment
+		env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		env.tonemap_exposure = lerpf(1.0, 0.86, _active_interior_blend)
 		env.fog_enabled = true
 		env.fog_density = effective_fog_density
 		env.fog_light_color = fog_tint * lerpf(0.22, 1.0, day_factor)
-		env.ambient_light_energy = lerpf(0.22, 0.55, day_factor) * sky_dim
-		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
+		env.fog_aerial_perspective = clampf(0.45 + (1.0 - visibility_factor) * 0.40, 0.25, 0.88)
+		env.fog_sky_affect = 0.35
+		env.volumetric_fog_density = clampf(effective_fog_density * 14.0, 0.004, 0.045)
+		env.volumetric_fog_albedo = fog_tint
+		env.glow_intensity = 0.25
+		env.glow_bloom = 0.08
+		env.ambient_light_energy = lerpf(lerpf(0.22, 0.55, day_factor) * sky_dim, 0.38, _active_interior_blend)
+
+		_ensure_sky_shader()
+		if sky_shader_material != null:
+			sky_shader_material.set_shader_parameter("sun_direction", sun_dir_vec)
+			sky_shader_material.set_shader_parameter("sun_color", active_light_col)
+			sky_shader_material.set_shader_parameter("sun_energy", active_light_energy)
+			sky_shader_material.set_shader_parameter("sky_top_color", comp_top)
+			sky_shader_material.set_shader_parameter("sky_horizon_color", comp_hor)
+			sky_shader_material.set_shader_parameter("ground_color", comp_ground)
+			sky_shader_material.set_shader_parameter("cloud_lit_color", Color(0.96, 0.96, 0.95).lerp(dawn_hor * 1.15, twilight_w * 0.55) * lerpf(0.18, 1.0, day_factor))
+			sky_shader_material.set_shader_parameter("cloud_shadow_color", Color(0.32, 0.38, 0.48) * lerpf(0.15, 1.0, day_factor) * sky_dim)
+			sky_shader_material.set_shader_parameter("cloud_coverage", cloud_coverage)
+			sky_shader_material.set_shader_parameter("cloud_wind_offset", _cloud_wind_offset)
+			sky_shader_material.set_shader_parameter("haze_strength", clampf(0.28 + (1.0 - visibility_factor) * 0.65, 0.15, 0.95))
+			sky_shader_material.set_shader_parameter("moon_factor", 1.0 - day_factor)
+		elif env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
 			var sky_mat: ProceduralSkyMaterial = env.sky.sky_material as ProceduralSkyMaterial
-			var night_top := Color(0.03, 0.05, 0.11)
-			var day_top := Color(0.14, 0.27, 0.48)
-			var dawn_hor := Color(0.76, 0.44, 0.28)
-			var day_hor := fog_tint
-			var twilight_w: float = clampf(1.0 - absf(solar_elevation_deg) / 14.0, 0.0, 1.0)
-			sky_mat.sky_top_color = night_top.lerp(day_top * sky_dim, day_factor)
-			var hor_base: Color = Color(0.06, 0.09, 0.16).lerp(day_hor * sky_dim, day_factor)
-			sky_mat.sky_horizon_color = hor_base.lerp(dawn_hor * sky_dim, twilight_w * 0.65)
-			sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.04).lerp(Color(0.14, 0.16, 0.13) * sky_dim, day_factor)
+			sky_mat.sky_top_color = comp_top
+			sky_mat.sky_horizon_color = comp_hor
+			sky_mat.ground_bottom_color = comp_ground
+
+	if pbr_library != null:
+		pbr_library.apply_weather_wetness(current_wetness)
 
 	# 4. Couple Atmosphere -> BallisticsSolver + WindField3D
 	var wind_mult: float = float(_current_params.get("wind_multiplier", 1.0))
@@ -243,9 +324,50 @@ func apply_atmosphere() -> void:
 			EventBus.time_of_day_changed.emit(time_of_day_hours, current_phase_name, solar_elevation_deg)
 
 
+func _ensure_sky_shader() -> void:
+	if is_instance_valid(world_env) and world_env.environment != null and world_env.environment.sky != null:
+		if sky_shader_material == null and ResourceLoader.exists(SKY_VOLUMETRIC_SHADER_PATH):
+			var sh: Shader = ResourceLoader.load(SKY_VOLUMETRIC_SHADER_PATH) as Shader
+			if sh != null:
+				sky_shader_material = ShaderMaterial.new()
+				sky_shader_material.shader = sh
+		if sky_shader_material != null:
+			world_env.environment.sky.sky_material = sky_shader_material
+
+
+func _compute_wetness_factor() -> float:
+	var p_kind: String = str(_to_params.get("precipitation", "none"))
+	var p_int: float = float(_current_params.get("precipitation_intensity", 0.0))
+	if p_kind == "rain":
+		return clampf(0.35 + p_int * 0.65, 0.0, 1.0)
+	if p_kind == "snow":
+		return clampf(p_int * 0.28, 0.0, 0.35)
+	if target_weather_id == "overcast_mist":
+		return 0.32
+	return 0.0
+
+
+func _compute_cloud_coverage() -> float:
+	match target_weather_id:
+		"heavy_rain":
+			return 0.88
+		"alpine_blizzard":
+			return 0.92
+		"overcast_mist":
+			return 0.76
+		"desert_haze":
+			return 0.20
+		_:
+			return 0.44
+
+
 func collect_materials() -> Array[Material]:
 	_ensure_precipitation()
-	return _precip_materials.duplicate()
+	_ensure_sky_shader()
+	var mats: Array[Material] = _precip_materials.duplicate()
+	if sky_shader_material != null and not mats.has(sky_shader_material):
+		mats.append(sky_shader_material)
+	return mats
 
 
 func is_precipitation_active(kind: String = "") -> bool:
