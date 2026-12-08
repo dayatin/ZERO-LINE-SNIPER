@@ -401,7 +401,7 @@
       ],
       "risks": ["RISK-003", "RISK-004"],
       "defects": ["Fixed EventBus.weather_changed & time_of_day_changed 3-arg callback signatures and Array[String] ternary typing caught on first test run"],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "15.1",
@@ -412,13 +412,33 @@
       "objective": "Replace boxy outpost/watchtower meshes with detailed regional Nordic/Alpine timber-and-concrete houses, radar/industrial stations, weathered facades, roof trim, glass windows, and furnished walkable sniper interiors.",
       "dependencies": ["14.3"],
       "agents": ["environment-artist", "material-texture-artist", "technical-artist-pipeline"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.60, "elapsed_hours": 1.00, "tokens_best": 38000, "tokens_cap": 56000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_field_outpost_asset.py", "tools/blender/build_watchtower_asset.py", "tools/blender/build_regional_house_asset.py"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.95, "elapsed_hours": 0.60, "tokens_est": 39000},
+      "deliverables": [
+        "tools/blender/build_field_outpost_asset.py",
+        "tools/blender/build_watchtower_asset.py",
+        "tools/blender/build_regional_house_asset.py",
+        "art-source/environments/env_field_outpost_v1.blend",
+        "art-source/environments/env_watchtower_v1.blend",
+        "art-source/environments/env_nordic_cabin_v1.blend",
+        "art-source/environments/env_industrial_substation_v1.blend",
+        "assets/PROVENANCE.json",
+        "game/world/atmosphere_controller.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/proving_ground.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_regional_architecture_and_interiors.gd",
+        "tests/visual_baseline/subphase_15_1/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS Cycles previews inspected & validate_asset.py PASS across all 4 regional architectural kits (env_field_outpost_v1 LOD0=736 tris, env_watchtower_v1 LOD0=1020 tris, env_nordic_cabin_v1 LOD0=500 tris, env_industrial_substation_v1 LOD0=600 tris -> LOD1-2 + multi-part _COL); resolved pitched-roof wedge gaps, triangular cabin gable walls & ceramic bushing sheds during Cycles QA",
+        "80/80 registered assets (57,079,498 bytes) SHA-256 verified by audit_provenance_and_deps.py and Godot 4.7.2-stable import verified by test_asset_pipeline.py",
+        "Passed=486 Failed=0 twice consecutively in headless Godot 4.7.2-stable (architecture GLB LOD/COL inspection, BorealOutpost NordicRangerCabin + RadarPowerSubstation placement, InteriorExposureZone + EnvironmentalAmbienceController acoustic indoor reverb transition, and ProvingGround 2.40m Watchtower ladder alignment)",
+        "Intel Arc 130T Vulkan screenshots visually inspected under tests/visual_baseline/subphase_15_1/: BorealOutpost Forward+ (322 draw calls) & mobile tag (91 draw calls <= 250 cap, 26.5 FPS), ProvingGround Forward+ (131 draw calls) & mobile tag (41 draw calls)"
+      ],
       "risks": ["RISK-004"],
-      "defects": ["DEFECT-004"],
+      "defects": ["Closed architectural half of DEFECT-004 across BorealOutpost & ProvingGround; props/vehicles blockouts remaining targeted in 15.3"],
       "approval": "PENDING"
     },
     {
@@ -430,7 +450,7 @@
       "objective": "Build terrain-conforming road/track spline geometry with cracks/verges, concrete/timber bridges, utility poles with catenary power cables, guardrails, culverts, and regional road signage.",
       "dependencies": ["15.1"],
       "agents": ["environment-artist", "gameplay-engine-engineer", "technical-artist-pipeline"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
       "actuals": {},
       "deliverables": ["game/world/road_network_builder.gd", "tools/blender/build_infrastructure_kit.py"],

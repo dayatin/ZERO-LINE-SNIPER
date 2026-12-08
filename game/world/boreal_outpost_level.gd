@@ -8,6 +8,8 @@ extends Node3D
 ## and a patrolling enemy rifleman using SkeletonProfileHumanoid + Foot IK.
 
 const FIELD_OUTPOST_SCENE_PATH := "res://assets/environments/env_field_outpost_v1.glb"
+const NORDIC_CABIN_SCENE_PATH := "res://assets/environments/env_nordic_cabin_v1.glb"
+const INDUSTRIAL_SUBSTATION_SCENE_PATH := "res://assets/environments/env_industrial_substation_v1.glb"
 const RADAR_DISH_SCENE_PATH := "res://assets/environments/env_radar_dish_v1.glb"
 const PINE_TREE_SCENE_PATH := "res://assets/props/prop_pine_tree_v1.glb"
 const BOULDER_CLUSTER_SCENE_PATH := "res://assets/environments/env_boulder_cluster_v1.glb"
@@ -21,10 +23,15 @@ const OUTPOST_PAD_XZ := Vector2(0.0, -45.0)
 const RADAR_PAD_XZ := Vector2(0.0, -95.0)
 const TARN_BASIN_XZ := Vector2(-15.0, -24.0)
 const CAVE_PAD_XZ := Vector2(21.0, -26.0)
+const CABIN_PAD_XZ := Vector2(-21.0, -52.0)
+const SUBSTATION_PAD_XZ := Vector2(-8.0, -90.5)
 
 var biome_spec: TerrainBiomeSpec = null
 var terrain_chunk: TerrainChunkBuilder = null
 var field_outpost: Node3D = null
+var nordic_cabin: Node3D = null
+var industrial_substation: Node3D = null
+var cabin_interior_zone: InteriorExposureZone = null
 var outpost_window_glass: StaticBody3D = null
 var outpost_window_mesh: MeshInstance3D = null
 var outpost_window_col: CollisionShape3D = null
@@ -87,6 +94,8 @@ func _build_terrain() -> void:
 	terrain_chunk.add_flat_pad(OUTPOST_PAD_XZ, 8.0, 16.0)
 	terrain_chunk.add_flat_pad(RADAR_PAD_XZ, 7.0, 15.0)
 	terrain_chunk.add_flat_pad(CAVE_PAD_XZ, 4.2, 8.5)
+	terrain_chunk.add_flat_pad(CABIN_PAD_XZ, 5.8, 11.5)
+	terrain_chunk.add_flat_pad(SUBSTATION_PAD_XZ, 4.2, 9.0)
 	terrain_chunk.add_water_basin(TARN_BASIN_XZ, 4.5, 7.5, 1.8)
 	terrain_chunk.build_chunk(biome_spec)
 	add_child(terrain_chunk)
@@ -223,7 +232,7 @@ func _build_atmosphere_and_sun() -> void:
 		ServiceRegistry.register_service(&"atmosphere_controller", atmosphere_controller)
 
 
-func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE, pbr_slot_map: Dictionary = {}) -> Node3D:
+func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE, pbr_slot_map: Dictionary = {}, use_vertex_ao: bool = true) -> Node3D:
 	if not ResourceLoader.exists(path):
 		push_error("BorealOutpostLevel: Missing production asset: " + path)
 		return null
@@ -239,7 +248,7 @@ func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: 
 	add_child(inst)
 	var mats: Array[Material] = GlbColliderHelper.prepare_asset_instance(inst)
 	if not pbr_slot_map.is_empty():
-		var bound_pbr: Array[Material] = GlbColliderHelper.apply_pbr_material_map(inst, pbr_slot_map, true)
+		var bound_pbr: Array[Material] = GlbColliderHelper.apply_pbr_material_map(inst, pbr_slot_map, use_vertex_ao)
 		for bm: Material in bound_pbr:
 			if not warmup_materials.has(bm):
 				warmup_materials.append(bm)
@@ -270,14 +279,44 @@ func _build_geology_pbr_slot_map() -> Dictionary:
 	return map
 
 
+func _build_architecture_pbr_slot_map() -> Dictionary:
+	if pbr_library == null:
+		return {}
+	var conc: StandardMaterial3D = pbr_library.get_standard_material("mat_cast_concrete")
+	var timber: StandardMaterial3D = pbr_library.get_standard_material("mat_aged_timber")
+	var steel: StandardMaterial3D = pbr_library.get_standard_material("mat_brushed_gunmetal")
+	var granite: StandardMaterial3D = pbr_library.get_standard_material("mat_granite_rock")
+	var plaster: StandardMaterial3D = pbr_library.get_standard_material("mat_weathered_plaster")
+	var map: Dictionary = {}
+	if conc != null:
+		for k: String in ["MAT_Outpost_CastConcrete", "MAT_Substation_CastConcrete", "MAT_Tower_CastConcrete"]:
+			map[k] = conc
+	if timber != null:
+		for k: String in ["MAT_Outpost_AgedTimber", "MAT_Cabin_AgedTimber", "MAT_Cabin_PineTrim", "MAT_Tower_AgedTimber"]:
+			map[k] = timber
+	if steel != null:
+		for k: String in ["MAT_Outpost_CorrugatedSteel", "MAT_Outpost_ReinforcedSteel", "MAT_Substation_CorrugatedSteel", "MAT_Tower_GalvanizedSteel", "MAT_Tower_CorrugatedSteel"]:
+			map[k] = steel
+	if granite != null:
+		for k: String in ["MAT_Outpost_GranitePlinth", "MAT_Cabin_GraniteStone"]:
+			map[k] = granite
+	if plaster != null:
+		map["MAT_Substation_WeatheredPlaster"] = plaster
+	return map
+
+
 func _spawn_production_kits() -> void:
 	# 1. Enterable Field Outpost Interior (doorway oriented +Z toward approach ridge; wide window facing -Z radar)
+	var arch_pbr_map: Dictionary = _build_architecture_pbr_slot_map()
 	var outpost_y: float = terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x, OUTPOST_PAD_XZ.y)
 	field_outpost = _instantiate_glb(
 		FIELD_OUTPOST_SCENE_PATH,
 		"BorealFieldOutpost",
 		Vector3(OUTPOST_PAD_XZ.x, outpost_y - 0.12, OUTPOST_PAD_XZ.y),
-		180.0
+		180.0,
+		Vector3.ONE,
+		arch_pbr_map,
+		false
 	)
 	if field_outpost != null:
 		field_outpost.set_meta("ballistic_material", "concrete")
@@ -289,6 +328,42 @@ func _spawn_production_kits() -> void:
 		add_child(outpost_interior_zone)
 		if atmosphere_controller != null:
 			atmosphere_controller.register_interior_zone(outpost_interior_zone)
+
+	# 1b. Walkable Nordic Ranger Cabin Overlook + InteriorExposureZone
+	var cabin_y: float = terrain_chunk.sample_height_at(CABIN_PAD_XZ.x, CABIN_PAD_XZ.y)
+	nordic_cabin = _instantiate_glb(
+		NORDIC_CABIN_SCENE_PATH,
+		"NordicRangerCabin",
+		Vector3(CABIN_PAD_XZ.x, cabin_y - 0.14, CABIN_PAD_XZ.y),
+		155.0,
+		Vector3.ONE,
+		arch_pbr_map,
+		false
+	)
+	if nordic_cabin != null:
+		nordic_cabin.set_meta("ballistic_material", "wood")
+		cabin_interior_zone = InteriorExposureZone.new()
+		cabin_interior_zone.zone_id = "boreal_ranger_cabin"
+		cabin_interior_zone.zone_size = Vector3(6.4, 3.4, 5.4)
+		cabin_interior_zone.position = Vector3(CABIN_PAD_XZ.x, cabin_y + 1.5, CABIN_PAD_XZ.y)
+		cabin_interior_zone.rotation_degrees = Vector3(0.0, 155.0, 0.0)
+		add_child(cabin_interior_zone)
+		if atmosphere_controller != null:
+			atmosphere_controller.register_interior_zone(cabin_interior_zone)
+
+	# 1c. Northern Ridge Hydro/Radar Power Substation Utility Annex
+	var sub_y: float = terrain_chunk.sample_height_at(SUBSTATION_PAD_XZ.x, SUBSTATION_PAD_XZ.y)
+	industrial_substation = _instantiate_glb(
+		INDUSTRIAL_SUBSTATION_SCENE_PATH,
+		"RadarPowerSubstation",
+		Vector3(SUBSTATION_PAD_XZ.x, sub_y - 0.08, SUBSTATION_PAD_XZ.y),
+		25.0,
+		Vector3.ONE,
+		arch_pbr_map,
+		false
+	)
+	if industrial_substation != null:
+		industrial_substation.set_meta("ballistic_material", "concrete")
 
 	# 2. Tactical Radar Dish Objective on Northern Ridge Pad
 	var radar_y: float = terrain_chunk.sample_height_at(RADAR_PAD_XZ.x, RADAR_PAD_XZ.y)
@@ -553,6 +628,8 @@ func _setup_living_details() -> void:
 		{"center": RADAR_PAD_XZ, "radius": 6.5},
 		{"center": TARN_BASIN_XZ, "radius": 9.8},
 		{"center": CAVE_PAD_XZ, "radius": 6.5},
+		{"center": CABIN_PAD_XZ, "radius": 6.2},
+		{"center": SUBSTATION_PAD_XZ, "radius": 4.8},
 	]
 	var water_y: float = (terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y) + 1.05) if water_body_controller != null else -999.0
 	foliage_field.populate_on_terrain(terrain_chunk, 960, pad_excludes, 78.0, 4501, water_y, 0.0)
@@ -611,6 +688,10 @@ func _setup_living_details() -> void:
 
 	if field_outpost != null:
 		streaming_controller.register_lod_instance(field_outpost, 42.0, 95.0)
+	if nordic_cabin != null:
+		streaming_controller.register_lod_instance(nordic_cabin, 40.0, 92.0)
+	if industrial_substation != null:
+		streaming_controller.register_lod_instance(industrial_substation, 36.0, 88.0)
 	if radar_dish_node != null:
 		streaming_controller.register_lod_instance(radar_dish_node, 36.0, 88.0)
 
@@ -683,6 +764,11 @@ func _setup_ai_navigation_and_cover() -> void:
 		cover_graph.add_cover_node(outpost_center + Vector3(0.0, 0.0, -1.6), Vector3(0.0, 0.0, -1.0), TacticalCoverGraph.CoverHeight.HALF_CROUCH, "OutpostInteriorNorthSill")
 		cover_graph.add_cover_node(outpost_center + Vector3(-1.8, 0.0, 3.2), Vector3(0.0, 0.0, -1.0), TacticalCoverGraph.CoverHeight.FULL_WALL, "OutpostSouthWall_W")
 
+	if industrial_substation != null:
+		cover_graph.add_perimeter_cover_for_object(industrial_substation.position + Vector3(0.0, 0.2, 0.0), 3.1, TacticalCoverGraph.CoverHeight.FULL_WALL, industrial_substation.name, 0.95)
+	if nordic_cabin != null:
+		cover_graph.add_perimeter_cover_for_object(nordic_cabin.position + Vector3(0.0, 0.2, 0.0), 3.6, TacticalCoverGraph.CoverHeight.FULL_WALL, nordic_cabin.name, 0.95)
+
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"tactical_nav_manager", nav_manager)
 		ServiceRegistry.register_service(&"tactical_cover_graph", cover_graph)
@@ -701,6 +787,11 @@ func get_outpost_door_approach_pos() -> Vector3:
 func get_outpost_interior_center_pos() -> Vector3:
 	var oy: float = terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x, OUTPOST_PAD_XZ.y) if terrain_chunk != null else 0.0
 	return Vector3(OUTPOST_PAD_XZ.x, oy + 0.04, OUTPOST_PAD_XZ.y)
+
+
+func get_cabin_interior_center_pos() -> Vector3:
+	var ky: float = terrain_chunk.sample_height_at(CABIN_PAD_XZ.x, CABIN_PAD_XZ.y) if terrain_chunk != null else 0.0
+	return Vector3(CABIN_PAD_XZ.x, ky + 0.08, CABIN_PAD_XZ.y)
 
 
 func get_cave_overhang_interior_pos() -> Vector3:

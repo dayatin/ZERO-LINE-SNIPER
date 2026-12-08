@@ -199,6 +199,13 @@ func step_atmosphere(delta_s: float) -> void:
 		if absf(best_blend - _active_interior_blend) > 0.01:
 			_active_interior_blend = lerpf(_active_interior_blend, best_blend, minf(delta_s * 5.0, 1.0))
 			dirty = true
+		var indoors_now: bool = _active_interior_blend >= 0.45
+		if ServiceRegistry != null:
+			var amb_srv: Object = ServiceRegistry.get_service(&"environmental_ambience")
+			if amb_srv is EnvironmentalAmbienceController:
+				var amb := amb_srv as EnvironmentalAmbienceController
+				if amb.is_indoors != indoors_now:
+					amb.set_environment_state(current_weather_id, indoors_now)
 	var wind_mult: float = float(_current_params.get("wind_multiplier", 1.0))
 	var wind_xz := Vector2(base_wind_mps.x, base_wind_mps.z) * wind_mult
 	_cloud_wind_offset += wind_xz * delta_s * 0.0025

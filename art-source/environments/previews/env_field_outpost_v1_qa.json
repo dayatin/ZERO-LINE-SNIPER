@@ -1,21 +1,25 @@
 {
   "blend_file": "H:\\sniper\\art-source\\environments\\env_field_outpost_v1.blend",
   "blender_version": "4.5.10 LTS",
-  "mesh_objects": 20,
+  "mesh_objects": 21,
   "materials_checked": [
+    "MAT_Outpost_AgedTimber",
     "MAT_Outpost_CastConcrete",
     "MAT_Outpost_CommsConsole",
+    "MAT_Outpost_CorrugatedSteel",
+    "MAT_Outpost_GranitePlinth",
     "MAT_Outpost_RadarScreen",
     "MAT_Outpost_ReinforcedSteel"
   ],
   "triangles": {
-    "LOD0": 264,
-    "LOD1": 204,
-    "LOD2": 12,
-    "COLLISION": 204,
+    "LOD0": 736,
+    "LOD1": 228,
+    "LOD2": 24,
+    "LOD3": 0,
+    "COLLISION": 216,
     "OTHER": 0
   },
-  "max_lod0_tris": 12000,
+  "max_lod0_tris": 4000,
   "status": "PASS",
   "errors": [],
   "warnings": []

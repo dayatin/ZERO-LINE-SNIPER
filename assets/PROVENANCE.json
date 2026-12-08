@@ -36,12 +36,12 @@
       "preview_render": "art-source/environments/previews/env_watchtower_v1_preview.png",
       "qa_report": "art-source/environments/previews/env_watchtower_v1_qa.json",
       "tool": "Blender 4.5.10 LTS",
-      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + multi-part _COL)",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1/LOD2 + multi-part _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified after removing corner rim coplanar overlap)",
-      "asset_sha256": "7156b094b36898fb4911ea5d6b595fbddc7fef7236d74175d05136c5e23e5159",
-      "size_bytes": 97740
+      "visual_qa_status": "Approved (Subphase 15.1 timber-and-galvanized-steel sniper watchtower with concrete footings, wind baffles & corrugated canopy roof, LOD0=1020 tris)",
+      "asset_sha256": "57134d4e036373fac41e15773a97c7cf910d4d84f1d92b00f0adcfe16b4d029d",
+      "size_bytes": 141476
     },
     {
       "id": "prop_concrete_barrier_v1",
@@ -247,9 +247,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + multi-part _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (enterable tactical concrete outpost with doorway, 3 windows, interior desk & comms terminal)",
-      "asset_sha256": "b85483b739402cf98fbf71e5714e3b516e9bd39e9dd820245e2130e4a09ced87",
-      "size_bytes": 63564
+      "visual_qa_status": "Approved (Subphase 15.1 Nordic timber-and-concrete field outpost with sloped corrugated roof, stone plinth, mullioned windows, weapon locker & comms console, LOD0=736 tris)",
+      "asset_sha256": "3942ce95921beced7a50731ebe1adc5aff8ca62819a608b31246fd36c78dc05c",
+      "size_bytes": 105380
     },
     {
       "id": "env_radar_dish_v1",
@@ -1258,6 +1258,38 @@
       "visual_qa_status": "Approved (Subphase 14.3 streamlined Arctic Char / Brook Trout for shallow-tarn MultiMesh schooling)",
       "asset_sha256": "361328c4a654f1cf759df8bdb95527bcb35b9aef533d63e4790594e0fe847986",
       "size_bytes": 13456
+    },
+    {
+      "id": "env_nordic_cabin_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_nordic_cabin_v1.glb",
+      "source_file": "art-source/environments/env_nordic_cabin_v1.blend",
+      "generator_script": "tools/blender/build_regional_house_asset.py",
+      "preview_render": "art-source/environments/previews/env_nordic_cabin_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_nordic_cabin_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + non-blocking doorway/window _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.1 walkable Nordic timber cabin with stone plinth, triangular gables, hearth chimney, veranda deck & furnished interior, LOD0=500 tris)",
+      "asset_sha256": "03cc1c5fb28e225c457a2ba1c5cef68584d77584ca00fd141f7c00946c713967",
+      "size_bytes": 94844
+    },
+    {
+      "id": "env_industrial_substation_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_industrial_substation_v1.glb",
+      "source_file": "art-source/environments/env_industrial_substation_v1.blend",
+      "generator_script": "tools/blender/build_regional_house_asset.py",
+      "preview_render": "art-source/environments/previews/env_industrial_substation_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_industrial_substation_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + multi-part _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.1 alpine power substation with weathered plaster walls, conduits, louvered vents & ribbed ceramic bushings, LOD0=600 tris)",
+      "asset_sha256": "249644e60cfa6d071bbcbe437184b53b5378663aad24991657fa9356fda60c10",
+      "size_bytes": 64980
     }
   ]
 }

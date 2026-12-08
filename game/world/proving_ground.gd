@@ -208,6 +208,16 @@ func _spawn_production_assets() -> void:
 	# 2. Climbable Sniper Observation Watchtower on left flank of firing pad
 	var tower: Node3D = _instantiate_glb(WATCHTOWER_SCENE_PATH, "ObservationWatchtower", Vector3(-6.2, 0.0, -3.5), 0.0)
 	if tower != null:
+		if pbr_library != null:
+			var tower_map := {
+				"MAT_Tower_AgedTimber": pbr_library.get_standard_material("mat_aged_timber"),
+				"MAT_Tower_GalvanizedSteel": pbr_library.get_standard_material("mat_brushed_gunmetal"),
+				"MAT_Tower_CorrugatedSteel": pbr_library.get_standard_material("mat_brushed_gunmetal"),
+				"MAT_Tower_CastConcrete": pbr_library.get_standard_material("mat_cast_concrete"),
+			}
+			for tm: Material in GlbColliderHelper.apply_pbr_material_map(tower, tower_map, false):
+				if not warmup_materials.has(tm):
+					warmup_materials.append(tm)
 		watchtower_climb_volume = ClimbableVolume.new()
 		watchtower_climb_volume.name = "WatchtowerLadderClimb"
 		watchtower_climb_volume.position = Vector3(0.68, 0.0, -1.24)

@@ -310,3 +310,8 @@
 
 ### Subphase 14.3 — Rigged Mammals, Birds, Insects/Aquatic Life & Ecological Wildlife AI (2026-12-08)
 - **Stage 14 Complete:** Delivered rigged Blender wildlife (`chr_wildlife_deer_v1` 22-bone quadruped with 5 NLA animations, overhauled `prop_wildlife_crow_v1` 7-bone raven with 3 wing clips, plus GPU-instanced `prop_wildlife_insect_v1` butterflies & `prop_wildlife_trout_v1` fish -> `78/78` verified assets) and `WildlifeEcosystemController` (blizzard sheltering, stance-aware deer flush distances, suppressed vs loud gunshot stampedes, `AlpineTarn` schooling trout), passing `454/454` tests consecutively cleanly (`41–89` mobile draw calls `<= 250`).
+
+
+### Subphase 15.1 — Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors (2026-12-08)
+- Overhauled [`env_field_outpost_v1`](file:///h:/sniper/tools/blender/build_field_outpost_asset.py) and [`env_watchtower_v1`](file:///h:/sniper/tools/blender/build_watchtower_asset.py) and built `env_nordic_cabin_v1` & `env_industrial_substation_v1` via [`build_regional_house_asset.py`](file:///h:/sniper/tools/blender/build_regional_house_asset.py) (`80/80` SHA-256 verified assets mapped onto `1024x1024` PBR sets).
+- Integrated `NordicRangerCabin` (`InteriorExposureZone` + automatic indoor acoustic reverb transition) and `RadarPowerSubstation` into `BorealOutpostLevel` plus textured `ObservationWatchtower` into `ProvingGroundLevel`, passing `486/486` tests consecutively cleanly (`41–91` mobile draw calls `<= 250`).

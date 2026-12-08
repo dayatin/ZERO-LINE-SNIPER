@@ -160,9 +160,9 @@
 | **13** | 13C | **13.3** | Triplanar Macro-Variation Terrain Shader, Async Streaming & HLOD Impostors | 13.2 | `Completed` | `2.00 h` | `~1.60 h` | `48k` | Approved |
 | **14** | 14A | **14.1** | Realistic Blender Tree Species (Pine, Birch, Oak, Fallen Logs) & Wind | 13.3 | `Completed` | `2.60 h` | `~2.05 h` | `56k` | Approved |
 | **14** | 14B | **14.2** | Realistic Grasses, Ferns, Bushes, Wildflowers, Moss & Ground Scatter | 14.1 | `Completed` | `2.00 h` | `~1.65 h` | `46k` | Approved |
-| **14** | 14C | **14.3** | Rigged Mammals, Birds, Insects/Aquatic Life & Ecological Wildlife AI | 14.2 | `Completed` | `2.40 h` | `~1.80 h` | `54k` | Pending |
-| **15** | 15A | **15.1** | Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors | 14.3 | `Planned` | `2.60 h` | Pending | `56k` | Ready for Approval |
-| **15** | 15B | **15.2** | Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines & Signs | 15.1 | `NOT_STARTED` | `2.20 h` | Pending | `50k` | Locked |
+| **14** | 14C | **14.3** | Rigged Mammals, Birds, Insects/Aquatic Life & Ecological Wildlife AI | 14.2 | `Completed` | `2.40 h` | `~1.80 h` | `54k` | Approved |
+| **15** | 15A | **15.1** | Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors | 14.3 | `Completed` | `2.60 h` | `~1.95 h` | `56k` | Pending |
+| **15** | 15B | **15.2** | Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines & Signs | 15.1 | `Planned` | `2.20 h` | Pending | `50k` | Ready for Approval |
 | **15** | 15C | **15.3** | Blender Vehicles, Storytelling Props & Zero-Primitive Runtime Audit | 15.2 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
 | **16** | 16A | **16.1** | High-Detail Anatomical Characters (`8k–15k` LOD0), Faces, Eyes, Hair & NPC Variation | 15.3 | `NOT_STARTED` | `2.80 h` | Pending | `58k` | Locked |
 | **16** | 16B | **16.2** | High-Detail Hero Rifles (`MR-762`, `P9C`, New `S90 Whisper` `.glb`) & Optics | 16.1 | `NOT_STARTED` | `2.40 h` | Pending | `54k` | Locked |
