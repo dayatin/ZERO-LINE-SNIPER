@@ -45,3 +45,12 @@
 
 ### Subphase 1.6 — Stage 1 Integrated QA, Profiling & Five-Platform Validation (2026-12-08)
 - **Stage 1 Complete:** Passed 46/46 unit, physics integration, and gameplay E2E tests (`test_stage1_e2e.gd`), 4/4 Blender `.glb` asset checks, Intel Arc 130T `Forward+` / `Mobile` / standalone `ZeroLine.exe` GPU benchmarks (`57.9 ms` p99 vs `141 ms` in Stage 0.2, `54.7 MB` peak RAM), and 5-platform standalone export packaging (`SHA256SUMS.txt` + `build-metadata.json`).
+
+---
+
+## Stage 2 — Sniper Gameplay (In Progress)
+
+### Subphase 2.1 — Modular Weapon Architecture & Handling Mechanics (2026-12-08)
+- Added data-driven JSON schemas for `MR-762 Talon`, `S-90 Whisper`, `P-9C Kestrel`, and 4 ammunition types (`7.62 Match`, `7.62 AP`, `7.62 Subsonic`, `9mm Subsonic`).
+- Implemented `WeaponController` with `+1` tactical vs. dry reloads, bolt cycling, weapon slot switching (`Tab`), ammo cycling (`T`), bipod/cover bracing stability (`G` / cover rest), recoil kick + recovery, and barrel wall obstruction checks.
+- Verified 53/53 unit & `PhysicsServer3D` integration tests (`exit 0`) and standalone Windows smoke boot.

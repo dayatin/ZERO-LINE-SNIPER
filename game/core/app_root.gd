@@ -132,11 +132,25 @@ func _refresh_overlay() -> void:
 	var noise_r: float = _player.noise_radius_m if _player != null else 0.4
 	var cam_mode: String = "FP" if (_player == null or _player._camera_rig == null or _player._camera_rig.is_first_person_active) else "TP"
 	var trav_name: String = PlayerController.TRAVERSAL_NAMES[int(_player.traversal_state)] if _player != null else "None"
+	var weap_line: String = "Weapon: N/A"
+	if _player != null and _player.weapon_controller != null:
+		var slot: WeaponController.WeaponSlotInstance = _player.weapon_controller.get_active_slot()
+		if slot != null:
+			var ch_str: String = "1+" if slot.chambered else "0+"
+			weap_line = "Weapon: %s [%s] | Ammo: %s%d / %d | State: %s%s" % [
+				slot.spec.display_name,
+				slot.ammo_id,
+				ch_str,
+				slot.mag_rounds,
+				slot.reserve_rounds,
+				WeaponController.STATE_NAMES[int(_player.weapon_controller.state)],
+				" [BRACED]" if _player.weapon_controller.is_braced else "",
+			]
 	_status_label.text = (
-		"ZERO LINE — Stage 1.4 Traversal & Interaction (%s / %s)\n"
+		"ZERO LINE — Stage 2.1 Weapons & Handling (%s / %s)\n"
 		+ "GPU: %s | Tier: %s | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
 		+ "Stance: %s | Trav: %s | Lean: %.2f | Speed: %.2f m/s | Stam: %.0f%% | HR: %.0f BPM | Cam: %s (V)\n"
-		+ "Input: %s (%s) | F9 Touch HUD"
+		+ "%s | Input: %s (%s) | F9 Touch HUD"
 	) % [
 		platform.platform_id.to_upper(),
 		platform.display_form_factor,
@@ -152,6 +166,7 @@ func _refresh_overlay() -> void:
 		stam,
 		bpm,
 		cam_mode,
+		weap_line,
 		InputAdapter.DEVICE_NAMES[int(platform.input.active_device)],
 		platform.input.active_glyph_family,
 	]

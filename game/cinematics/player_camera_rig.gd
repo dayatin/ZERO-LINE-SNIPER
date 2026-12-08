@@ -113,7 +113,8 @@ func update_camera(
 	sway_amplitude: float,
 	holding_breath: bool,
 	ads_active: bool,
-	lean_input: float = 0.0
+	lean_input: float = 0.0,
+	recoil_offset_rad: Vector2 = Vector2.ZERO
 ) -> void:
 	_ensure_nodes()
 	fp_pivot.position.y = lerpf(fp_pivot.position.y, eye_height, clampf(delta * 10.0, 0.0, 1.0))
@@ -150,8 +151,8 @@ func update_camera(
 		final_world = eye_world.lerp(safe_tp, _tp_blend)
 
 	var target_rot := Vector3(
-		clampf(pitch + sway_y, PITCH_MIN_RAD, PITCH_MAX_RAD),
-		yaw + sway_x,
+		clampf(pitch + sway_y + recoil_offset_rad.y, PITCH_MIN_RAD, PITCH_MAX_RAD),
+		yaw + sway_x + recoil_offset_rad.x,
 		-current_lean_amount * MAX_LEAN_ROLL_RAD
 	)
 	if is_inside_tree():

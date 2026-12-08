@@ -29,15 +29,15 @@
 | **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Completed` | 65 min | ~5 min | 28k–40k (cap 58k) | ~23k (est.) | Approved |
 | **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Completed` | 65 min | ~6 min | 28k–40k (cap 58k) | ~24k (est.) | Approved |
 | **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Completed` | 85 min | ~7 min | 32k–48k (cap 68k) | ~26k (est.) | Approved |
-| **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Completed` | 65 min | ~5 min | 26k–38k (cap 55k) | ~21k (est.) | Awaiting User Approval |
+| **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Completed` | 65 min | ~5 min | 26k–38k (cap 55k) | ~21k (est.) | Approved |
 
 ---
 
 ## Stage 2 — Sniper Gameplay
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **2.1** | Modular Weapon Architecture & Handling Mechanics | Stage 1 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **2.1** | Modular Weapon Architecture & Handling Mechanics | Stage 1 | `Completed` | 65 min | ~5 min | 28k–40k (cap 58k) | ~23k (est.) | Awaiting User Approval |
 | **2.2** | Optics, Scopes (FFP/SFP), Zeroing & Aiming Systems | 2.1 | `Pending` | Locked |
 | **2.3** | 6-DOF Ballistics, Wind Corridors & Projectile Physics | 2.1 | `Pending` | Locked |
 | **2.4** | Terminal Ballistics, Material Penetration, Ricochet & Hit Zones | 2.3 | `Pending` | Locked |

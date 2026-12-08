@@ -26,6 +26,9 @@ const DEFAULT_KEYS := {
 	"binoculars": KEY_B,
 	"reload": KEY_R,
 	"toggle_camera_view": KEY_V,
+	"switch_weapon": KEY_TAB,
+	"cycle_ammo": KEY_T,
+	"toggle_bipod": KEY_G,
 }
 
 const DEFAULT_MOUSE_BUTTONS := {

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "9mm_subsonic",
+  "display_name": "9mm Subsonic Tactical",
+  "caliber_mm": 9.0,
+  "bullet_mass_kg": 0.00953,
+  "ballistic_coefficient_g7": 0.115,
+  "cross_section_m2": 0.0000636,
+  "muzzle_velocity_mps": 310.0,
+  "is_subsonic": true,
+  "armor_penetration_mm": 2.2,
+  "base_damage": 42.0,
+  "recoil_multiplier": 0.45,
+  "noise_multiplier": 0.28
+}

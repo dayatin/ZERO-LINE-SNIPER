@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "762_subsonic",
+  "display_name": "7.62mm Subsonic",
+  "caliber_mm": 7.62,
+  "bullet_mass_kg": 0.01425,
+  "ballistic_coefficient_g7": 0.195,
+  "cross_section_m2": 0.0000480,
+  "muzzle_velocity_mps": 315.0,
+  "is_subsonic": true,
+  "armor_penetration_mm": 3.0,
+  "base_damage": 82.0,
+  "recoil_multiplier": 0.65,
+  "noise_multiplier": 0.35
+}

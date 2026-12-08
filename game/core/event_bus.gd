@@ -16,3 +16,7 @@ signal player_vitals_updated(stamina: float, heart_rate_bpm: float, noise_radius
 signal traversal_state_changed(state_name: String)
 signal interaction_prompt_changed(visible: bool, prompt_text: String)
 signal world_interaction_triggered(target_name: String, new_state: bool)
+signal weapon_fired(weapon_id: String, ammo_id: String, shot_count: int)
+signal weapon_state_changed(state_name: String)
+signal ammo_changed(weapon_id: String, chambered: bool, mag_rounds: int, reserve_rounds: int, ammo_id: String)
+signal weapon_braced_changed(is_braced: bool)

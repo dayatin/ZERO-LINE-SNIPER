@@ -70,6 +70,7 @@ var current_lean_input: float = 0.0
 
 var traversal_probe: TraversalProbe = TraversalProbe.new()
 var interaction_scanner: InteractionScanner = InteractionScanner.new()
+var weapon_controller: WeaponController = WeaponController.new()
 
 var _collider: CollisionShape3D
 var _capsule: CapsuleShape3D
@@ -90,6 +91,9 @@ func _ready() -> void:
 		_camera_rig = get_node(camera_rig_path) as PlayerCameraRig
 	if ServiceRegistry != null and ServiceRegistry.has_service(&"input_adapter"):
 		_input_adapter = ServiceRegistry.get_service(&"input_adapter") as InputAdapter
+	weapon_controller.equip_loadout(["mr762_talon", "p9c_kestrel"])
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"weapon_controller", weapon_controller)
 
 
 func _ensure_collider() -> void:
@@ -208,6 +212,7 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 
 	# Update eye-ray world interaction scanner & handle interact trigger
 	_update_interaction(input)
+	_update_weapon_handling(delta, input, ads_active)
 
 	# Active Vault / Mantle curve interpolation
 	if traversal_state == TraversalState.VAULTING or traversal_state == TraversalState.MANTLING:
@@ -316,7 +321,51 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 		noise_radius_m = 14.0
 
 	if _camera_rig != null:
-		_camera_rig.update_camera(delta, get_eye_height(), current_speed_mps, get_sway_amplitude(), is_holding_breath, ads_active, current_lean_input)
+		var sway_mult: float = weapon_controller.get_effective_sway_multiplier()
+		_camera_rig.update_camera(
+			delta,
+			get_eye_height(),
+			current_speed_mps,
+			get_sway_amplitude() * sway_mult,
+			is_holding_breath,
+			ads_active,
+			current_lean_input,
+			weapon_controller.recoil_offset_rad
+		)
+
+
+func _update_weapon_handling(delta: float, input: InputAdapter, _ads_active: bool) -> void:
+	weapon_controller.step(delta)
+	if traversal_state != TraversalState.NONE:
+		return
+
+	if is_inside_tree() and get_world_3d() != null and _camera_rig != null:
+		var eye_origin: Vector3 = global_position + Vector3(0.0, get_eye_height(), 0.0)
+		var look_dir: Vector3 = (Basis.from_euler(Vector3(_camera_rig.pitch, _camera_rig.yaw, 0.0)) * Vector3.FORWARD).normalized()
+		weapon_controller.update_environment_contacts(
+			get_world_3d().direct_space_state,
+			eye_origin,
+			look_dir,
+			int(stance),
+			[get_rid()]
+		)
+
+	if input.consume_just_pressed(&"switch_weapon"):
+		weapon_controller.switch_slot()
+	if input.consume_just_pressed(&"cycle_ammo"):
+		weapon_controller.cycle_ammo_type()
+	if input.consume_just_pressed(&"toggle_bipod"):
+		weapon_controller.toggle_bipod()
+	if input.consume_just_pressed(&"reload"):
+		weapon_controller.start_reload()
+	if input.consume_just_pressed(&"fire"):
+		var fire_res: Dictionary = weapon_controller.try_fire(int(stance))
+		if fire_res.get("fired", false):
+			noise_radius_m = maxf(noise_radius_m, float(fire_res.get("noise_m", 25.0)))
+			if ServiceRegistry != null and ServiceRegistry.has_service(&"platform"):
+				var plat := ServiceRegistry.get_service(&"platform") as PlatformAdapterBase
+				if plat != null:
+					plat.haptics.trigger_shot_impulse(0.70, 85)
 
 
 func _update_interaction(input: InputAdapter) -> void:

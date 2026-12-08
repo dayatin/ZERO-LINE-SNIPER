@@ -149,3 +149,14 @@
 ### Validated
 - `scripts/validate_stage1.ps1` passed all 6 steps (`exit 0`): repo/security/asset checks (`4/4` `.glb`s), Godot headless tests (`Passed=46 Failed=0`, zero errors), `Forward+` / `Mobile` / standalone `ZeroLine.exe` GPU benchmarks, 5-platform standalone exports (`Windows x64`, `Linux x64`, `macOS universal`, `Android` pack, `iOS` pack), and `SHA256SUMS.txt` + `build-metadata.json` packaging.
 - **Stage 1 — Playable Foundation complete (awaiting user sign-off).**
+
+## [Stage 2 — Subphase 2.1] — 2026-12-08
+### Added
+- Created versioned data-driven weapon & ammunition JSON schemas under `game/data/weapons/` (`MR-762 Talon`, `S-90 Whisper`, `P-9C Kestrel`) and `game/data/ammunition/` (`7.62 Match`, `7.62 AP`, `7.62 Subsonic`, `9mm Subsonic`).
+- Implemented `AmmoSpec`, `AttachmentSpec`, `WeaponSpec`, `WeaponDatabase`, and `WeaponController` under `game/weapons/` with `+1` chamber/magazine accounting, bolt cycling, tactical vs. dry reloads, weapon slot switching, ammo cycling, recoil impulse/recovery, barrel obstruction raycast, and cover/prone bracing stability multipliers.
+- Integrated weapon handling, recoil camera kick, haptics shot impulse, `switch_weapon`/`cycle_ammo`/`toggle_bipod` inputs, and HUD ammo/state readout across `PlayerController`, `PlayerCameraRig`, `InputProfileManager`, `EventBus`, and `AppRoot`.
+- Added `tests/unit/test_weapon_architecture.gd` and `tests/integration/test_weapon_handling_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=53 Failed=0` (`exit 0`, zero errors).
+- Exported standalone `ZeroLine.exe` (`data/*.json` verified packed inside `.pck`) and passed `--smoke-boot` (`exit 0`).
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
