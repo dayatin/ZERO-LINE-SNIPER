@@ -24,6 +24,14 @@ func build_all() -> void:
 	streams["impact_soil"] = _synth_granular_impact(0.15, 115.0, 0.72)
 	streams["bolt_action"] = _synth_mechanical_click(0.13, 1450.0)
 	streams["reload_click"] = _synth_mechanical_click(0.10, 980.0)
+	streams["crow_caw"] = _synth_crow_caw(0.32)
+	streams["radar_sabotage_boom"] = _synth_granular_impact(0.42, 75.0, 0.90)
+	streams["amb_wind_alpine"] = _synth_ambient_loop(0.8, 130.0, 0.28, true, 7401)
+	streams["amb_rain_storm"] = _synth_ambient_loop(0.8, 220.0, 0.62, true, 7402)
+	streams["amb_bunker_hum"] = _synth_ambient_loop(0.8, 60.0, 0.08, false, 7403)
+	streams["music_stealth_pad"] = _synth_music_stem(1.0, 110.0, 0.25, 7404)
+	streams["music_tension_pulse"] = _synth_music_stem(1.0, 146.8, 0.52, 7405)
+	streams["music_combat_drive"] = _synth_music_stem(1.0, 196.0, 0.85, 7406)
 
 
 func get_stream(clip_id: String) -> AudioStreamWAV:
@@ -138,3 +146,53 @@ func _synth_mechanical_click(duration_s: float, center_hz: float) -> AudioStream
 		var c2: float = sin(TAU * (center_hz * 1.42) * maxf(t - 0.045, 0.0)) * (exp(-(t - 0.045) * 140.0) if t >= 0.045 else 0.0) * 0.55
 		out[i] = clampf((c1 + c2) * 0.75, -1.0, 1.0)
 	return _make_wav(out)
+
+
+func _make_loop_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
+	var wav: AudioStreamWAV = _make_wav(samples)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = samples.size()
+	return wav
+
+
+func _synth_crow_caw(duration_s: float) -> AudioStreamWAV:
+	var n: int = int(duration_s * float(SAMPLE_RATE))
+	var out := PackedFloat32Array(); out.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var env: float = sin(PI * clampf(t / duration_s, 0.0, 1.0))
+		var carrier: float = sin(TAU * (620.0 - 190.0 * (t / duration_s)) * t)
+		var rasp: float = sin(TAU * 48.0 * t)
+		out[i] = clampf(carrier * (0.65 + 0.35 * rasp) * env * 0.72, -1.0, 1.0)
+	return _make_wav(out)
+
+
+func _synth_ambient_loop(duration_s: float, base_hz: float, noise_mix: float, breeze_mod: bool, seed_val: int) -> AudioStreamWAV:
+	var n: int = int(duration_s * float(SAMPLE_RATE))
+	var out := PackedFloat32Array(); out.resize(n)
+	var rng := RandomNumberGenerator.new(); rng.seed = seed_val
+	var lp: float = 0.0
+	for i: int in range(n):
+		var u: float = float(i) / float(n)
+		var swell: float = (0.65 + 0.35 * sin(TAU * u)) if breeze_mod else 1.0
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		lp = lerpf(lp, raw_noise, 0.08)
+		var tone: float = sin(TAU * roundf(base_hz * duration_s) * u) * 0.35
+		out[i] = clampf((tone + lp * noise_mix) * swell * 0.55, -1.0, 1.0)
+	return _make_loop_wav(out)
+
+
+func _synth_music_stem(duration_s: float, root_hz: float, intensity: float, seed_val: int) -> AudioStreamWAV:
+	var n: int = int(duration_s * float(SAMPLE_RATE))
+	var out := PackedFloat32Array(); out.resize(n)
+	var rng := RandomNumberGenerator.new(); rng.seed = seed_val
+	for i: int in range(n):
+		var u: float = float(i) / float(n)
+		var f1: float = roundf(root_hz * duration_s) / duration_s
+		var f2: float = roundf(root_hz * 1.5 * duration_s) / duration_s
+		var pulse: float = 0.55 + 0.45 * sin(TAU * 2.0 * intensity * u)
+		var pad: float = sin(TAU * f1 * u * duration_s) * 0.45 + sin(TAU * f2 * u * duration_s) * 0.25 * intensity
+		var grit: float = rng.randf_range(-0.04, 0.04) * intensity
+		out[i] = clampf((pad * pulse + grit) * 0.65, -1.0, 1.0)
+	return _make_loop_wav(out)

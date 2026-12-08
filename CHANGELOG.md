@@ -475,3 +475,11 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=208 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 7 — Subphase 7.4] — 2026-12-08
+### Added
+- Extended `ProceduralAudioBank` (`game/audio/procedural_audio_bank.gd`) with looping PCM ambience & music stems and implemented `SpatialAudioBusManager` (`game/audio/spatial_audio_bus_manager.gd`), `EnvironmentalAmbienceController` (`game/audio/environmental_ambience_controller.gd`), and hysteresis-protected `AdaptiveMusicDirector` (`game/audio/adaptive_music_director.gd`).
+- Extended `EventBus` (`audio_environment_changed`, `music_state_changed`) and added `tests/unit/test_spatial_audio_and_adaptive_music.gd` + `tests/integration/test_spatial_audio_and_acoustics_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=212 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

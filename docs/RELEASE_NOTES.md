@@ -186,3 +186,6 @@
 
 ### Subphase 7.3 — Real-Time Cutscenes & Advanced Synchronized VFX (2026-12-08)
 - Added `CutsceneDirector` synchronizing `CinematicSequencer` timelines, timed `ImpactVfxManager` burst presets (`signal_flare_ember`, `radar_sabotage_arc`, `dust_shockwave`), `AtmosphereController` lighting/weather keyframes, `CharacterVisualRig` actor poses, and clean skip restoration (`208/208` tests passing).
+
+### Subphase 7.4 — Spatial 3D Audio, Environmental Acoustics & Adaptive Music (2026-12-08)
+- Added `SpatialAudioBusManager` (named `AudioServer` buses with interior bunker vs. exterior alpine reverb, storm LPF, and slow-motion time-dilation filtering), `EnvironmentalAmbienceController`, and hysteresis-protected `AdaptiveMusicDirector` (`212/212` tests passing).
