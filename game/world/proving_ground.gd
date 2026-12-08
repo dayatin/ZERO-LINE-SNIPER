@@ -20,6 +20,8 @@ var range_floodlights: Array[SpotLight3D] = []
 var placed_barriers: Array[Node3D] = []
 var placed_targets: Array[Node3D] = []
 var projectile_manager: ProjectileManager
+var impact_vfx_manager: ImpactVfxManager
+var acoustic_controller: AcousticBallisticsController
 
 
 func _ready() -> void:
@@ -37,8 +39,21 @@ func _setup_ballistics_and_wind() -> void:
 	projectile_manager.solver.wind_field.add_corridor("ValleyFunnel_200m", Vector3(0.0, 12.0, -200.0), Vector3(60.0, 30.0, 55.0), Vector3(2.8, 0.0, 0.0), 14.0)
 	projectile_manager.solver.wind_field.add_corridor("RidgeShear_400m", Vector3(0.0, 16.0, -400.0), Vector3(65.0, 35.0, 60.0), Vector3(-1.8, 0.0, -0.8), 14.0)
 	add_child(projectile_manager)
+	impact_vfx_manager = ImpactVfxManager.new()
+	impact_vfx_manager.name = "ImpactVfxManager"
+	add_child(impact_vfx_manager)
+	for vmat: Material in impact_vfx_manager.collect_materials():
+		if not warmup_materials.has(vmat):
+			warmup_materials.append(vmat)
+
+	acoustic_controller = AcousticBallisticsController.new()
+	acoustic_controller.name = "AcousticBallisticsController"
+	add_child(acoustic_controller)
+
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"projectile_manager", projectile_manager)
+		ServiceRegistry.register_service(&"impact_vfx_manager", impact_vfx_manager)
+		ServiceRegistry.register_service(&"acoustic_controller", acoustic_controller)
 
 
 func _build_atmosphere_and_sun() -> void:

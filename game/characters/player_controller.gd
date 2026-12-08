@@ -457,7 +457,18 @@ func _spawn_ballistic_round(pre_fire_recoil: Vector2 = Vector2.ZERO) -> void:
 	var bore_dir: Vector3 = (forward_dir + up_dir * tan(zero_pitch) + right_dir * tan(windage_rad)).normalized()
 	var muzzle_origin: Vector3 = global_position + Vector3(0.0, get_eye_height(), 0.0) + forward_dir * 0.45
 	var slot: WeaponController.WeaponSlotInstance = weapon_controller.get_active_slot()
-	pm.spawn_projectile(muzzle_origin, bore_dir, ammo, slot.spec.id if slot != null else "", [get_rid()])
+	var wid: String = slot.spec.id if slot != null else ""
+	var is_suppressed: bool = slot.spec.suppressed if (slot != null and slot.spec != null) else true
+	var proj := pm.spawn_projectile(muzzle_origin, bore_dir, ammo, wid, [get_rid()])
+	if ServiceRegistry != null:
+		if ServiceRegistry.has_service(&"impact_vfx_manager"):
+			var vfx := ServiceRegistry.get_service(&"impact_vfx_manager") as ImpactVfxManager
+			if vfx != null:
+				vfx.spawn_muzzle_flash(muzzle_origin, bore_dir, is_suppressed)
+		if ServiceRegistry.has_service(&"acoustic_controller"):
+			var ac := ServiceRegistry.get_service(&"acoustic_controller") as AcousticBallisticsController
+			if ac != null and proj != null:
+				ac.queue_shot_acoustics(muzzle_origin, proj.vel, is_suppressed, wid, muzzle_origin)
 
 
 func _update_interaction(input: InputAdapter) -> void:

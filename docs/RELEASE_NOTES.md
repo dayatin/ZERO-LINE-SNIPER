@@ -73,3 +73,8 @@
 - Produced articulated Blender `4.5.10 LTS` hero weapon models for `MR-762 Talon` (`wpn_mr762_talon_v1.glb`) and `P-9C Kestrel` (`wpn_p9c_kestrel_v1.glb`) with editable `.blend` sources, Cycles QA studio previews, and full provenance registration (`6/6` assets).
 - Implemented `WeaponViewmodelRig` with bolt lift/pull cycling, magazine drop/re-seat reload motion, bipod folding/deploying, pistol slide blowback/lockback, recoil kickback spring recovery, and barrel wall-obstruction retraction.
 - Verified 78/78 automated unit & integration tests (`exit 0`), Intel Arc 130T `Vulkan Forward+` smoke boot, and standalone Windows export smoke boot.
+
+### Subphase 2.6 — Impact VFX, Acoustic Ballistics & Procedural Audio (2026-12-08)
+- Added pooled surface-aware ballistic impact & muzzle VFX (`metal_sparks`, `concrete_dust`, `wood_splinters`, `soil_plume`, `glass_shards`) via `ImpactVfxManager`.
+- Added zero-dependency 16-bit 44.1 kHz PCM `ProceduralAudioBank` + `AcousticBallisticsController` modeling `343 m/s` propagation delay, supersonic crack vs. subsonic whiz separation, suppressed signatures, and delayed downrange target echoes (`impact_steel` gong at `distance / 343 s`).
+- Verified 86/86 automated unit & integration tests (`exit 0`, zero leaks), Intel Arc 130T `Vulkan Forward+` smoke boot, and standalone Windows export smoke boot.

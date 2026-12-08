@@ -169,9 +169,13 @@ func _refresh_overlay() -> void:
 				pm.last_impact["impact_speed_mps"],
 				hz_str,
 			]
-		ballistics_line = "Wind: (%.1f, %.1f) m/s | %s" % [w_vec.x, w_vec.z, imp_str]
+		var ac_str: String = ""
+		if _proving_ground.acoustic_controller != null and not _proving_ground.acoustic_controller.last_event.is_empty():
+			var ev: Dictionary = _proving_ground.acoustic_controller.last_event
+			ac_str = " | Sound: %s (+%.2fs)" % [str(ev.get("event_type", "")), float(ev.get("delay_s", 0.0))]
+		ballistics_line = "Wind: (%.1f, %.1f) m/s | %s%s" % [w_vec.x, w_vec.z, imp_str, ac_str]
 	_status_label.text = (
-		"ZERO LINE — Stage 2.4 Terminal Ballistics (%s / %s)\n"
+		"ZERO LINE — Stage 2.6 Ballistics, VFX & Acoustics (%s / %s)\n"
 		+ "GPU: %s | Tier: %s | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
 		+ "Stance: %s | Trav: %s | Lean: %.2f | Speed: %.2f m/s | Stam: %.0f%% | HR: %.0f BPM | Cam: %s (V)\n"
 		+ "%s | %s\n"

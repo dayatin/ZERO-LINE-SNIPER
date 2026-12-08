@@ -206,3 +206,15 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=78 Failed=0` (`exit 0`, zero errors or ObjectDB leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot` (`Vulkan 1.4.325 Forward+`) and standalone `ZeroLine.exe -- --smoke-boot` passed (`exit 0`, both weapon `.glb`s verified packed).
 - `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, and `python tests/asset/test_asset_pipeline.py` (`6/6` assets) all passed (`exit 0`).
+
+## [Stage 2 — Subphase 2.6] — 2026-12-08
+### Added
+- Implemented `ImpactVfxManager` (`game/vfx/impact_vfx_manager.gd`) using `PoolManager`-pooled `CPUParticles3D` bursts and `ShaderPrewarmer`-registered materials routing `ar500_steel`/`armor_plate` -> `metal_sparks`, `concrete` -> `concrete_dust`, `wood` -> `wood_splinters`, `soil` -> `soil_plume`, `glass` -> `glass_shards`, plus `muzzle_suppressed` vs. `muzzle_unsuppressed` flashes.
+- Implemented `ProceduralAudioBank` (`game/audio/procedural_audio_bank.gd`) synthesizing 11 16-bit 44.1 kHz mono `AudioStreamWAV` clips (`gunshot_suppressed`, `gunshot_unsuppressed`, `pistol_suppressed`, `supersonic_crack`, `subsonic_whiz`, `impact_steel`, `impact_concrete`, `impact_wood`, `impact_soil`, `bolt_action`, `reload_click`).
+- Implemented `AcousticBallisticsController` (`game/audio/acoustic_ballistics_controller.gd`) modeling speed-of-sound propagation delay (`distance / 343.0 m/s`), supersonic crack preceding muzzle blast report, subsonic crack suppression, `-14 dB` suppressor attenuation, weapon Foley clicks, and delayed downrange impact echoes across 16 pooled `AudioStreamPlayer3D` + 6 `AudioStreamPlayer` voices.
+- Added `impact_vfx_spawned` and `acoustic_event_triggered` signals on `EventBus`, wired into `ProvingGroundLevel`, `PlayerController`, and `AppRoot` HUD telemetry.
+- Added `tests/unit/test_acoustic_ballistics_and_vfx.gd` and `tests/integration/test_impact_vfx_and_audio_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=86 Failed=0` (`exit 0`, zero errors or ObjectDB leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot` and standalone `ZeroLine.exe -- --smoke-boot` passed (`exit 0`).
+- `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, and `python tests/asset/test_asset_pipeline.py` passed (`exit 0`).

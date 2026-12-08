@@ -15,6 +15,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/unit/test_optics_and_zeroing.gd"),
 		repo_root.path_join("tests/unit/test_ballistics_and_wind.gd"),
 		repo_root.path_join("tests/unit/test_terminal_ballistics.gd"),
+		repo_root.path_join("tests/unit/test_acoustic_ballistics_and_vfx.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
 		repo_root.path_join("tests/integration/test_input_persistence.gd"),
 		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
@@ -25,6 +26,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/integration/test_live_shooting_range.gd"),
 		repo_root.path_join("tests/integration/test_penetration_and_ricochet_sim.gd"),
 		repo_root.path_join("tests/integration/test_weapon_viewmodel_rig.gd"),
+		repo_root.path_join("tests/integration/test_impact_vfx_and_audio_sim.gd"),
 		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 	]
 
