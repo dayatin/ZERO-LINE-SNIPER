@@ -407,3 +407,12 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=177 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU (`--benchmark-stage5` across 12 live AI NPCs): `Forward+` `--no-vsync` achieved **`446.0 FPS`** (`2.24 ms` avg, `3.33 ms` p99, `0.837 ms` avg AI step, `8,727` ticks saved by AI LOD, `91.5 MB` peak RAM); `Forward Mobile` held **`143` draw calls** & `83.5 MB` peak RAM; standalone `ZeroLine.exe` (`32.2 FPS` VSync, `1.264 ms` AI step) and 5-platform `dist/stage5/` exports + `SHA256SUMS.txt` passed cleanly.
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 6 — Subphase 6.1] — 2026-12-08
+### Added
+- Implemented `ObjectiveSpec` (`game/gameplay/objective_spec.gd`), `MissionSpec` (`game/gameplay/mission_spec.gd`), strict JSON loader `MissionDatabase` (`game/gameplay/mission_database.gd`), and `MissionManager` (`game/gameplay/mission_manager.gd`) supporting primary/secondary/bonus objective graphs, `EXFIL_READY` dependency unlocking without optional-fail soft-locks, Ghost vs. Combat grading, and regional consequence flags.
+- Authored `game/data/missions/op_frostline_relay.json` integrated with `BorealOutpostLevel` (`ObjectiveRadarDish_HitZone`, `OutpostCommsInteractable`, HVT eliminations, and West Ridge exfiltration).
+- Added `ai_eliminated` & `mission_*` signals to `EventBus` (`game/core/event_bus.gd`) + `TacticalNpcAgent` elimination emission, plus `tests/unit/test_mission_framework.gd` & `tests/integration/test_mission_outcomes_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=181 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

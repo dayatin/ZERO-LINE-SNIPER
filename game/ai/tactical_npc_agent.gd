@@ -42,6 +42,7 @@ var _path_cursor: int = 0
 var _path_target_pos: Vector3 = Vector3.ZERO
 var _reserved_cover: TacticalCoverGraph.CoverNode = null
 var _scan_phase: float = 0.0
+var _elimination_reported: bool = false
 
 
 func _ready() -> void:
@@ -339,6 +340,10 @@ func _on_hit_zone_damaged(_zone_name: String, damage: float, _armor_defeated: bo
 		if cover_graph != null:
 			cover_graph.release_npc_reservations(numeric_id)
 		_reserved_cover = null
+		if not _elimination_reported:
+			_elimination_reported = true
+			if EventBus != null:
+				EventBus.ai_eliminated.emit(npc_id, _zone_name == "HEAD", global_position if is_inside_tree() else position)
 		return
 	memory.suppression_level = clampf(memory.suppression_level + 0.72, 0.0, 1.0)
 	memory.morale = maxf(memory.morale - damage * 0.004, 0.0)

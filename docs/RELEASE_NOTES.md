@@ -154,3 +154,10 @@
 
 ### Subphase 5.6 — AI LOD, Performance Profiling & Automated AI Validation (2026-12-08)
 - **Stage 5 Complete:** Added `AiLodScheduler` (`60 / 15 / 4 Hz` staggered distance throttling), `--benchmark-stage5`, `tests/unit/test_ai_lod_scheduler.gd`, `tests/gameplay/test_stage5_e2e.gd`, and `scripts/validate_stage5.ps1`. Passed **`177/177`** tests cleanly, `35/35` asset checks, Intel Arc `130T` `Forward+` uncapped (**`446.0 FPS`**, `2.24 ms` avg, `0.837 ms` avg AI step across 12 NPCs), `Forward Mobile` (`143` draw calls), and 5-platform standalone exports (`dist/stage5/`).
+
+---
+
+## Stage 6 — Missions & Campaign (In Progress)
+
+### Subphase 6.1 — Data-Driven Mission Framework, Objectives & Dynamic Outcomes (2026-12-08)
+- Added `schema_version: 1` mission specs (`MissionSpec`, `ObjectiveSpec`, `MissionDatabase`), `MissionManager` (primary/secondary/bonus objective graphs, `EXFIL_READY` non-soft-lock progression, Ghost rating, regional consequence flags), and `op_frostline_relay.json` running inside live `BorealOutpostLevel` (`181/181` tests passing).

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "op_frostline_relay",
+  "title": "Operation Frostline Relay",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/boreal_outpost.tscn",
+  "weather_id": "overcast_mist",
+  "time_of_day_hours": 16.5,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-18.0, 0.0, -8.0],
+  "exfil_radius_m": 6.0,
+  "recommended_weapons": ["mr762_talon", "s90_whisper", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "outpost_patrol_1", "role": "PATROL", "pos": [-4.0, 0.0, -56.0]},
+    {"npc_id": "outpost_radio_1", "role": "RADIO_OPERATOR", "pos": [6.0, 0.0, -58.0]},
+    {"npc_id": "hvt_commander", "role": "COUNTER_SNIPER", "pos": [2.0, 0.0, -86.0]}
+  ],
+  "objectives": [
+    {
+      "id": "sabotage_radar",
+      "title": "Disable Vanguard Telemetry Radar",
+      "kind": "destroy_hitzone",
+      "priority": "primary",
+      "target_key": "ObjectiveRadarDish_HitZone",
+      "required_count": 1,
+      "consequence_flag": "radar_destroyed"
+    },
+    {
+      "id": "download_telemetry",
+      "title": "Extract Outpost Comms Data",
+      "kind": "interact_object",
+      "priority": "primary",
+      "target_key": "OutpostCommsInteractable",
+      "required_count": 1,
+      "consequence_flag": "comms_compromised"
+    },
+    {
+      "id": "eliminate_hvt",
+      "title": "Neutralize Overlook Commander (Optional)",
+      "kind": "eliminate_target",
+      "priority": "secondary",
+      "target_key": "hvt_commander",
+      "required_count": 1,
+      "require_headshot": false,
+      "consequence_flag": "vanguard_officer_down"
+    },
+    {
+      "id": "ghost_protocol",
+      "title": "Complete Without Triggering Open Combat (Bonus)",
+      "kind": "stealth_ghost",
+      "priority": "bonus",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfiltrate",
+      "title": "Reach West Ridge Exfiltration Point",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.0,
+      "world_pos": [-18.0, 0.0, -8.0],
+      "unlocks_on_objectives": ["sabotage_radar", "download_telemetry"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}
