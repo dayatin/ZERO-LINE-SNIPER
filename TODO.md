@@ -73,3 +73,8 @@
 
 ## [2026-12-08] Subphase 1.2 Completion Update
 - **PROGRESS** `TODO-009` (Subphase 1.2 **COMPLETED**): Implemented unified `InputAdapter` (`game/platform/contracts/input_adapter.gd`), `InputProfileManager` (`game/core/input_profile_manager.gd`), and `TouchControlsOverlay` (`game/ui/touch_controls_overlay.gd`), wired into `PlatformAdapterBase`, `EventBus`, and `AppRoot` (`F9` desktop touch preview toggle). Added unit/integration suites (`tests/unit/test_input_adapter.gd`, `tests/integration/test_input_persistence.gd`). Headless Godot test run passed (`Passed=25 Failed=0`, zero errors), standalone Windows export + `--smoke-boot` passed (`exit 0`), and `validate_repo.py` + `audit_security_licenses.py` passed. Awaiting user approval to proceed to Subphase 1.3.
+
+---
+
+## [2026-12-08] Subphase 1.3 Completion Update
+- **PROGRESS** `TODO-009` (Subphase 1.3 **COMPLETED**): Implemented grounded `PlayerController` (`game/characters/player_controller.gd`, capsule stance resizing, overhead clearance checks, walk/jog/sprint/crawl speeds, stamina/heart-rate/noise/silhouette coupling, breath-hold stabilization), `PlayerCameraRig` (`game/cinematics/player_camera_rig.gd`, Art Bible eye heights `1.68/1.10/0.38 m`, organic sway/headbob, pitch clamping, FP/TP toggle with ADS auto-return to FP, and physics anti-clipping raycast), and `game/scenes/player_rig.tscn` wired into `AppRoot`. Added unit + real physics integration suites (`tests/unit/test_locomotion_and_camera.gd`, `tests/integration/test_player_controller_sim.gd`). All tests passed (`exit 0`, zero errors), standalone `ZeroLine.exe -- --smoke-boot` passed (`exit 0`), and `validate_repo.py` + `audit_security_licenses.py` passed. Awaiting user approval to proceed to Subphase 1.4.

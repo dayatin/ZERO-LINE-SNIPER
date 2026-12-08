@@ -104,3 +104,14 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=25 Failed=0` (`exit 0`, zero script errors).
 - Windowed Intel Arc 130T GPU smoke boot and standalone `ZeroLine.exe -- --smoke-boot`: `exit 0`.
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 1 — Subphase 1.3] — 2026-12-08
+### Added
+- Implemented `PlayerController` (`game/characters/player_controller.gd`) with `CharacterBody3D` locomotion (walk, jog, sprint, crouch, prone crawl), dynamic capsule collider resizing, multi-ray overhead clearance checks, stamina/heart-rate/noise/silhouette coupling, and breath-hold stabilization.
+- Implemented `PlayerCameraRig` (`game/cinematics/player_camera_rig.gd`) with Art Bible stance eye heights (`1.68 m / 1.10 m / 0.38 m`), pitch clamping, ADS FOV scaling, headbob/sway, FP/TP traversal toggle (`V`, auto-returning to FP on ADS), and anti-clipping raycast.
+- Created `game/scenes/player_rig.tscn` and wired grounded traversal & vitals HUD into `AppRoot`, plus `toggle_camera_view` action in `InputProfileManager` and stance/vitals signals in `EventBus`.
+- Upgraded `TestHarness` (`game/core/test_harness.gd`) for async `SceneTree` physics integration suites; added `tests/unit/test_locomotion_and_camera.gd` and `tests/integration/test_player_controller_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): all unit & real `PhysicsServer3D` integration suites passed (`exit 0`, zero errors).
+- Exported standalone `ZeroLine.exe` (`Windows Desktop`) and verified `-- --smoke-boot` (`exit 0`).
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

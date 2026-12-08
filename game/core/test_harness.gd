@@ -4,13 +4,15 @@ extends RefCounted
 ## Executes unit and integration test suites located under ../tests/{unit,integration}/
 
 
-func run_all() -> int:
+func run_all(host_node: Node = null) -> int:
 	var repo_root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 	var suite_paths: Array[String] = [
 		repo_root.path_join("tests/unit/test_core_and_platform.gd"),
 		repo_root.path_join("tests/unit/test_input_adapter.gd"),
+		repo_root.path_join("tests/unit/test_locomotion_and_camera.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
 		repo_root.path_join("tests/integration/test_input_persistence.gd"),
+		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
 	]
 
 	var total_passed: int = 0
@@ -30,7 +32,11 @@ func run_all() -> int:
 			total_failed += 1
 			continue
 		var suite: Object = script.new()
-		var res: Dictionary = suite.call("run_tests")
+		var res: Dictionary
+		if suite.has_method("run_tests_with_host"):
+			res = await suite.call("run_tests_with_host", host_node)
+		else:
+			res = suite.call("run_tests")
 		total_passed += int(res.get("passed", 0))
 		total_failed += int(res.get("failed", 0))
 		for msg: String in res.get("errors", []):

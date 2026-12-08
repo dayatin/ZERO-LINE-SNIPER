@@ -13,6 +13,7 @@ var prewarmer: ShaderPrewarmer = ShaderPrewarmer.new()
 var _status_label: Label
 var _touch_overlay: TouchControlsOverlay
 var _touch_preview_forced: bool = false
+var _player: PlayerController
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
@@ -25,8 +26,7 @@ func _ready() -> void:
 
 	if "--run-tests" in args:
 		set_process(false)
-		var rc: int = _run_test_suites()
-		get_tree().quit(rc)
+		_run_test_suites()
 		return
 
 	for a: String in args:
@@ -34,6 +34,7 @@ func _ready() -> void:
 			_smoke_boot = true
 
 	_bootstrap_services()
+	_build_bootstrap_world_and_player()
 	_build_bootstrap_overlay()
 
 
@@ -60,6 +61,39 @@ func _bootstrap_services() -> void:
 
 	EventBus.quality_tier_changed.emit(int(rec_tier), profile["name"], profile["render_scale"])
 	EventBus.shader_warmup_completed.emit(int(warm_res["compiled"]), float(warm_res["duration_ms"]))
+
+
+func _build_bootstrap_world_and_player() -> void:
+	# Minimal grounded floor + directional light so PlayerController & PlayerCameraRig
+	# can walk, crouch, prone, and test camera anti-clipping cleanly until Stage 1.5 builds the proving ground.
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-40.0, 30.0, 0.0)
+	sun.light_energy = 1.1
+	add_child(sun)
+
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "BootstrapFloor"
+	var floor_col := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(120.0, 1.0, 120.0)
+	floor_col.shape = floor_box
+	floor_col.position = Vector3(0.0, -0.5, 0.0)
+	floor_body.add_child(floor_col)
+	var floor_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(120.0, 120.0)
+	floor_mesh.mesh = plane
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.20, 0.23, 0.19)
+	floor_mat.roughness = 0.90
+	floor_mesh.material_override = floor_mat
+	floor_body.add_child(floor_mesh)
+	add_child(floor_body)
+
+	var player_scene: PackedScene = load("res://scenes/player_rig.tscn")
+	_player = player_scene.instantiate() as PlayerController
+	_player.position = Vector3(0.0, 0.05, 0.0)
+	add_child(_player)
 
 
 func _build_bootstrap_overlay() -> void:
@@ -89,27 +123,33 @@ func _refresh_overlay() -> void:
 	var snap: Dictionary = telemetry.get_snapshot()
 	var gpu_name: String = "Headless" if DisplayServer.get_name() == "headless" else RenderingServer.get_video_adapter_name()
 	var tier_name: String = QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)]
-	var mv: Vector2 = platform.input.get_move_vector()
+	var stance_str: String = PlayerController.STANCE_NAMES[int(_player.stance)] if _player != null else "N/A"
+	var spd: float = _player.current_speed_mps if _player != null else 0.0
+	var stam: float = _player.stamina if _player != null else 100.0
+	var bpm: float = _player.heart_rate_bpm if _player != null else 62.0
+	var noise_r: float = _player.noise_radius_m if _player != null else 0.4
+	var cam_mode: String = "FP" if (_player == null or _player._camera_rig == null or _player._camera_rig.is_first_person_active) else "TP"
 	_status_label.text = (
-		"ZERO LINE — Stage 1.2 Bootstrap (%s / %s)\n"
-		+ "GPU: %s | Tier: %s (Scale %.2f) | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
-		+ "Input: %s (%s) | Move: (%.2f, %.2f) | ADS: %s | Crouch: %s | Prone: %s | F9 Touch HUD"
+		"ZERO LINE — Stage 1.3 Locomotion & Camera (%s / %s)\n"
+		+ "GPU: %s | Tier: %s | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
+		+ "Stance: %s | Speed: %.2f m/s | Stamina: %.0f%% | HR: %.0f BPM | Noise: %.1fm | Cam: %s (V)\n"
+		+ "Input: %s (%s) | F9 Touch HUD"
 	) % [
 		platform.platform_id.to_upper(),
 		platform.display_form_factor,
 		gpu_name,
 		tier_name,
-		platform.quality.render_scale,
 		snap["avg_fps"],
 		snap["p95_frame_ms"],
 		snap["static_ram_mb"],
+		stance_str,
+		spd,
+		stam,
+		bpm,
+		noise_r,
+		cam_mode,
 		InputAdapter.DEVICE_NAMES[int(platform.input.active_device)],
 		platform.input.active_glyph_family,
-		mv.x,
-		mv.y,
-		str(platform.input.is_action_active(&"ads")),
-		str(platform.input.is_action_active(&"crouch")),
-		str(platform.input.is_action_active(&"prone")),
 	]
 
 
@@ -144,6 +184,8 @@ func _process(delta: float) -> void:
 		_telemetry_accum = 0.0
 		var snap: Dictionary = telemetry.get_snapshot()
 		EventBus.telemetry_updated.emit(snap)
+		if _player != null:
+			EventBus.player_vitals_updated.emit(_player.stamina, _player.heart_rate_bpm, _player.noise_radius_m)
 		_refresh_overlay()
 
 	if _smoke_boot:
@@ -170,7 +212,8 @@ func _notification(what: int) -> void:
 			EventBus.save_completed.emit("autosave_meta", false)
 
 
-func _run_test_suites() -> int:
+func _run_test_suites() -> void:
 	var runner_script: Script = load("res://core/test_harness.gd")
 	var runner: Object = runner_script.new()
-	return int(runner.call("run_all"))
+	var rc: int = await runner.call("run_all", self)
+	get_tree().quit(rc)

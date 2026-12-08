@@ -28,3 +28,8 @@
 - Added unified `InputAdapter` supporting KB+M, Gamepad (radial deadzone + curve + glyph auto-detection), Mobile/Tablet Touch + Pinch-to-Zoom, and optional ADS Gyroscope.
 - Added runtime key/button remapping with atomic SHA-256 profile persistence (`InputProfileManager`) and Hold/Toggle accessibility modes for ADS, Crouch, Prone, and Hold Breath.
 - Verified 25/25 automated unit & integration tests across Stage 1.1 and 1.2.
+
+### Subphase 1.3 — Character Controller, Camera System & Core Locomotion (2026-12-08)
+- Added physical `PlayerController` with Standing/Crouching/Prone stances, overhead clearance checks, sprint/crawl speeds, stamina, heart-rate sway, and acoustic noise coupling.
+- Added `PlayerCameraRig` supporting grounded First-Person (`1.68 m / 1.10 m / 0.38 m` eye heights) and anti-clipped Tactical Third-Person traversal (`V`), automatically returning to First-Person when aiming down sights.
+- Verified unit and real `PhysicsServer3D` integration suites (`exit 0`) and standalone Windows smoke boot.

@@ -25,6 +25,7 @@ const DEFAULT_KEYS := {
 	"zero_down": KEY_PAGEDOWN,
 	"binoculars": KEY_B,
 	"reload": KEY_R,
+	"toggle_camera_view": KEY_V,
 }
 
 const DEFAULT_MOUSE_BUTTONS := {
