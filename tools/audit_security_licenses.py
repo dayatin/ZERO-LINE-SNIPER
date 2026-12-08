@@ -100,12 +100,42 @@ def audit_licenses() -> list[str]:
     return errors
 
 
+FORBIDDEN_TRACKED_FILES = (
+    ".env",
+    "export_credentials.cfg",
+)
+FORBIDDEN_TRACKED_SUFFIXES = (".keystore", ".jks", ".p12", ".mobileprovision", ".pem")
+
+UNSAFE_GDSCRIPT_PATTERNS = [
+    ("OS.execute / create_process", re.compile(r"\bOS\.(?:execute|create_process|create_instance|kill)\s*\(")),
+    ("Object deserialization str_to_var/bytes_to_var_with_objects", re.compile(r"\b(?:str_to_var|bytes_to_var_with_objects)\s*\(")),
+    ("Unencrypted HTTP URL in game runtime", re.compile(r"['\"]http://(?!(?:localhost|127\.0\.0\.1))[^'\"]+['\"]")),
+]
+
+
+def audit_gdscript_and_forbidden_files(tracked_paths: list[Path]) -> list[str]:
+    errors: list[str] = []
+    for path in tracked_paths:
+        rel = path.relative_to(ROOT).as_posix()
+        name_l = path.name.lower()
+        if name_l in FORBIDDEN_TRACKED_FILES or path.suffix.lower() in FORBIDDEN_TRACKED_SUFFIXES:
+            errors.append(f"Forbidden secret/signing artifact tracked in Git: {rel}")
+            continue
+        if rel.startswith("game/") and path.suffix.lower() == ".gd" and path.is_file():
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for label, rx in UNSAFE_GDSCRIPT_PATTERNS:
+                if rx.search(text):
+                    errors.append(f"Security audit ({label}) triggered in {rel}")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
+    tracked = get_tracked_files()
 
     # 1. Secret scan across tracked text files
     scanned = 0
-    for path in get_tracked_files():
+    for path in tracked:
         if not path.is_file() or path.name == "audit_security_licenses.py":
             continue
         if path.suffix.lower() in (".png", ".jpg", ".glb", ".blend", ".wav", ".ogg", ".bin", ".exe", ".zip"):
@@ -123,6 +153,9 @@ def main() -> int:
     # 3. GitHub workflow integrity audit
     errors.extend(audit_workflows())
 
+    # 4. Runtime GDScript security & forbidden credential artifact audit
+    errors.extend(audit_gdscript_and_forbidden_files(tracked))
+
     if errors:
         print("SECURITY & LICENSE AUDIT FAILED:")
         for e in errors:
@@ -131,7 +164,7 @@ def main() -> int:
 
     print(
         f"SECURITY & LICENSE AUDIT PASSED: {scanned} tracked text files scanned (0 secrets), "
-        f"licenses verified, and GitHub Actions workflows validated."
+        f"licenses verified, runtime GDScript security clean, and GitHub Actions workflows validated."
     )
     return 0
 

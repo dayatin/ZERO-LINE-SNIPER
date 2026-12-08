@@ -247,3 +247,8 @@
 
 ### Subphase 10.2 — Five-Platform Real-Device Validation (2026-12-08)
 - Hardened five-platform adapter contracts (`windows`, `linux`, `macos`, `android`, `ios`), asymmetric notch clamping in `TouchControlsOverlay`, and standalone binary test execution (`--tests-root=`), verifying **`264/264`** passing tests inside headless Godot, compiled Windows `ZeroLine.exe` (`Intel Arc 130T` `Forward+`/`Forward Mobile`), and compiled Linux `ZeroLine.x86_64` (WSL2 `debian:bookworm-slim`), alongside `dist/stage10_2/` five-platform artifacts and `docs/PLATFORM_VALIDATION.md` cleanly recording pending external macOS/Android/iOS hardware passes.
+
+
+
+### Subphase 10.3 — Stability, Crash Recovery, Security & Accessibility Audit (2026-12-08)
+- Hardened `StorageAdapter` stale `.tmp` recovery, `.bak` primary healing, `512 KB` envelope bounds, and `AppRoot` unclean-shutdown / `NOTIFICATION_CRASH` flushing; expanded `audit_security_licenses.py` runtime GDScript safety checks, verified WCAG 2.1 AA contrast (`4.75:1`–`20.16:1`) across all 5 palettes, and passed `273/273` Godot tests + `500`-step stability soak cleanly (`DOC-AUD-001`).

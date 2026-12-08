@@ -5,6 +5,7 @@ extends RefCounted
 ## automatic .bak fallback recovery (ADR-007, REQ-XPL-004).
 
 const MAGIC_HEADER := "ZL_SAVE_V1"
+const MAX_SAVE_BYTES := 524288 # 512 KB hard cap against corrupted/oversized envelopes
 
 var base_dir: String = "user://saves"
 
@@ -34,11 +35,22 @@ func _compute_sha256_hex(payload_json: String) -> String:
 	return ctx.finish().hex_encode()
 
 
+func cleanup_stale_tmp(slot_name: String) -> bool:
+	var paths: Dictionary = _slot_paths(slot_name)
+	if FileAccess.file_exists(paths["tmp"]):
+		DirAccess.remove_absolute(paths["tmp"])
+		return true
+	return false
+
+
 func save_slot(slot_name: String, data: Dictionary) -> Dictionary:
+	if slot_name.is_empty() or slot_name.length() > 64 or ".." in slot_name:
+		return {"ok": false, "error": "Invalid save slot identifier"}
 	var dir_err: Error = ensure_dir()
 	if dir_err != OK:
 		return {"ok": false, "error": "Failed to create save directory (%d)" % dir_err}
 
+	cleanup_stale_tmp(slot_name)
 	var paths: Dictionary = _slot_paths(slot_name)
 	var payload_json: String = JSON.stringify(data)
 	var envelope := {
@@ -47,6 +59,8 @@ func save_slot(slot_name: String, data: Dictionary) -> Dictionary:
 		"payload": payload_json,
 	}
 	var raw_text: String = JSON.stringify(envelope)
+	if raw_text.length() > MAX_SAVE_BYTES:
+		return {"ok": false, "error": "Save payload exceeds %d byte cap" % MAX_SAVE_BYTES}
 
 	# 1. Write to temporary staging file and flush to disk
 	var tmp_file := FileAccess.open(paths["tmp"], FileAccess.WRITE)
@@ -76,6 +90,9 @@ func _try_read_verified(file_path: String) -> Dictionary:
 	var f := FileAccess.open(file_path, FileAccess.READ)
 	if f == null:
 		return {"ok": false, "reason": "unreadable"}
+	if f.get_length() > MAX_SAVE_BYTES:
+		f.close()
+		return {"ok": false, "reason": "oversized_envelope"}
 	var text: String = f.get_as_text()
 	f.close()
 
@@ -96,23 +113,29 @@ func _try_read_verified(file_path: String) -> Dictionary:
 
 
 func load_slot(slot_name: String) -> Dictionary:
+	if slot_name.is_empty() or slot_name.length() > 64 or ".." in slot_name:
+		return {"ok": false, "recovered_from_backup": false, "error": "invalid_slot_name"}
+	var stale_tmp_cleaned: bool = cleanup_stale_tmp(slot_name)
 	var paths: Dictionary = _slot_paths(slot_name)
 	var primary: Dictionary = _try_read_verified(paths["dat"])
 	if primary["ok"]:
-		return {"ok": true, "data": primary["data"], "recovered_from_backup": false}
+		return {"ok": true, "data": primary["data"], "recovered_from_backup": false, "stale_tmp_cleaned": stale_tmp_cleaned}
 
-	# Primary missing or corrupt -> attempt transparent .bak recovery
+	# Primary missing or corrupt -> attempt transparent .bak recovery and heal .dat cleanly
 	var backup: Dictionary = _try_read_verified(paths["bak"])
 	if backup["ok"]:
+		save_slot(slot_name, backup["data"])
 		return {
 			"ok": true,
 			"data": backup["data"],
 			"recovered_from_backup": true,
+			"stale_tmp_cleaned": stale_tmp_cleaned,
 			"primary_error": primary["reason"],
 		}
 
 	return {
 		"ok": false,
 		"recovered_from_backup": false,
+		"stale_tmp_cleaned": stale_tmp_cleaned,
 		"error": "Primary (%s) and backup (%s) unavailable" % [primary["reason"], backup["reason"]],
 	}

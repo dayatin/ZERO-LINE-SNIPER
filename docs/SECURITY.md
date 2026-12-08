@@ -1,7 +1,7 @@
 # ZERO LINE — Security, Secrets, Dependency & Licensing Policy
 
 - **Document ID:** `DOC-SEC-001`
-- **Version:** `0.4.0`
+- **Version:** `0.10.3`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-GOV-005`, `REQ-XPL-004`, `ADR-001`
 
@@ -35,5 +35,6 @@
 
 ## 4. Runtime Save & Modding Safety
 
-- **Save File Integrity:** Save files use atomic write-and-rename with SHA-256 checksum verification (`IStorageAdapter`) and strict schema validation on load—never deserializing untrusted executable objects.
-- **Modding Sandbox (Stage 9):** Community scenarios and mods use declarative data-only JSON schemas (missions, spawns, weather, weapon parameters); arbitrary script execution from third-party packs is disabled by default.
+- **Save File Integrity:** Save files (`IStorageAdapter` / `StorageAdapter`) use atomic `.tmp -> .bak -> .dat` write-and-rename with SHA-256 checksum verification, stale `.tmp` cleanup on load, `.bak` auto-healing when `.dat` is corrupt, path-traversal/length rejection (`<= 64` chars, no `..`), and a hard `512 KB` (`524,288` byte) envelope size cap—never deserializing untrusted executable objects (`str_to_var` / `bytes_to_var_with_objects` forbidden by `tools/audit_security_licenses.py`).
+- **Crash & Unclean Shutdown Recovery:** `AppRoot` records an active-session sentinel in `autosave_meta` (`clean_shutdown: false`) and resolves clean exits (`clean_shutdown: true`) on suspend/close notifications (`NOTIFICATION_APPLICATION_PAUSED`, `NOTIFICATION_WM_CLOSE_REQUEST`) plus crash-notification flushing (`NOTIFICATION_CRASH`), flagging interrupted sessions cleanly on relaunch.
+- **Modding Sandbox (Stage 9):** Community scenarios and mods use declarative data-only JSON schemas (`ModScenarioValidator`, `<= 256 KB` payload cap, scene/weather/role/weapon allowlists); arbitrary script execution (`OS.execute`, `.gd`, `.pck`, `..`) is blocked.

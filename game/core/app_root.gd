@@ -59,6 +59,7 @@ var _bench_director: CutsceneDirector = null
 var _bench_ambience: EnvironmentalAmbienceController = null
 var _bench_music: AdaptiveMusicDirector = null
 var _last_warmup_ms: float = 0.0
+var recovered_from_unclean_shutdown: bool = false
 
 
 func _ready() -> void:
@@ -130,6 +131,16 @@ func _bootstrap_services() -> void:
 		platform.power_governor.allow_engine_fps_cap = false
 
 	input_profiles.load_profile(platform.storage, platform.input)
+	var prev_meta: Dictionary = platform.storage.load_slot("autosave_meta")
+	if bool(prev_meta.get("ok", false)):
+		var meta_dict: Dictionary = prev_meta.get("data", {}) as Dictionary
+		if not bool(meta_dict.get("clean_shutdown", true)) or bool(prev_meta.get("recovered_from_backup", false)):
+			recovered_from_unclean_shutdown = true
+	platform.storage.save_slot("autosave_meta", {
+		"last_lifecycle": "boot",
+		"clean_shutdown": false,
+		"tier": int(platform.quality.current_tier),
+	})
 	if not EventBus.input_device_changed.is_connected(_on_input_device_changed):
 		EventBus.input_device_changed.connect(_on_input_device_changed)
 	if not EventBus.interaction_prompt_changed.is_connected(_on_interaction_prompt_changed):
@@ -1018,9 +1029,13 @@ func _notification(what: int) -> void:
 	var state_str: String = platform.lifecycle.handle_notification(what)
 	if not state_str.is_empty():
 		EventBus.lifecycle_state_changed.emit(state_str)
-	if what == MainLoop.NOTIFICATION_APPLICATION_PAUSED or what == Node.NOTIFICATION_WM_CLOSE_REQUEST:
-		# Flush clean runtime state on background/exit
-		var autosave := {"last_lifecycle": state_str, "tier": int(platform.quality.current_tier)}
+	if what == MainLoop.NOTIFICATION_APPLICATION_PAUSED or what == Node.NOTIFICATION_WM_CLOSE_REQUEST or what == MainLoop.NOTIFICATION_CRASH:
+		# Flush clean runtime state on background/exit/crash notification
+		var autosave := {
+			"last_lifecycle": state_str if not state_str.is_empty() else "crash_or_exit",
+			"clean_shutdown": what != MainLoop.NOTIFICATION_CRASH,
+			"tier": int(platform.quality.current_tier),
+		}
 		var res: Dictionary = platform.storage.save_slot("autosave_meta", autosave)
 		if res.get("ok", false):
 			EventBus.save_completed.emit("autosave_meta", false)

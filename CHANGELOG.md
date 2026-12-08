@@ -611,3 +611,14 @@
 - Linux `x86_64` real ELF (`ZeroLine.x86_64` inside `debian:bookworm-slim` on WSL2): `ldd` clean, `-- --smoke-boot` verified (`os=Linux, platform=linux, api=vulkan`), and standalone `-- --run-tests --tests-root=/workspace` passed **`Passed=264 Failed=0`**.
 - Packaged all 5 `dist/stage10_2/{windows,linux,macos,android,ios}` artifacts with `SHA256SUMS.txt` & `build-metadata.json` (`unsigned-validation`; `macOS`, `Android`, `iOS`, and Linux GPU GUI explicitly flagged as external hardware/CI pending in `docs/PLATFORM_VALIDATION.md`).
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+
+## [Stage 10 — Subphase 10.3] — 2026-12-08
+### Added / Fixed
+- Hardened `StorageAdapter` (`game/platform/contracts/storage_adapter.gd`) with stale `.tmp` cleanup, corrupt `.dat` `.bak` fallback + auto-healing, `MAX_SAVE_BYTES` (`512 KB`) envelope limit, and slot traversal guards; added `clean_shutdown` session sentinel & `NOTIFICATION_CRASH` save flush in `AppRoot` (`game/core/app_root.gd`).
+- Expanded `tools/audit_security_licenses.py` with static runtime GDScript security scanning (`OS.execute`, object deserialization, external `http://`) and tracked secret/keystore checks across `game/`.
+- Added unit (`tests/unit/test_security_and_accessibility_audit.gd`) and 500-step stability soak (`tests/integration/test_crash_recovery_and_soak_sim.gd`) suites in `TestHarness`, authored `docs/SECURITY_ACCESSIBILITY_AUDIT.md` (`DOC-AUD-001`), and updated `docs/SECURITY.md` (`v0.10.3`) & `docs/RISKS.md` (`RISK-007`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=273 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks) + windowed Intel Arc `130T` GPU `--smoke-boot` (`exit 0`).
+- WCAG 2.1 AA contrast verified programmatically across all 5 palettes (`text_primary` `16.57`–`20.16:1`, `text_muted` `8.35`–`15.47:1`, `border_focus` `6.71`–`13.42:1`, `accent_danger` `4.75`–`8.16:1`).
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and expanded `python tools/audit_security_licenses.py` passed (`exit 0`).
