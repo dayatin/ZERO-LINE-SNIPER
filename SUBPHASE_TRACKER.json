@@ -324,7 +324,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": ["Closed cone-tree half of DEFECT-002 across BorealOutpost & ProvingGround; dark grass tufts half targeted in 14.2"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "14.2",
@@ -335,13 +335,34 @@
       "objective": "Create ecologically clustered MultiMesh undergrowth (ferns, juniper/heather bushes, meadow grass, wildflowers, twigs/stones) with wind ripples and distance fade.",
       "dependencies": ["14.1"],
       "agents": ["environment-artist", "technical-artist-pipeline"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_grass_clump_asset.py", "tools/blender/build_undergrowth_kit.py", "game/world/foliage_field.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.50, "tokens_est": 34000},
+      "deliverables": [
+        "tools/blender/build_grass_clump_asset.py",
+        "tools/blender/build_undergrowth_kit.py",
+        "art-source/props/prop_grass_clump_v1.blend",
+        "art-source/props/prop_fern_cluster_v1.blend",
+        "art-source/props/prop_alpine_bush_v1.blend",
+        "art-source/props/prop_ground_debris_v1.blend",
+        "assets/PROVENANCE.json",
+        "game/world/shaders/foliage_wind_sway.gdshader",
+        "game/world/foliage_field.gd",
+        "game/ai/stealth_camouflage_evaluator.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/proving_ground.gd",
+        "game/core/test_harness.gd",
+        "tests/unit/test_undergrowth_and_stealth.gd",
+        "tests/visual_baseline/subphase_14_2/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS Cycles previews inspected & validate_asset.py PASS across all 4 undergrowth kits (prop_grass_clump_v1 LOD0=234 tris, prop_fern_cluster_v1 LOD0=220 tris, prop_alpine_bush_v1 LOD0=563 tris, prop_ground_debris_v1 LOD0=363 tris -> LOD1-2 + _COL); resolved shrub alpha leaf card cutout & neutral botanical vertex AO during Cycles QA",
+        "75/75 registered assets (56,420,334 bytes) SHA-256 verified by audit_provenance_and_deps.py and Godot 4.7.2-stable import verified by test_asset_pipeline.py",
+        "Passed=423 Failed=0 twice consecutively in headless Godot 4.7.2-stable (undergrowth GLB LOD/COL inspection, MultiMesh INSTANCE_CUSTOM botanical tinting, dry tarn shoreline exclusion, ProvingGround |X|<19.5m firing lane clearance, and StealthCamouflageEvaluator bush standing/crouching/prone concealment bonuses)",
+        "Intel Arc 130T Vulkan screenshots visually inspected under tests/visual_baseline/subphase_14_2/: BorealOutpost Forward+ (259 draw calls) & mobile tag (85 draw calls <= 250 cap, 28.2 FPS), ProvingGround Forward+ (127 draw calls) & mobile tag (41 draw calls)"
+      ],
       "risks": ["RISK-004"],
-      "defects": ["DEFECT-002"],
+      "defects": ["Closed dark grass tufts half of DEFECT-002; fixed StealthCamouflageEvaluator grass_positions headless Dummy MultiMesh query fallback & buttercup/pebble luminance tuning"],
       "approval": "PENDING"
     },
     {
@@ -353,7 +374,7 @@
       "objective": "Author rigged Blender wildlife (red deer/elk, mountain crow/raptor, ambient insect/fish schools) with feeding, resting, flocking, weather sheltering, and gunshot/human flee reactions.",
       "dependencies": ["14.2"],
       "agents": ["character-artist-3d", "rigging-animation-specialist", "npc-ai-simulation-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.95, "tokens_best": 36000, "tokens_cap": 54000},
       "actuals": {},
       "deliverables": ["tools/blender/build_wildlife_deer_asset.py", "tools/blender/build_wildlife_crow_asset.py", "game/world/wildlife_ecosystem_controller.gd"],

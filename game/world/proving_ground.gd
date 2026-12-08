@@ -271,6 +271,8 @@ func _spawn_production_assets() -> void:
 		{"center": Vector2(0.0, 0.0), "radius": 10.0},
 	]
 	foliage_field.populate_forest_groves(null, 26, 18, 4, range_excludes, 68.0, -240.0, 12.0, 14205, 22.0, 0.0)
+	foliage_field.populate_on_terrain(null, 320, range_excludes, 66.0, 4602, -999.0, 21.0, 0.0)
+	foliage_field.populate_undergrowth(null, 55, 28, 70, range_excludes, Vector2(999.0, 999.0), 0.0, -999.0, 66.0, -230.0, 10.0, 21.0, 0.0, 14260)
 	add_child(foliage_field)
 	for fm: Material in foliage_field.warmup_materials:
 		if not warmup_materials.has(fm):

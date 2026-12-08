@@ -17,14 +17,18 @@ uniform sampler2D tex_foliage_albedo : source_color, filter_linear_mipmap_anisot
 
 varying float v_height_t;
 varying float v_flutter_t;
+varying vec3 v_vert_ao;
+varying vec3 v_inst_tint;
 
 void vertex() {
 	float h_norm = is_tree_mode > 0.5
 		? clamp(max(VERTEX.y / max(height_scale_m, 1.0), COLOR.r), 0.0, 1.0)
-		: clamp(VERTEX.y / 0.62, 0.0, 1.0);
+		: clamp(VERTEX.y / max(height_scale_m, 0.25), 0.0, 1.0);
 	float flutter_w = is_tree_mode > 0.5 ? COLOR.g : h_norm;
 	v_height_t = h_norm;
 	v_flutter_t = flutter_w;
+	v_vert_ao = is_tree_mode > 0.5 ? vec3(1.0) : COLOR.rgb;
+	v_inst_tint = dot(INSTANCE_CUSTOM.rgb, INSTANCE_CUSTOM.rgb) > 0.01 ? INSTANCE_CUSTOM.rgb : vec3(1.0);
 
 	vec3 inst_origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float wind_spd = length(wind_velocity.xz);
@@ -40,12 +44,12 @@ void vertex() {
 
 	// Secondary branch gust oscillation + high-frequency leaf flutter
 	float flutter = 0.0;
-	if (is_tree_mode > 0.5) {
+	if (is_tree_mode > 0.5 || use_foliage_tex > 0.5) {
 		float leaf_phase = TIME * (5.2 + wind_spd * 0.65) + VERTEX.x * 2.7 + VERTEX.z * 2.3 + inst_origin.x * 0.8;
-		flutter = sin(leaf_phase) * (0.025 + wind_spd * 0.008) * flutter_w;
+		flutter = sin(leaf_phase) * (0.022 + wind_spd * 0.007) * flutter_w;
 	}
 
-	// Radial player/NPC trample bend & flatten (grass mode)
+	// Radial player/NPC trample bend & flatten (grass & undergrowth mode)
 	float crush = 0.0;
 	vec2 push_xz = vec2(0.0);
 	if (is_tree_mode < 0.5) {
@@ -67,21 +71,20 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 ao_mul = mix(vec3(1.0), v_vert_ao, 0.68);
 	if (use_foliage_tex > 0.5) {
 		vec4 texel = texture(tex_foliage_albedo, UV);
 		vec3 foliage_tint = mix(base_color.rgb, tip_color.rgb, v_height_t * 0.65);
-		ALBEDO = clamp(texel.rgb * mix(vec3(1.0), foliage_tint * 1.45, 0.30), vec3(0.02), vec3(0.86));
+		ALBEDO = clamp(texel.rgb * mix(vec3(1.0), foliage_tint * 1.45, 0.35) * v_inst_tint * ao_mul, vec3(0.02), vec3(0.86));
 		ALPHA = texel.a;
 		ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
 		ROUGHNESS = mix(0.84, 0.68, v_flutter_t);
 		METALLIC = 0.0;
 		BACKLIGHT = backlight_color.rgb * clamp(0.35 + v_flutter_t * 0.65, 0.0, 1.0);
 	} else {
-		ALBEDO = clamp(mix(base_color.rgb, tip_color.rgb, v_height_t), vec3(0.03), vec3(0.75));
-		ROUGHNESS = mix(0.86, 0.76, v_height_t);
+		ALBEDO = clamp(mix(base_color.rgb, tip_color.rgb, v_height_t) * v_inst_tint * ao_mul, vec3(0.03), vec3(0.78));
+		ROUGHNESS = mix(0.86, 0.72, v_height_t);
 		METALLIC = 0.0;
-		if (is_tree_mode > 0.5) {
-			BACKLIGHT = backlight_color.rgb * 0.45;
-		}
+		BACKLIGHT = backlight_color.rgb * clamp(0.24 + v_height_t * 0.56, 0.0, 0.85);
 	}
 }

@@ -612,12 +612,12 @@
       "preview_render": "art-source/props/previews/prop_grass_clump_v1_preview.png",
       "qa_report": "art-source/props/previews/prop_grass_clump_v1_qa.json",
       "tool": "Blender 4.5.10 LTS",
-      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (9-blade arched boreal grass clump anchored at Z=0)",
-      "asset_sha256": "3c85530bd704de0eb8fd415bb3f555fa12ffb85b8ab48a98e8d51ad2b9851721",
-      "size_bytes": 10368
+      "visual_qa_status": "Approved (Subphase 14.2 tiered 26-blade arched meadow & sedge grass clump with vertex cavity AO, LOD0=234 tris)",
+      "asset_sha256": "43e7dcff120b68aacf54eec5ccb227f7b4bd284f3d6c1e8356654d0b4f0ca4f8",
+      "size_bytes": 28456
     },
     {
       "id": "prop_wildlife_crow_v1",
@@ -1162,6 +1162,54 @@
       "visual_qa_status": "Approved (Subphase 14.1 silver birch lenticel bark map)",
       "asset_sha256": "102aa906bb611efd5c5dbd6d7b3ae8c1a50d93ada988a2775a8b6cd985db6a49",
       "size_bytes": 343949
+    },
+    {
+      "id": "prop_fern_cluster_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_fern_cluster_v1.glb",
+      "source_file": "art-source/props/prop_fern_cluster_v1.blend",
+      "generator_script": "tools/blender/build_undergrowth_kit.py",
+      "preview_render": "art-source/props/previews/prop_fern_cluster_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_fern_cluster_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.2 arching pinnate woodland fern rosette with cavity AO, LOD0=220 tris)",
+      "asset_sha256": "809838e0218baf26e922606bbee284625ba13830aa161e8b9f112404cc0ad546",
+      "size_bytes": 24956
+    },
+    {
+      "id": "prop_alpine_bush_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_alpine_bush_v1.glb",
+      "source_file": "art-source/props/prop_alpine_bush_v1.blend",
+      "generator_script": "tools/blender/build_undergrowth_kit.py",
+      "preview_render": "art-source/props/previews/prop_alpine_bush_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_alpine_bush_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + root _COL, stripped duplicate images)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.2 multi-stem subarctic heather/juniper stealth bush with alpha leaf spray cards, LOD0=563 tris)",
+      "asset_sha256": "bff5e05dbe2bd8cc033c08888dcce2eaf75270ded754f62d573a38afcf008304",
+      "size_bytes": 60020
+    },
+    {
+      "id": "prop_ground_debris_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_ground_debris_v1.glb",
+      "source_file": "art-source/props/prop_ground_debris_v1.blend",
+      "generator_script": "tools/blender/build_undergrowth_kit.py",
+      "preview_render": "art-source/props/previews/prop_ground_debris_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_ground_debris_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.2 forest-floor pebbles, dead twigs, pinecone & 5-petal wildflower scatter kit, LOD0=363 tris)",
+      "asset_sha256": "8b8f551acf16d5bdbb4a378a58110b9fccc8106b78439a84913bc3cf23455fe9",
+      "size_bytes": 56464
     }
   ]
 }

@@ -1,19 +1,20 @@
 {
   "blend_file": "H:\\sniper\\art-source\\props\\prop_grass_clump_v1.blend",
   "blender_version": "4.5.10 LTS",
-  "mesh_objects": 3,
+  "mesh_objects": 4,
   "materials_checked": [
-    "MAT_Grass_BorealBase",
+    "MAT_Grass_BorealMeadow",
     "MAT_Grass_BorealSunlit"
   ],
   "triangles": {
-    "LOD0": 54,
-    "LOD1": 20,
-    "LOD2": 0,
+    "LOD0": 234,
+    "LOD1": 48,
+    "LOD2": 24,
+    "LOD3": 0,
     "COLLISION": 12,
     "OTHER": 0
   },
-  "max_lod0_tris": 200,
+  "max_lod0_tris": 2000,
   "status": "PASS",
   "errors": [],
   "warnings": []

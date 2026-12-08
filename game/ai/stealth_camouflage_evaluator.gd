@@ -21,25 +21,59 @@ static func get_camo_multiplier(camo_id: String, biome_id: String) -> float:
 
 
 static func measure_foliage_concealment(target_pos: Vector3, foliage: FoliageField, stance: int) -> float:
-	if foliage == null or foliage.multimesh_instance == null or foliage.multimesh_instance.multimesh == null:
+	if foliage == null:
 		return 0.0
+
+	# Subphase 14.2: Waist-high alpine heather/juniper bushes conceal even standing/crouching snipers
+	var bush_cover: float = 0.0
+	for bp: Vector3 in foliage.bush_positions:
+		var bdx: float = bp.x - target_pos.x
+		var bdz: float = bp.z - target_pos.z
+		if (bdx * bdx + bdz * bdz) <= (1.75 * 1.75) and absf(bp.y - target_pos.y) < 1.6:
+			if stance == PlayerController.Stance.PRONE:
+				bush_cover = 0.74
+			elif stance == PlayerController.Stance.CROUCHING:
+				bush_cover = 0.58
+			else:
+				bush_cover = 0.24
+			break
+
 	if stance == PlayerController.Stance.STANDING:
-		return 0.08
-	var mm: MultiMesh = foliage.multimesh_instance.multimesh
+		return maxf(bush_cover, 0.08 if (foliage.multimesh_instance != null and foliage.multimesh_instance.multimesh != null and foliage.multimesh_instance.multimesh.instance_count > 0) else 0.0)
+
 	var nearby_clumps: int = 0
 	var r2: float = 2.4 * 2.4
-	for i: int in range(mm.instance_count):
-		var p: Vector3 = mm.get_instance_transform(i).origin
-		var dx: float = p.x - target_pos.x
-		var dz: float = p.z - target_pos.z
-		if (dx * dx + dz * dz) <= r2 and absf(p.y - target_pos.y) < 1.5:
+	if not foliage.grass_positions.is_empty():
+		for p: Vector3 in foliage.grass_positions:
+			var dx: float = p.x - target_pos.x
+			var dz: float = p.z - target_pos.z
+			if (dx * dx + dz * dz) <= r2 and absf(p.y - target_pos.y) < 1.5:
+				nearby_clumps += 1
+				if nearby_clumps >= 3:
+					break
+	elif foliage.multimesh_instance != null and foliage.multimesh_instance.multimesh != null:
+		var mm: MultiMesh = foliage.multimesh_instance.multimesh
+		for i: int in range(mm.instance_count):
+			var p: Vector3 = mm.get_instance_transform(i).origin
+			var dx: float = p.x - target_pos.x
+			var dz: float = p.z - target_pos.z
+			if (dx * dx + dz * dz) <= r2 and absf(p.y - target_pos.y) < 1.5:
+				nearby_clumps += 1
+				if nearby_clumps >= 3:
+					break
+	for fp: Vector3 in foliage.fern_positions:
+		if nearby_clumps >= 3:
+			break
+		var fdx: float = fp.x - target_pos.x
+		var fdz: float = fp.z - target_pos.z
+		if (fdx * fdx + fdz * fdz) <= (1.8 * 1.8) and absf(fp.y - target_pos.y) < 1.4:
 			nearby_clumps += 1
-			if nearby_clumps >= 3:
-				break
-	if nearby_clumps == 0:
+
+	if nearby_clumps == 0 and bush_cover <= 0.0:
 		return 0.0
 	var stance_bonus: float = 0.65 if stance == PlayerController.Stance.PRONE else 0.42
-	return clampf(float(nearby_clumps) / 3.0 * stance_bonus, 0.0, 0.65)
+	var grass_fern_cover: float = clampf(float(nearby_clumps) / 3.0 * stance_bonus, 0.0, 0.65)
+	return maxf(bush_cover, grass_fern_cover)
 
 
 static func evaluate_visibility(

@@ -7,6 +7,9 @@ extends Node3D
 ## sunlit BACKLIGHT translucency, and lightweight trunk/log StaticBody3D colliders.
 
 const GRASS_CLUMP_PATH := "res://assets/props/prop_grass_clump_v1.glb"
+const FERN_CLUSTER_PATH := "res://assets/props/prop_fern_cluster_v1.glb"
+const ALPINE_BUSH_PATH := "res://assets/props/prop_alpine_bush_v1.glb"
+const GROUND_DEBRIS_PATH := "res://assets/props/prop_ground_debris_v1.glb"
 const PINE_TREE_PATH := "res://assets/props/prop_pine_tree_v1.glb"
 const BIRCH_TREE_PATH := "res://assets/props/prop_birch_tree_v1.glb"
 const FALLEN_LOG_PATH := "res://assets/props/prop_fallen_log_v1.glb"
@@ -17,13 +20,21 @@ const FOLIAGE_SHADER_PATH := "res://world/shaders/foliage_wind_sway.gdshader"
 
 var multimesh_instance: MultiMeshInstance3D = null
 var forest_multimeshes: Array[MultiMeshInstance3D] = []
+var undergrowth_multimeshes: Array[MultiMeshInstance3D] = []
 var forest_colliders: Array[StaticBody3D] = []
 var forest_shader_materials: Array[ShaderMaterial] = []
+var undergrowth_shader_materials: Array[ShaderMaterial] = []
 var warmup_materials: Array[Material] = []
 var shader_material: ShaderMaterial = null
 var clump_count: int = 0
+var fern_count: int = 0
+var bush_count: int = 0
+var debris_count: int = 0
 var tree_instance_count: int = 0
 var fallen_log_count: int = 0
+var grass_positions: Array[Vector3] = []
+var bush_positions: Array[Vector3] = []
+var fern_positions: Array[Vector3] = []
 var wind_field: WindField3D = null
 var trample_target: Node3D = null
 var current_wind_mps: Vector3 = Vector3(3.2, 0.0, -1.1)
@@ -52,6 +63,12 @@ func apply_quality_tier(tier_idx: int) -> void:
 	for fmm: MultiMeshInstance3D in forest_multimeshes:
 		if is_instance_valid(fmm):
 			fmm.visibility_range_end = tr
+	var scatter_ranges := [105.0, 84.0, 62.0, 40.0, 24.0]
+	var sr: float = float(scatter_ranges[clampi(tier_idx, 0, scatter_ranges.size() - 1)])
+	for umm: MultiMeshInstance3D in undergrowth_multimeshes:
+		if is_instance_valid(umm):
+			umm.visibility_range_end = (tr * 0.72) if "Bush" in umm.name else sr
+			umm.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> void:
@@ -66,12 +83,17 @@ func _ensure_setup() -> void:
 	multimesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
 	mm.mesh = _extract_grass_mesh()
 	multimesh_instance.multimesh = mm
 
 	if ResourceLoader.exists(FOLIAGE_SHADER_PATH):
 		shader_material = ShaderMaterial.new()
 		shader_material.shader = ResourceLoader.load(FOLIAGE_SHADER_PATH) as Shader
+		shader_material.set_shader_parameter("base_color", Color(0.11, 0.21, 0.08))
+		shader_material.set_shader_parameter("tip_color", Color(0.28, 0.41, 0.14))
+		shader_material.set_shader_parameter("backlight_color", Color(0.32, 0.45, 0.16))
+		shader_material.set_shader_parameter("sway_strength", 0.075)
 		multimesh_instance.material_override = shader_material
 		warmup_materials.append(shader_material)
 
@@ -165,33 +187,311 @@ func populate_on_terrain(
 	target_count: int = 260,
 	exclude_pads: Array[Dictionary] = [],
 	area_half_extent_m: float = 95.0,
-	seed_val: int = 4501
+	seed_val: int = 4501,
+	water_floor_y_m: float = -999.0,
+	corridor_half_width_m: float = 0.0,
+	ground_y_override: float = NAN
 ) -> int:
 	_ensure_setup()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_val
 
 	var transforms: Array[Transform3D] = []
+	var tints: Array[Color] = []
+	grass_positions.clear()
+	var patches: Array[Vector2] = []
+	for _p: int in range(28):
+		var px: float = rng.randf_range(-area_half_extent_m * 0.85, area_half_extent_m * 0.85)
+		var pz: float = rng.randf_range(-area_half_extent_m * 0.85, area_half_extent_m * 0.85)
+		if (corridor_half_width_m <= 0.0 or absf(px) >= corridor_half_width_m) and not _is_excluded(px, pz, exclude_pads):
+			patches.append(Vector2(px, pz))
+
 	var attempts: int = 0
-	var max_attempts: int = target_count * 6
+	var max_attempts: int = target_count * 8
 	while transforms.size() < target_count and attempts < max_attempts:
 		attempts += 1
-		var wx: float = rng.randf_range(-area_half_extent_m, area_half_extent_m)
-		var wz: float = rng.randf_range(-area_half_extent_m, area_half_extent_m)
+		var wx: float
+		var wz: float
+		if not patches.is_empty() and rng.randf() < 0.70:
+			var patch: Vector2 = patches[rng.randi_range(0, patches.size() - 1)]
+			var rad: float = rng.randf_range(0.6, 8.5)
+			var ang: float = rng.randf_range(0.0, TAU)
+			wx = clampf(patch.x + cos(ang) * rad, -area_half_extent_m, area_half_extent_m)
+			wz = clampf(patch.y + sin(ang) * rad, -area_half_extent_m, area_half_extent_m)
+		else:
+			wx = rng.randf_range(-area_half_extent_m, area_half_extent_m)
+			wz = rng.randf_range(-area_half_extent_m, area_half_extent_m)
+		if corridor_half_width_m > 0.0 and absf(wx) < corridor_half_width_m:
+			continue
 		if _is_excluded(wx, wz, exclude_pads):
 			continue
-		var wy: float = terrain.sample_height_at(wx, wz) if terrain != null else 0.0
-		var s: float = rng.randf_range(0.85, 1.35)
+		if terrain != null and _sample_slope_ny(terrain, wx, wz, ground_y_override) < 0.78:
+			continue
+		var wy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(wx, wz) if terrain != null else 0.0)
+		if wy <= water_floor_y_m + 0.08:
+			continue
+		var s: float = rng.randf_range(0.95, 1.55)
 		var rot_y: float = rng.randf_range(0.0, TAU)
-		var basis := Basis(Vector3.UP, rot_y).scaled(Vector3(s, s, s))
-		transforms.append(Transform3D(basis, Vector3(wx, wy - 0.02, wz)))
+		var basis := Basis(Vector3.UP, rot_y).scaled(Vector3(s, s * rng.randf_range(0.88, 1.18), s))
+		var gpos := Vector3(wx, wy - 0.02, wz)
+		transforms.append(Transform3D(basis, gpos))
+		grass_positions.append(gpos)
+		tints.append(Color(rng.randf_range(0.84, 1.16), rng.randf_range(0.90, 1.14), rng.randf_range(0.76, 1.04), 1.0))
 
 	var mm: MultiMesh = multimesh_instance.multimesh
 	mm.instance_count = transforms.size()
 	for idx: int in range(transforms.size()):
 		mm.set_instance_transform(idx, transforms[idx])
+		mm.set_instance_custom_data(idx, tints[idx])
 	clump_count = transforms.size()
 	return clump_count
+
+
+func _sample_slope_ny(terrain: TerrainChunkBuilder, wx: float, wz: float, ground_y_override: float) -> float:
+	if terrain == null or not is_nan(ground_y_override):
+		return 1.0
+	var h_l: float = terrain.sample_height_at(wx - 0.8, wz)
+	var h_r: float = terrain.sample_height_at(wx + 0.8, wz)
+	var h_d: float = terrain.sample_height_at(wx, wz - 0.8)
+	var h_u: float = terrain.sample_height_at(wx, wz + 0.8)
+	var n := Vector3(h_l - h_r, 1.6, h_d - h_u).normalized()
+	return n.y
+
+
+func populate_undergrowth(
+	terrain: TerrainChunkBuilder,
+	fern_target: int = 85,
+	bush_target: int = 38,
+	debris_target: int = 95,
+	exclude_pads: Array[Dictionary] = [],
+	water_center_xz: Vector2 = Vector2(-28.0, -34.0),
+	water_radius_m: float = 11.0,
+	water_y_m: float = -999.0,
+	area_x_extent_m: float = 90.0,
+	area_z_min_m: float = -108.0,
+	area_z_max_m: float = 16.0,
+	corridor_half_width_m: float = 0.0,
+	ground_y_override: float = NAN,
+	seed_val: int = 14250
+) -> Dictionary:
+	_ensure_setup()
+	for old_u: MultiMeshInstance3D in undergrowth_multimeshes:
+		if is_instance_valid(old_u):
+			old_u.queue_free()
+	undergrowth_multimeshes.clear()
+	undergrowth_shader_materials.clear()
+	bush_positions.clear()
+	fern_positions.clear()
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+
+	# Collect shade/timber anchors from forest colliders so ferns cluster naturally beneath canopy & shoreline
+	var tree_anchors: Array[Vector2] = []
+	for col: StaticBody3D in forest_colliders:
+		if is_instance_valid(col):
+			tree_anchors.append(Vector2(col.transform.origin.x, col.transform.origin.z))
+
+	var fern_xforms: Array[Transform3D] = []
+	var fern_tints: Array[Color] = []
+	var attempts: int = 0
+	while fern_xforms.size() < fern_target and attempts < fern_target * 14:
+		attempts += 1
+		var wx: float
+		var wz: float
+		if not tree_anchors.is_empty() and rng.randf() < 0.72:
+			var ta: Vector2 = tree_anchors[rng.randi_range(0, tree_anchors.size() - 1)]
+			var ang: float = rng.randf_range(0.0, TAU)
+			var dist: float = rng.randf_range(1.4, 5.2)
+			wx = clampf(ta.x + cos(ang) * dist, -area_x_extent_m, area_x_extent_m)
+			wz = clampf(ta.y + sin(ang) * dist, area_z_min_m, area_z_max_m)
+		elif water_y_m > -900.0 and rng.randf() < 0.55:
+			var ang_w: float = rng.randf_range(0.0, TAU)
+			var dist_w: float = rng.randf_range(water_radius_m + 0.6, water_radius_m + 8.5)
+			wx = clampf(water_center_xz.x + cos(ang_w) * dist_w, -area_x_extent_m, area_x_extent_m)
+			wz = clampf(water_center_xz.y + sin(ang_w) * dist_w, area_z_min_m, area_z_max_m)
+		else:
+			wx = rng.randf_range(-area_x_extent_m, area_x_extent_m)
+			wz = rng.randf_range(area_z_min_m, area_z_max_m)
+		if corridor_half_width_m > 0.0 and absf(wx) < corridor_half_width_m:
+			continue
+		if _is_excluded(wx, wz, exclude_pads):
+			continue
+		if _sample_slope_ny(terrain, wx, wz, ground_y_override) < 0.78:
+			continue
+		var wy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(wx, wz) if terrain != null else 0.0)
+		if wy <= water_y_m + 0.08:
+			continue
+		var s: float = rng.randf_range(0.84, 1.32)
+		var pos := Vector3(wx, wy - 0.02, wz)
+		fern_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s, s)), pos))
+		fern_tints.append(Color(rng.randf_range(0.86, 1.12), rng.randf_range(0.92, 1.14), rng.randf_range(0.80, 1.02), 1.0))
+		fern_positions.append(pos)
+
+	var bush_xforms: Array[Transform3D] = []
+	var bush_tints: Array[Color] = []
+	attempts = 0
+	while bush_xforms.size() < bush_target and attempts < bush_target * 16:
+		attempts += 1
+		var bx: float = rng.randf_range(-area_x_extent_m, area_x_extent_m)
+		var bz: float = rng.randf_range(area_z_min_m, area_z_max_m)
+		if corridor_half_width_m > 0.0 and absf(bx) < corridor_half_width_m:
+			continue
+		if _is_excluded(bx, bz, exclude_pads):
+			continue
+		if _sample_slope_ny(terrain, bx, bz, ground_y_override) < 0.72:
+			continue
+		var by: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(bx, bz) if terrain != null else 0.0)
+		if by <= water_y_m + 0.12:
+			continue
+		var too_close: bool = false
+		for prev: Vector3 in bush_positions:
+			if Vector2(prev.x, prev.z).distance_to(Vector2(bx, bz)) < 2.4:
+				too_close = true
+				break
+		if too_close:
+			continue
+		var bs: float = rng.randf_range(0.86, 1.28)
+		var bpos := Vector3(bx, by - 0.03, bz)
+		bush_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(bs, bs, bs)), bpos))
+		bush_tints.append(Color(rng.randf_range(0.88, 1.12), rng.randf_range(0.90, 1.10), rng.randf_range(0.82, 1.02), 1.0))
+		bush_positions.append(bpos)
+
+	var debris_xforms: Array[Transform3D] = []
+	var debris_tints: Array[Color] = []
+	attempts = 0
+	while debris_xforms.size() < debris_target and attempts < debris_target * 10:
+		attempts += 1
+		var dx: float = rng.randf_range(-area_x_extent_m, area_x_extent_m)
+		var dz: float = rng.randf_range(area_z_min_m, area_z_max_m)
+		if corridor_half_width_m > 0.0 and absf(dx) < corridor_half_width_m:
+			continue
+		if _is_excluded(dx, dz, exclude_pads):
+			continue
+		if _sample_slope_ny(terrain, dx, dz, ground_y_override) < 0.76:
+			continue
+		var dy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(dx, dz) if terrain != null else 0.0)
+		if dy <= water_y_m + 0.06:
+			continue
+		var ds: float = rng.randf_range(0.82, 1.30)
+		debris_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(ds, ds, ds)), Vector3(dx, dy - 0.015, dz)))
+		debris_tints.append(Color(1.0, 1.0, 1.0, 1.0))
+
+	var fern_shader: ShaderMaterial = _build_undergrowth_shader_material("", 0.65, 0.055, Color(0.11, 0.24, 0.08), Color(0.26, 0.42, 0.13), Color(0.28, 0.42, 0.14))
+	var bush_leaf_shader: ShaderMaterial = _build_undergrowth_shader_material(BIRCH_CARD_TEX_PATH, 0.95, 0.042, Color(0.54, 0.66, 0.46), Color(0.84, 0.94, 0.64), Color(0.26, 0.36, 0.14))
+	var bush_stem_mat := StandardMaterial3D.new()
+	bush_stem_mat.albedo_color = Color(0.24, 0.17, 0.12)
+	bush_stem_mat.roughness = 0.90
+	var bush_bloom_mat := StandardMaterial3D.new()
+	bush_bloom_mat.albedo_color = Color(0.42, 0.22, 0.46)
+	bush_bloom_mat.roughness = 0.78
+
+	var deb_pebble_mat := StandardMaterial3D.new()
+	deb_pebble_mat.albedo_color = Color(0.22, 0.22, 0.21)
+	deb_pebble_mat.roughness = 0.90
+	var deb_wood_mat := StandardMaterial3D.new()
+	deb_wood_mat.albedo_color = Color(0.21, 0.14, 0.09)
+	deb_wood_mat.roughness = 0.92
+	var deb_stem_mat := StandardMaterial3D.new()
+	deb_stem_mat.albedo_color = Color(0.14, 0.27, 0.09)
+	deb_stem_mat.roughness = 0.80
+	var deb_flower_mat := StandardMaterial3D.new()
+	deb_flower_mat.albedo_color = Color(0.74, 0.56, 0.09)
+	deb_flower_mat.roughness = 0.76
+
+	_spawn_undergrowth_multimesh("FernClusterMultiMesh", FERN_CLUSTER_PATH, fern_xforms, fern_tints, [fern_shader, fern_shader], true)
+	_spawn_undergrowth_multimesh("AlpineBushMultiMesh", ALPINE_BUSH_PATH, bush_xforms, bush_tints, [bush_stem_mat, bush_leaf_shader, bush_bloom_mat], false)
+	_spawn_undergrowth_multimesh("GroundDebrisMultiMesh", GROUND_DEBRIS_PATH, debris_xforms, debris_tints, [deb_pebble_mat, deb_wood_mat, deb_stem_mat, deb_flower_mat], true)
+
+	for bi: int in range(bush_xforms.size()):
+		var b_body := StaticBody3D.new()
+		b_body.name = "AlpineBush_COL_%d" % bi
+		b_body.transform = bush_xforms[bi]
+		b_body.set_meta("ballistic_material", "wood")
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.16
+		cyl.height = 0.36
+		cs.shape = cyl
+		cs.position = Vector3(0.0, 0.18, 0.0)
+		b_body.add_child(cs)
+		add_child(b_body)
+		forest_colliders.append(b_body)
+
+	fern_count = fern_xforms.size()
+	bush_count = bush_xforms.size()
+	debris_count = debris_xforms.size()
+	return {
+		"ferns": fern_count,
+		"bushes": bush_count,
+		"debris": debris_count,
+		"grass": clump_count,
+	}
+
+
+func _build_undergrowth_shader_material(
+	tex_path: String,
+	height_m: float,
+	sway_amp: float,
+	base_col: Color,
+	tip_col: Color,
+	backlight_col: Color
+) -> ShaderMaterial:
+	if not ResourceLoader.exists(FOLIAGE_SHADER_PATH):
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = ResourceLoader.load(FOLIAGE_SHADER_PATH) as Shader
+	mat.set_shader_parameter("is_tree_mode", 0.0)
+	mat.set_shader_parameter("height_scale_m", height_m)
+	mat.set_shader_parameter("sway_strength", sway_amp)
+	mat.set_shader_parameter("base_color", base_col)
+	mat.set_shader_parameter("tip_color", tip_col)
+	mat.set_shader_parameter("backlight_color", backlight_col)
+	if not tex_path.is_empty() and ResourceLoader.exists(tex_path):
+		var tex: Texture2D = ResourceLoader.load(tex_path) as Texture2D
+		if tex != null:
+			mat.set_shader_parameter("tex_foliage_albedo", tex)
+			mat.set_shader_parameter("use_foliage_tex", 1.0)
+			mat.set_shader_parameter("alpha_scissor_threshold", 0.38)
+	undergrowth_shader_materials.append(mat)
+	warmup_materials.append(mat)
+	return mat
+
+
+func _spawn_undergrowth_multimesh(
+	node_name: String,
+	glb_path: String,
+	transforms: Array[Transform3D],
+	tints: Array[Color],
+	surface_mats: Array[Material],
+	disable_shadows: bool
+) -> void:
+	if transforms.is_empty():
+		return
+	var mesh: Mesh = _extract_lod0_mesh(glb_path)
+	if mesh == null:
+		return
+	for s_idx: int in range(mini(surface_mats.size(), mesh.get_surface_count())):
+		if surface_mats[s_idx] != null:
+			mesh.surface_set_material(s_idx, surface_mats[s_idx])
+			if not warmup_materials.has(surface_mats[s_idx]):
+				warmup_materials.append(surface_mats[s_idx])
+
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	if disable_shadows:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = transforms.size()
+	for i: int in range(transforms.size()):
+		mm.set_instance_transform(i, transforms[i])
+		mm.set_instance_custom_data(i, tints[i] if i < tints.size() else Color(1.0, 1.0, 1.0, 1.0))
+	mmi.multimesh = mm
+	add_child(mmi)
+	undergrowth_multimeshes.append(mmi)
 
 
 func populate_forest_groves(
@@ -411,6 +711,10 @@ func update_environment_inputs(wind_mps: Vector3, actor_trample_pos: Vector3) ->
 	for fmat: ShaderMaterial in forest_shader_materials:
 		if is_instance_valid(fmat):
 			fmat.set_shader_parameter("wind_velocity", current_wind_mps)
+	for umat: ShaderMaterial in undergrowth_shader_materials:
+		if is_instance_valid(umat):
+			umat.set_shader_parameter("wind_velocity", current_wind_mps)
+			umat.set_shader_parameter("trample_pos", current_trample_pos)
 
 
 func _physics_process(_delta: float) -> void:

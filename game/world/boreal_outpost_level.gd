@@ -554,7 +554,8 @@ func _setup_living_details() -> void:
 		{"center": TARN_BASIN_XZ, "radius": 9.8},
 		{"center": CAVE_PAD_XZ, "radius": 6.5},
 	]
-	foliage_field.populate_on_terrain(terrain_chunk, 240, pad_excludes, 85.0)
+	var water_y: float = (terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y) + 1.05) if water_body_controller != null else -999.0
+	foliage_field.populate_on_terrain(terrain_chunk, 960, pad_excludes, 78.0, 4501, water_y, 0.0)
 	var forest_excludes: Array[Dictionary] = pad_excludes.duplicate()
 	for p_hero: Node3D in placed_pines:
 		forest_excludes.append({"center": Vector2(p_hero.position.x, p_hero.position.z), "radius": 4.2})
@@ -567,6 +568,7 @@ func _setup_living_details() -> void:
 	for c_node: Node3D in placed_cliffs:
 		forest_excludes.append({"center": Vector2(c_node.position.x, c_node.position.z), "radius": 6.0})
 	foliage_field.populate_forest_groves(terrain_chunk, 28, 20, 6, forest_excludes, 92.0, -112.0, 16.0, 14101, 7.5)
+	foliage_field.populate_undergrowth(terrain_chunk, 90, 42, 110, forest_excludes, TARN_BASIN_XZ, 10.5, water_y, 88.0, -108.0, 16.0, 0.0, NAN, 14250)
 	add_child(foliage_field)
 	for fm: Material in foliage_field.warmup_materials:
 		if not warmup_materials.has(fm):

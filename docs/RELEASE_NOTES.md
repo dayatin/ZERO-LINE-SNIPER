@@ -301,3 +301,8 @@
 
 ### Subphase 14.1 — Realistic Blender Tree Species (Pine, Birch, Oak, Fallen Logs) & Dynamic Wind Bending (2026-12-08)
 - Replaced cone pine trees (`DEFECT-002` tree silhouettes) with Blender `4.5.10 LTS` multi-whorl boreal pines (`LOD0=3,469` tris), forked silver birches (`LOD0=1,350` tris), and moss-draped windfall logs (`LOD0=1,009` tris) using alpha-tested `512x512` foliage sprays, dynamic `BACKLIGHT` wind-flutter canopies, and batched `MultiMeshInstance3D` groves across `BorealOutpostLevel` & `ProvingGroundLevel` perimeter (`39–82` mobile draw calls `<= 250` cap, `72/72` verified assets, `381/381` tests passing twice cleanly).
+
+
+### Subphase 14.2 — Realistic Grasses, Ferns, Bushes, Wildflowers & Ground Scatter (2026-12-08)
+- Overhauled [`prop_grass_clump_v1`](file:///h:/sniper/tools/blender/build_grass_clump_asset.py) (`26` tiered arched blades, `LOD0=234` tris) and built `prop_fern_cluster_v1`, `prop_alpine_bush_v1`, and `prop_ground_debris_v1` via [`build_undergrowth_kit.py`](file:///h:/sniper/tools/blender/build_undergrowth_kit.py) with `LOD0-LOD2`, cavity vertex AO, and `_COL` proxies (`75/75` SHA-256 verified assets).
+- Upgraded `FoliageField` (`foliage_wind_sway.gdshader` `INSTANCE_CUSTOM` tinting, slope/moisture placement, meadow patch clustering) and `StealthCamouflageEvaluator` (alpine bush/fern crouch & prone concealment), passing `423/423` tests consecutively cleanly and holding `41–85` mobile draw calls (`<= 250`) across `BorealOutpostLevel` & `ProvingGroundLevel`.
