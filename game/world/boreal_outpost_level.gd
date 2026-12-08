@@ -39,6 +39,9 @@ var warmup_materials: Array[Material] = []
 var projectile_manager: ProjectileManager = null
 var impact_vfx_manager: ImpactVfxManager = null
 var acoustic_controller: AcousticBallisticsController = null
+var atmosphere_controller: AtmosphereController = null
+var world_environment: WorldEnvironment = null
+var sun_light: DirectionalLight3D = null
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
@@ -105,8 +108,8 @@ func _setup_ballistics_and_wind() -> void:
 
 
 func _build_atmosphere_and_sun() -> void:
-	var world_env := WorldEnvironment.new()
-	world_env.name = "BorealWorldEnvironment"
+	world_environment = WorldEnvironment.new()
+	world_environment.name = "BorealWorldEnvironment"
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
@@ -120,16 +123,27 @@ func _build_atmosphere_and_sun() -> void:
 	env.fog_enabled = true
 	env.fog_density = 0.00075
 	env.fog_light_color = Color(0.60, 0.68, 0.74)
-	world_env.environment = env
-	add_child(world_env)
+	world_environment.environment = env
+	add_child(world_environment)
 
-	var sun := DirectionalLight3D.new()
-	sun.name = "AlpineSun"
-	sun.rotation_degrees = Vector3(-28.0, 34.0, 0.0)
-	sun.light_energy = 1.2
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 350.0
-	add_child(sun)
+	sun_light = DirectionalLight3D.new()
+	sun_light.name = "AlpineSun"
+	sun_light.rotation_degrees = Vector3(-28.0, 34.0, 0.0)
+	sun_light.light_energy = 1.2
+	sun_light.shadow_enabled = true
+	sun_light.directional_shadow_max_distance = 350.0
+	add_child(sun_light)
+
+	atmosphere_controller = AtmosphereController.new()
+	atmosphere_controller.name = "AtmosphereController"
+	atmosphere_controller.time_of_day_hours = 10.5
+	add_child(atmosphere_controller)
+	atmosphere_controller.bind_world(world_environment, sun_light, projectile_manager.solver, biome_spec)
+	for p_mat: Material in atmosphere_controller.collect_materials():
+		if not warmup_materials.has(p_mat):
+			warmup_materials.append(p_mat)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"atmosphere_controller", atmosphere_controller)
 
 
 func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE) -> Node3D:

@@ -123,3 +123,6 @@
 ### Subphase 4.3 — PBR Material Library (2026-12-08)
 - Authored 6 ACES-calibrated seamless PBR materials in Blender `4.5.10 LTS` (`mat_boreal_soil`, `mat_granite_rock`, `mat_arid_sandstone`, `mat_alpine_snow`, `mat_cast_concrete`, `mat_brushed_gunmetal`) with ORM channel packing (`R=AO, G=Roughness, B=Metallic`) and OpenGL `+Y` normal maps (`33/33` registered assets).
 - Implemented `PbrMaterialLibrary` and upgraded `terrain_biome_splat.gdshader` to blend world-tiled PBR Albedo, ORM, and tangent Normal maps across all biomes (`125/125` tests passing).
+
+### Subphase 4.4 — Dynamic Weather, Day/Night Cycle & Atmospheric Lighting (2026-12-08)
+- Implemented `AtmosphereController` with `24 h` Dawn/Day/Dusk/Night solar & lunar lighting curves, Kelvin ACES sky/fog grading, pooled `CPUParticles3D` rain and snow emitters across 5 weather presets (`clear_day`, `overcast_mist`, `heavy_rain`, `alpine_blizzard`, `desert_haze`), and live `BallisticsSolver` + `WindField3D` environmental coupling inside `BorealOutpostLevel` (`131/131` tests passing).

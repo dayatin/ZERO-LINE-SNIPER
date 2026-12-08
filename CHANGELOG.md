@@ -320,3 +320,12 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=125 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - `python tests/asset/test_asset_pipeline.py`: `ASSET PIPELINE TEST PASSED: 33 registered asset(s), 15 glTF 2.0 .glb and 18 PNG PBR texture(s) verified with Godot 4.7.2-stable import.`
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 4 — Subphase 4.4] — 2026-12-08
+### Added
+- Created data-driven weather presets `game/data/weather/weather_states.json` (`clear_day`, `overcast_mist`, `heavy_rain`, `alpine_blizzard`, `desert_haze`) and `AtmosphereController` (`game/world/atmosphere_controller.gd`) synchronizing `24 h` solar/lunar arcs (horizon-safe shadow pitch), Kelvin sky/fog grading, pooled `CPUParticles3D` rain/snow precipitation, `BallisticsSolver` air-density shifts, `WindField3D` gusts, `visibility_factor`, `acoustic_masking_factor`, and `solar_glint_multiplier`.
+- Extended `EventBus` (`game/core/event_bus.gd`) with `weather_changed` and `time_of_day_changed` signals and integrated `AtmosphereController` into `BorealOutpostLevel` (`game/world/boreal_outpost_level.gd`, `ServiceRegistry`, `warmup_materials`).
+- Added `tests/unit/test_atmosphere_and_weather.gd` and `tests/integration/test_dynamic_weather_and_lighting.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=131 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`33/33` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
