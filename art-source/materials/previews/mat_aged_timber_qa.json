@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_aged_timber",
+  "title": "Weathered Nordic Structural Timber Planks",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_aged_timber.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_aged_timber\\mat_aged_timber_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_aged_timber\\mat_aged_timber_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_aged_timber\\mat_aged_timber_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 99,
+    "albedo_srgb_max": 185,
+    "ao_min": 0.643,
+    "ao_max": 1.0,
+    "roughness_min": 0.663,
+    "roughness_max": 0.871,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.855,
+    "normal_z_mean": 0.973
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

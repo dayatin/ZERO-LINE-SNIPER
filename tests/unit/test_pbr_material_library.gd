@@ -14,11 +14,11 @@ func run_tests() -> Dictionary:
 
 	var lib := PbrMaterialLibrary.new()
 	var ids: PackedStringArray = lib.list_material_ids()
-	if ids.size() == 6:
+	if ids.size() == 16:
 		passed += 1
 	else:
 		failed += 1
-		errors.append("Expected 6 PBR materials, got %d" % ids.size())
+		errors.append("Expected 16 PBR materials, got %d" % ids.size())
 
 	# Verify ORM & Albedo pixel calibration on loaded Texture2D images
 	var calib_ok: bool = true
@@ -70,5 +70,21 @@ func run_tests() -> Dictionary:
 	else:
 		failed += 1
 		errors.append("StandardMaterial3D ORM/Normal binding mismatch")
+
+	# Verify dynamic rain wetness darkens porous asphalt albedo & drops roughness while restoring cleanly at 0.0
+	var m_asphalt: StandardMaterial3D = lib.get_standard_material("mat_weathered_asphalt")
+	var m_skin: StandardMaterial3D = lib.get_standard_material("mat_human_skin")
+	var dry_r: float = m_asphalt.roughness if m_asphalt != null else 0.0
+	var dry_v: float = m_asphalt.albedo_color.r if m_asphalt != null else 0.0
+	lib.apply_weather_wetness(1.0)
+	var wet_r: float = m_asphalt.roughness if m_asphalt != null else 1.0
+	var wet_v: float = m_asphalt.albedo_color.r if m_asphalt != null else 1.0
+	lib.apply_weather_wetness(0.0)
+	var restored_r: float = m_asphalt.roughness if m_asphalt != null else 0.0
+	if m_asphalt != null and m_skin != null and m_skin.subsurf_scatter_enabled and wet_r < dry_r and wet_v < dry_v and is_equal_approx(restored_r, 1.0):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("Dynamic weather wetness or skin SSS check failed: dry_r=%.2f wet_r=%.2f rest_r=%.2f" % [dry_r, wet_r, restored_r])
 
 	return {"passed": passed, "failed": failed, "errors": errors}

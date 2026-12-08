@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_foliage_needles",
+  "title": "Evergreen Conifer Needles & Twig Cluster",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_foliage_needles.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_foliage_needles\\mat_foliage_needles_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_foliage_needles\\mat_foliage_needles_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_foliage_needles\\mat_foliage_needles_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 101,
+    "albedo_srgb_max": 166,
+    "ao_min": 0.678,
+    "ao_max": 1.0,
+    "roughness_min": 0.494,
+    "roughness_max": 0.71,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.925,
+    "normal_z_mean": 0.982
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

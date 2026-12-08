@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_forest_moss",
+  "title": "Velvety Alpine Forest Moss & Lichen",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_forest_moss.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_forest_moss\\mat_forest_moss_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_forest_moss\\mat_forest_moss_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_forest_moss\\mat_forest_moss_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 101,
+    "albedo_srgb_max": 177,
+    "ao_min": 0.682,
+    "ao_max": 1.0,
+    "roughness_min": 0.792,
+    "roughness_max": 0.937,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.859,
+    "normal_z_mean": 0.971
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

@@ -78,8 +78,122 @@
       "normal_path": "res://assets/textures/materials/mat_brushed_gunmetal/mat_brushed_gunmetal_normal.png",
       "uv_scale": 1.0,
       "metallic": 0.84,
+      "porosity": 0.12,
       "roughness_range": [0.22, 0.46],
       "ballistic_material": "ar500_steel"
+    },
+    "mat_conifer_bark": {
+      "title": "Deep Furrowed Conifer Spruce/Pine Bark",
+      "albedo_path": "res://assets/textures/materials/mat_conifer_bark/mat_conifer_bark_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_conifer_bark/mat_conifer_bark_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_conifer_bark/mat_conifer_bark_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.0,
+      "porosity": 0.82,
+      "roughness_range": [0.78, 0.94],
+      "ballistic_material": "wood"
+    },
+    "mat_foliage_needles": {
+      "title": "Evergreen Conifer Needles & Twig Cluster",
+      "albedo_path": "res://assets/textures/materials/mat_foliage_needles/mat_foliage_needles_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_foliage_needles/mat_foliage_needles_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_foliage_needles/mat_foliage_needles_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.0,
+      "porosity": 0.55,
+      "subsurface_scale": 0.25,
+      "roughness_range": [0.48, 0.74],
+      "ballistic_material": "wood"
+    },
+    "mat_weathered_asphalt": {
+      "title": "Weathered Aggregate Road Asphalt",
+      "albedo_path": "res://assets/textures/materials/mat_weathered_asphalt/mat_weathered_asphalt_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_weathered_asphalt/mat_weathered_asphalt_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_weathered_asphalt/mat_weathered_asphalt_normal.png",
+      "uv_scale": 0.30,
+      "metallic": 0.0,
+      "porosity": 0.78,
+      "roughness_range": [0.68, 0.90],
+      "ballistic_material": "concrete"
+    },
+    "mat_aged_timber": {
+      "title": "Weathered Nordic Structural Timber Planks",
+      "albedo_path": "res://assets/textures/materials/mat_aged_timber/mat_aged_timber_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_aged_timber/mat_aged_timber_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_aged_timber/mat_aged_timber_normal.png",
+      "uv_scale": 0.65,
+      "metallic": 0.0,
+      "porosity": 0.80,
+      "roughness_range": [0.66, 0.88],
+      "ballistic_material": "wood"
+    },
+    "mat_weathered_plaster": {
+      "title": "Chipped Rural Plaster & Stucco Masonry",
+      "albedo_path": "res://assets/textures/materials/mat_weathered_plaster/mat_weathered_plaster_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_weathered_plaster/mat_weathered_plaster_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_weathered_plaster/mat_weathered_plaster_normal.png",
+      "uv_scale": 0.45,
+      "metallic": 0.0,
+      "porosity": 0.85,
+      "roughness_range": [0.74, 0.93],
+      "ballistic_material": "concrete"
+    },
+    "mat_tactical_fabric": {
+      "title": "Ripstop Cordura Tactical Fabric Weave",
+      "albedo_path": "res://assets/textures/materials/mat_tactical_fabric/mat_tactical_fabric_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_tactical_fabric/mat_tactical_fabric_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_tactical_fabric/mat_tactical_fabric_normal.png",
+      "uv_scale": 2.0,
+      "metallic": 0.0,
+      "porosity": 0.72,
+      "roughness_range": [0.72, 0.90],
+      "ballistic_material": "cloth"
+    },
+    "mat_human_skin": {
+      "title": "Micro-Pore Calibrated Character Skin",
+      "albedo_path": "res://assets/textures/materials/mat_human_skin/mat_human_skin_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_human_skin/mat_human_skin_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_human_skin/mat_human_skin_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.0,
+      "porosity": 0.25,
+      "subsurface_scale": 0.20,
+      "roughness_range": [0.38, 0.56],
+      "ballistic_material": "flesh"
+    },
+    "mat_wet_mud": {
+      "title": "Organic Damp Trail Mud & Mire",
+      "albedo_path": "res://assets/textures/materials/mat_wet_mud/mat_wet_mud_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_wet_mud/mat_wet_mud_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_wet_mud/mat_wet_mud_normal.png",
+      "uv_scale": 0.35,
+      "metallic": 0.0,
+      "porosity": 0.92,
+      "roughness_range": [0.18, 0.64],
+      "ballistic_material": "soil"
+    },
+    "mat_forest_moss": {
+      "title": "Velvety Alpine Forest Moss & Lichen",
+      "albedo_path": "res://assets/textures/materials/mat_forest_moss/mat_forest_moss_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_forest_moss/mat_forest_moss_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_forest_moss/mat_forest_moss_normal.png",
+      "uv_scale": 0.50,
+      "metallic": 0.0,
+      "porosity": 0.88,
+      "subsurface_scale": 0.14,
+      "roughness_range": [0.78, 0.96],
+      "ballistic_material": "soil"
+    },
+    "mat_coated_optic_glass": {
+      "title": "Multi-Coated Anti-Reflective Optical Lens Glass",
+      "albedo_path": "res://assets/textures/materials/mat_coated_optic_glass/mat_coated_optic_glass_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_coated_optic_glass/mat_coated_optic_glass_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_coated_optic_glass/mat_coated_optic_glass_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.10,
+      "porosity": 0.05,
+      "roughness_range": [0.09, 0.16],
+      "ballistic_material": "glass"
     }
   }
 }

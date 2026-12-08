@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_coated_optic_glass",
+  "title": "Multi-Coated Anti-Reflective Optical Lens Glass",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_coated_optic_glass.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_coated_optic_glass\\mat_coated_optic_glass_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_coated_optic_glass\\mat_coated_optic_glass_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_coated_optic_glass\\mat_coated_optic_glass_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 99,
+    "albedo_srgb_max": 154,
+    "ao_min": 0.651,
+    "ao_max": 1.0,
+    "roughness_min": 0.09,
+    "roughness_max": 0.157,
+    "metallic_mean": 0.102,
+    "normal_z_min": 1.0,
+    "normal_z_mean": 1.0
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

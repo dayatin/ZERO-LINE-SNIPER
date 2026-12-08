@@ -262,3 +262,8 @@
 
 ### Subphase 10.5 — Packaging, Code Signing, Release Pipeline & Final Acceptance (Zero Line v1.0.0 — 2026-12-08)
 - **Stage 10 & v1.0.0 Roadmap Complete:** Delivered reproducible `scripts/release_pipeline.ps1`, cryptographic `tools/verify_release_manifest.py`, notice-bundled 5-platform artifacts (`dist/release-v1.0.0/`), zero-secret CI signing architecture (`docs/SIGNING_AND_RELEASE.md`), and [`FINAL_ACCEPTANCE.md`](file:///h:/sniper/docs/FINAL_ACCEPTANCE.md) (`273/273` tests passing across Godot CLI, standalone Windows `ZeroLine.exe` on Intel Arc `130T`, and standalone Linux `ZeroLine.x86_64` on WSL2; `35/35` assets SHA-256 verified).
+
+
+
+### Subphase 12.1 — Expanded High-Resolution PBR Material Library & Surface Weathering (2026-12-08)
+- Baked and registered `10` new `1024x1024` Blender `4.5.10 LTS` PBR material families (`30` PNG textures -> `65` total verified assets, `53.5 MB` SHA-256 verified) with dynamic rain wetness (`PbrMaterialLibrary.apply_weather_wetness()`) and subsurface scattering hooks (`276/276` tests passing).

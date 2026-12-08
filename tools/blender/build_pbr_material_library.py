@@ -24,6 +24,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build & bake Zero Line PBR material library.")
     parser.add_argument("--root", default=".", help="Repository root directory")
     parser.add_argument("--res", type=int, default=512, help="Square texture resolution")
+    parser.add_argument("--only", nargs="*", default=None, help="Optional subset of material IDs to build")
     return parser.parse_args(argv)
 
 
@@ -124,6 +125,150 @@ MATERIAL_SPECS = [
         "bump_strength": 0.24,
         "anisotropic_x": 0.14,
     },
+    # Stage 12.1 — 10 New Photorealistic Seamless Material Families (1024x1024)
+    {
+        "id": "mat_conifer_bark",
+        "title": "Deep Furrowed Conifer Spruce/Pine Bark",
+        "c_dark": (34, 30, 28),
+        "c_mid": (58, 46, 38),
+        "c_light": (88, 72, 58),
+        "r_min": 0.78,
+        "r_max": 0.94,
+        "metallic": 0.0,
+        "noise_scale": 12.0,
+        "detail": 11.0,
+        "bump_strength": 0.85,
+        "anisotropic_x": 3.0,
+        "pattern_mode": "furrows",
+    },
+    {
+        "id": "mat_foliage_needles",
+        "title": "Evergreen Conifer Needles & Twig Cluster",
+        "c_dark": (31, 46, 32),
+        "c_mid": (46, 72, 44),
+        "c_light": (68, 98, 56),
+        "r_min": 0.48,
+        "r_max": 0.74,
+        "metallic": 0.0,
+        "noise_scale": 18.0,
+        "detail": 9.0,
+        "bump_strength": 0.42,
+        "anisotropic_x": 2.0,
+    },
+    {
+        "id": "mat_weathered_asphalt",
+        "title": "Weathered Aggregate Road Asphalt",
+        "c_dark": (40, 42, 45),
+        "c_mid": (58, 60, 64),
+        "c_light": (82, 84, 88),
+        "r_min": 0.68,
+        "r_max": 0.90,
+        "metallic": 0.0,
+        "noise_scale": 22.0,
+        "detail": 12.0,
+        "bump_strength": 0.56,
+        "anisotropic_x": 1.0,
+    },
+    {
+        "id": "mat_aged_timber",
+        "title": "Weathered Nordic Structural Timber Planks",
+        "c_dark": (54, 41, 32),
+        "c_mid": (88, 66, 48),
+        "c_light": (124, 94, 68),
+        "r_min": 0.66,
+        "r_max": 0.88,
+        "metallic": 0.0,
+        "noise_scale": 10.0,
+        "detail": 9.0,
+        "bump_strength": 0.60,
+        "anisotropic_x": 4.0,
+        "pattern_mode": "planks",
+    },
+    {
+        "id": "mat_weathered_plaster",
+        "title": "Chipped Rural Plaster & Stucco Masonry",
+        "c_dark": (118, 114, 106),
+        "c_mid": (154, 148, 138),
+        "c_light": (186, 179, 166),
+        "r_min": 0.74,
+        "r_max": 0.93,
+        "metallic": 0.0,
+        "noise_scale": 11.0,
+        "detail": 10.0,
+        "bump_strength": 0.50,
+        "anisotropic_x": 1.0,
+    },
+    {
+        "id": "mat_tactical_fabric",
+        "title": "Ripstop Cordura Tactical Fabric Weave",
+        "c_dark": (42, 48, 40),
+        "c_mid": (60, 68, 56),
+        "c_light": (82, 92, 76),
+        "r_min": 0.72,
+        "r_max": 0.90,
+        "metallic": 0.0,
+        "noise_scale": 24.0,
+        "detail": 6.0,
+        "bump_strength": 0.36,
+        "anisotropic_x": 2.0,
+        "pattern_mode": "weave",
+    },
+    {
+        "id": "mat_human_skin",
+        "title": "Micro-Pore Calibrated Character Skin",
+        "c_dark": (146, 104, 88),
+        "c_mid": (176, 130, 110),
+        "c_light": (204, 158, 136),
+        "r_min": 0.38,
+        "r_max": 0.56,
+        "metallic": 0.0,
+        "noise_scale": 20.0,
+        "detail": 8.0,
+        "bump_strength": 0.18,
+        "anisotropic_x": 1.0,
+    },
+    {
+        "id": "mat_wet_mud",
+        "title": "Organic Damp Trail Mud & Mire",
+        "c_dark": (34, 31, 29),
+        "c_mid": (50, 44, 38),
+        "c_light": (72, 62, 50),
+        "r_min": 0.18,
+        "r_max": 0.64,
+        "metallic": 0.0,
+        "noise_scale": 10.0,
+        "detail": 9.0,
+        "bump_strength": 0.52,
+        "anisotropic_x": 1.0,
+    },
+    {
+        "id": "mat_forest_moss",
+        "title": "Velvety Alpine Forest Moss & Lichen",
+        "c_dark": (38, 52, 32),
+        "c_mid": (58, 82, 42),
+        "c_light": (86, 114, 58),
+        "r_min": 0.78,
+        "r_max": 0.96,
+        "metallic": 0.0,
+        "noise_scale": 16.0,
+        "detail": 11.0,
+        "bump_strength": 0.64,
+        "anisotropic_x": 1.0,
+    },
+    {
+        "id": "mat_coated_optic_glass",
+        "title": "Multi-Coated Anti-Reflective Optical Lens Glass",
+        "c_dark": (32, 36, 44),
+        "c_mid": (40, 50, 62),
+        "c_light": (52, 66, 82),
+        "r_min": 0.09,
+        "r_max": 0.16,
+        "metallic": 0.10,
+        "noise_scale": 14.0,
+        "detail": 3.0,
+        "bump_strength": 0.06,
+        "anisotropic_x": 1.0,
+    },
 ]
 
 
@@ -221,6 +366,51 @@ def build_seamless_shader_graph(spec: dict) -> tuple[bpy.types.Material, dict]:
     nt.links.new(n_noise.outputs["Fac"], n_mix_h.inputs["A"])
     nt.links.new(n_vor.outputs["Distance"], n_mix_h.inputs["B"])
 
+    height_socket = n_mix_h.outputs["Result"]
+    pmode = spec.get("pattern_mode", "")
+    if pmode in ("furrows", "planks", "weave"):
+        n_mul_u = nt.nodes.new("ShaderNodeMath")
+        n_mul_u.operation = "MULTIPLY"
+        n_mul_u.inputs[1].default_value = tau * (48.0 if pmode == "weave" else 8.0)
+        nt.links.new(n_sep.outputs["X"], n_mul_u.inputs[0])
+        n_cos_u = nt.nodes.new("ShaderNodeMath")
+        n_cos_u.operation = "COSINE"
+        nt.links.new(n_mul_u.outputs[0], n_cos_u.inputs[0])
+        n_pat = nt.nodes.new("ShaderNodeMapRange")
+        n_pat.inputs["From Min"].default_value = -1.0
+        n_pat.inputs["From Max"].default_value = 1.0
+        n_pat.inputs["To Min"].default_value = 0.0
+        n_pat.inputs["To Max"].default_value = 1.0
+        nt.links.new(n_cos_u.outputs[0], n_pat.inputs["Value"])
+        pat_sig = n_pat.outputs["Result"]
+        if pmode == "weave":
+            n_mul_v = nt.nodes.new("ShaderNodeMath")
+            n_mul_v.operation = "MULTIPLY"
+            n_mul_v.inputs[1].default_value = tau * 48.0
+            nt.links.new(n_sep.outputs["Y"], n_mul_v.inputs[0])
+            n_cos_v = nt.nodes.new("ShaderNodeMath")
+            n_cos_v.operation = "COSINE"
+            nt.links.new(n_mul_v.outputs[0], n_cos_v.inputs[0])
+            n_pat_v = nt.nodes.new("ShaderNodeMapRange")
+            n_pat_v.inputs["From Min"].default_value = -1.0
+            n_pat_v.inputs["From Max"].default_value = 1.0
+            n_pat_v.inputs["To Min"].default_value = 0.0
+            n_pat_v.inputs["To Max"].default_value = 1.0
+            nt.links.new(n_cos_v.outputs[0], n_pat_v.inputs["Value"])
+            n_wmix = nt.nodes.new("ShaderNodeMix")
+            n_wmix.data_type = "FLOAT"
+            n_wmix.inputs["Factor"].default_value = 0.5
+            nt.links.new(n_pat.outputs["Result"], n_wmix.inputs["A"])
+            nt.links.new(n_pat_v.outputs["Result"], n_wmix.inputs["B"])
+            pat_sig = n_wmix.outputs["Result"]
+        n_pmix = nt.nodes.new("ShaderNodeMix")
+        n_pmix.data_type = "FLOAT"
+        n_pmix.inputs["Factor"].default_value = 0.34 if pmode == "furrows" else (0.28 if pmode == "planks" else 0.14)
+        n_pmix.location = (210, 40)
+        nt.links.new(height_socket, n_pmix.inputs["A"])
+        nt.links.new(pat_sig, n_pmix.inputs["B"])
+        height_socket = n_pmix.outputs["Result"]
+
     # Albedo ColorRamp (clamped sRGB 30-235)
     n_col_ramp = nt.nodes.new("ShaderNodeValToRGB")
     n_col_ramp.location = (320, 260)
@@ -231,7 +421,7 @@ def build_seamless_shader_graph(spec: dict) -> tuple[bpy.types.Material, dict]:
     cr.elements[1].color = _col_tuple(spec["c_light"])
     mid_el = cr.elements.new(0.50)
     mid_el.color = _col_tuple(spec["c_mid"])
-    nt.links.new(n_mix_h.outputs["Result"], n_col_ramp.inputs["Fac"])
+    nt.links.new(height_socket, n_col_ramp.inputs["Fac"])
     nt.links.new(n_col_ramp.outputs["Color"], n_bsdf.inputs["Base Color"])
 
     # Roughness MapRange
@@ -241,7 +431,7 @@ def build_seamless_shader_graph(spec: dict) -> tuple[bpy.types.Material, dict]:
     n_rough_map.inputs["From Max"].default_value = 0.80
     n_rough_map.inputs["To Min"].default_value = float(spec["r_max"])
     n_rough_map.inputs["To Max"].default_value = float(spec["r_min"])
-    nt.links.new(n_mix_h.outputs["Result"], n_rough_map.inputs["Value"])
+    nt.links.new(height_socket, n_rough_map.inputs["Value"])
     nt.links.new(n_rough_map.outputs["Result"], n_bsdf.inputs["Roughness"])
 
     # Ambient Occlusion (cavity darkening from height factor, range [0.55..1.0])
@@ -251,7 +441,7 @@ def build_seamless_shader_graph(spec: dict) -> tuple[bpy.types.Material, dict]:
     n_ao_map.inputs["From Max"].default_value = 0.65
     n_ao_map.inputs["To Min"].default_value = 0.58
     n_ao_map.inputs["To Max"].default_value = 1.00
-    nt.links.new(n_mix_h.outputs["Result"], n_ao_map.inputs["Value"])
+    nt.links.new(height_socket, n_ao_map.inputs["Value"])
 
     # Combine ORM (R = AO, G = Roughness, B = Metallic)
     n_orm = nt.nodes.new("ShaderNodeCombineColor")
@@ -265,7 +455,7 @@ def build_seamless_shader_graph(spec: dict) -> tuple[bpy.types.Material, dict]:
     n_bump.location = (360, -370)
     n_bump.inputs["Strength"].default_value = float(spec["bump_strength"])
     n_bump.inputs["Distance"].default_value = 0.04
-    nt.links.new(n_mix_h.outputs["Result"], n_bump.inputs["Height"])
+    nt.links.new(height_socket, n_bump.inputs["Height"])
     nt.links.new(n_bump.outputs["Normal"], n_bsdf.inputs["Normal"])
 
     # Bake emit nodes (disconnected unless actively baking)
@@ -472,7 +662,10 @@ def process_material(spec: dict, root: Path, res: int) -> None:
 def main() -> None:
     args = parse_args()
     root = Path(args.root).resolve()
+    only_set = set(args.only) if args.only else None
     for spec in MATERIAL_SPECS:
+        if only_set is not None and spec["id"] not in only_set:
+            continue
         process_material(spec, root, args.res)
 
 

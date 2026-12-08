@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_conifer_bark",
+  "title": "Deep Furrowed Conifer Spruce/Pine Bark",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_conifer_bark.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_conifer_bark\\mat_conifer_bark_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_conifer_bark\\mat_conifer_bark_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_conifer_bark\\mat_conifer_bark_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 93,
+    "albedo_srgb_max": 159,
+    "ao_min": 0.6,
+    "ao_max": 1.0,
+    "roughness_min": 0.78,
+    "roughness_max": 0.941,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.847,
+    "normal_z_mean": 0.958
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

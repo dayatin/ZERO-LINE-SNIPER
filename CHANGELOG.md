@@ -651,3 +651,13 @@
 ### Validated
 - `python tools/validate_enhancement_tracker.py`, `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, `python tools/audit_provenance_and_deps.py`, and `python tests/asset/test_asset_pipeline.py` passed (`exit 0`).
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=275 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
+
+
+## [Stage 12 — Subphase 12.1] — 2026-12-08 (Expanded PBR Material Library)
+### Added
+- Extended `tools/blender/build_pbr_material_library.py` (`Blender 4.5.10 LTS`) to author editable `.blend` shader balls, Cycles previews, `PASS` calibration reports, and `1024x1024` seamless Albedo/ORM/Normal PNGs (`30` new textures) across `10` new families: `mat_conifer_bark`, `mat_foliage_needles`, `mat_weathered_asphalt`, `mat_aged_timber`, `mat_weathered_plaster`, `mat_tactical_fabric`, `mat_human_skin`, `mat_wet_mud`, `mat_forest_moss`, and `mat_coated_optic_glass`.
+- Registered all `30` new PNGs (`65` total assets) in `assets/PROVENANCE.json` (`asset_sha256` & `size_bytes`), updated `game/data/materials/pbr_library.json` (`porosity`, `subsurface_scale`), implemented `PbrMaterialLibrary.apply_weather_wetness()` in `game/world/pbr_material_library.gd`, and expanded `tests/unit/test_pbr_material_library.gd`.
+### Validated
+- Visually inspected all `10` Blender shader-ball previews (`fixed mat_tactical_fabric` ripstop weave `18 -> 48` before acceptance).
+- `python tests/asset/test_asset_pipeline.py` (`65/65`: `17 .glb`, `48 PNGs`), `python tools/audit_provenance_and_deps.py` (`53,495,934` bytes SHA-256 verified), `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` passed (`exit 0`).
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=276 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).

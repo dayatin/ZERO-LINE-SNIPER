@@ -95,7 +95,7 @@
       ],
       "risks": ["RISK-001", "RISK-004", "RISK-006"],
       "defects": ["DEFECT-001", "DEFECT-002", "DEFECT-003", "DEFECT-004", "DEFECT-005", "DEFECT-006"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "12.1",
@@ -106,14 +106,18 @@
       "objective": "Author high-detail PBR material sets (bark, foliage SSS, asphalt, weathered brick/plaster, aged timber, tactical fabric, skin microdetail, mud, moss, dark coated optical glass) with ORM/Normal/Roughness variation and rain wetness.",
       "dependencies": ["11.1"],
       "agents": ["material-texture-artist", "technical-artist-pipeline", "graphics-rendering-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 52000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_pbr_material_library.py", "assets/textures/materials/", "game/data/materials/pbr_library.json", "game/world/pbr_material_library.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.45, "elapsed_hours": 0.45, "tokens_est": 31000},
+      "deliverables": ["tools/blender/build_pbr_material_library.py", "assets/textures/materials/", "art-source/materials/", "assets/PROVENANCE.json", "game/data/materials/pbr_library.json", "game/world/pbr_material_library.gd", "tests/unit/test_pbr_material_library.gd"],
+      "evidence": [
+        "65/65 registered assets passed test_asset_pipeline.py (17 .glb, 48 PBR PNGs)",
+        "53,495,934 bytes SHA-256 verified by audit_provenance_and_deps.py",
+        "Passed=276 Failed=0 twice consecutively"
+      ],
       "risks": ["RISK-004", "RISK-009"],
-      "defects": [],
-      "approval": "PENDING"
+      "defects": ["Inspected & fixed mat_tactical_fabric weave frequency 18->48 before final bake"],
+      "approval": "NEEDS_REVIEW"
     },
     {
       "id": "12.2",
@@ -124,7 +128,7 @@
       "objective": "Upgrade AtmosphereController with physical Mie/Rayleigh sky, layered procedural clouds, distance aerial perspective/height fog, interior/exterior exposure & reflection probes, and fix DEFECT-001 top-left HUD clipping.",
       "dependencies": ["12.1"],
       "agents": ["graphics-rendering-engineer", "ui-ux-designer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
       "actuals": {},
       "deliverables": ["game/world/atmosphere_controller.gd", "game/world/shaders/sky_volumetric_clouds.gdshader", "game/ui/tactical_hud_controller.gd"],

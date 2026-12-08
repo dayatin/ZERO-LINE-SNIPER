@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_weathered_plaster",
+  "title": "Chipped Rural Plaster & Stucco Masonry",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_weathered_plaster.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_weathered_plaster\\mat_weathered_plaster_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_weathered_plaster\\mat_weathered_plaster_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_weathered_plaster\\mat_weathered_plaster_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 177,
+    "albedo_srgb_max": 222,
+    "ao_min": 0.69,
+    "ao_max": 1.0,
+    "roughness_min": 0.745,
+    "roughness_max": 0.906,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.925,
+    "normal_z_mean": 0.988
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

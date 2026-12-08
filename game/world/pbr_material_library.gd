@@ -10,6 +10,8 @@ const LIBRARY_PATH := "res://data/materials/pbr_library.json"
 var materials_data: Dictionary = {}
 var biome_layers: Dictionary = {}
 var _cached_materials: Dictionary = {}
+var _base_albedos: Dictionary = {}
+var current_wetness: float = 0.0
 
 
 func _init() -> void:
@@ -20,6 +22,8 @@ func load_library() -> bool:
 	materials_data.clear()
 	biome_layers.clear()
 	_cached_materials.clear()
+	_base_albedos.clear()
+	current_wetness = 0.0
 	if not FileAccess.file_exists(LIBRARY_PATH):
 		return false
 	var parser := JSON.new()
@@ -98,8 +102,36 @@ func get_standard_material(mat_id: String) -> StandardMaterial3D:
 		mat.normal_texture = nrm_tex
 		mat.normal_scale = 1.0
 
+	var sss_scale: float = float(spec.get("subsurface_scale", 0.0))
+	if sss_scale > 0.0:
+		mat.subsurf_scatter_enabled = true
+		mat.subsurf_scatter_strength = clampf(sss_scale, 0.0, 0.5)
+
+	_base_albedos[mat_id] = mat.albedo_color
+	_apply_wetness_to_material(mat_id, mat, current_wetness)
 	_cached_materials[mat_id] = mat
 	return mat
+
+
+func _apply_wetness_to_material(mat_id: String, mat: StandardMaterial3D, wetness_01: float) -> void:
+	if mat == null:
+		return
+	var spec: Dictionary = materials_data.get(mat_id, {}) as Dictionary
+	var is_metal: bool = float(spec.get("metallic", 0.0)) > 0.5
+	var default_porosity: float = 0.12 if is_metal else 0.75
+	var porosity: float = clampf(float(spec.get("porosity", default_porosity)), 0.0, 1.0)
+	var base_col: Color = _base_albedos.get(mat_id, Color.WHITE)
+	var dark_factor: float = lerpf(1.0, 0.58, porosity * wetness_01)
+	mat.albedo_color = Color(base_col.r * dark_factor, base_col.g * dark_factor, base_col.b * dark_factor, base_col.a)
+	mat.roughness = lerpf(1.0, 0.34, porosity * wetness_01)
+
+
+func apply_weather_wetness(wetness_01: float) -> void:
+	current_wetness = clampf(wetness_01, 0.0, 1.0)
+	for mat_id: Variant in _cached_materials.keys():
+		var mid: String = str(mat_id)
+		var mat: StandardMaterial3D = _cached_materials[mat_id] as StandardMaterial3D
+		_apply_wetness_to_material(mid, mat, current_wetness)
 
 
 func apply_to_terrain_shader(shader_mat: ShaderMaterial, biome_id: String) -> bool:

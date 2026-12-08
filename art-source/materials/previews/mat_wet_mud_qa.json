@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_wet_mud",
+  "title": "Organic Damp Trail Mud & Mire",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_wet_mud.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_wet_mud\\mat_wet_mud_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_wet_mud\\mat_wet_mud_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_wet_mud\\mat_wet_mud_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 96,
+    "albedo_srgb_max": 145,
+    "ao_min": 0.675,
+    "ao_max": 1.0,
+    "roughness_min": 0.2,
+    "roughness_max": 0.592,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.925,
+    "normal_z_mean": 0.989
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

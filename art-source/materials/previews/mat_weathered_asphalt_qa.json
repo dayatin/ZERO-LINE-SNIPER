@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_weathered_asphalt",
+  "title": "Weathered Aggregate Road Asphalt",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_weathered_asphalt.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_weathered_asphalt\\mat_weathered_asphalt_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_weathered_asphalt\\mat_weathered_asphalt_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_weathered_asphalt\\mat_weathered_asphalt_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 112,
+    "albedo_srgb_max": 159,
+    "ao_min": 0.659,
+    "ao_max": 1.0,
+    "roughness_min": 0.682,
+    "roughness_max": 0.882,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.863,
+    "normal_z_mean": 0.971
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}
