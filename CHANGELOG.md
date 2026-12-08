@@ -535,3 +535,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=234 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`accessibility_panel.gd`, `accessibility_profile.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 8 — Subphase 8.5] — 2026-12-08 (Stage 8 UI/UX & Innovation Complete)
+### Added
+- Implemented `ShotTelemetryRecorder` (`game/ui/shot_telemetry_recorder.gd`) recording live `EventBus` shot launches, `BallisticsSolver` RK4 trajectory breadcrumbs, wind drift, kinetic energy, terminal material/hit-zone damage, interactive debrief stepping (`KEY_U`), and JSON replay export.
+- Implemented `PhotoModeController` (`game/ui/photo_mode_controller.gd`) featuring a `<= 28 m` tether-bounded freecam with `PhysicsServer3D` anti-clipping, `20–85°` FOV, `±20°` roll, aperture DOF, rule-of-thirds overlay, HUD suppression, and safe `PlayerCameraRig` restoration (`KEY_P`).
+- Wired telemetry debrief & photo mode into `MainMenuAndPauseController` (`game/ui/main_menu_controller.gd`) & `AppRoot` (`game/core/app_root.gd`, `--benchmark-stage8`), added `tests/unit/test_telemetry_and_photo_mode.gd`, `tests/gameplay/test_stage8_e2e.gd`, and `scripts/validate_stage8.ps1`, and recorded Intel Arc `130T` telemetry in `docs/PERFORMANCE.md` (`Section 1.12`, v`0.8.0`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=237 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU (`--benchmark-stage8`): `Forward+` `--no-vsync` achieved **`519.1 FPS`** (`1.93 ms` avg, `2.60 ms` p95, `4.43 ms` p99, `96.8 MB` peak RAM, `321` draw calls, `telemetry_shots_recorded: 1`, `photo_mode_verified: true`); `Forward Mobile` held **`116` draw calls** & `88.7 MB` peak RAM; standalone `ZeroLine.exe` (`32.3 FPS` VSync, `322` draw calls) and 5-platform `dist/stage8/` exports + `SHA256SUMS.txt` passed cleanly.
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

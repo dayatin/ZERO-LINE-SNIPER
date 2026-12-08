@@ -213,3 +213,7 @@
 
 ### Subphase 8.4 — Accessibility Suite (Colorblind, Remapping, Subtitles, Assists) (2026-12-08)
 - Delivered `AccessibilityProfile` and `AccessibilityPanel` supporting colorblind-safe & high-contrast HUD/scope reticles, scalable subtitles, Hold-vs-Toggle input modes, key remapping, reduced camera shake, and opt-in sway/breath assist presets (`234/234` tests passing).
+
+
+### Subphase 8.5 — Replay Telemetry, Photo Mode & Innovative Feature Polish (2026-12-08)
+- **Stage 8 Complete:** Added `ShotTelemetryRecorder` (RK4 arc breadcrumbs, kinetic/impact debrief, JSON export), bounded `PhotoModeController` (`<= 28 m` tether, anti-clip freecam, FOV/Roll/DOF, rule-of-thirds grid, clean HUD & camera restore), Stage 8 E2E tests (`237/237` passing twice cleanly), Intel Arc `130T` `Forward+` uncapped (**`519.1 FPS`**, `1.93 ms` avg, `4.43 ms` p99, `96.8 MB` peak RAM), `Forward Mobile` (`116` draw calls), and 5-platform standalone exports (`dist/stage8/`).

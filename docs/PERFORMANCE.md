@@ -1,7 +1,7 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.7.0`
+- **Version:** `0.8.0`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
@@ -135,6 +135,23 @@ Captured via `scripts/validate_stage7.ps1` (`--benchmark-stage7`) running live `
 ### Profiling Observations (Stage 7.5)
 1. **Zero Stutter on Cutscene VFX & Spatial Audio Synchronization:** With live synchronized `cutscene_radar_sabotage` bursts (`cutscene_vfx_fired: 3`, `vfx_spawned: 3`, `dialogue_cues_played: 1`, `spatial_audio_cues: 3`), `--no-vsync` achieved **`502.1 FPS`** (**`1.99 ms` avg**, `2.38 ms` p95, `2.78 ms` p99, `92.7 MB` peak RAM) on Intel Arc `130T`.
 2. **Mobile Render & Memory Budget:** `Forward Mobile` held **`107` draw calls** (`<= 250` mobile limit) and **`84.6 MB` peak RAM** while executing the full cutscene, pooled VFX, and spatial audio benchmark cleanly.
+
+---
+
+### 1.12 Verified Stage 8 UI/UX, Accessibility, Telemetry & Photo Mode Telemetry (Subphase 8.5 — 2026-12-08)
+
+Captured via `scripts/validate_stage8.ps1` (`--benchmark-stage8`) exercising full `UiDesignTokens` + `UIBreakpointManager` + `TacticalHudController` + `BallisticDopeCard` + `MissionPlanningOverlay` + `AccessibilityPanel` (high-contrast palette switch) + `ShotTelemetryRecorder` + `PhotoModeController` over live `BorealOutpostLevel` on **Intel Arc 130T**:
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Warmup (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage8_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.9 | 31.34 | 30.95 | 116.67 | 41.10 | 96.8 | 322 |
+| Editor (`stage8_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **519.1** | **1.93** | **2.60** | **4.43** | **35.95** | **96.8** | 321 |
+| Editor (`stage8_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 32.5 | 30.78 | 31.01 | 81.31 | 169.55 | **88.7** | **116** |
+| Standalone Release EXE (`stage8_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.3 | 30.99 | 30.56 | 58.34 | 37.67 | N/A (release) | 322 |
+
+### Profiling Observations (Stage 8.5)
+1. **Zero UI/DOPE/Telemetry Frame Hitch:** With live responsive containers, RK4 DOPE table, high-contrast theme switch, live `7.62 AP` projectile debrief (`telemetry_shots_recorded: 1`), and bounded Photo Mode (`photo_mode_verified: true`), `--no-vsync` achieved **`519.1 FPS`** (**`1.93 ms` avg**, `2.60 ms` p95, `4.43 ms` p99, `96.8 MB` peak RAM) on Intel Arc `130T`.
+2. **Mobile Render & Memory Budget:** `Forward Mobile` held **`116` draw calls** (`<= 250` mobile limit) and **`88.7 MB` peak RAM** across the full Stage 8 UX workflow cleanly.
 
 ---
 

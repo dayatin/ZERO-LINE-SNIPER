@@ -14,6 +14,9 @@ var ui_breakpoints: UIBreakpointManager = null
 var touch_overlay: TouchControlsOverlay = null
 var planning_overlay: MissionPlanningOverlay = null
 var accessibility_panel: AccessibilityPanel = null
+var shot_telemetry: ShotTelemetryRecorder = null
+var photo_mode: PhotoModeController = null
+var player_ref: PlayerController = null
 
 var menu_open: bool = false
 var vsync_enabled: bool = true
@@ -27,6 +30,8 @@ var btn_palette: Button
 var btn_dope: Button
 var btn_planning: Button
 var btn_accessibility: Button
+var btn_replay: Button
+var btn_photo: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -52,7 +57,10 @@ func bind_systems(
 	p_bp: UIBreakpointManager,
 	p_touch: TouchControlsOverlay,
 	p_planning: MissionPlanningOverlay = null,
-	p_acc_panel: AccessibilityPanel = null
+	p_acc_panel: AccessibilityPanel = null,
+	p_telemetry: ShotTelemetryRecorder = null,
+	p_photo: PhotoModeController = null,
+	p_player: PlayerController = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -62,6 +70,9 @@ func bind_systems(
 	touch_overlay = p_touch
 	planning_overlay = p_planning
 	accessibility_panel = p_acc_panel
+	shot_telemetry = p_telemetry
+	photo_mode = p_photo
+	player_ref = p_player
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -190,6 +201,16 @@ func _build_menu() -> void:
 		if accessibility_panel != null:
 			toggle_menu(false)
 			accessibility_panel.toggle_panel(true)
+	)
+	btn_replay = _make_btn(vb, "Shot Telemetry Debrief (U)", func() -> void:
+		if shot_telemetry != null:
+			toggle_menu(false)
+			shot_telemetry.toggle_debrief(true)
+	)
+	btn_photo = _make_btn(vb, "Photo Mode (P)", func() -> void:
+		if photo_mode != null and player_ref != null:
+			toggle_menu(false)
+			photo_mode.toggle_photo_mode(player_ref._camera_rig, hud_controller, player_ref.global_position)
 	)
 	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())

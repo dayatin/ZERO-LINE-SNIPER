@@ -20,9 +20,12 @@ var _pause_menu: MainMenuAndPauseController
 var _mission_planning: MissionPlanningOverlay
 var _accessibility_panel: AccessibilityPanel
 var _accessibility_profile: AccessibilityProfile = AccessibilityProfile.new()
+var _shot_telemetry: ShotTelemetryRecorder
+var _photo_mode: PhotoModeController
 var _touch_overlay: TouchControlsOverlay
 var _app_mission_mgr: MissionManager
 var _app_progression: ProgressionManager = ProgressionManager.new()
+var _bench_stage8_photo_ok: bool = false
 var _scope_overlay: ScopeOverlay
 var _touch_preview_forced: bool = false
 var _player: PlayerController
@@ -84,6 +87,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage7":
 			_bench_mode = true
 			_bench_stage_label = "7.5"
+		elif a == "--benchmark-stage8":
+			_bench_mode = true
+			_bench_stage_label = "8.5"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -116,7 +122,7 @@ func _bootstrap_services() -> void:
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5" or _bench_stage_label == "7.5":
+	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5" or _bench_stage_label == "7.5" or _bench_stage_label == "8.5":
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -212,9 +218,20 @@ func _build_bootstrap_overlay() -> void:
 	canvas.add_child(_accessibility_panel)
 	_accessibility_panel.bind_systems(_accessibility_profile, platform, input_profiles, ui_breakpoints, _player, _scope_overlay, _tactical_hud)
 
+	_shot_telemetry = ShotTelemetryRecorder.new()
+	var s_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_proving_ground.projectile_manager if _proving_ground != null else null)
+	var s_wdb: WeaponDatabase = _player.weapon_controller.database if (_player != null and _player.weapon_controller != null) else null
+	_shot_telemetry.bind_ballistics(s_pm.solver if s_pm != null else null, s_wdb)
+	canvas.add_child(_shot_telemetry)
+	ServiceRegistry.register_service(&"shot_telemetry", _shot_telemetry)
+
+	_photo_mode = PhotoModeController.new()
+	canvas.add_child(_photo_mode)
+	ServiceRegistry.register_service(&"photo_mode", _photo_mode)
+
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
-	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel)
+	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
 	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):
@@ -344,6 +361,10 @@ func _input(event: InputEvent) -> void:
 			_tactical_hud.toggle_dope_card()
 		elif kc == KEY_L and _mission_planning != null:
 			_mission_planning.toggle_board()
+		elif kc == KEY_U and _shot_telemetry != null:
+			_shot_telemetry.toggle_debrief()
+		elif kc == KEY_P and _photo_mode != null and _player != null:
+			_photo_mode.toggle_photo_mode(_player._camera_rig, _tactical_hud, _player.global_position)
 		elif kc == KEY_ESCAPE and _pause_menu != null:
 			_pause_menu.toggle_menu()
 	platform.input.process_input_event(event)
@@ -442,6 +463,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "7.5":
 		_step_stage7_benchmark(delta)
 		return
+	if _bench_stage_label == "8.5":
+		_step_stage8_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -519,6 +543,8 @@ func _write_stage1_benchmark() -> void:
 		"save_verified": _bench_save_ok,
 		"cutscene_vfx_fired": _bench_director.synced_vfx_fired_count if _bench_director != null else 0,
 		"spatial_audio_cues": _bench_ambience.spatial_cues_played if _bench_ambience != null else 0,
+		"telemetry_shots_recorded": _shot_telemetry.records.size() if _shot_telemetry != null else 0,
+		"photo_mode_verified": _bench_stage8_photo_ok,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -791,6 +817,46 @@ func _step_stage7_benchmark(delta: float) -> void:
 		_bench_phase = 2
 		if _bench_music != null:
 			_bench_music.request_state(AdaptiveMusicDirector.MusicState.EXFIL_TRIUMPH, true)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage8_benchmark(_delta: float) -> void:
+	if _bench_phase == 0 and _bench_elapsed >= 0.4:
+		_bench_phase = 1
+		if _mission_planning != null:
+			_mission_planning.toggle_board(true)
+			_mission_planning.toggle_primary_poi()
+			_mission_planning.confirm_deployment()
+		if _tactical_hud != null:
+			_tactical_hud.toggle_dope_card(true)
+		if _accessibility_panel != null:
+			_accessibility_panel.cycle_palette()
+	elif _bench_phase == 1 and _bench_elapsed >= 1.4 and _boreal_outpost != null and _player != null:
+		_bench_phase = 2
+		var muzzle_p: Vector3 = _player.global_position + Vector3(0.0, 1.5, 0.0)
+		var radar_p: Vector3 = _boreal_outpost.radar_hit_zone.global_position + Vector3(0.0, 1.3, 0.0) if _boreal_outpost.radar_hit_zone != null else (muzzle_p + Vector3(0.0, 0.0, -70.0))
+		var dir: Vector3 = (radar_p - muzzle_p).normalized()
+		var ammo: AmmoSpec = _player.weapon_controller.database.get_ammo("762_ap")
+		_boreal_outpost.projectile_manager.spawn_projectile(muzzle_p, dir, ammo, "mr762_talon")
+	elif _bench_phase == 2 and _bench_elapsed >= 2.2:
+		_bench_phase = 3
+		if _shot_telemetry != null:
+			_shot_telemetry.toggle_debrief(true)
+	elif _bench_phase == 3 and _bench_elapsed >= 3.2 and _photo_mode != null and _player != null:
+		_bench_phase = 4
+		if _shot_telemetry != null:
+			_shot_telemetry.toggle_debrief(false)
+		_photo_mode.enter_photo_mode(_player._camera_rig, _tactical_hud, _player.global_position)
+		_photo_mode.move_freecam(Vector3(3.0, 1.5, -2.0))
+		_photo_mode.set_lens_controls(38.0, 4.0, true, 16.0)
+		_bench_stage8_photo_ok = _photo_mode.active and _tactical_hud.is_cutscene_hidden
+	elif _bench_phase == 4 and _bench_elapsed >= 4.2 and _photo_mode != null:
+		_bench_phase = 5
+		_photo_mode.exit_photo_mode()
+		_bench_stage8_photo_ok = _bench_stage8_photo_ok and not _photo_mode.active and not _tactical_hud.is_cutscene_hidden
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()
