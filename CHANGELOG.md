@@ -505,3 +505,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=219 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`game/ui/*` and `tactical_theme_tokens.json` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 8 — Subphase 8.2] — 2026-12-08
+### Added
+- Implemented `BallisticDopeCard` (`game/ui/ballistic_dope_card.gd`) querying `BallisticsSolver.simulate_to_distance()` + `solve_zero_pitch_rad()` across `100–1000 m` for loaded cartridge drop (`cm`/`MIL`), crosswind holds (`MIL`/`MOA`), velocity, flight time, transonic boundary flags, and compact mobile stride.
+- Implemented `TacticalHudController` (`game/ui/tactical_hud_controller.gd`) inside `ResponsiveSafeContainer` and `MainMenuAndPauseController` (`game/ui/main_menu_controller.gd`) delivering functional Pause (`ESC`), DOPE (`K`), Quality Tier, VSync toggle (`RISK-002`), Palette switch, Master audio volume, ADS Gyro aim, and Touch HUD scale/opacity controls.
+- Extended `InputAdapter` (`game/platform/contracts/input_adapter.gd`) & `TouchControlsOverlay` (`game/ui/touch_controls_overlay.gd`) with persistent `touch_opacity`, `touch_scale`, `touch_aim_sensitivity`, `touch_edge_padding_px`, and custom button offsets via `InputProfileManager`, integrated into `AppRoot` (`game/core/app_root.gd`) & `ServiceRegistry`, and added `tests/unit/test_dope_and_menu_logic.gd` + `tests/integration/test_hud_menus_and_touch_ergonomics.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=224 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`ballistic_dope_card.gd`, `tactical_hud_controller.gd`, `main_menu_controller.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

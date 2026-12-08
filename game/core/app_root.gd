@@ -15,6 +15,8 @@ var _status_label: Label
 var _prompt_label: Label
 var _prompt_chip: TacticalActionChip
 var _safe_container: ResponsiveSafeContainer
+var _tactical_hud: TacticalHudController
+var _pause_menu: MainMenuAndPauseController
 var _touch_overlay: TouchControlsOverlay
 var _scope_overlay: ScopeOverlay
 var _touch_preview_forced: bool = false
@@ -157,11 +159,16 @@ func _build_bootstrap_overlay() -> void:
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2.ZERO
+	panel.visible = false
 	hud_box.add_child(panel)
 
 	_status_label = Label.new()
 	_status_label.add_theme_font_size_override("font_size", ui_breakpoints.tokens.get_font_size("body", false))
 	panel.add_child(_status_label)
+
+	_tactical_hud = TacticalHudController.new()
+	hud_box.add_child(_tactical_hud)
+	ServiceRegistry.register_service(&"tactical_hud", _tactical_hud)
 
 	_prompt_chip = TacticalActionChip.new()
 	_prompt_chip.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -185,6 +192,11 @@ func _build_bootstrap_overlay() -> void:
 	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
 	canvas.add_child(_touch_overlay)
 
+	_pause_menu = MainMenuAndPauseController.new()
+	canvas.add_child(_pause_menu)
+	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay)
+	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
+
 	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):
 		get_viewport().size_changed.connect(_update_responsive_layout)
 
@@ -207,6 +219,8 @@ func _update_responsive_layout() -> void:
 	)
 	if _safe_container != null:
 		_safe_container.apply_layout_snapshot(snap, ui_breakpoints.tokens)
+	if _tactical_hud != null:
+		_tactical_hud.apply_responsive_layout(snap, ui_breakpoints.tokens)
 	if _touch_overlay != null:
 		_touch_overlay.configure(platform.input, platform.get_safe_area_insets(), vp_size, snap, ui_breakpoints.tokens)
 	if _prompt_chip != null:
@@ -288,16 +302,28 @@ func _refresh_overlay() -> void:
 		InputAdapter.DEVICE_NAMES[int(platform.input.active_device)],
 		platform.input.active_glyph_family,
 	]
+	if _tactical_hud != null:
+		var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_proving_ground.projectile_manager if _proving_ground != null else null)
+		var act_solver: BallisticsSolver = act_pm.solver if act_pm != null else null
+		var act_wind: WindField3D = act_solver.wind_field if act_solver != null else null
+		var m_line: String = "OP FROSTLINE" if _boreal_outpost != null else "PROVING GROUND"
+		_tactical_hud.update_state(_player, act_solver, act_wind, snap, tier_name, m_line)
 
 
 func _input(event: InputEvent) -> void:
 	if platform == null:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F9:
-		_touch_preview_forced = not _touch_preview_forced
-		if _touch_overlay != null:
-			_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
-		_update_responsive_layout()
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc: int = (event as InputEventKey).keycode
+		if kc == KEY_F9:
+			_touch_preview_forced = not _touch_preview_forced
+			if _touch_overlay != null:
+				_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
+			_update_responsive_layout()
+		elif kc == KEY_K and _tactical_hud != null:
+			_tactical_hud.toggle_dope_card()
+		elif kc == KEY_ESCAPE and _pause_menu != null:
+			_pause_menu.toggle_menu()
 	platform.input.process_input_event(event)
 
 

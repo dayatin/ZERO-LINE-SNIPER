@@ -28,6 +28,13 @@ var gyro_enabled: bool = false
 var gyro_ads_only: bool = true
 var gyro_sensitivity: float = 1.15
 
+# Touch HUD ergonomics & customization (Stage 8.2)
+var touch_opacity: float = 0.85
+var touch_scale: float = 1.0
+var touch_aim_sensitivity: float = 1.0
+var touch_edge_padding_px: float = 0.0
+var touch_button_offsets: Dictionary = {}
+
 # Accessibility: Hold vs Toggle modes
 var toggle_modes: Dictionary = {
 	&"ads": false,
@@ -233,6 +240,11 @@ func export_settings() -> Dictionary:
 		"gyro_enabled": gyro_enabled,
 		"gyro_ads_only": gyro_ads_only,
 		"gyro_sensitivity": gyro_sensitivity,
+		"touch_opacity": touch_opacity,
+		"touch_scale": touch_scale,
+		"touch_aim_sensitivity": touch_aim_sensitivity,
+		"touch_edge_padding_px": touch_edge_padding_px,
+		"touch_button_offsets": touch_button_offsets.duplicate(true),
 		"toggle_modes": {
 			"ads": bool(toggle_modes.get(&"ads", false)),
 			"crouch": bool(toggle_modes.get(&"crouch", true)),
@@ -252,6 +264,13 @@ func import_settings(data: Dictionary) -> void:
 	gyro_enabled = bool(data.get("gyro_enabled", gyro_enabled))
 	gyro_ads_only = bool(data.get("gyro_ads_only", gyro_ads_only))
 	gyro_sensitivity = float(data.get("gyro_sensitivity", gyro_sensitivity))
+	touch_opacity = clampf(float(data.get("touch_opacity", touch_opacity)), 0.25, 1.0)
+	touch_scale = clampf(float(data.get("touch_scale", touch_scale)), 0.85, 1.35)
+	touch_aim_sensitivity = clampf(float(data.get("touch_aim_sensitivity", touch_aim_sensitivity)), 0.4, 2.5)
+	touch_edge_padding_px = clampf(float(data.get("touch_edge_padding_px", touch_edge_padding_px)), 0.0, 48.0)
+	var tbo: Variant = data.get("touch_button_offsets", null)
+	if typeof(tbo) == TYPE_DICTIONARY:
+		touch_button_offsets = (tbo as Dictionary).duplicate(true)
 	var tm: Variant = data.get("toggle_modes", null)
 	if typeof(tm) == TYPE_DICTIONARY:
 		var tm_dict: Dictionary = tm

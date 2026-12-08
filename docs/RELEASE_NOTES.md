@@ -201,3 +201,7 @@
 
 ### Subphase 8.1 — Tactical UI Design System & Responsive Multi-Device Layouts (2026-12-08)
 - Added `schema_version: 1` UI design tokens (`UiDesignTokens`, Standard/High-Contrast/Colorblind palettes, `>= 48 px` touch targets), `UIBreakpointManager` (`DESKTOP_STANDARD`, `DESKTOP_ULTRAWIDE`, `TABLET_TOUCH`, `MOBILE_COMPACT`), `ResponsiveSafeContainer`, `TacticalActionChip`, and live `AppRoot` / `TouchControlsOverlay` responsive integration (`219/219` tests passing).
+
+
+### Subphase 8.2 — Menus, HUD, Ballistic DOPE Overlay & Mobile Touch/Gyro Ergonomics (2026-12-08)
+- Implemented `BallisticDopeCard` (live RK4 `100–1000 m` drop/wind/transonic table), `TacticalHudController` (weapon/optic/wind/mission/vitals/dialogue strips hiding cleanly during cutscenes), `MainMenuAndPauseController` (functional `ESC` menu with VSync, Quality, Palette, Audio, and Gyro toggles), and persistent Touch HUD customization (`224/224` tests passing).

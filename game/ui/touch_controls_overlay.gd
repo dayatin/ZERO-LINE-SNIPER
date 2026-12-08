@@ -23,6 +23,7 @@ var _aim_touch_idx: int = -1
 var _buttons_root: Control
 var _safe_margin_px: Vector2 = Vector2(24.0, 24.0)
 var _min_touch_px: float = 48.0
+var _last_viewport_size: Vector2 = Vector2(1280.0, 720.0)
 
 
 func configure(
@@ -33,21 +34,26 @@ func configure(
 	tokens: UiDesignTokens = null
 ) -> void:
 	input_adapter = adapter
+	_last_viewport_size = viewport_size
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 	if tokens != null:
 		theme = tokens.build_godot_theme()
 
+	var user_pad: float = adapter.touch_edge_padding_px if adapter != null else 0.0
+	var user_scale: float = adapter.touch_scale if adapter != null else 1.0
+	modulate = Color(1.0, 1.0, 1.0, adapter.touch_opacity if adapter != null else 0.85)
+
 	# Compute safe-area margins so notch/home indicators never clip touch buttons
 	if layout_snapshot.has("safe_margins") and layout_snapshot["safe_margins"] is Dictionary:
 		var m := layout_snapshot["safe_margins"] as Dictionary
-		_safe_margin_px = Vector2(maxf(float(m.get("left", 24)), 24.0), maxf(float(m.get("bottom", 24)), 24.0))
+		_safe_margin_px = Vector2(maxf(float(m.get("left", 24)), 24.0) + user_pad, maxf(float(m.get("bottom", 24)), 24.0) + user_pad)
 	else:
-		var left_pad: float = maxf(float(safe_area.position.x), 24.0)
-		var bottom_pad: float = maxf(viewport_size.y - float(safe_area.end.y), 24.0)
+		var left_pad: float = maxf(float(safe_area.position.x), 24.0) + user_pad
+		var bottom_pad: float = maxf(viewport_size.y - float(safe_area.end.y), 24.0) + user_pad
 		_safe_margin_px = Vector2(left_pad, bottom_pad)
-	_min_touch_px = maxf(48.0, float(layout_snapshot.get("min_touch_target_px", 48)))
+	_min_touch_px = maxf(48.0, float(layout_snapshot.get("min_touch_target_px", 48)) * user_scale)
 
 	_stick_origin = Vector2(_safe_margin_px.x + 96.0, maxf(viewport_size.y - _safe_margin_px.y - 96.0, 200.0))
 	_stick_knob = _stick_origin
@@ -76,8 +82,14 @@ func _rebuild_action_buttons(viewport_size: Vector2) -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		var col: int = int(spec["col"])
 		var row: int = int(spec["row"])
-		var bx: float = right_edge - float(col + 1) * btn_w - float(col) * gap
-		var by: float = bottom_edge - float(row + 1) * btn_h - float(row) * gap
+		var act_key: String = String(spec["action"])
+		var custom_off := Vector2.ZERO
+		if input_adapter != null and input_adapter.touch_button_offsets.has(act_key):
+			var raw: Variant = input_adapter.touch_button_offsets[act_key]
+			if raw is Array and (raw as Array).size() >= 2:
+				custom_off = Vector2(float(raw[0]), float(raw[1]))
+		var bx: float = clampf(right_edge - float(col + 1) * btn_w - float(col) * gap + custom_off.x, 12.0, maxf(12.0, viewport_size.x - btn_w - 12.0))
+		var by: float = clampf(bottom_edge - float(row + 1) * btn_h - float(row) * gap + custom_off.y, 12.0, maxf(12.0, viewport_size.y - btn_h - 12.0))
 		btn.position = Vector2(bx, by)
 		btn.size = Vector2(btn_w, btn_h)
 		var action_name: StringName = spec["action"]
@@ -129,7 +141,8 @@ func _gui_input(event: InputEvent) -> void:
 			_update_stick(sd.position)
 			accept_event()
 		elif sd.index == _aim_touch_idx:
-			input_adapter.feed_touch_aim_delta(sd.relative)
+			var aim_sens: float = input_adapter.touch_aim_sensitivity if input_adapter != null else 1.0
+			input_adapter.feed_touch_aim_delta(sd.relative * aim_sens)
 			accept_event()
 
 
