@@ -116,8 +116,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **8.1** | Tactical UI Design System & Responsive Multi-Device Layouts | Stage 7 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~32k (est.) | Approved |
 | **8.2** | Menus, HUD, Ballistic DOPE Overlay & Mobile Touch/Gyro Ergonomics | 8.1 | `Completed` | 85 min | ~10 min | 28k–38k (cap 56k) | ~35k (est.) | Approved |
-| **8.3** | Weapon/Equipment Customization, Inventory & Mission Planning UI | 8.2 | `Completed` | 85 min | ~12 min | 26k–36k (cap 54k) | ~36k (est.) | Pending User Approval |
-| **8.4** | Accessibility Suite (Colorblind, Remapping, Subtitles, Assists) | 8.2 | `Pending` | Locked |
+| **8.3** | Weapon/Equipment Customization, Inventory & Mission Planning UI | 8.2 | `Completed` | 85 min | ~12 min | 26k–36k (cap 54k) | ~36k (est.) | Approved |
+| **8.4** | Accessibility Suite (Colorblind, Remapping, Subtitles, Assists) | 8.2 | `Completed` | 85 min | ~12 min | 28k–38k (cap 56k) | ~35k (est.) | Pending User Approval |
 | **8.5** | Replay Telemetry, Photo Mode & Innovative Feature Polish | 8.3, 8.4 | `Pending` | Locked |
 
 ---

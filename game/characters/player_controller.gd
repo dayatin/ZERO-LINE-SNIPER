@@ -63,6 +63,8 @@ var is_sprinting: bool = false
 var is_holding_breath: bool = false
 var is_walking_slow: bool = false
 var breath_exhausted: bool = false
+var sway_assist_scale: float = 1.0
+var breath_duration_scale: float = 1.0
 var traversal_state: TraversalState = TraversalState.NONE
 var active_climb_volume: ClimbableVolume = null
 var nearby_climb_volume: ClimbableVolume = null
@@ -208,7 +210,7 @@ func get_eye_height() -> float:
 func get_sway_amplitude() -> float:
 	var stance_mult: float = float(STANCE_STABILITY[stance])
 	var exertion_mult: float = 1.0 + clampf((heart_rate_bpm - 62.0) / 70.0, 0.0, 1.5)
-	return 0.0022 * stance_mult * exertion_mult
+	return 0.0022 * stance_mult * exertion_mult * sway_assist_scale
 
 
 func get_silhouette_factor() -> float:
@@ -284,7 +286,7 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 	if is_sprinting:
 		stamina = maxf(stamina - 18.0 * delta, 0.0)
 	elif is_holding_breath:
-		stamina = maxf(stamina - 14.0 * delta, 0.0)
+		stamina = maxf(stamina - (14.0 / maxf(breath_duration_scale, 0.5)) * delta, 0.0)
 	else:
 		var regen: float = 18.0 if (not is_moving and stance != Stance.STANDING) else 12.0
 		stamina = minf(stamina + regen * delta, 100.0)

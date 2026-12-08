@@ -10,6 +10,9 @@ var dope_card: BallisticDopeCard
 var subtitle_active: bool = false
 var is_cutscene_hidden: bool = false
 var dope_visible: bool = false
+var subtitles_enabled: bool = true
+var show_speaker_tags: bool = true
+var show_wind_hint: bool = false
 var auto_listen_events: bool = true
 
 var _weapon_panel: PanelContainer
@@ -184,6 +187,20 @@ func update_state(
 		dope_card.recompute_table(solver, ammo_spec, zero_m, wind_vec.x)
 
 
+func apply_accessibility_settings(prof: AccessibilityProfile) -> void:
+	_build_clusters()
+	if prof == null:
+		return
+	subtitles_enabled = prof.subtitles_enabled
+	show_speaker_tags = prof.show_speaker_tags
+	show_wind_hint = prof.show_wind_hint
+	_subtitle_label.add_theme_font_size_override("font_size", prof.subtitle_font_size)
+	_subtitle_panel.modulate = Color(1.0, 1.0, 1.0, prof.subtitle_bg_opacity)
+	if not subtitles_enabled:
+		_subtitle_panel.visible = false
+		subtitle_active = false
+
+
 func set_cutscene_hidden(hidden: bool) -> void:
 	_build_clusters()
 	is_cutscene_hidden = hidden
@@ -195,8 +212,12 @@ func set_cutscene_hidden(hidden: bool) -> void:
 
 func _on_dialogue_line_started(_cue_id: String, speaker: String, text: String, _dur: float) -> void:
 	_build_clusters()
+	if not subtitles_enabled:
+		subtitle_active = false
+		_subtitle_panel.visible = false
+		return
 	subtitle_active = true
-	_subtitle_label.text = "[%s] %s" % [speaker, text]
+	_subtitle_label.text = ("[%s] %s" % [speaker, text]) if show_speaker_tags else text
 	_subtitle_panel.visible = true
 
 

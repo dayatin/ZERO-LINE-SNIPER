@@ -209,3 +209,7 @@
 
 ### Subphase 8.3 — Weapon/Equipment Customization, Inventory & Mission Planning UI (2026-12-08)
 - Implemented `LoadoutCustomizationPanel` (progression unlock-gated weapons/optics/cartridges, survival reserve previews, RK4 ballistic stats) and `MissionPlanningOverlay` (insertion windows, POI pinboard, regional intel, and live deployment via `ReconPlanner`, `229/229` tests passing).
+
+
+### Subphase 8.4 — Accessibility Suite (Colorblind, Remapping, Subtitles, Assists) (2026-12-08)
+- Delivered `AccessibilityProfile` and `AccessibilityPanel` supporting colorblind-safe & high-contrast HUD/scope reticles, scalable subtitles, Hold-vs-Toggle input modes, key remapping, reduced camera shake, and opt-in sway/breath assist presets (`234/234` tests passing).

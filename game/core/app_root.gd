@@ -18,6 +18,8 @@ var _safe_container: ResponsiveSafeContainer
 var _tactical_hud: TacticalHudController
 var _pause_menu: MainMenuAndPauseController
 var _mission_planning: MissionPlanningOverlay
+var _accessibility_panel: AccessibilityPanel
+var _accessibility_profile: AccessibilityProfile = AccessibilityProfile.new()
 var _touch_overlay: TouchControlsOverlay
 var _app_mission_mgr: MissionManager
 var _app_progression: ProgressionManager = ProgressionManager.new()
@@ -203,9 +205,16 @@ func _build_bootstrap_overlay() -> void:
 	_mission_planning.initialize_board("op_frostline_relay", _app_mission_mgr, _boreal_outpost, _player, _app_progression, null)
 	ServiceRegistry.register_service(&"mission_planning", _mission_planning)
 
+	_accessibility_profile.load_from_storage(platform.storage)
+	ServiceRegistry.register_service(&"accessibility_profile", _accessibility_profile)
+
+	_accessibility_panel = AccessibilityPanel.new()
+	canvas.add_child(_accessibility_panel)
+	_accessibility_panel.bind_systems(_accessibility_profile, platform, input_profiles, ui_breakpoints, _player, _scope_overlay, _tactical_hud)
+
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
-	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning)
+	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
 	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):

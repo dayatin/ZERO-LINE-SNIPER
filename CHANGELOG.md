@@ -525,3 +525,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=229 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`loadout_customization_panel.gd`, `mission_planning_overlay.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 8 — Subphase 8.4] — 2026-12-08
+### Added
+- Implemented `AccessibilityProfile` (`game/ui/accessibility_profile.gd`) and interactive `AccessibilityPanel` (`game/ui/accessibility_panel.gd`) supporting Standard/High-Contrast/Colorblind presets, UI scaling (`0.80x–1.50x`), subtitle sizing/speaker tags/opacity, reduced camera shake, Hold-vs-Toggle motor settings, conflict-free key remapping (`InputProfileManager`), and opt-in `TACTICAL_ASSIST` / `STORY_FOCUS` sway & breath stabilization (`SIMULATION` preserved at `1.0x`).
+- Integrated accessibility hooks cleanly across `ScopeOverlay` (`game/ui/scope_overlay.gd`), `TacticalHudController` (`game/ui/tactical_hud_controller.gd`), `PlayerController` (`game/characters/player_controller.gd`), `MainMenuAndPauseController` (`game/ui/main_menu_controller.gd`), and `AppRoot` (`game/core/app_root.gd`).
+- Mitigated `RISK-007` in `docs/RISKS.md` and added `tests/unit/test_accessibility_suite.gd` + `tests/integration/test_accessibility_controls_and_remapping_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=234 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`accessibility_panel.gd`, `accessibility_profile.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

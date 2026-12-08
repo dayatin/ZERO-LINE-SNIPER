@@ -12,6 +12,8 @@ var optic_controller: OpticController
 var weapon_controller: WeaponController
 var pip_mode_enabled: bool = false
 var is_ads_active: bool = false
+var reticle_line_color: Color = Color(0.06, 0.06, 0.06, 0.90)
+var reticle_illuminated_color: Color = Color(0.95, 0.18, 0.14, 0.95)
 
 var _lens_rect: ColorRect
 var _lens_mat: ShaderMaterial
@@ -146,6 +148,20 @@ func update_overlay(
 	_reticle_layer.queue_redraw()
 
 
+func apply_accessibility_palette(palette_id: String, tokens: UiDesignTokens = null) -> void:
+	if palette_id == "high_contrast":
+		reticle_line_color = Color(0.02, 0.02, 0.02, 0.98)
+		reticle_illuminated_color = Color(0.99, 0.88, 0.28, 1.0)
+	elif palette_id.begins_with("colorblind_") and tokens != null:
+		reticle_line_color = Color(0.05, 0.06, 0.08, 0.92)
+		reticle_illuminated_color = tokens.get_palette_color("accent_primary", palette_id)
+	else:
+		reticle_line_color = Color(0.06, 0.06, 0.06, 0.90)
+		reticle_illuminated_color = Color(0.95, 0.18, 0.14, 0.95)
+	if _reticle_layer != null:
+		_reticle_layer.queue_redraw()
+
+
 func _draw_reticle() -> void:
 	if not visible or optic_controller == null:
 		return
@@ -155,8 +171,8 @@ func _draw_reticle() -> void:
 	var center: Vector2 = vp_size * 0.5
 	var radius: float = vp_size.y * 0.42
 
-	var line_col := Color(0.06, 0.06, 0.06, 0.90)
-	var center_col := Color(0.95, 0.18, 0.14, 0.95) if optic_controller.reticle_illuminated else line_col
+	var line_col := reticle_line_color
+	var center_col := reticle_illuminated_color if optic_controller.reticle_illuminated else line_col
 
 	# Outer bezel crisp stroke
 	_reticle_layer.draw_arc(center, radius, 0.0, TAU, 96, Color(0.02, 0.02, 0.02, 0.95), 3.0)

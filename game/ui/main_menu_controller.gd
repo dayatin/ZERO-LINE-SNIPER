@@ -13,6 +13,7 @@ var hud_controller: TacticalHudController = null
 var ui_breakpoints: UIBreakpointManager = null
 var touch_overlay: TouchControlsOverlay = null
 var planning_overlay: MissionPlanningOverlay = null
+var accessibility_panel: AccessibilityPanel = null
 
 var menu_open: bool = false
 var vsync_enabled: bool = true
@@ -25,6 +26,7 @@ var btn_vsync: Button
 var btn_palette: Button
 var btn_dope: Button
 var btn_planning: Button
+var btn_accessibility: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -49,7 +51,8 @@ func bind_systems(
 	p_hud: TacticalHudController,
 	p_bp: UIBreakpointManager,
 	p_touch: TouchControlsOverlay,
-	p_planning: MissionPlanningOverlay = null
+	p_planning: MissionPlanningOverlay = null,
+	p_acc_panel: AccessibilityPanel = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -58,6 +61,7 @@ func bind_systems(
 	ui_breakpoints = p_bp
 	touch_overlay = p_touch
 	planning_overlay = p_planning
+	accessibility_panel = p_acc_panel
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -181,6 +185,11 @@ func _build_menu() -> void:
 		if planning_overlay != null:
 			toggle_menu(false)
 			planning_overlay.toggle_board(true)
+	)
+	btn_accessibility = _make_btn(vb, "Accessibility Suite", func() -> void:
+		if accessibility_panel != null:
+			toggle_menu(false)
+			accessibility_panel.toggle_panel(true)
 	)
 	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())
