@@ -31,6 +31,9 @@ jobs:
       - name: Run security, secret & license compliance audit
         run: python tools/audit_security_licenses.py
 
+      - name: Run complete asset SHA-256 provenance & SBOM audit
+        run: python tools/audit_provenance_and_deps.py
+
   godot-headless-tests:
     name: Godot 4.7.2 Headless Unit Tests (Linux)
     runs-on: ubuntu-latest

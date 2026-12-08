@@ -48,6 +48,7 @@ jobs:
       - run: python scripts/sync_assets_to_game.py
       - run: python tools/validate_repo.py
       - run: python tools/audit_security_licenses.py
+      - run: python tools/audit_provenance_and_deps.py
 
   build-windows:
     name: Build Windows (x86_64)

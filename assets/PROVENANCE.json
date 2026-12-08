@@ -23,7 +23,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1/LOD2 + _COL)",
       "author": "Zero Line Technical Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified after fixing shoulder pivot alignment and center scoring ring)"
+      "visual_qa_status": "Approved (re-rendered & verified after fixing shoulder pivot alignment and center scoring ring)",
+      "asset_sha256": "e900bab826c928d6449825f838fe0728276eb40fdb5c42392460cd2b703431af",
+      "size_bytes": 79840
     },
     {
       "id": "env_watchtower_v1",
@@ -37,7 +39,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + multi-part _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified after removing corner rim coplanar overlap)"
+      "visual_qa_status": "Approved (re-rendered & verified after removing corner rim coplanar overlap)",
+      "asset_sha256": "7156b094b36898fb4911ea5d6b595fbddc7fef7236d74175d05136c5e23e5159",
+      "size_bytes": 97740
     },
     {
       "id": "prop_concrete_barrier_v1",
@@ -51,7 +55,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved"
+      "visual_qa_status": "Approved",
+      "asset_sha256": "e0fa90606c757a7168ea5ca6675cd8dda295c7e94ab4efaaa42be68f961e5331",
+      "size_bytes": 18812
     },
     {
       "id": "prop_range_bench_v1",
@@ -65,7 +71,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved"
+      "visual_qa_status": "Approved",
+      "asset_sha256": "5a737a0ccb7d5546a1dda514726246793fa88e72241d0a24af4202f68f199c34",
+      "size_bytes": 23152
     },
     {
       "id": "wpn_mr762_talon_v1",
@@ -79,7 +87,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
       "author": "Zero Line Weapons Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified grip angle and lower stock strut alignment)"
+      "visual_qa_status": "Approved (re-rendered & verified grip angle and lower stock strut alignment)",
+      "asset_sha256": "b92335c4139b238f584072d329b596d95cfc680219d52cbdd5a1cd87c9db47d9",
+      "size_bytes": 88912
     },
     {
       "id": "wpn_p9c_kestrel_v1",
@@ -93,7 +103,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
       "author": "Zero Line Weapons Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified flush magazine basepad and grip alignment)"
+      "visual_qa_status": "Approved (re-rendered & verified flush magazine basepad and grip alignment)",
+      "asset_sha256": "aa1f7b4e67f9c838c12348f703425a940d6419b834d0ccf9116ceffede9a8bf4",
+      "size_bytes": 19536
     },
     {
       "id": "chr_humanoid_ref_v1",
@@ -107,7 +119,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1 + _COL)",
       "author": "Zero Line Character Rigger / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (27-bone SkeletonProfileHumanoid rig QA passed)"
+      "visual_qa_status": "Approved (27-bone SkeletonProfileHumanoid rig QA passed)",
+      "asset_sha256": "6dd66209c757d8e3fb17c43633fc792e70ccf25486f0bcc74b7f6bcce9e9eb91",
+      "size_bytes": 151180
     },
     {
       "id": "chr_operator_sniper_v1",
@@ -121,7 +135,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2 + _COL)",
       "author": "Zero Line Character Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified helmet crown & ghillie drape)"
+      "visual_qa_status": "Approved (re-rendered & verified helmet crown & ghillie drape)",
+      "asset_sha256": "a70e9ee5cbe9f9279468d343a49ec74034fcd5c99b56ee9cbe8ef496e65dfe08",
+      "size_bytes": 256732
     },
     {
       "id": "chr_enemy_rifleman_v1",
@@ -135,7 +151,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2 + _COL)",
       "author": "Zero Line Character Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified patrol helmet fit & rucksack silhouette)"
+      "visual_qa_status": "Approved (re-rendered & verified patrol helmet fit & rucksack silhouette)",
+      "asset_sha256": "00d126f3e13fa4b522a103f901e80ac8c06140effea7d65242e826b15e5049b1",
+      "size_bytes": 234884
     },
     {
       "id": "chr_humanoid_anims_v1",
@@ -149,7 +167,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, 8 cyclic NLA tracks for 27-bone SkeletonProfileHumanoid)",
       "author": "Zero Line Rigging & Animation / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (8 cyclic locomotion NLA actions validated on 27-bone rig)"
+      "visual_qa_status": "Approved (8 cyclic locomotion NLA actions validated on 27-bone rig)",
+      "asset_sha256": "d936b28f64f7b38c8e9580e72a3f086d7d0dac11da6bf3f569944bec2122cce3",
+      "size_bytes": 219048
     },
     {
       "id": "env_boulder_cluster_v1",
@@ -163,7 +183,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (sculpted granite/scree cluster with ground-hugging base)"
+      "visual_qa_status": "Approved (sculpted granite/scree cluster with ground-hugging base)",
+      "asset_sha256": "79721c61884af006cb48cfce6eda0b60c007451c19147a5eb7ca6249edba24e2",
+      "size_bytes": 151380
     },
     {
       "id": "env_cliff_modular_v1",
@@ -177,7 +199,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (3-tier stratified cliff retaining block with buttresses)"
+      "visual_qa_status": "Approved (3-tier stratified cliff retaining block with buttresses)",
+      "asset_sha256": "cefcf9035c5ffaa02e166d9ca8345bf9b3ed967b3f5ee0531effd3ed9a7c5c7b",
+      "size_bytes": 77680
     },
     {
       "id": "env_field_outpost_v1",
@@ -191,7 +215,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + multi-part _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (enterable tactical concrete outpost with doorway, 3 windows, interior desk & comms terminal)"
+      "visual_qa_status": "Approved (enterable tactical concrete outpost with doorway, 3 windows, interior desk & comms terminal)",
+      "asset_sha256": "b85483b739402cf98fbf71e5714e3b516e9bd39e9dd820245e2130e4a09ced87",
+      "size_bytes": 63564
     },
     {
       "id": "env_radar_dish_v1",
@@ -205,7 +231,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (base plinth, mast, turret yoke, tilted parabolic dish, feed boom & amber beacon)"
+      "visual_qa_status": "Approved (base plinth, mast, turret yoke, tilted parabolic dish, feed boom & amber beacon)",
+      "asset_sha256": "12871c9d2086ff54966df32e916242ff1883d699b48797b675959d41f21bb054",
+      "size_bytes": 27148
     },
     {
       "id": "prop_pine_tree_v1",
@@ -219,7 +247,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + trunk _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (4-tier boreal conifer silhouette with grounded trunk collider)"
+      "visual_qa_status": "Approved (4-tier boreal conifer silhouette with grounded trunk collider)",
+      "asset_sha256": "3d9188f51475ba3c14b21bc371e31f2f2d85d67c3bd04497f2f1ec20cfd4a62f",
+      "size_bytes": 36040
     },
     {
       "id": "mat_boreal_soil_albedo",
@@ -233,7 +263,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_boreal_soil)"
+      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_boreal_soil)",
+      "asset_sha256": "c2c3d34a7a4250304bf59c6aa073f0d2785db887015daa59985ecc29f0ef46ee",
+      "size_bytes": 317730
     },
     {
       "id": "mat_boreal_soil_orm",
@@ -247,7 +279,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_boreal_soil)"
+      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_boreal_soil)",
+      "asset_sha256": "77f6a22cb889fc59889aa21f18fd16d84c5f7e163a8b3449fa40b6752dcf7179",
+      "size_bytes": 313096
     },
     {
       "id": "mat_boreal_soil_normal",
@@ -261,7 +295,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_boreal_soil)"
+      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_boreal_soil)",
+      "asset_sha256": "7b409f3068ddd0eabb87eff318b147e396e0012edbec4cf179341a3f7426be34",
+      "size_bytes": 623107
     },
     {
       "id": "mat_granite_rock_albedo",
@@ -275,7 +311,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_granite_rock)"
+      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_granite_rock)",
+      "asset_sha256": "def40b6d6691310d18a96c7e9c70de81586780837878cc832a5216912a8cd7c3",
+      "size_bytes": 307560
     },
     {
       "id": "mat_granite_rock_orm",
@@ -289,7 +327,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_granite_rock)"
+      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_granite_rock)",
+      "asset_sha256": "37e6702de7b7136244bd34fdbd3f73f506d4c5dc9af8e127c2dce4dfa1249e3d",
+      "size_bytes": 292056
     },
     {
       "id": "mat_granite_rock_normal",
@@ -303,7 +343,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_granite_rock)"
+      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_granite_rock)",
+      "asset_sha256": "12800c4796dec2d1a1cabbee34355f8d00b8855a982d942ae4fb36a2a7bdd7f3",
+      "size_bytes": 624810
     },
     {
       "id": "mat_arid_sandstone_albedo",
@@ -317,7 +359,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_arid_sandstone)"
+      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_arid_sandstone)",
+      "asset_sha256": "70880119cf10e1d6a3bf09392289cc902e4239161943caa2dbf24cdd0cb9e1d9",
+      "size_bytes": 262514
     },
     {
       "id": "mat_arid_sandstone_orm",
@@ -331,7 +375,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_arid_sandstone)"
+      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_arid_sandstone)",
+      "asset_sha256": "03b90bd80f154344307ac4fa178d3cb3179546fabc66204bbc6cb90d03e5fba4",
+      "size_bytes": 244498
     },
     {
       "id": "mat_arid_sandstone_normal",
@@ -345,7 +391,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_arid_sandstone)"
+      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_arid_sandstone)",
+      "asset_sha256": "f9e1d9613158a7a7e8302430df2d5f7601f37dfc70bd884eaf2746fac36641db",
+      "size_bytes": 524946
     },
     {
       "id": "mat_alpine_snow_albedo",
@@ -359,7 +407,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_alpine_snow)"
+      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_alpine_snow)",
+      "asset_sha256": "c8ad543796bd9180eab3fc04080dcfd66eb62ec843c9ad56bb0e2136a07bd5d0",
+      "size_bytes": 291049
     },
     {
       "id": "mat_alpine_snow_orm",
@@ -373,7 +423,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_alpine_snow)"
+      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_alpine_snow)",
+      "asset_sha256": "80526c0985d8ae8d6ffe8bc7c040eb0d8dd7e399956c10f7c942d1b5cb895ee2",
+      "size_bytes": 292925
     },
     {
       "id": "mat_alpine_snow_normal",
@@ -387,7 +439,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_alpine_snow)"
+      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_alpine_snow)",
+      "asset_sha256": "fe66a0f09078da824aebfd40788d1cabf712ad631244edbe075326ecd6186ee7",
+      "size_bytes": 490102
     },
     {
       "id": "mat_cast_concrete_albedo",
@@ -401,7 +455,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_cast_concrete)"
+      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_cast_concrete)",
+      "asset_sha256": "5215c90992ef3e5209c253af2f918ea26521c130d1f7a3367b0c6284a1d89ba1",
+      "size_bytes": 328302
     },
     {
       "id": "mat_cast_concrete_orm",
@@ -415,7 +471,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_cast_concrete)"
+      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_cast_concrete)",
+      "asset_sha256": "c0e2449f0fd6085ce7cfdba1b2b3dea77bc73648687d219136bb467c90d769f2",
+      "size_bytes": 322109
     },
     {
       "id": "mat_cast_concrete_normal",
@@ -429,7 +487,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_cast_concrete)"
+      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_cast_concrete)",
+      "asset_sha256": "5a6e66bb28d8ff3d4584d09958d51ae13dc4db221bf628284bd499f23739defa",
+      "size_bytes": 606714
     },
     {
       "id": "mat_brushed_gunmetal_albedo",
@@ -443,7 +503,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_brushed_gunmetal)"
+      "visual_qa_status": "Approved (ACES calibrated PBR albedo map for mat_brushed_gunmetal)",
+      "asset_sha256": "0ec491cd1d799ffd9574bef6a99e89f16b13c4f1ebdca6be90f21963f39943e5",
+      "size_bytes": 237344
     },
     {
       "id": "mat_brushed_gunmetal_orm",
@@ -457,7 +519,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_brushed_gunmetal)"
+      "visual_qa_status": "Approved (ACES calibrated PBR orm map for mat_brushed_gunmetal)",
+      "asset_sha256": "c2c0caa346badcddbbfe4dee27b19a174e716a209da190454e3f5ba67a9b2f47",
+      "size_bytes": 245122
     },
     {
       "id": "mat_brushed_gunmetal_normal",
@@ -471,7 +535,9 @@
       "export_preset": "512x512 Seamless PNG (sRGB Albedo / Linear ORM R=AO G=Rough B=Metal / OpenGL +Y Normal)",
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_brushed_gunmetal)"
+      "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_brushed_gunmetal)",
+      "asset_sha256": "218571d952a3f66ce3a97cc2e687b16a9657c540f19a3aae6480d52a91894460",
+      "size_bytes": 419703
     },
     {
       "id": "prop_grass_clump_v1",
@@ -485,7 +551,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (9-blade arched boreal grass clump anchored at Z=0)"
+      "visual_qa_status": "Approved (9-blade arched boreal grass clump anchored at Z=0)",
+      "asset_sha256": "3c85530bd704de0eb8fd415bb3f555fa12ffb85b8ab48a98e8d51ad2b9851721",
+      "size_bytes": 10368
     },
     {
       "id": "prop_wildlife_crow_v1",
@@ -499,7 +567,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (swept-wing soaring boreal crow; detached wing gap fixed on Visual QA re-render)"
+      "visual_qa_status": "Approved (swept-wing soaring boreal crow; detached wing gap fixed on Visual QA re-render)",
+      "asset_sha256": "c4fb42f57d5361824e251c2d7ac5cc05bf14ea7e637fa95e724756c06f93743c",
+      "size_bytes": 13120
     }
   ]
 }

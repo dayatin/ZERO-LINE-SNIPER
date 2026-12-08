@@ -622,3 +622,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=273 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks) + windowed Intel Arc `130T` GPU `--smoke-boot` (`exit 0`).
 - WCAG 2.1 AA contrast verified programmatically across all 5 palettes (`text_primary` `16.57`–`20.16:1`, `text_muted` `8.35`–`15.47:1`, `border_focus` `6.71`–`13.42:1`, `accent_danger` `4.75`–`8.16:1`).
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and expanded `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+
+## [Stage 10 — Subphase 10.4] — 2026-12-08
+### Added
+- Enriched all `35` asset records in `assets/PROVENANCE.json` with deterministic `asset_sha256` checksums and `size_bytes`, and extended `tests/asset/test_asset_pipeline.py` to verify SHA-256 digests and 1:1 `assets/` <-> `game/assets/` sync parity.
+- Created `tools/audit_provenance_and_deps.py` enforcing SHA-256 provenance integrity, zero unregistered binaries, zero unvetted `game/addons/`, pinned GitHub Actions versions, and App Store–compatible licensing; integrated into `.github/workflows/ci.yml` and `.github/workflows/build-multiplatform.yml`.
+- Authored `THIRD_PARTY_NOTICES.md` and `docs/PROVENANCE_AND_LICENSES.md` (`DOC-LIC-001`), and closed/mitigated `RISK-009` in `docs/RISKS.md`.
+### Validated
+- `python tools/audit_provenance_and_deps.py`: passed cleanly (`35` assets SHA-256 verified, `0` unregistered files, `0` third-party addons).
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, and Godot `4.7.2-stable` `-- --run-tests` (`Passed=273 Failed=0`) all exited `0`.

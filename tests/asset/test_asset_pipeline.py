@@ -12,6 +12,7 @@ Validates:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -137,12 +138,34 @@ def main() -> int:
         if lic not in allowed_licenses:
             errors.append(f"Disallowed license '{lic}' for {rel_asset}")
 
-    # Verify no unregistered asset files exist under assets/
+        expected_sha = entry.get("asset_sha256", "")
+        if not expected_sha:
+            errors.append(f"Missing required asset_sha256 digest in PROVENANCE.json for {rel_asset}")
+        elif asset_full.is_file():
+            actual_sha = hashlib.sha256(asset_full.read_bytes()).hexdigest()
+            if actual_sha != expected_sha:
+                errors.append(f"SHA-256 mismatch for {rel_asset}: expected {expected_sha}, got {actual_sha}")
+
+            game_copy = ROOT / "game" / rel_asset
+            if game_copy.is_file():
+                copy_sha = hashlib.sha256(game_copy.read_bytes()).hexdigest()
+                if copy_sha != actual_sha:
+                    errors.append(f"Synced copy mismatch at game/{rel_asset}; run scripts/sync_assets_to_game.py")
+
+    # Verify no unregistered asset files exist under assets/ or game/assets/
     for f in (ROOT / "assets").rglob("*"):
         if f.is_file() and f.name not in (".gitkeep", "PROVENANCE.json"):
             rel = f.relative_to(ROOT).as_posix()
             if rel not in registered_paths:
                 errors.append(f"Unregistered asset file in assets/: {rel}")
+
+    game_assets_dir = ROOT / "game/assets"
+    if game_assets_dir.is_dir():
+        for f in game_assets_dir.rglob("*"):
+            if f.is_file() and f.suffix.lower() not in (".import", ".uid") and f.name != ".gitkeep":
+                rel_canonical = "assets/" + f.relative_to(game_assets_dir).as_posix()
+                if rel_canonical not in registered_paths:
+                    errors.append(f"Unregistered asset file synced under game/assets/: {rel_canonical}")
 
     # Verify Godot 4.7.2-stable headless import of all .glb & .png assets
     godot_exe = find_godot_executable()

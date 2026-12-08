@@ -252,3 +252,8 @@
 
 ### Subphase 10.3 — Stability, Crash Recovery, Security & Accessibility Audit (2026-12-08)
 - Hardened `StorageAdapter` stale `.tmp` recovery, `.bak` primary healing, `512 KB` envelope bounds, and `AppRoot` unclean-shutdown / `NOTIFICATION_CRASH` flushing; expanded `audit_security_licenses.py` runtime GDScript safety checks, verified WCAG 2.1 AA contrast (`4.75:1`–`20.16:1`) across all 5 palettes, and passed `273/273` Godot tests + `500`-step stability soak cleanly (`DOC-AUD-001`).
+
+
+
+### Subphase 10.4 — Complete Asset Provenance, Dependency & License Audit (2026-12-08)
+- Added cryptographic `asset_sha256` & `size_bytes` digests across all `35` registered assets (`17` `.glb`, `18` `.png`) in `assets/PROVENANCE.json`, gated CI on `tools/audit_provenance_and_deps.py` + `game/assets/` sync parity, published `THIRD_PARTY_NOTICES.md` & `docs/PROVENANCE_AND_LICENSES.md` (`DOC-LIC-001`), and mitigated `RISK-009`.

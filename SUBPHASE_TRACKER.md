@@ -139,6 +139,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **10.1** | Full Performance, Memory, Thermal & Battery Optimization Pass | Stage 9 | `Completed` | 85 min | ~22 min | 26k–36k (cap 54k) | ~48k (est.) | Approved |
 | **10.2** | Five-Platform Real-Device Validation (Win/Linux/macOS/Android/iOS) | 10.1 | `Completed` | 80 min | ~25 min | 22k–32k (cap 48k) | ~36k (est.) | Approved |
-| **10.3** | Stability, Crash Recovery, Security & Accessibility Audit | 10.2 | `Completed` | 75 min | ~20 min | 22k–32k (cap 48k) | ~32k (est.) | Pending User Approval |
-| **10.4** | Complete Asset Provenance, Dependency & License Audit | 10.3 | `Pending` | Locked |
+| **10.3** | Stability, Crash Recovery, Security & Accessibility Audit | 10.2 | `Completed` | 75 min | ~20 min | 22k–32k (cap 48k) | ~32k (est.) | Approved |
+| **10.4** | Complete Asset Provenance, Dependency & License Audit | 10.3 | `Completed` | 65 min | ~18 min | 18k–26k (cap 42k) | ~26k (est.) | Pending User Approval |
 | **10.5** | Packaging, Code Signing, Release Pipeline & Final Acceptance | 10.4 | `Pending` | Locked |
