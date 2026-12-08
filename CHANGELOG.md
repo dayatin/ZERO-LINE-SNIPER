@@ -387,3 +387,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=164 Failed=0` across consecutive runs (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 5 — Subphase 5.5] — 2026-12-08
+### Added
+- Implemented `ForensicDiscoverySensor` (`game/ai/forensic_discovery_sensor.gd`) scanning deduplicated footprints (with trail direction extrapolation), brass casings, bullet scars, and LOS-checked downed squadmates within weather-scaled visibility radii.
+- Extended `AiMemoryBlackboard` (`game/ai/ai_memory_blackboard.gd`) and `AiCognitiveStateMachine` (`game/ai/ai_cognitive_state_machine.gd`) with morale shocks, leadership-boosted stabilization, and `RETREATING` rally hysteresis (`<= 0.22` retreat, `>= 0.48` rally).
+- Connected `SquadCoordinator` (`game/ai/squad_coordinator.gd`) & `TacticalNpcAgent` (`game/ai/tactical_npc_agent.gd`) to `EventBus` wildlife alarms (`wildlife_alarm_triggered`), weather/time living-world patrol schedules (`day_patrol`, `shelter_storm`, `night_watch`), forensic squad relays, and smoke-screened rally retreat routes (`ai_forensic_discovered`, `ai_morale_changed`, `world_schedule_shifted`).
+- Added `tests/unit/test_forensic_discovery_and_morale.gd` and `tests/integration/test_living_world_reactions_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=171 Failed=0` across consecutive runs (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

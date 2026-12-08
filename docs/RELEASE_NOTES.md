@@ -148,3 +148,6 @@
 
 ### Subphase 5.4 — Patrols, Squad Coordination, Flanking & Counter-Sniper AI (2026-12-08)
 - Added `SquadCoordinator` (`28 m` vocal vs. `220 m` radio relay severed by eliminating the `RADIO_OPERATOR`, split `OVERWATCH`/`SUPPRESS` + lateral `FLANK` tactics, casualty check-ins, and `deploy_smoke_screen` with `VisionPerceptionSensor` smoke occlusion) and `CounterSniperController` firing ballistic wind/gravity-compensated `ProjectileManager` rounds (`164/164` tests passing).
+
+### Subphase 5.5 — Forensic Trace Discovery, Morale/Retreat & Living-World Reactions (2026-12-08)
+- Added `ForensicDiscoverySensor` (detecting footprints with directional extrapolation, brass casings, impact scars, and downed squadmates), dynamic morale collapse/rally hysteresis (`RETREATING` with smoke-screened fallback toward outpost shelter), and live `EventBus` couplings to `WildlifeFlockController` alarms and `AtmosphereController` storm/night patrol schedules (`171/171` tests passing).

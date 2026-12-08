@@ -94,19 +94,50 @@ func record_acoustic_stimulus(ev: Dictionary) -> void:
 
 func record_forensic_trace(trace_info: Dictionary) -> void:
 	discovered_traces.append(trace_info.duplicate(true))
-	investigate_target = trace_info.get("world_pos", investigate_target)
+	if discovered_traces.size() > 24:
+		discovered_traces.remove_at(0)
+	var tgt: Vector3 = trace_info.get("inferred_target", trace_info.get("world_pos", investigate_target))
+	investigate_target = tgt
 	has_investigate_target = true
-	suspicion = clampf(suspicion + 0.62, 0.0, 1.0)
-	morale = maxf(morale - 0.12, 0.0)
+	time_since_contact_s = 0.0
+	var boost: float = float(trace_info.get("suspicion_boost", 0.62))
+	var morale_hit: float = float(trace_info.get("morale_hit", 0.12))
+	suspicion = clampf(suspicion + boost, 0.0, 1.0)
+	if str(trace_info.get("clue_kind", trace_info.get("trace_type", ""))) == "brass_casing":
+		last_known_player_pos = trace_info.get("world_pos", tgt)
+		has_known_player_pos = true
+		belief_confidence = maxf(belief_confidence, 0.65)
+	morale = maxf(morale - morale_hit, 0.0)
+
+
+func record_body_discovered(ally_id: String, body_pos: Vector3, shock_penalty: float = 0.32) -> bool:
+	var already_seen: bool = ally_id in missing_allies
+	if not already_seen:
+		missing_allies.append(ally_id)
+		morale = maxf(morale - shock_penalty, 0.0)
+	investigate_target = body_pos
+	has_investigate_target = true
+	time_since_contact_s = 0.0
+	suspicion = clampf(suspicion + 0.85, 0.0, 1.0)
+	return not already_seen
 
 
 func record_missing_ally(ally_id: String, last_pos: Vector3) -> void:
 	if not (ally_id in missing_allies):
 		missing_allies.append(ally_id)
+		morale = maxf(morale - 0.28, 0.0)
 	investigate_target = last_pos
 	has_investigate_target = true
 	suspicion = clampf(suspicion + 0.70, 0.0, 1.0)
-	morale = maxf(morale - 0.28, 0.0)
+
+
+func step_morale_recovery(delta_s: float, has_active_officer_rally: bool, in_immediate_danger: bool) -> void:
+	if in_immediate_danger or suppression_level >= 0.45:
+		return
+	if time_since_contact_s < 4.0 and not has_active_officer_rally:
+		return
+	var rate: float = 0.035 * (2.4 if has_active_officer_rally else 1.0)
+	morale = minf(morale + delta_s * rate, 1.0)
 
 
 func step_decay(delta_s: float) -> void:

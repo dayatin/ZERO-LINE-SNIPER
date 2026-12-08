@@ -30,6 +30,11 @@ var tactical_goal_pos: Vector3 = Vector3.ZERO
 var has_tactical_goal: bool = false
 var counter_sniper: CounterSniperController = CounterSniperController.new()
 var squad_coordinator: SquadCoordinator = null
+var forensic_sensor: ForensicDiscoverySensor = ForensicDiscoverySensor.new()
+var forensic_traces: ForensicTraceManager = null
+var schedule_mode: String = "day_patrol"
+var shelter_position: Vector3 = Vector3.ZERO
+var has_shelter_position: bool = false
 
 var _patrol_idx: int = 0
 var _path_points: PackedVector3Array = PackedVector3Array()
@@ -70,12 +75,14 @@ func bind_world(
 	p_nav: TacticalNavManager,
 	p_cover: TacticalCoverGraph,
 	p_terrain: TerrainChunkBuilder,
-	p_atmo: AtmosphereController = null
+	p_atmo: AtmosphereController = null,
+	p_traces: ForensicTraceManager = null
 ) -> void:
 	nav_manager = p_nav
 	cover_graph = p_cover
 	terrain_chunk = p_terrain
 	atmosphere = p_atmo
+	forensic_traces = p_traces
 
 
 func receive_acoustic_stimulus(origin: Vector3, kind: String, weapon_id: String = "", ammo: AmmoSpec = null) -> void:
@@ -142,6 +149,31 @@ func step_agent(
 
 	counter_sniper.step(delta_s)
 
+	# 2b. Scan nearby forensic traces (footprints/casings/scars) and downed squadmates
+	var w_vis_scan: float = atmosphere.visibility_factor if atmosphere != null else 1.0
+	var peers: Array[TacticalNpcAgent] = []
+	if squad_coordinator != null:
+		peers = squad_coordinator.get_all_agents()
+	if forensic_traces != null or not peers.is_empty():
+		var f_list: Array[Dictionary] = forensic_sensor.scan_environment(
+			position, npc_eye, forensic_traces, peers, self, w_vis_scan, sp, exclude_rids
+		)
+		for f_item: Dictionary in f_list:
+			var kind: String = str(f_item.get("clue_kind", ""))
+			if kind == "downed_ally":
+				memory.record_body_discovered(str(f_item.get("ally_id", "")), f_item["world_pos"], float(f_item.get("morale_hit", 0.32)))
+				if EventBus != null:
+					EventBus.ai_morale_changed.emit(npc_id, memory.morale, fsm.get_state_name(), "downed_ally_discovered")
+			else:
+				memory.record_forensic_trace(f_item)
+			if squad_coordinator != null:
+				squad_coordinator.relay_forensic_discovery(self, kind, f_item["world_pos"], f_item["inferred_target"])
+
+	# 2c. Step gradual morale stabilization / officer rallying when out of immediate fire
+	var has_rally: bool = squad_coordinator != null and squad_coordinator.has_intact_leadership(self)
+	var in_danger: bool = vision.has_line_of_sight and vision.awareness >= 0.45
+	memory.step_morale_recovery(delta_s, has_rally, in_danger)
+
 	# 3. Evaluate Cognitive FSM state
 	var prev_state: AiCognitiveStateMachine.State = fsm.current_state
 	var st: AiCognitiveStateMachine.State = fsm.evaluate_transitions(delta_s, memory, vision.awareness, vision.has_line_of_sight)
@@ -156,13 +188,25 @@ func step_agent(
 
 	match st:
 		AiCognitiveStateMachine.State.UNAWARE:
-			if not patrol_waypoints.is_empty():
+			if schedule_mode == "shelter_storm" and has_shelter_position:
+				if position.distance_to(shelter_position) > 1.8:
+					set_move_target(shelter_position)
+					move_speed = 1.95
+				else:
+					has_move_target = false
+					move_speed = 0.0
+					_scan_phase += delta_s * 0.9
+					scan_yaw_offset = sin(_scan_phase) * 0.25
+			elif not patrol_waypoints.is_empty():
 				var wp: Vector3 = patrol_waypoints[_patrol_idx % patrol_waypoints.size()]
 				if position.distance_to(wp) < 1.2:
 					_patrol_idx = (_patrol_idx + 1) % patrol_waypoints.size()
 					wp = patrol_waypoints[_patrol_idx]
 				set_move_target(wp)
-				move_speed = 1.45
+				move_speed = 1.15 if schedule_mode == "night_watch" else 1.45
+				if schedule_mode == "night_watch":
+					_scan_phase += delta_s * 1.2
+					scan_yaw_offset = sin(_scan_phase) * 0.30
 		AiCognitiveStateMachine.State.CURIOUS:
 			has_move_target = false
 			move_speed = 0.0
@@ -201,7 +245,13 @@ func step_agent(
 				if memory.has_known_player_pos:
 					_turn_toward(memory.last_known_player_pos, delta_s * 5.0)
 		AiCognitiveStateMachine.State.RETREATING:
-			if memory.has_known_player_pos:
+			if squad_coordinator != null and squad_coordinator.has_rally_point:
+				set_move_target(squad_coordinator.rally_point)
+				move_speed = 5.4 if position.distance_to(squad_coordinator.rally_point) > 1.6 else 0.0
+			elif has_shelter_position:
+				set_move_target(shelter_position)
+				move_speed = 5.4 if position.distance_to(shelter_position) > 1.6 else 0.0
+			elif memory.has_known_player_pos:
 				var away: Vector3 = (position - memory.last_known_player_pos)
 				away.y = 0.0
 				var flee_pt: Vector3 = position + (away.normalized() if away.length_squared() > 0.01 else Vector3.BACK) * 22.0
@@ -272,6 +322,12 @@ func _on_state_entered(new_state: AiCognitiveStateMachine.State) -> void:
 			var best: TacticalCoverGraph.CoverNode = cover_graph.find_best_cover(position, threat, numeric_id, sp)
 			if best != null and cover_graph.reserve_cover(best, numeric_id):
 				_reserved_cover = best
+	elif new_state == AiCognitiveStateMachine.State.RETREATING:
+		if squad_coordinator != null and squad_coordinator.retreat_smoke_cooldown_s <= 0.0:
+			squad_coordinator.deploy_smoke_screen(global_position if is_inside_tree() else position, 6.5, 16.0)
+			squad_coordinator.retreat_smoke_cooldown_s = 12.0
+		if EventBus != null:
+			EventBus.ai_morale_changed.emit(npc_id, memory.morale, fsm.get_state_name(new_state), fsm.last_transition_reason)
 	elif new_state == AiCognitiveStateMachine.State.UNAWARE:
 		if cover_graph != null:
 			cover_graph.release_npc_reservations(numeric_id)

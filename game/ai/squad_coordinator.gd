@@ -13,6 +13,7 @@ enum Role {
 
 const VOCAL_RADIUS_M := 28.0
 const RADIO_RADIUS_M := 220.0
+const WILDLIFE_HEAR_RADIUS_M := 95.0
 
 class SquadMemberEntry extends RefCounted:
 	var agent: TacticalNpcAgent = null
@@ -30,8 +31,18 @@ var squad_id: String = "alpha"
 var members: Array[SquadMemberEntry] = []
 var active_smokes: Array[SmokeCloud] = []
 var radio_relay_intact: bool = true
+var auto_listen_world_events: bool = true
 var casualties_discovered: int = 0
 var orders_issued_count: int = 0
+var wildlife_alarms_relayed: int = 0
+var forensic_relays_count: int = 0
+
+var rally_point: Vector3 = Vector3.ZERO
+var has_rally_point: bool = false
+var retreat_smoke_cooldown_s: float = 0.0
+var current_weather_id: String = "clear_day"
+var current_hour_24: float = 12.0
+var schedule_mode: String = "day_patrol"
 
 var _smoke_mesh: SphereMesh = null
 var _smoke_mat: StandardMaterial3D = null
@@ -39,9 +50,23 @@ var _smoke_mat: StandardMaterial3D = null
 
 func _ready() -> void:
 	_ensure_smoke_res()
+	if auto_listen_world_events and EventBus != null:
+		if not EventBus.wildlife_alarm_triggered.is_connected(_on_wildlife_alarm_triggered):
+			EventBus.wildlife_alarm_triggered.connect(_on_wildlife_alarm_triggered)
+		if not EventBus.weather_changed.is_connected(_on_weather_changed):
+			EventBus.weather_changed.connect(_on_weather_changed)
+		if not EventBus.time_of_day_changed.is_connected(_on_time_of_day_changed):
+			EventBus.time_of_day_changed.connect(_on_time_of_day_changed)
 
 
 func _exit_tree() -> void:
+	if EventBus != null:
+		if EventBus.wildlife_alarm_triggered.is_connected(_on_wildlife_alarm_triggered):
+			EventBus.wildlife_alarm_triggered.disconnect(_on_wildlife_alarm_triggered)
+		if EventBus.weather_changed.is_connected(_on_weather_changed):
+			EventBus.weather_changed.disconnect(_on_weather_changed)
+		if EventBus.time_of_day_changed.is_connected(_on_time_of_day_changed):
+			EventBus.time_of_day_changed.disconnect(_on_time_of_day_changed)
 	for s: SmokeCloud in active_smokes:
 		if is_instance_valid(s.visual_node) and s.visual_node.get_parent() == null:
 			s.visual_node.free()
@@ -188,8 +213,107 @@ func deploy_smoke_screen(origin: Vector3, radius_m: float = 6.5, duration_s: flo
 	return sc
 
 
+func set_rally_point(pt: Vector3) -> void:
+	rally_point = pt
+	has_rally_point = true
+	for m: SquadMemberEntry in members:
+		if is_instance_valid(m.agent):
+			m.agent.shelter_position = pt
+			m.agent.has_shelter_position = true
+
+
+func get_all_agents() -> Array[TacticalNpcAgent]:
+	var out: Array[TacticalNpcAgent] = []
+	for m: SquadMemberEntry in members:
+		if is_instance_valid(m.agent):
+			out.append(m.agent)
+	return out
+
+
+func has_intact_leadership(exclude_agent: TacticalNpcAgent = null) -> bool:
+	var alive_count: int = 0
+	for m: SquadMemberEntry in members:
+		if not is_instance_valid(m.agent) or m.agent == exclude_agent or _is_agent_dead(m.agent):
+			continue
+		if m.agent.fsm.current_state == AiCognitiveStateMachine.State.RETREATING:
+			continue
+		alive_count += 1
+		if m.role == Role.RADIO_OPERATOR and radio_relay_intact:
+			return true
+	return alive_count >= 2
+
+
+func relay_forensic_discovery(finder: TacticalNpcAgent, clue_kind: String, origin: Vector3, inferred_target: Vector3) -> int:
+	if finder == null:
+		return 0
+	var src_pos: Vector3 = finder.position
+	var radio_on: bool = is_radio_network_active()
+	var reached: int = 0
+	for m: SquadMemberEntry in members:
+		var a: TacticalNpcAgent = m.agent
+		if not is_instance_valid(a) or a == finder or _is_agent_dead(a):
+			continue
+		var dist: float = src_pos.distance_to(a.position)
+		if dist <= VOCAL_RADIUS_M or (radio_on and dist <= RADIO_RADIUS_M):
+			if clue_kind == "downed_ally":
+				a.memory.record_body_discovered(finder.npc_id + "_spot", origin, 0.20)
+				if a.fsm.current_state in [AiCognitiveStateMachine.State.UNAWARE, AiCognitiveStateMachine.State.CURIOUS, AiCognitiveStateMachine.State.INVESTIGATING]:
+					a.fsm.force_state(AiCognitiveStateMachine.State.ALERTED_SEARCHING, "squad_body_alert")
+			else:
+				a.memory.record_forensic_trace({"clue_kind": clue_kind, "world_pos": origin, "inferred_target": inferred_target, "suspicion_boost": 0.45, "morale_hit": 0.04})
+				if a.fsm.current_state in [AiCognitiveStateMachine.State.UNAWARE, AiCognitiveStateMachine.State.CURIOUS]:
+					a.fsm.force_state(AiCognitiveStateMachine.State.INVESTIGATING, "squad_forensic_relay")
+			reached += 1
+	if reached > 0:
+		forensic_relays_count += 1
+	return reached
+
+
+func relay_wildlife_alarm(origin: Vector3, _cause: String = "") -> int:
+	var heard_count: int = 0
+	for m: SquadMemberEntry in members:
+		var a: TacticalNpcAgent = m.agent
+		if not is_instance_valid(a) or _is_agent_dead(a):
+			continue
+		var a_pos: Vector3 = a.global_position if a.is_inside_tree() else a.position
+		if a_pos.distance_to(origin) <= WILDLIFE_HEAR_RADIUS_M:
+			a.receive_acoustic_stimulus(origin, "wildlife_alarm")
+			heard_count += 1
+	if heard_count > 0:
+		wildlife_alarms_relayed += 1
+	return heard_count
+
+
+func update_living_schedule(weather_id: String, hour_24: float) -> String:
+	current_weather_id = weather_id
+	current_hour_24 = hour_24
+	var new_mode: String = "day_patrol"
+	if weather_id == "heavy_rain" or weather_id == "alpine_blizzard":
+		new_mode = "shelter_storm"
+	elif hour_24 < 5.5 or hour_24 >= 20.5:
+		new_mode = "night_watch"
+
+	var changed: bool = (new_mode != schedule_mode)
+	schedule_mode = new_mode
+	for m: SquadMemberEntry in members:
+		if is_instance_valid(m.agent):
+			m.agent.schedule_mode = new_mode
+	if changed and EventBus != null:
+		EventBus.world_schedule_shifted.emit(new_mode, weather_id, hour_24)
+	return new_mode
+
+
 func step_coordinator(delta_s: float) -> void:
 	check_casualties()
+	retreat_smoke_cooldown_s = maxf(retreat_smoke_cooldown_s - delta_s, 0.0)
+	if retreat_smoke_cooldown_s <= 0.0:
+		for m: SquadMemberEntry in members:
+			var a: TacticalNpcAgent = m.agent
+			if is_instance_valid(a) and not _is_agent_dead(a) and a.fsm.current_state == AiCognitiveStateMachine.State.RETREATING:
+				deploy_smoke_screen(a.global_position if a.is_inside_tree() else a.position, 6.5, 16.0)
+				retreat_smoke_cooldown_s = 12.0
+				break
+
 	var i: int = active_smokes.size() - 1
 	while i >= 0:
 		var sc: SmokeCloud = active_smokes[i]
@@ -199,6 +323,18 @@ func step_coordinator(delta_s: float) -> void:
 				sc.visual_node.queue_free()
 			active_smokes.remove_at(i)
 		i -= 1
+
+
+func _on_wildlife_alarm_triggered(_flock_id: String, origin: Vector3, cause: String) -> void:
+	relay_wildlife_alarm(origin, cause)
+
+
+func _on_weather_changed(weather_id: String, _vis: float, _wind_m: float) -> void:
+	update_living_schedule(weather_id, current_hour_24)
+
+
+func _on_time_of_day_changed(hour_24: float, _phase_name: String, _elev_deg: float) -> void:
+	update_living_schedule(current_weather_id, hour_24)
 
 
 func get_smoke_volumes() -> Array[Dictionary]:

@@ -36,3 +36,6 @@ signal ai_perception_event(npc_id: String, modality: String, awareness: float, o
 signal ai_state_changed(npc_id: String, prev_state: String, new_state: String, reason: String)
 signal squad_order_issued(squad_id: String, order_type: String, member_id: String, target_pos: Vector3)
 signal smoke_screen_deployed(origin: Vector3, radius_m: float)
+signal ai_forensic_discovered(npc_id: String, clue_kind: String, origin: Vector3, inferred_target: Vector3)
+signal ai_morale_changed(npc_id: String, morale: float, state_name: String, reason: String)
+signal world_schedule_shifted(schedule_mode: String, weather_id: String, hour_24: float)

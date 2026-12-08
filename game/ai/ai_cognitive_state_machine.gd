@@ -63,10 +63,15 @@ func evaluate_transitions(
 	if mem == null:
 		return current_state
 
-	# Priority 1: Critical morale collapse -> RETREATING
+	# Priority 1: Critical morale collapse -> RETREATING (with hysteresis rally exit)
+	if current_state == State.RETREATING:
+		if state_time_s >= 1.5 and mem.morale >= 0.48:
+			var next_st: State = State.ALERTED_SEARCHING if (mem.has_known_player_pos or mem.has_investigate_target) else State.UNAWARE
+			force_state(next_st, "morale_rallied")
+		return current_state
+
 	if mem.morale <= 0.22:
-		if current_state != State.RETREATING:
-			force_state(State.RETREATING, "low_morale")
+		force_state(State.RETREATING, "low_morale")
 		return current_state
 
 	# Priority 2: Heavy ballistic suppression -> SUPPRESSED (seek hard cover!)
