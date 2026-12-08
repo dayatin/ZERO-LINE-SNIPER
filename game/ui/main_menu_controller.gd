@@ -18,6 +18,7 @@ var shot_telemetry: ShotTelemetryRecorder = null
 var photo_mode: PhotoModeController = null
 var freeroam_overlay: FreeRoamOpsOverlay = null
 var challenge_panel: RangeChallengePanel = null
+var scenario_editor: ScenarioEditorPanel = null
 var player_ref: PlayerController = null
 
 var menu_open: bool = false
@@ -36,6 +37,7 @@ var btn_replay: Button
 var btn_photo: Button
 var btn_freeroam: Button
 var btn_challenges: Button
+var btn_scenario_editor: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -66,7 +68,8 @@ func bind_systems(
 	p_photo: PhotoModeController = null,
 	p_player: PlayerController = null,
 	p_freeroam: FreeRoamOpsOverlay = null,
-	p_challenges: RangeChallengePanel = null
+	p_challenges: RangeChallengePanel = null,
+	p_editor: ScenarioEditorPanel = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -81,6 +84,7 @@ func bind_systems(
 	player_ref = p_player
 	freeroam_overlay = p_freeroam
 	challenge_panel = p_challenges
+	scenario_editor = p_editor
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -229,6 +233,11 @@ func _build_menu() -> void:
 		if challenge_panel != null:
 			toggle_menu(false)
 			challenge_panel.toggle_panel(true)
+	)
+	btn_scenario_editor = _make_btn(vb, "Scenario Editor (F10)", func() -> void:
+		if scenario_editor != null:
+			toggle_menu(false)
+			scenario_editor.toggle_panel(true)
 	)
 	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())

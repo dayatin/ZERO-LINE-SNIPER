@@ -566,3 +566,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=244 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`challenge_spec.gd`, `range_challenge_director.gd`, `range_challenge_panel.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 9 — Subphase 9.3] — 2026-12-08
+### Added
+- Implemented strictly sandboxed declarative JSON validator `ModScenarioValidator` (`game/gameplay/mod_scenario_validator.gd`), `ScenarioEditorController` (`game/gameplay/scenario_editor_controller.gd`), and `ScenarioEditorPanel` (`game/ui/scenario_editor_panel.gd`, `KEY_F10`) alongside official creator sample `game/data/mods/sample_night_overwatch.json`, CLI validator `tools/validate_mod_scenario.py`, and `docs/MODDING_SDK.md` (`DOC-SDK-001`).
+- Extended `EventBus` (`mod_scenario_launched`), wired `scenario_editor` into `MainMenuAndPauseController` & `AppRoot` (`KEY_F10` & `ServiceRegistry`), and added `tests/unit/test_scenario_editor_and_sdk.gd` + `tests/integration/test_mod_scenario_playtest_sim.gd`.
+### Validated
+- `python tools/validate_mod_scenario.py`: verified negative rejection (`exit 1` on script injection) and valid pass on `game/data/mods/sample_night_overwatch.json` (`exit 0`).
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=247 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`mod_scenario_validator.gd`, `scenario_editor_controller.gd`, `scenario_editor_panel.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

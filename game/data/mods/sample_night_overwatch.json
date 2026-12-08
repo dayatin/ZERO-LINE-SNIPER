@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "sample_night_overwatch",
+  "title": "Night Overwatch — Outpost Whisper",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/boreal_outpost.tscn",
+  "weather_id": "alpine_blizzard",
+  "time_of_day_hours": 22.5,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-18.0, 0.0, -8.0],
+  "exfil_radius_m": 6.5,
+  "recommended_weapons": ["s90_whisper", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "mod_sentry_w", "role": "PATROL", "pos": [-6.0, 0.0, -52.0]},
+    {"npc_id": "mod_comms_op", "role": "RADIO_OPERATOR", "pos": [5.0, 0.0, -58.0]},
+    {"npc_id": "mod_overwatch_sn", "role": "COUNTER_SNIPER", "pos": [1.5, 0.0, -88.0]}
+  ],
+  "objectives": [
+    {
+      "id": "night_sabotage",
+      "title": "Disable Vanguard Radar Under Storm Cover",
+      "kind": "destroy_hitzone",
+      "priority": "primary",
+      "target_key": "ObjectiveRadarDish_HitZone",
+      "required_count": 1,
+      "consequence_flag": "radar_destroyed"
+    },
+    {
+      "id": "night_exfil",
+      "title": "Reach West Ridge Exfiltration Point",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.5,
+      "world_pos": [-18.0, 0.0, -8.0],
+      "unlocks_on_objectives": ["night_sabotage"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}

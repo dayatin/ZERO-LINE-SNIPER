@@ -229,3 +229,7 @@
 
 ### Subphase 9.2 — Firing Range, Ballistic Training & Competitive Challenges (2026-12-08)
 - Delivered `proving_ground_drills.json`, `ChallengeSpec`, `RangeChallengeDirector`, and `RangeChallengePanel` (`KEY_B`) atop `ProvingGroundLevel`'s `100–500 m` AR500 steel targets with extreme-spread MOA group scoring, Gold/Silver/Bronze medals, and SHA-256 personal bests (`244/244` tests passing).
+
+
+### Subphase 9.3 — Scenario Editor & Modding SDK / Validation Pipeline (2026-12-08)
+- Delivered sandboxed `ModScenarioValidator`, `ScenarioEditorController`, `ScenarioEditorPanel` (`KEY_F10`), CLI validator `tools/validate_mod_scenario.py`, `sample_night_overwatch.json`, and `docs/MODDING_SDK.md` enabling creator scenario composition and live playtest launches (`247/247` tests passing).
