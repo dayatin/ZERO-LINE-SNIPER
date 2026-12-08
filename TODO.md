@@ -1,0 +1,50 @@
+# ZERO LINE — Master TODO Ledger (Strictly Append-Only)
+
+> **POLICY:** This file is **strictly append-only**. Never erase, delete, or overwrite historical entries. To record progress or completion, append a new timestamped entry block at the bottom referencing the original item IDs.
+
+---
+
+## [2026-12-08] Baseline Initialization — Stage 0 through Stage 10 Backlog
+
+### Stage 0 — Foundation
+- `TODO-001` [Stage 0.1] Author `docs/REQUIREMENTS.md` with traceable `REQ-*` IDs covering vision, gameplay, 5-platform parity, 3D pipeline, performance, UI/UX, and governance.
+- `TODO-002` [Stage 0.1] Initialize `docs/RISKS.md`, `docs/DECISIONS.md`, `SUBPHASE_TRACKER.md`, `TODO.md`, and `CHANGELOG.md`.
+- `TODO-003` [Stage 0.2] Install/evaluate candidate open-source engines (Godot 4 leading candidate vs. O3DE and alternatives) and execute a 5-platform feasibility benchmark + representative vertical-slice POC before locking engine.
+- `TODO-004` [Stage 0.3] Author `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN_DOCUMENT.md`, `docs/ART_BIBLE.md`, and `docs/TECH_STACK.md`.
+- `TODO-005` [Stage 0.4] Initialize Git repository, canonical directory structure (`game/`, `assets/`, `art-source/`, `tools/`, `tests/`, `scripts/`, `.agent/`, `.github/workflows/`), and remaining docs (`CODEBASE_GUIDE.md`, `USER_GUIDE.md`, `TEST_STRATEGY.md`, `PERFORMANCE.md`, `SECURITY.md`, `RELEASE_NOTES.md`).
+- `TODO-006` [Stage 0.5] Configure native Antigravity specialist agents, rules, skills, workflows, and task contracts under `.agent/`.
+- `TODO-007` [Stage 0.6] Set up GitHub repository, branch protections, and GitHub Actions CI/CD with `workflow_dispatch` independent per-platform artifacts (Windows, Linux, macOS, Android, iOS).
+- `TODO-008` [Stage 0.7] Install and validate Blender Python automation, asset QA scripts, and baseline platform build/test validation on the Windows 11 / Intel Arc workstation.
+
+### Stages 1–10 — High-Level Roadmap Milestones
+- `TODO-009` [Stage 1] Deliver playable foundation (engine integration, platform adapters, multi-input, locomotion, camera, proving ground level, 5-platform QA).
+- `TODO-010` [Stage 2] Deliver sniper gameplay (6-DOF ballistics, wind corridors, FFP/SFP optics, weapon handling, Blender weapon assets, impact VFX/acoustics).
+- `TODO-011` [Stage 3] Deliver production characters & animation (Blender/MakeHuman models, rigs, skin weights, locomotion, IK, facial animation, visual QA).
+- `TODO-012` [Stage 4] Deliver living world & environments (biomes, interiors, PBR library, dynamic weather/day-night, footprints/wildlife, streaming & optimization).
+- `TODO-013` [Stage 5] Deliver NPC AI & world simulation (navigation, perception, memory, patrols, squad coordination, counter-sniper AI, AI LOD).
+- `TODO-014` [Stage 6] Deliver missions & campaign (mission framework, narrative, contracts, progression, regional persistence, crash-safe save/load).
+- `TODO-015` [Stage 7] Deliver cinematics, spatial/adaptive audio & polish (bullet-follow cam, slow-mo, real-time cutscenes, sound-delay acoustics).
+- `TODO-016` [Stage 8] Deliver premium responsive UI/UX, accessibility, customization, mission planning, replay telemetry & photo mode.
+- `TODO-017` [Stage 9] Deliver post-core expansions (open-world sectors, training/challenges, scenario editor/modding, optional multiplayer).
+- `TODO-018` [Stage 10] Execute full optimization, 5-platform device validation, security/license/provenance audit, signing, and release acceptance.
+
+---
+
+## [2026-12-08] Subphase 0.1 Completion Update
+- **COMPLETED** `TODO-001`: Authored `docs/REQUIREMENTS.md` (`DOC-REQ-001` v0.1.0) with 52 unique `REQ-*` requirements covering vision, gameplay, 5 platforms, engine governance, 3D pipeline, adaptive performance, UI/UX, accessibility, and CI/CD.
+- **COMPLETED** `TODO-002`: Initialized `docs/RISKS.md` (10 risks), `docs/DECISIONS.md` (5 ADRs), `SUBPHASE_TRACKER.md`, `TODO.md`, and `CHANGELOG.md`. Automated Python validation passed (`exit 0`). Awaiting user approval to proceed to Subphase 0.2.
+
+---
+
+## [2026-12-08] Subphase 0.2 Completion Update
+- **COMPLETED** `TODO-003`: Installed Godot `4.7.2-stable` + all 35 official export templates; evaluated Godot 4 vs. O3DE vs. Bevy in `docs/ENGINE_EVALUATION.md`; built and verified representative sniper vertical-slice POC (`poc/godot4-sniper-slice/`) with passing RK4 ballistics unit tests (`exit 0`), measured Vulkan Forward+ & Mobile benchmarks on Intel Arc 130T, and validated 5-platform exports (including standalone Windows `.exe` execution and macOS universal export after enabling `ETC2/ASTC`). Locked Godot `4.7.2-stable` in `ADR-006`. Awaiting user approval to proceed to Subphase 0.3.
+
+---
+
+## [2026-12-08] Subphase 0.3 Completion Update
+- **COMPLETED** `TODO-004`: Authored `docs/ARCHITECTURE.md` (`DOC-ARC-001`), `docs/GAME_DESIGN_DOCUMENT.md` (`DOC-GDD-001`), `docs/ART_BIBLE.md` (`DOC-ART-001`), and `docs/TECH_STACK.md` (`DOC-STK-001`). Promoted `ADR-005` to Accepted and added `ADR-007` in `docs/DECISIONS.md`. Automated Python validation passed (`exit 0`). Awaiting user approval to proceed to Subphase 0.4.
+
+---
+
+## [2026-12-08] Subphase 0.4 Completion Update
+- **COMPLETED** `TODO-005`: Initialized Git repository on `main` with `.gitignore`, `.gitattributes`, `.editorconfig`, `LICENSE`, `README.md`, 47 canonical directories, `assets/PROVENANCE.json`, `tools/validate_repo.py`, and remaining 6 mandatory docs (`CODEBASE_GUIDE.md`, `USER_GUIDE.md`, `TEST_STRATEGY.md`, `PERFORMANCE.md`, `SECURITY.md`, `RELEASE_NOTES.md`). `python tools/validate_repo.py` passed (`exit 0`) and clean baseline commit recorded on `main`. Awaiting user approval to proceed to Subphase 0.5.

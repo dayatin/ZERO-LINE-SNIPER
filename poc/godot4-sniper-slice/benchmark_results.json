@@ -1,0 +1,19 @@
+{
+  "avg_fps": 30.5,
+  "avg_frame_ms": 32.84,
+  "draw_calls": 14,
+  "duration_s": 5.02,
+  "engine_version": "4.7.2-stable (official)",
+  "frames_sampled": 153,
+  "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+  "gpu_vendor": "Intel",
+  "last_shot": "IMPACT: Target_300m @ 298.9m | ToF 0.382s | V_imp 718m/s",
+  "os_name": "Windows",
+  "p95_frame_ms": 38.96,
+  "p99_frame_ms": 141.03,
+  "peak_ram_mb": 60.2,
+  "rendering_method": "forward_plus",
+  "shots_fired": 3,
+  "static_ram_mb": 52.1,
+  "target_hits": 3
+}

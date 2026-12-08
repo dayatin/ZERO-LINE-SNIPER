@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Zero Line",
+  "policy": "Every production asset under assets/ must have a registered entry linking its editable source in art-source/, authoring tool version, export settings, preview render, and verified license.",
+  "allowed_licenses": [
+    "Project-Original",
+    "CC0-1.0",
+    "CC-BY-4.0",
+    "MIT",
+    "Apache-2.0",
+    "SIL-OFL-1.1"
+  ],
+  "assets": []
+}

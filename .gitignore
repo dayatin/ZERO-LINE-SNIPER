@@ -1,0 +1,61 @@
+# Godot 4 caches & local exports
+.godot/
+*.import
+*.translation
+export_credentials.cfg
+
+# Build outputs & packaged artifacts (never commit generated binaries)
+build/
+dist/
+poc/*/build/
+*.exe
+*.pck
+*.x86_64
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.zip
+!assets/**/*.zip
+
+# Blender temporary/backup files
+*.blend1
+*.blend2
+*.blend@
+
+# Python / Node / C++ build artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+*.obj
+*.o
+*.pdb
+*.lib
+*.dll
+*.so
+*.dylib
+.sconsign.dblite
+
+# Secrets, signing credentials & local environment overrides (STRICTLY EXCLUDED)
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.pem
+*.key
+secrets/
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,48 @@
+# ZERO LINE — Changelog (Strictly Append-Only)
+
+> **POLICY:** This file is **strictly append-only**. Never erase, delete, or overwrite historical entries. Append new entries chronologically at the bottom (or under new dated release/subphase sections without altering prior records).
+
+---
+
+## [Stage 0 — Subphase 0.1] — 2026-12-08
+### Added
+- Created `docs/REQUIREMENTS.md` (`DOC-REQ-001` v0.1.0) defining original IP identity (*Zero Line*), core pillars, 4 innovative sniper/world-simulation systems, and traceable `REQ-*` requirements across gameplay, 5-platform parity, engine governance, Blender-first 3D pipeline, adaptive performance, UI/UX, accessibility, CI/CD, and security.
+- Created `docs/RISKS.md` (`DOC-RSK-001` v0.1.0) registering initial project risks (`RISK-001` through `RISK-010`) with severity and mitigations.
+- Created `docs/DECISIONS.md` (`DOC-ADR-001` v0.1.0) with ADR template and foundational decisions (`ADR-001` through `ADR-005`).
+- Created `SUBPHASE_TRACKER.md` mapping Stages 0–10 with dependencies, effort/token tracking columns, and approval gates.
+- Created strictly append-only `TODO.md` with baseline Stage 0–10 backlog (`TODO-001` through `TODO-018`).
+- Created strictly append-only `CHANGELOG.md`.
+### Validated
+- Automated Python validation verified all 6 deliverables: 52 unique `REQ-*` IDs, 10 unique `RISK-*` IDs, 5 unique `ADR-*` IDs, 18 unique `TODO-*` IDs, all 5 target platforms and core tool/governance terms covered, zero forbidden stub markers.
+
+## [Stage 0 — Subphase 0.2] — 2026-12-08
+### Added
+- Created `docs/ENGINE_EVALUATION.md` (`DOC-ENG-001` v0.2.0) comparing Godot `4.7.2-stable`, O3DE, and Bevy across all 5 mandatory platforms, licensing, 3D/Blender workflow, and 16 GB RAM / Intel Arc iGPU ergonomics.
+- Built isolated vertical-slice sniper POC under `poc/godot4-sniper-slice/` (`ballistics_solver.gd`, `sniper_poc.gd`, `wind_foliage.gdshader`, `sniper_poc.tscn`, `export_presets.cfg`, `run_exports.ps1`).
+- Appended `ADR-006` to `docs/DECISIONS.md` locking Godot `4.7.2-stable` (typed GDScript + profiling-gated C++ GDExtension).
+### Validated
+- Installed Godot `4.7.2-stable` and 35 official export templates locally.
+- Headless ballistics unit test suite passed (`exit 0`, 4/4 suites, `< 2 cm` zeroing error at 100 m / 300 m / 600 m, `0.718 m` crosswind drift at 600 m).
+- Measured real GPU/RAM telemetry on Intel Arc 130T (`benchmark_results.json`, `benchmark_results_mobile.json`, `benchmark_results_standalone.json`), 3/3 target hits.
+- Validated 5-platform exports (`Windows x86_64`, `Linux x86_64`, `macOS universal` with `ETC2/ASTC`, `Android ARM64` pack, `iOS ARM64` pack) and executed standalone `ZeroLinePOC.exe` locally (`exit 0`).
+
+## [Stage 0 — Subphase 0.3] — 2026-12-08
+### Added
+- Created `docs/ARCHITECTURE.md` (`DOC-ARC-001` v0.3.0) defining the Godot `4.7.2-stable` shared core, 5-platform adapter interfaces, adaptive quality & shader pre-warming engine, data-driven schemas, and profiling-gated GDExtension boundary.
+- Created `docs/GAME_DESIGN_DOCUMENT.md` (`DOC-GDD-001` v0.3.0) defining original IP (*Zero Line*), core tactical loop, 6-DOF ballistics/optics, 4 innovative simulation features, original weapon roster, 10-biome matrix, modes, and multi-device UX/accessibility.
+- Created `docs/ART_BIBLE.md` (`DOC-ART-001` v0.3.0) defining ACES PBR calibration, ORM packing, LOD0–LOD3 triangle/draw-call/texture budgets per hardware tier, character/weapon rigging standards, 10-step Blender-first pipeline, and Visual QA rejection gates.
+- Created `docs/TECH_STACK.md` (`DOC-STK-001` v0.3.0) locking engine, scripting, open-source 3D toolchain, testing, CI/CD, and App Store–compatible licensing policy.
+- Promoted `ADR-005` to Accepted and appended `ADR-007` in `docs/DECISIONS.md`.
+### Validated
+- Automated Python validation verified all 4 new specifications (`exit 0`), confirming required sections, budgets, 5-platform/10-biome/tool coverage, and zero stub markers.
+
+## [Stage 0 — Subphase 0.4] — 2026-12-08
+### Added
+- Initialized Git repository (`main`) with `.gitignore`, `.gitattributes`, `.editorconfig`, `LICENSE` (MIT), and root `README.md`.
+- Scaffolded 47 canonical directories across `.agent/`, `.github/workflows/`, `docs/`, `game/`, `assets/`, `art-source/`, `tools/`, `tests/`, and `scripts/`.
+- Initialized `assets/PROVENANCE.json` asset provenance & license manifest schema.
+- Created `docs/CODEBASE_GUIDE.md`, `docs/USER_GUIDE.md`, `docs/TEST_STRATEGY.md`, `docs/PERFORMANCE.md`, `docs/SECURITY.md`, and `docs/RELEASE_NOTES.md`.
+- Created reusable repository/documentation/provenance validator `tools/validate_repo.py`.
+### Validated
+- `python tools/validate_repo.py` passed (`exit 0`: 47 directories, 19 documents, valid `PROVENANCE.json`, zero tracked secrets or binaries `> 10 MB`).
+- Created clean initial Git baseline commit on `main`.

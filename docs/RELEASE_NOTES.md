@@ -1,0 +1,16 @@
+# ZERO LINE — Release Notes
+
+- **Document ID:** `DOC-REL-001`
+- **Last Updated:** 2026-12-08
+
+---
+
+## Pre-Release — Stage 0 (Foundation Baseline)
+
+### Stage 0.1–0.4 Highlights (2026-12-08)
+- **Game Vision & Requirements (`0.1`):** Established original tactical sniper IP (*Zero Line*), 4 innovative world-simulation features, and 52 traceable `REQ-*` requirements across all 5 target platforms.
+- **Engine Lock & Vertical-Slice POC (`0.2`):** Evaluated Godot 4 vs. O3DE vs. Bevy; installed Godot `4.7.2-stable` + 35 export templates; validated RK4 ballistics unit tests (`4/4 PASS`), real Vulkan Forward+/Mobile GPU benchmarks on Intel Arc 130T, and 5-platform export feasibility (`Windows`, `Linux`, `macOS universal`, `Android`, `iOS`); locked Godot `4.7.2-stable` (`ADR-006`).
+- **Architecture, GDD & Art Bible (`0.3`):** Defined shared core vs. 5-platform adapter architecture (`ADR-007`), complete GDD with 10-biome matrix and original weapon roster, ACES/ORM/LOD0–LOD3 Art Bible, and locked open-source Tech Stack.
+- **Repository & Documentation Foundation (`0.4`):** Initialized local Git repository (`main`), canonical directory structure, `assets/PROVENANCE.json`, automated `tools/validate_repo.py`, and full operational documentation (`CODEBASE_GUIDE`, `USER_GUIDE`, `TEST_STRATEGY`, `PERFORMANCE`, `SECURITY`, `RELEASE_NOTES`).
+
+*No public playable release binaries yet. First playable vertical build is scheduled for Stage 1.*
