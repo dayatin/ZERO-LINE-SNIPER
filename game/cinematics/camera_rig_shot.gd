@@ -64,6 +64,10 @@ var rule_of_thirds_bias: Vector2 = Vector2.ZERO
 var dof_blur_distance_m: float = 24.0
 var dof_amount: float = 0.0
 var dialogue_trigger: String = ""
+var weather_id: String = ""
+var time_of_day_hours: float = -1.0
+var actor_pose: String = ""
+var vfx_events: Array[Dictionary] = []
 var _valid_rig: bool = true
 
 
@@ -112,6 +116,18 @@ static func from_dict(d: Dictionary) -> CameraRigShot:
 	s.dof_blur_distance_m = maxf(float(d.get("dof_blur_distance_m", 24.0)), 0.5)
 	s.dof_amount = clampf(float(d.get("dof_amount", 0.0)), 0.0, 1.0)
 	s.dialogue_trigger = str(d.get("dialogue_trigger", "")).strip_edges()
+	s.weather_id = str(d.get("weather_id", "")).strip_edges()
+	if d.has("time_of_day_hours"):
+		s.time_of_day_hours = fposmod(float(d.get("time_of_day_hours", 12.0)), 24.0)
+	s.actor_pose = str(d.get("actor_pose", "")).strip_edges()
+	var vevs: Variant = d.get("vfx_events", [])
+	if vevs is Array:
+		for raw_ev: Variant in vevs as Array:
+			if raw_ev is Dictionary:
+				var ed := (raw_ev as Dictionary).duplicate(true)
+				ed["world_pos_vec3"] = _parse_vec3(ed.get("world_pos", null), Vector3.ZERO)
+				ed["dir_vec3"] = _parse_vec3(ed.get("dir", null), Vector3.UP)
+				s.vfx_events.append(ed)
 	return s
 
 

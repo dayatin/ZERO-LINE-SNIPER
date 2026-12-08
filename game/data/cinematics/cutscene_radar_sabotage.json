@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "cutscene_radar_sabotage",
+  "title": "Radar Telemetry Collapse Sequence",
+  "shots": [
+    {
+      "id": "radar_arc_rupture",
+      "rig_mode": "orbit_anchor",
+      "ease_mode": "ease_out_cubic",
+      "transition_mode": "crossfade",
+      "transition_duration_s": 0.35,
+      "duration_s": 1.6,
+      "start_pos": [9.0, 14.5, -85.0],
+      "look_target": [0.0, 11.2, -95.0],
+      "orbit_arc_deg": 38.0,
+      "start_fov_deg": 40.0,
+      "end_fov_deg": 34.0,
+      "weather_id": "overcast_mist",
+      "time_of_day_hours": 18.2,
+      "actor_pose": "braced_overwatch",
+      "dialogue_trigger": "objective_done:sabotage_radar",
+      "vfx_events": [
+        {
+          "at_s": 0.15,
+          "preset": "radar_sabotage_arc",
+          "world_pos": [0.0, 11.5, -95.0],
+          "dir": [0.2, 1.0, 0.2],
+          "energy_scale": 1.4
+        },
+        {
+          "at_s": 0.65,
+          "preset": "dust_shockwave",
+          "world_pos": [0.0, 9.6, -95.0],
+          "dir": [0.0, 1.0, 0.0],
+          "energy_scale": 1.2
+        }
+      ]
+    },
+    {
+      "id": "ridge_flare_overlook",
+      "rig_mode": "dolly_track",
+      "ease_mode": "smoothstep",
+      "transition_mode": "dip_to_black",
+      "transition_duration_s": 0.40,
+      "duration_s": 1.4,
+      "start_pos": [-10.0, 14.0, -74.0],
+      "end_pos": [-16.0, 16.5, -62.0],
+      "look_target": [0.0, 10.5, -95.0],
+      "start_fov_deg": 46.0,
+      "end_fov_deg": 56.0,
+      "actor_pose": "stand_ready",
+      "vfx_events": [
+        {
+          "at_s": 0.25,
+          "preset": "signal_flare_ember",
+          "world_pos": [3.5, 10.2, -92.0],
+          "dir": [0.1, 1.0, 0.0],
+          "energy_scale": 1.3
+        }
+      ]
+    }
+  ]
+}

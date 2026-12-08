@@ -183,3 +183,6 @@
 
 ### Subphase 7.2 — Bullet-Follow Camera, Slow-Motion Time Dilation & Impact Framing (2026-12-08)
 - Added `BulletFollowCamera` (`OFF`/`CRITICAL_ONLY`/`CINEMATIC` RK4 shot qualification through pass-through glass, 3-phase flight/terminal/linger framing tracking live `ProjectileManager` rounds, physics anti-clipping, and guaranteed `Engine.time_scale` + `PlayerCameraRig` restoration, `204/204` tests passing).
+
+### Subphase 7.3 — Real-Time Cutscenes & Advanced Synchronized VFX (2026-12-08)
+- Added `CutsceneDirector` synchronizing `CinematicSequencer` timelines, timed `ImpactVfxManager` burst presets (`signal_flare_ember`, `radar_sabotage_arc`, `dust_shockwave`), `AtmosphereController` lighting/weather keyframes, `CharacterVisualRig` actor poses, and clean skip restoration (`208/208` tests passing).

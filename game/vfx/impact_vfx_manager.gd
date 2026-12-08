@@ -111,6 +111,45 @@ const PRESET_CONFIGS := {
 		"gravity": Vector3(0.0, 0.4, 0.0),
 		"scale": 1.0,
 	},
+	"signal_flare_ember": {
+		"color": Color(1.0, 0.28, 0.14, 0.96),
+		"emission": Color(1.0, 0.32, 0.12),
+		"emission_energy": 4.8,
+		"unshaded": true,
+		"amount": 20,
+		"lifetime": 1.15,
+		"vel_min": 4.5,
+		"vel_max": 9.5,
+		"spread_deg": 28.0,
+		"gravity": Vector3(0.0, -2.6, 0.0),
+		"scale": 0.9,
+	},
+	"radar_sabotage_arc": {
+		"color": Color(0.55, 0.85, 1.0, 1.0),
+		"emission": Color(0.45, 0.80, 1.0),
+		"emission_energy": 5.2,
+		"unshaded": true,
+		"amount": 24,
+		"lifetime": 0.55,
+		"vel_min": 6.5,
+		"vel_max": 18.0,
+		"spread_deg": 65.0,
+		"gravity": Vector3(0.0, -9.8, 0.0),
+		"scale": 0.75,
+	},
+	"dust_shockwave": {
+		"color": Color(0.68, 0.69, 0.70, 0.82),
+		"emission": Color(0.0, 0.0, 0.0),
+		"emission_energy": 0.0,
+		"unshaded": false,
+		"amount": 22,
+		"lifetime": 1.05,
+		"vel_min": 5.0,
+		"vel_max": 12.5,
+		"spread_deg": 82.0,
+		"gravity": Vector3(0.0, -1.8, 0.0),
+		"scale": 1.85,
+	},
 }
 
 class VfxSlot extends RefCounted:
@@ -245,6 +284,22 @@ func spawn_muzzle_flash(origin: Vector3, forward_dir: Vector3, suppressed: bool)
 		"vfx_preset": preset,
 		"outcome": "MUZZLE",
 		"hit_pos": origin,
+		"active_slots": active_slots.size(),
+	}
+	return last_vfx_info.duplicate()
+
+
+func spawn_cinematic_vfx(preset_id: String, pos: Vector3, dir: Vector3 = Vector3.UP, energy_scale: float = 1.0) -> Dictionary:
+	_ensure_pool()
+	var resolved_preset: String = preset_id if PRESET_CONFIGS.has(preset_id) else "concrete_dust"
+	var norm_dir: Vector3 = dir.normalized() if dir.length_squared() > 0.001 else Vector3.UP
+	_trigger_burst(resolved_preset, pos, norm_dir, maxf(energy_scale, 0.25))
+	total_vfx_spawned += 1
+	last_vfx_info = {
+		"surface_material": "cinematic",
+		"vfx_preset": resolved_preset,
+		"outcome": "CUTSCENE_VFX",
+		"hit_pos": pos,
 		"active_slots": active_slots.size(),
 	}
 	return last_vfx_info.duplicate()

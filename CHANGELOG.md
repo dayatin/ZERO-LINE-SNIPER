@@ -467,3 +467,11 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=204 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 7 — Subphase 7.3] — 2026-12-08
+### Added
+- Implemented `CutsceneDirector` (`game/cinematics/cutscene_director.gd`) synchronizing `CinematicSequencer` shot timelines with timed `ImpactVfxManager` bursts (`signal_flare_ember`, `radar_sabotage_arc`, `dust_shockwave` via `spawn_cinematic_vfx()`), `AtmosphereController` weather/lighting keyframes, `CharacterVisualRig` actor poses, and safe skip/atmosphere restoration.
+- Extended `CameraRigShot` (`game/cinematics/camera_rig_shot.gd`), authored `game/data/cinematics/cutscene_radar_sabotage.json`, added `cutscene_vfx_triggered` to `EventBus` (`game/core/event_bus.gd`), and added `tests/unit/test_cutscene_director_and_vfx.gd` + `tests/integration/test_cutscene_vfx_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=208 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
