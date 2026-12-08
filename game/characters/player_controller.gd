@@ -73,6 +73,7 @@ var interaction_scanner: InteractionScanner = InteractionScanner.new()
 var weapon_controller: WeaponController = WeaponController.new()
 var viewmodel_rig: WeaponViewmodelRig = null
 var character_rig: CharacterVisualRig = null
+var motion_warper: MotionWarper = MotionWarper.new()
 var optic_overlay_active: bool = false
 
 var _collider: CollisionShape3D
@@ -394,13 +395,17 @@ func _update_viewmodel_rig(delta: float, ads_active: bool) -> void:
 		if slot != null and slot.spec != null:
 			var stowed: String = "mr762_talon" if slot.spec.id == "p9c_kestrel" else "p9c_kestrel"
 			character_rig.set_equipped_weapon(slot.spec.id, stowed)
+		var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
 		character_rig.update_locomotion(
 			delta,
 			int(stance),
 			current_speed_mps,
 			ads_active,
 			traversal_state != TraversalState.NONE,
-			_camera_rig.pitch
+			_camera_rig.pitch,
+			space_state,
+			[get_rid()],
+			0.0
 		)
 
 
@@ -538,6 +543,7 @@ func _try_start_vault_or_mantle() -> bool:
 	_trav_duration = float(probe["duration_s"])
 	_trav_elapsed = 0.0
 	velocity = Vector3.ZERO
+	motion_warper.begin_vault_warp(global_position, _trav_apex, _trav_target, yaw_rad, _trav_duration)
 	traversal_state = TraversalState.VAULTING if act == TraversalProbe.ActionType.VAULT else TraversalState.MANTLING
 	if EventBus != null:
 		EventBus.traversal_state_changed.emit(TRAVERSAL_NAMES[int(traversal_state)])
@@ -546,16 +552,17 @@ func _try_start_vault_or_mantle() -> bool:
 
 func _step_vault_or_mantle(delta: float, ads_active: bool) -> void:
 	_trav_elapsed += delta
-	var t: float = clampf(_trav_elapsed / maxf(_trav_duration, 0.05), 0.0, 1.0)
-	# Quadratic Bezier interpolation through apex for smooth arc over barriers/ledges
-	var a: Vector3 = _trav_start.lerp(_trav_apex, t)
-	var b: Vector3 = _trav_apex.lerp(_trav_target, t)
-	global_position = a.lerp(b, t)
+	var warp_res: Dictionary = motion_warper.step_vault_warp(delta)
+	global_position = warp_res["pos"]
 	current_speed_mps = (_trav_target - _trav_start).length() / maxf(_trav_duration, 0.05)
 	noise_radius_m = 10.0
 	if _camera_rig != null:
 		_camera_rig.update_camera(delta, get_eye_height(), 0.0, get_sway_amplitude(), false, ads_active, 0.0)
-	if t >= 1.0:
+	if character_rig != null:
+		character_rig.set_first_person_hidden(_camera_rig.is_first_person_active if _camera_rig != null else true)
+		character_rig.rotation.y = float(warp_res["yaw_rad"])
+		character_rig.update_locomotion(delta, int(stance), current_speed_mps, ads_active, true, 0.0)
+	if bool(warp_res.get("done", false)):
 		traversal_state = TraversalState.NONE
 		if EventBus != null:
 			EventBus.traversal_state_changed.emit("None")
@@ -597,8 +604,12 @@ func _step_climbing(delta: float, input: InputAdapter, ads_active: bool) -> void
 	var climb_dir: float = -move_2d.y # Forward (W) -> +1 up, Backward (S) -> -1 down
 	var spd: float = active_climb_volume.climb_speed_mps
 	velocity = Vector3(0.0, climb_dir * spd, 0.0)
-	global_position.y += velocity.y * delta
+	var warped_xz: Vector3 = MotionWarper.compute_climb_anchor_blend(global_position, active_climb_volume.global_position, delta)
+	global_position = Vector3(warped_xz.x, global_position.y + velocity.y * delta, warped_xz.z)
 	current_speed_mps = absf(velocity.y)
+	if character_rig != null:
+		character_rig.set_first_person_hidden(_camera_rig.is_first_person_active if _camera_rig != null else true)
+		character_rig.update_locomotion(delta, int(stance), current_speed_mps, ads_active, true, 0.0)
 	noise_radius_m = 4.5 if current_speed_mps > 0.1 else 0.4
 
 	if input.consume_just_pressed(&"jump_vault"):

@@ -268,3 +268,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=103 Failed=0` (`exit 0`, zero errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`chr_humanoid_anims_v1.glb` & `locomotion_anim_controller.gdc` verified packed), `test_asset_pipeline.py` (`10/10` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 3 — Subphase 3.5] — 2026-12-08
+### Added
+- Implemented `FullBodyIKSolver` (`game/characters/full_body_ik_solver.gd`) performing downward physics foot raycasts, pelvis drop compensation, analytic two-bone thigh/knee flexion, slope ankle tilt alignment, and distributed upper-body aim pitch/yaw look-at.
+- Implemented `MotionWarper` (`game/characters/motion_warper.gd`) driving Hermite-smooth vault/mantle arcs with obstacle-normal yaw alignment and ladder climbing XZ anchor blending inside `PlayerController`.
+- Wired `FullBodyIKSolver` into `CharacterVisualRig` (`game/characters/character_visual_rig.gd`).
+- Added `tests/integration/test_ik_and_motion_warping.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=107 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`full_body_ik_solver.gdc` & `motion_warper.gdc` verified packed), `test_asset_pipeline.py` (`10/10` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).

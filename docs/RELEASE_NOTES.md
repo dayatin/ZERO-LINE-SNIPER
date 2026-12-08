@@ -101,3 +101,6 @@
 ### Subphase 3.4 — Locomotion Animation Suite, State Machines & Motion Blending (2026-12-08)
 - Produced 8 cyclic Blender `4.5.10 LTS` locomotion & stance NLA animations in `chr_humanoid_anims_v1.glb` (`10/10` verified assets) and built Godot `AnimationTree` (`AnimationNodeStateMachine` + `BlendSpace1D`) locomotion blending inside `LocomotionAnimController` & `CharacterVisualRig`.
 - Verified `103/103` automated tests (`exit 0`, zero warnings/leaks), Intel Arc `130T` GPU smoke boot, and standalone Windows export smoke boot.
+
+### Subphase 3.5 — Full-Body/Foot IK, Procedural Aiming & Motion Warping (2026-12-08)
+- Added physics-backed two-bone Foot IK (step height detection, pelvis compensation, knee flexion & slope ankle alignment), distributed upper-body aim look-at solver, and smooth vault/climb `MotionWarper` inside `CharacterVisualRig` & `PlayerController` (`107/107` tests passing).

@@ -25,6 +25,7 @@ var back_sling_attach: BoneAttachment3D = null
 var head_hit_zone: HitZoneTarget = null
 var chest_hit_zone: HitZoneTarget = null
 var locomotion_anim: LocomotionAnimController = null
+var ik_solver: FullBodyIKSolver = FullBodyIKSolver.new()
 
 var active_weapon_id: String = ""
 var first_person_hidden: bool = false
@@ -212,14 +213,18 @@ func update_locomotion(
 	speed_mps: float,
 	ads_active: bool = false,
 	traversal_active: bool = false,
-	aim_pitch_rad: float = 0.0
+	aim_pitch_rad: float = 0.0,
+	space_state: PhysicsDirectSpaceState3D = null,
+	exclude_rids: Array[RID] = [],
+	aim_yaw_offset_rad: float = 0.0
 ) -> void:
 	ensure_loaded()
 	if locomotion_anim != null:
 		locomotion_anim.update_locomotion(delta, stance_id, speed_mps, ads_active, traversal_active)
-	if skeleton != null and absf(aim_pitch_rad) > 0.005:
-		var pitch_deg: float = clampf(rad_to_deg(aim_pitch_rad), -45.0, 45.0)
-		_rotate_bone_deg("UpperChest", Vector3(pitch_deg * 0.35, 0.0, 0.0))
+	if skeleton != null:
+		ik_solver.solve_procedural_aim(skeleton, aim_pitch_rad, aim_yaw_offset_rad, ads_active)
+		if space_state != null:
+			ik_solver.solve_foot_ik(skeleton, space_state, global_transform, exclude_rids, stance_id, delta)
 
 
 func apply_stance_pose(stance_id: int, aim_pitch_rad: float = 0.0) -> void:
