@@ -576,3 +576,14 @@
 - `python tools/validate_mod_scenario.py`: verified negative rejection (`exit 1` on script injection) and valid pass on `game/data/mods/sample_night_overwatch.json` (`exit 0`).
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=247 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`mod_scenario_validator.gd`, `scenario_editor_controller.gd`, `scenario_editor_panel.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 9 — Subphase 9.4] — 2026-12-08 (Stage 9 Expansion Complete)
+### Added
+- Recorded `ADR-008` in `docs/DECISIONS.md` locking Offline-Safe Asynchronous Challenge Ghost Packets & Wingman Spotter Telemetry for v1.0 while deferring live P2P/ENet Co-Op post-1.0.
+- Implemented `AsyncGhostChallengeSync` (`game/gameplay/async_ghost_challenge_sync.gd` with canonical SHA-256 integrity checks, tamper/plausibility rejection, and rival leaderboard comparison) and `SpotterCoopRelay` (`game/gameplay/spotter_coop_relay.gd` emitting RK4 range/elevation/wind MIL hints via `EventBus.spotter_callout_received`).
+- Wired `AsyncGhostChallengeSync` & `SpotterCoopRelay` into `RangeChallengePanel` (`game/ui/range_challenge_panel.gd`) & `AppRoot` (`game/core/app_root.gd`, `--benchmark-stage9`), added `tests/unit/test_async_ghost_and_spotter.gd`, `tests/gameplay/test_stage9_e2e.gd`, and `scripts/validate_stage9.ps1`, and recorded Intel Arc `130T` telemetry in `docs/PERFORMANCE.md` (`Section 1.13`, v`0.9.0`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=250 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU (`--benchmark-stage9`): `Forward+` `--no-vsync` achieved **`482.5 FPS`** (`2.07 ms` avg, `2.78 ms` p95, `3.92 ms` p99, `97.6 MB` peak RAM, `175` draw calls, `async_ghost_verified: true`, `spotter_callouts: 1`); `Forward Mobile` held **`61` draw calls** & `89.5 MB` peak RAM; standalone `ZeroLine.exe` (`32.3 FPS` VSync, `181` draw calls) and 5-platform `dist/stage9/` exports + `SHA256SUMS.txt` passed cleanly.
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_mod_scenario.py`, `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

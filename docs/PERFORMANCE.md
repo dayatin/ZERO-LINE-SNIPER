@@ -1,7 +1,7 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.8.0`
+- **Version:** `0.9.0`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
@@ -152,6 +152,23 @@ Captured via `scripts/validate_stage8.ps1` (`--benchmark-stage8`) exercising ful
 ### Profiling Observations (Stage 8.5)
 1. **Zero UI/DOPE/Telemetry Frame Hitch:** With live responsive containers, RK4 DOPE table, high-contrast theme switch, live `7.62 AP` projectile debrief (`telemetry_shots_recorded: 1`), and bounded Photo Mode (`photo_mode_verified: true`), `--no-vsync` achieved **`519.1 FPS`** (**`1.93 ms` avg**, `2.60 ms` p95, `4.43 ms` p99, `96.8 MB` peak RAM) on Intel Arc `130T`.
 2. **Mobile Render & Memory Budget:** `Forward Mobile` held **`116` draw calls** (`<= 250` mobile limit) and **`88.7 MB` peak RAM** across the full Stage 8 UX workflow cleanly.
+
+---
+
+### 1.13 Verified Stage 9 Expansion, Modding SDK & Async Ghost Telemetry (Subphase 9.4 — 2026-12-08)
+
+Captured via `scripts/validate_stage9.ps1` (`--benchmark-stage9`) running live `OpenWorldDirector` sector crossing (`sector_boreal_outpost -> sector_arid_overlook`) + FOB resupply + `ScenarioEditorPanel` sandboxed mod playtest + `SpotterCoopRelay` ballistic callouts + SHA-256 `AsyncGhostChallengeSync` export/verification over `BorealOutpostLevel` on **Intel Arc 130T**:
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Warmup (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage9_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.1 | 31.13 | 30.92 | 69.32 | 38.98 | 97.6 | 181 |
+| Editor (`stage9_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **482.5** | **2.07** | **2.78** | **3.92** | **36.92** | **97.6** | 175 |
+| Editor (`stage9_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 32.4 | 30.89 | 30.95 | 37.37 | 59.14 | **89.5** | **61** |
+| Standalone Release EXE (`stage9_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.3 | 30.99 | 30.56 | 53.47 | 34.81 | N/A (release) | 181 |
+
+### Profiling Observations (Stage 9.4)
+1. **Sector Streaming & Async Telemetry Margin:** Crossing into `sector_arid_overlook` (`open_world_sector: "sector_arid_overlook"`, `lod_switches: 53`), executing live Spotter MIL wind calls (`spotter_callouts: 1`), and SHA-256 Ghost Sync verification (`async_ghost_verified: true`) achieved **`482.5 FPS`** (**`2.07 ms` avg**, `2.78 ms` p95, `3.92 ms` p99, `97.6 MB` peak RAM) uncapped on Intel Arc `130T`.
+2. **Mobile Streaming Culling Efficiency:** `Forward Mobile` dropped draw calls cleanly down to **`61` draw calls** (`<= 250` mobile limit) and **`89.5 MB` peak RAM** when streaming into adjacent free-roam sectors cleanly.
 
 ---
 

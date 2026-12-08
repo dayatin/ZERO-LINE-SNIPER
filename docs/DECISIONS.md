@@ -84,3 +84,13 @@
 - **Decision:** Isolate all gameplay, ballistics, AI, world, and mission logic in platform-agnostic typed GDScript modules (`game/core` and domain folders) communicating through explicit adapter interfaces (`IInputAdapter`, `IQualityAdapter`, `ILifecycleAdapter`, `IStorageAdapter`, `IHapticsAdapter`) in `game/platform/`. Drive all weapons, optics, ammo, biomes, and missions from versioned JSON/Resource schemas (`game/data/`). Enforce ORM texture channel packing, shader pre-warming, hysteresis-based dynamic resolution, and dual-render PiP vs. FOV-zoom optic scaling by hardware tier.
 - **Alternatives Considered:** Platform-branched codebases or hardcoded scene properties — rejected due to maintenance divergence across 5 platforms and incompatibility with Stage 9 modding/editor requirements.
 - **Consequences:** Clean testability, consistent cross-platform simulation, and predictable frame-time budgets across desktop and mobile tiers.
+
+
+### ADR-008: Asynchronous Ghost Challenges & Spotter Telemetry vs. Real-Time Co-Op (v1.0)
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Stage / Subphase:** 9.4
+- **Context:** Subphase 9.4 evaluated synchronous P2P/server Sniper+Spotter Co-Op (`ENet`/WebRTC) against offline-safe Asynchronous Challenge Ghost & Spotter Reconnaissance Packets across Windows, Linux, macOS, Android, and iOS under single-player deterministic RK4 time-dilation (`Engine.time_scale` bullet-follow cam) and zero-server/zero-secret constraints.
+- **Decision:** Adopt **Offline-Safe Asynchronous Challenge Ghost Packets & Wingman Spotter Telemetry (`AsyncGhostChallengeSync` + `SpotterCoopRelay`)** for *Zero Line* `v1.0`. Challenge completions export portable SHA-256 verified JSON ghost packets (score, spread MOA, elapsed par time, RK4 wind-corrected shot breadcrumbs, and spotter range/wind notes) that rivals import safely without opening live matchmaking sockets, breaking bullet-cam slow-motion determinism across peers, or requiring server credentials. Real-time LAN/ENet Co-Op remains explicitly deferred post-1.0 behind an isolated transport adapter.
+- **Alternatives Considered:** Real-time synchronous ENet Sniper+Spotter Co-Op — rejected for `v1.0` because global `Engine.time_scale` slow-motion during `BulletFollowCamera` shots conflicts with live dual-player sync, requires NAT punchthrough / relay servers, and expands mobile battery/compliance scope prior to Stage 10 Release.
+- **Consequences:** Preserves single-player 1:1 slow-motion/ballistics determinism across all 5 platforms with zero external servers, zero telemetry secrets, and tamper-checked asynchronous competition in `RangeChallengeDirector` & `RangeChallengePanel`.

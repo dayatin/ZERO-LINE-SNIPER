@@ -43,6 +43,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/unit/test_open_world_sectors.gd"),
 		repo_root.path_join("tests/unit/test_range_challenges.gd"),
 		repo_root.path_join("tests/unit/test_scenario_editor_and_sdk.gd"),
+		repo_root.path_join("tests/unit/test_async_ghost_and_spotter.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
 		repo_root.path_join("tests/integration/test_input_persistence.gd"),
 		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
@@ -92,6 +93,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/gameplay/test_stage6_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage7_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage8_e2e.gd"),
+		repo_root.path_join("tests/gameplay/test_stage9_e2e.gd"),
 	]
 
 	var total_passed: int = 0

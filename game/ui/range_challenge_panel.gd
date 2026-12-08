@@ -6,6 +6,7 @@ extends PanelContainer
 ## personal best MOA & time records, and starts timed runs cleanly via RangeChallengeDirector.
 
 var director: RangeChallengeDirector = null
+var ghost_sync: AsyncGhostChallengeSync = null
 var panel_open: bool = false
 var selected_drill_id: String = "drill_cold_bore_300m"
 var auto_listen_events: bool = true
@@ -138,3 +139,7 @@ func _refresh_view() -> void:
 		]
 	else:
 		_pb_label.text = pb_txt
+	if ghost_sync != null:
+		var rival: Dictionary = ghost_sync.get_top_rival(selected_drill_id)
+		if not rival.is_empty():
+			_pb_label.text += "\nRival Ghost [%s]: %.1f pts (%.2f MOA)" % [str(rival["callsign"]), float(rival["score"]), float(rival["spread_moa"])]

@@ -30,7 +30,10 @@ var _scenario_editor_panel: ScenarioEditorPanel
 var _touch_overlay: TouchControlsOverlay
 var _app_mission_mgr: MissionManager
 var _app_progression: ProgressionManager = ProgressionManager.new()
+var _async_ghost_sync: AsyncGhostChallengeSync = AsyncGhostChallengeSync.new()
+var _spotter_relay: SpotterCoopRelay
 var _bench_stage8_photo_ok: bool = false
+var _bench_stage9_ghost_ok: bool = false
 var _scope_overlay: ScopeOverlay
 var _touch_preview_forced: bool = false
 var _player: PlayerController
@@ -95,6 +98,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage8":
 			_bench_mode = true
 			_bench_stage_label = "8.5"
+		elif a == "--benchmark-stage9":
+			_bench_mode = true
+			_bench_stage_label = "9.4"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -127,7 +133,7 @@ func _bootstrap_services() -> void:
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5" or _bench_stage_label == "7.5" or _bench_stage_label == "8.5":
+	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5" or _bench_stage_label == "7.5" or _bench_stage_label == "8.5" or _bench_stage_label == "9.4":
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -254,8 +260,14 @@ func _build_bootstrap_overlay() -> void:
 		_range_director.bind_proving_ground(_proving_ground)
 	ServiceRegistry.register_service(&"range_challenges", _range_director)
 
+	_spotter_relay = SpotterCoopRelay.new()
+	add_child(_spotter_relay)
+	ServiceRegistry.register_service(&"async_ghost_sync", _async_ghost_sync)
+	ServiceRegistry.register_service(&"spotter_relay", _spotter_relay)
+
 	_challenge_panel = RangeChallengePanel.new()
 	canvas.add_child(_challenge_panel)
+	_challenge_panel.ghost_sync = _async_ghost_sync
 	_challenge_panel.bind_director(_range_director)
 
 	_scenario_editor_panel = ScenarioEditorPanel.new()
@@ -508,6 +520,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "8.5":
 		_step_stage8_benchmark(delta)
 		return
+	if _bench_stage_label == "9.4":
+		_step_stage9_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -587,6 +602,9 @@ func _write_stage1_benchmark() -> void:
 		"spatial_audio_cues": _bench_ambience.spatial_cues_played if _bench_ambience != null else 0,
 		"telemetry_shots_recorded": _shot_telemetry.records.size() if _shot_telemetry != null else 0,
 		"photo_mode_verified": _bench_stage8_photo_ok,
+		"open_world_sector": _open_world_director.active_sector_id if _open_world_director != null else "",
+		"spotter_callouts": _spotter_relay.callout_log.size() if _spotter_relay != null else 0,
+		"async_ghost_verified": _bench_stage9_ghost_ok,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -899,6 +917,31 @@ func _step_stage8_benchmark(_delta: float) -> void:
 		_bench_phase = 5
 		_photo_mode.exit_photo_mode()
 		_bench_stage8_photo_ok = _bench_stage8_photo_ok and not _photo_mode.active and not _tactical_hud.is_cutscene_hidden
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage9_benchmark(_delta: float) -> void:
+	if _bench_phase == 0 and _bench_elapsed >= 0.4 and _open_world_director != null and _player != null:
+		_bench_phase = 1
+		_open_world_director.step_director(Vector3(280.0, 0.0, -45.0))
+		_open_world_director.resupply_at_fob(_player, 2.0)
+	elif _bench_phase == 1 and _bench_elapsed >= 1.4 and _scenario_editor_panel != null:
+		_bench_phase = 2
+		_scenario_editor_panel.cycle_objective_preset()
+		_scenario_editor_panel.launch_playtest()
+	elif _bench_phase == 2 and _bench_elapsed >= 2.4 and _spotter_relay != null and _boreal_outpost != null and _player != null:
+		_bench_phase = 3
+		var ammo: AmmoSpec = _player.weapon_controller.database.get_ammo("762_ap")
+		var tgt_p: Vector3 = _boreal_outpost.radar_hit_zone.global_position if _boreal_outpost.radar_hit_zone != null else Vector3(0.0, 4.0, -90.0)
+		_spotter_relay.request_range_wind_callout(_player.global_position, tgt_p, _boreal_outpost.projectile_manager.solver, ammo)
+	elif _bench_phase == 3 and _bench_elapsed >= 3.4:
+		_bench_phase = 4
+		var pkt: String = _async_ghost_sync.export_ghost_packet("Falcon-One", {"drill_id": "drill_cold_bore_300m", "medal": "GOLD", "score": 965.0, "spread_moa": 0.72, "elapsed_s": 5.4, "hits": 1}, _spotter_relay.callout_log if _spotter_relay != null else [])
+		var imp: Dictionary = _async_ghost_sync.verify_and_import_packet(pkt)
+		_bench_stage9_ghost_ok = bool(imp.get("ok", false))
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

@@ -64,3 +64,4 @@ signal sector_changed(prev_sector_id: String, new_sector_id: String, heat: float
 signal freeroam_contract_accepted(sector_id: String, contract_id: String)
 signal challenge_updated(drill_id: String, state_name: String, score: float, medal: String)
 signal mod_scenario_launched(scenario_id: String, squad_count: int)
+signal spotter_callout_received(callsign: String, range_m: float, elev_mil: float, wind_mil: float, note: String)
