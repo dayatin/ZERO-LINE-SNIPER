@@ -140,3 +140,12 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=43 Failed=0` (`exit 0`, zero errors).
 - Windowed Intel Arc 130T GPU smoke boot and standalone `ZeroLine.exe --smoke-boot`: `exit 0`.
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 1 — Subphase 1.6] — 2026-12-08
+### Added
+- Created `tests/gameplay/test_stage1_e2e.gd` exercising the full Stage 1 playable loop (input, sprint/crouch/stance, barrier vault, watchtower climb + dismount, floodlight toggle, SHA-256 atomic save/reload) and registered in `TestHarness`.
+- Added `--benchmark-stage1` telemetry harness to `game/core/app_root.gd` and created `scripts/validate_stage1.ps1` (unified Stage 1 QA, profiling, and 5-platform export script).
+- Captured real Intel Arc 130T telemetry reports in `tests/performance/stage1_benchmark_{forward_plus,mobile,standalone}.json` and documented profiling findings in `docs/PERFORMANCE.md` and `docs/RISKS.md`.
+### Validated
+- `scripts/validate_stage1.ps1` passed all 6 steps (`exit 0`): repo/security/asset checks (`4/4` `.glb`s), Godot headless tests (`Passed=46 Failed=0`, zero errors), `Forward+` / `Mobile` / standalone `ZeroLine.exe` GPU benchmarks, 5-platform standalone exports (`Windows x64`, `Linux x64`, `macOS universal`, `Android` pack, `iOS` pack), and `SHA256SUMS.txt` + `build-metadata.json` packaging.
+- **Stage 1 — Playable Foundation complete (awaiting user sign-off).**

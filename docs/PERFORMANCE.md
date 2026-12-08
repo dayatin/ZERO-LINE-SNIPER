@@ -18,6 +18,23 @@
 
 ---
 
+## 1.5 Stage 1.6 Playable Proving Ground Telemetry (Intel Arc 130T)
+
+Measured inside `game/scenes/proving_ground.tscn` with all 4 production Blender `.glb` assets, `ShaderPrewarmer`, `PlayerController`, shadows, and target `SpotLight3D`s active:
+
+| Run Mode | Backend | Final Tier (Hysteresis) | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage1_benchmark_forward_plus.json`) | Vulkan 1.4.325 (`Forward+`) | `Low` (`0.78` scale) | 32.3 | 30.97 | 30.56 | **57.90** | 54.7 | 80 |
+| Editor (`stage1_benchmark_mobile.json`) | Vulkan 1.4.325 (`Forward Mobile`) | `Low` (`0.78` scale) | 31.8 | 31.42 | 30.56 | 133.82 | 51.7 | 45 |
+| Standalone Release EXE (`stage1_benchmark_standalone.json`) | Vulkan 1.4.325 (`Forward+`) | `Low` (`0.78` scale) | 32.5 | 30.79 | 30.95 | **60.81** | N/A (release) | 80 |
+
+### Profiling Observations (Stage 1.6)
+1. **Shader Pre-Warming Impact:** `Forward+` p99 first-frame spike dropped from `141.03 ms` (Stage 0.2) to **`57.90 ms`** (`60.81 ms` standalone) — a **57–59% spike reduction**.
+2. **Adaptive Hysteresis Verified:** `QualityAdapter` automatically stepped down `Medium -> Low` (`0.90 -> 0.78` scale) after 3 seconds of sustained `>16.6 ms` p95 frame time.
+3. **VSync Half-Refresh Lock (`~30.8 ms` / `32 FPS`):** Default `vsync_mode=1` (`Enabled`) snaps any frame slightly above `16.67 ms` down to 30 Hz half-refresh (`~31 ms`). Stage 2+ should expose Adaptive/Mailbox/Off VSync options and benchmark uncapped frame times on Intel Arc 130T to push `Medium` tier cleanly under `16.6 ms` (`60 FPS`).
+
+---
+
 ## 2. Measurable Target Budgets by Platform & Tier
 
 | Target Class | Quality Tier | Target FPS | Avg Frame Budget | p99 Frame Budget | Peak RAM Budget | Max Draw Calls |

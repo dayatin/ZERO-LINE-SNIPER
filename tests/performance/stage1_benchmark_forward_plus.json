@@ -1,0 +1,19 @@
+{
+  "avg_fps": 32.3,
+  "avg_frame_ms": 30.97,
+  "draw_calls": 80,
+  "duration_s": 5.02,
+  "engine_version": "4.7.2-stable (official)",
+  "frames_sampled": 162,
+  "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+  "os_name": "Windows",
+  "p95_frame_ms": 30.56,
+  "p99_frame_ms": 57.9,
+  "peak_ram_mb": 54.7,
+  "quality_tier": "Low",
+  "render_scale": 0.78,
+  "rendering_method": "forward_plus",
+  "shader_warmup_ms": 0.16,
+  "stage": "1.6",
+  "static_ram_mb": 54.6
+}

@@ -16,6 +16,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
 		repo_root.path_join("tests/integration/test_world_interaction_sim.gd"),
 		repo_root.path_join("tests/integration/test_proving_ground_level.gd"),
+		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 	]
 
 	var total_passed: int = 0

@@ -28,8 +28,8 @@
 | **1.2** | Multi-Platform Input & Control Mapping (KB+M, Gamepad, Touch/Gyro) | 1.1 | `Completed` | 65 min | ~4 min | 26k–38k (cap 55k) | ~20k (est.) | Approved |
 | **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Completed` | 65 min | ~5 min | 28k–40k (cap 58k) | ~23k (est.) | Approved |
 | **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Completed` | 65 min | ~6 min | 28k–40k (cap 58k) | ~24k (est.) | Approved |
-| **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Completed` | 85 min | ~7 min | 32k–48k (cap 68k) | ~26k (est.) | Awaiting User Approval |
-| **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Pending` | — | — | — | — | Locked |
+| **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Completed` | 85 min | ~7 min | 32k–48k (cap 68k) | ~26k (est.) | Approved |
+| **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Completed` | 65 min | ~5 min | 26k–38k (cap 55k) | ~21k (est.) | Awaiting User Approval |
 
 ---
 

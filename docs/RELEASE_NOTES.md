@@ -42,3 +42,6 @@
 - Added 3 new Visual-QA-approved Blender production assets (`env_watchtower_v1`, `prop_concrete_barrier_v1`, `prop_range_bench_v1`) alongside `prop_steel_target_v1` in `game/scenes/proving_ground.tscn`.
 - Added climbable sniper watchtower, vaultable concrete cover barriers, shooting bench with interactive range floodlights, and staged `100–500 m` steel targets.
 - Verified 4/4 `.glb` asset pipeline checks, 43/43 unit & integration tests, and standalone Windows smoke boot.
+
+### Subphase 1.6 — Stage 1 Integrated QA, Profiling & Five-Platform Validation (2026-12-08)
+- **Stage 1 Complete:** Passed 46/46 unit, physics integration, and gameplay E2E tests (`test_stage1_e2e.gd`), 4/4 Blender `.glb` asset checks, Intel Arc 130T `Forward+` / `Mobile` / standalone `ZeroLine.exe` GPU benchmarks (`57.9 ms` p99 vs `141 ms` in Stage 0.2, `54.7 MB` peak RAM), and 5-platform standalone export packaging (`SHA256SUMS.txt` + `build-metadata.json`).

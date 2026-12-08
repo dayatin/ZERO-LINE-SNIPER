@@ -19,6 +19,13 @@ var _proving_ground: ProvingGroundLevel
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
+var _bench_mode: bool = false
+var _bench_out_path: String = ""
+var _bench_elapsed: float = 0.0
+var _bench_duration_s: float = 5.0
+var _bench_frame_ms: Array[float] = []
+var _bench_phase: int = 0
+var _last_warmup_ms: float = 0.0
 
 
 func _ready() -> void:
@@ -34,6 +41,10 @@ func _ready() -> void:
 	for a: String in args:
 		if a == "--smoke-boot":
 			_smoke_boot = true
+		elif a == "--benchmark-stage1":
+			_bench_mode = true
+		elif a.begins_with("--benchmark-out="):
+			_bench_out_path = a.substr("--benchmark-out=".length())
 
 	_bootstrap_services()
 	_build_bootstrap_world_and_player()
@@ -64,9 +75,10 @@ func _bootstrap_services() -> void:
 
 	var warm_mats: Array[Material] = _proving_ground.warmup_materials.duplicate()
 	var warm_res: Dictionary = prewarmer.warmup_materials(self, warm_mats)
+	_last_warmup_ms = float(warm_res["duration_ms"])
 
 	EventBus.quality_tier_changed.emit(int(rec_tier), profile["name"], profile["render_scale"])
-	EventBus.shader_warmup_completed.emit(int(warm_res["compiled"]), float(warm_res["duration_ms"]))
+	EventBus.shader_warmup_completed.emit(int(warm_res["compiled"]), _last_warmup_ms)
 
 
 func _build_bootstrap_world_and_player() -> void:
@@ -186,14 +198,88 @@ func _process(delta: float) -> void:
 			EventBus.player_vitals_updated.emit(_player.stamina, _player.heart_rate_bpm, _player.noise_radius_m)
 		_refresh_overlay()
 
+	if _bench_mode:
+		_step_stage1_benchmark(delta)
+		return
+
 	if _smoke_boot:
 		_smoke_frames += 1
 		if _smoke_frames >= 10:
-			print("[SMOKE] Zero Line Stage 1.1 bootstrap verified (%d frames, tier=%s)" % [
+			print("[SMOKE] Zero Line Stage 1.6 bootstrap verified (%d frames, tier=%s)" % [
 				_smoke_frames,
 				QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)],
 			])
 			get_tree().quit(0)
+
+
+func _step_stage1_benchmark(delta: float) -> void:
+	_bench_elapsed += delta
+	_bench_frame_ms.append(delta * 1000.0)
+
+	# Exercise real gameplay systems during the 5s GPU pass
+	if _bench_phase == 0 and _bench_elapsed >= 0.5:
+		_bench_phase = 1
+		if _proving_ground != null and _proving_ground.floodlight_switch != null:
+			_proving_ground.floodlight_switch.interact(_player)
+	elif _bench_phase == 1 and _bench_elapsed >= 1.5:
+		_bench_phase = 2
+		if _player != null:
+			_player.request_stance(PlayerController.Stance.CROUCHING)
+			platform.input.set_touch_move_vector(Vector2(0.0, -1.0))
+	elif _bench_phase == 2 and _bench_elapsed >= 3.0:
+		_bench_phase = 3
+		if _player != null:
+			_player.request_stance(PlayerController.Stance.STANDING)
+			if _player._camera_rig != null:
+				_player._camera_rig.third_person_requested = true
+	elif _bench_phase == 3 and _bench_elapsed >= 4.0:
+		_bench_phase = 4
+		platform.input.set_touch_move_vector(Vector2.ZERO)
+		if _player != null and _player._camera_rig != null:
+			_player._camera_rig.third_person_requested = false
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _write_stage1_benchmark() -> void:
+	var sorted_ms: Array[float] = _bench_frame_ms.duplicate()
+	sorted_ms.sort()
+	var n: int = sorted_ms.size()
+	var sum_ms: float = 0.0
+	for v: float in sorted_ms:
+		sum_ms += v
+	var avg_ms: float = sum_ms / maxf(float(n), 1.0)
+	var p95_ms: float = sorted_ms[clampi(int(float(n) * 0.95), 0, max(n - 1, 0))] if n > 0 else 0.0
+	var p99_ms: float = sorted_ms[clampi(int(float(n) * 0.99), 0, max(n - 1, 0))] if n > 0 else 0.0
+
+	var report := {
+		"stage": "1.6",
+		"engine_version": Engine.get_version_info().string,
+		"os_name": OS.get_name(),
+		"gpu_adapter": RenderingServer.get_video_adapter_name(),
+		"rendering_method": ProjectSettings.get_setting("rendering/renderer/rendering_method"),
+		"quality_tier": QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)],
+		"render_scale": platform.quality.render_scale,
+		"shader_warmup_ms": snappedf(_last_warmup_ms, 0.01),
+		"frames_sampled": n,
+		"duration_s": snappedf(_bench_elapsed, 0.01),
+		"avg_fps": snappedf(1000.0 / maxf(avg_ms, 0.001), 0.1),
+		"avg_frame_ms": snappedf(avg_ms, 0.01),
+		"p95_frame_ms": snappedf(p95_ms, 0.01),
+		"p99_frame_ms": snappedf(p99_ms, 0.01),
+		"static_ram_mb": snappedf(float(OS.get_static_memory_usage()) / (1024.0 * 1024.0), 0.1),
+		"peak_ram_mb": snappedf(float(OS.get_static_memory_peak_usage()) / (1024.0 * 1024.0), 0.1),
+		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+	}
+	var out_json: String = JSON.stringify(report, "  ")
+	if not _bench_out_path.is_empty():
+		var f := FileAccess.open(_bench_out_path, FileAccess.WRITE)
+		if f != null:
+			f.store_string(out_json + "\n")
+			f.close()
+	print("[BENCHMARK STAGE 1]\n" + out_json)
 
 
 func _notification(what: int) -> void:
