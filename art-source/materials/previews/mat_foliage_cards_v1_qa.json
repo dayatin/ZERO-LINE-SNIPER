@@ -1,0 +1,24 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_foliage_cards_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 3,
+  "materials_checked": [
+    "MAT_Card_BirchBark",
+    "MAT_Card_BirchLeaf",
+    "MAT_Card_PineNeedle"
+  ],
+  "triangles": {
+    "LOD0": 6,
+    "LOD1": 0,
+    "LOD2": 0,
+    "LOD3": 0,
+    "COLLISION": 0,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 200,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [
+    "No dedicated collision mesh (*_COL) found"
+  ]
+}

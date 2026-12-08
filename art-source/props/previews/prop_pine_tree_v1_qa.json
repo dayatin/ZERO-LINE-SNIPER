@@ -1,20 +1,20 @@
 {
   "blend_file": "H:\\sniper\\art-source\\props\\prop_pine_tree_v1.blend",
   "blender_version": "4.5.10 LTS",
-  "mesh_objects": 4,
+  "mesh_objects": 5,
   "materials_checked": [
     "MAT_Pine_BarkDark",
-    "MAT_Pine_BorealDeep",
-    "MAT_Pine_FoliageSunlit"
+    "MAT_Pine_NeedleFoliage"
   ],
   "triangles": {
-    "LOD0": 220,
-    "LOD1": 140,
-    "LOD2": 100,
+    "LOD0": 3469,
+    "LOD1": 1555,
+    "LOD2": 1117,
+    "LOD3": 6,
     "COLLISION": 28,
     "OTHER": 0
   },
-  "max_lod0_tris": 3500,
+  "max_lod0_tris": 3800,
   "status": "PASS",
   "errors": [],
   "warnings": []

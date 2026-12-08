@@ -295,3 +295,9 @@
 
 ### Subphase 13.3 — Triplanar Macro-Variation Terrain Shader, Async Sector Streaming & HLOD Impostors (2026-12-08)
 - **Stage 13 Complete:** Upgraded `terrain_biome_splat.gdshader` with $C^2$ simplex stochastic anti-tiling, macro valley variation, steep-slope triplanar projection, wet shoreline edges, and weather snow/rain coupling; added bounded async chunk streaming and colored AABB HLOD impostors in `WorldLodAndStreamingController`; visually verified zero tiling at `1x` and `16x` magnification (`74–221` draw calls) and passed `345/345` tests twice cleanly (`p99 <= 16.6 ms` across 3-sector traverse).
+
+
+
+
+### Subphase 14.1 — Realistic Blender Tree Species (Pine, Birch, Oak, Fallen Logs) & Dynamic Wind Bending (2026-12-08)
+- Replaced cone pine trees (`DEFECT-002` tree silhouettes) with Blender `4.5.10 LTS` multi-whorl boreal pines (`LOD0=3,469` tris), forked silver birches (`LOD0=1,350` tris), and moss-draped windfall logs (`LOD0=1,009` tris) using alpha-tested `512x512` foliage sprays, dynamic `BACKLIGHT` wind-flutter canopies, and batched `MultiMeshInstance3D` groves across `BorealOutpostLevel` & `ProvingGroundLevel` perimeter (`39–82` mobile draw calls `<= 250` cap, `72/72` verified assets, `381/381` tests passing twice cleanly).

@@ -284,7 +284,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": ["Replaced grid-cell UV jump seam spotted in initial 16x zoom pass with C2-continuous 3-vertex simplex blending"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "14.1",
@@ -295,14 +295,36 @@
       "objective": "Replace cone pine trees (DEFECT-002) with multi-branch Blender trees featuring buttress roots, textured bark, layered alpha-tested leaf/needle cards, LOD0-LOD3, and wind sway.",
       "dependencies": ["13.3"],
       "agents": ["environment-artist", "technical-artist-pipeline", "graphics-rendering-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.60, "elapsed_hours": 1.00, "tokens_best": 38000, "tokens_cap": 56000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_pine_tree_asset.py", "tools/blender/build_birch_tree_asset.py", "tools/blender/build_fallen_log_asset.py", "game/world/shaders/foliage_wind_sway.gdshader"],
-      "evidence": [],
+      "actuals": {"effort_hours": 2.05, "elapsed_hours": 0.65, "tokens_est": 39000},
+      "deliverables": [
+        "tools/blender/build_foliage_cards.py",
+        "tools/blender/build_pine_tree_asset.py",
+        "tools/blender/build_birch_tree_asset.py",
+        "tools/blender/build_fallen_log_asset.py",
+        "art-source/materials/mat_foliage_cards_v1.blend",
+        "art-source/props/prop_pine_tree_v1.blend",
+        "art-source/props/prop_birch_tree_v1.blend",
+        "art-source/props/prop_fallen_log_v1.blend",
+        "assets/PROVENANCE.json",
+        "game/world/shaders/foliage_wind_sway.gdshader",
+        "game/world/foliage_field.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/proving_ground.gd",
+        "game/core/test_harness.gd",
+        "tests/unit/test_forest_species_and_wind.gd",
+        "tests/visual_baseline/subphase_14_1/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS Cycles previews inspected & automated validate_asset.py PASS across all kits (prop_pine_tree_v1 LOD0=3,469 tris, prop_birch_tree_v1 LOD0=1,350 tris, prop_fallen_log_v1 LOD0=1,009 tris -> LOD1-3 + _COL)",
+        "72/72 registered assets (56,260,806 bytes) SHA-256 verified by audit_provenance_and_deps.py and Godot 4.7.2-stable import verified by test_asset_pipeline.py",
+        "Passed=381 Failed=0 twice consecutively in headless Godot 4.7.2-stable (botanical GLBs, wind tree mode shader, BorealOutpost >=40 batched forest trees + logs, ProvingGround perimeter forest leaving |X|<18m firing lanes clear)",
+        "Intel Arc 130T Vulkan screenshots visually inspected: BorealOutpost Forward+ (241 draw calls) & mobile tag (82 draw calls <= 250 cap), ProvingGround Forward+ (113 draw calls) & mobile tag (39 draw calls); fixed chalky glTF bark export fallback caught in first visual QA"
+      ],
       "risks": ["RISK-004"],
-      "defects": ["DEFECT-002"],
-      "approval": "PENDING"
+      "defects": ["Closed cone-tree half of DEFECT-002 across BorealOutpost & ProvingGround; dark grass tufts half targeted in 14.2"],
+      "approval": "NEEDS_REVIEW"
     },
     {
       "id": "14.2",
@@ -313,7 +335,7 @@
       "objective": "Create ecologically clustered MultiMesh undergrowth (ferns, juniper/heather bushes, meadow grass, wildflowers, twigs/stones) with wind ripples and distance fade.",
       "dependencies": ["14.1"],
       "agents": ["environment-artist", "technical-artist-pipeline"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
       "actuals": {},
       "deliverables": ["tools/blender/build_grass_clump_asset.py", "tools/blender/build_undergrowth_kit.py", "game/world/foliage_field.gd"],

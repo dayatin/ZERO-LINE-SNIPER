@@ -3,46 +3,85 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specula
 
 uniform vec4 base_color : source_color = vec4(0.09, 0.16, 0.07, 1.0);
 uniform vec4 tip_color : source_color = vec4(0.18, 0.27, 0.11, 1.0);
+uniform vec4 backlight_color : source_color = vec4(0.24, 0.34, 0.14, 1.0);
 uniform vec3 wind_velocity = vec3(3.2, 0.0, -1.1);
 uniform vec3 trample_pos = vec3(9999.0, 0.0, 9999.0);
 uniform float trample_radius = 1.45;
 uniform float sway_strength = 0.065;
 
+uniform float is_tree_mode = 0.0;
+uniform float height_scale_m = 0.62;
+uniform float use_foliage_tex = 0.0;
+uniform float alpha_scissor_threshold = 0.38;
+uniform sampler2D tex_foliage_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+
 varying float v_height_t;
+varying float v_flutter_t;
 
 void vertex() {
-	float h_t = clamp(VERTEX.y / 0.62, 0.0, 1.0);
-	v_height_t = h_t;
+	float h_norm = is_tree_mode > 0.5
+		? clamp(max(VERTEX.y / max(height_scale_m, 1.0), COLOR.r), 0.0, 1.0)
+		: clamp(VERTEX.y / 0.62, 0.0, 1.0);
+	float flutter_w = is_tree_mode > 0.5 ? COLOR.g : h_norm;
+	v_height_t = h_norm;
+	v_flutter_t = flutter_w;
 
 	vec3 inst_origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float wind_spd = length(wind_velocity.xz);
 	vec2 wind_dir = wind_spd > 0.01 ? normalize(wind_velocity.xz) : vec2(1.0, 0.0);
+	vec2 perp_dir = vec2(-wind_dir.y, wind_dir.x);
 
-	float phase = TIME * (1.8 + wind_spd * 0.28) + inst_origin.x * 0.45 + inst_origin.z * 0.37;
+	float tree_phase_scale = is_tree_mode > 0.5 ? 0.55 : 1.0;
+	float phase = TIME * (1.8 + wind_spd * 0.28) * tree_phase_scale + inst_origin.x * 0.45 + inst_origin.z * 0.37;
 	float gust = 0.65 + 0.35 * sin(phase) + 0.18 * cos(phase * 2.1);
-	vec2 sway_xz = wind_dir * (wind_spd * sway_strength * gust * h_t * h_t);
 
-	// Radial player/NPC trample bend & flatten
-	vec2 from_actor = inst_origin.xz - trample_pos.xz;
-	float actor_dist = length(from_actor);
-	float y_dist = abs(inst_origin.y - trample_pos.y);
+	float bend_amp = is_tree_mode > 0.5 ? (sway_strength * 0.45) : sway_strength;
+	vec2 sway_xz = wind_dir * (wind_spd * bend_amp * gust * h_norm * h_norm);
+
+	// Secondary branch gust oscillation + high-frequency leaf flutter
+	float flutter = 0.0;
+	if (is_tree_mode > 0.5) {
+		float leaf_phase = TIME * (5.2 + wind_spd * 0.65) + VERTEX.x * 2.7 + VERTEX.z * 2.3 + inst_origin.x * 0.8;
+		flutter = sin(leaf_phase) * (0.025 + wind_spd * 0.008) * flutter_w;
+	}
+
+	// Radial player/NPC trample bend & flatten (grass mode)
 	float crush = 0.0;
 	vec2 push_xz = vec2(0.0);
-	if (actor_dist < trample_radius && y_dist < 1.8) {
-		crush = smoothstep(trample_radius, 0.25, actor_dist);
-		vec2 push_dir = actor_dist > 0.02 ? normalize(from_actor) : wind_dir;
-		push_xz = push_dir * (crush * 0.42 * h_t);
+	if (is_tree_mode < 0.5) {
+		vec2 from_actor = inst_origin.xz - trample_pos.xz;
+		float actor_dist = length(from_actor);
+		float y_dist = abs(inst_origin.y - trample_pos.y);
+		if (actor_dist < trample_radius && y_dist < 1.8) {
+			crush = smoothstep(trample_radius, 0.25, actor_dist);
+			vec2 push_dir = actor_dist > 0.02 ? normalize(from_actor) : wind_dir;
+			push_xz = push_dir * (crush * 0.42 * h_norm);
+		}
 	}
 
 	vec3 displaced_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	displaced_world.x += sway_xz.x + push_xz.x;
-	displaced_world.z += sway_xz.y + push_xz.y;
-	displaced_world.y -= crush * 0.38 * h_t;
+	displaced_world.x += sway_xz.x + push_xz.x + perp_dir.x * flutter;
+	displaced_world.z += sway_xz.y + push_xz.y + perp_dir.y * flutter;
+	displaced_world.y += (flutter * 0.45) - (crush * 0.38 * h_norm);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(displaced_world, 1.0)).xyz;
 }
 
 void fragment() {
-	ALBEDO = clamp(mix(base_color.rgb, tip_color.rgb, v_height_t), vec3(0.03), vec3(0.75));
-	ROUGHNESS = mix(0.86, 0.76, v_height_t);
-	METALLIC = 0.0;
+	if (use_foliage_tex > 0.5) {
+		vec4 texel = texture(tex_foliage_albedo, UV);
+		vec3 foliage_tint = mix(base_color.rgb, tip_color.rgb, v_height_t * 0.65);
+		ALBEDO = clamp(texel.rgb * mix(vec3(1.0), foliage_tint * 1.45, 0.30), vec3(0.02), vec3(0.86));
+		ALPHA = texel.a;
+		ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
+		ROUGHNESS = mix(0.84, 0.68, v_flutter_t);
+		METALLIC = 0.0;
+		BACKLIGHT = backlight_color.rgb * clamp(0.35 + v_flutter_t * 0.65, 0.0, 1.0);
+	} else {
+		ALBEDO = clamp(mix(base_color.rgb, tip_color.rgb, v_height_t), vec3(0.03), vec3(0.75));
+		ROUGHNESS = mix(0.86, 0.76, v_height_t);
+		METALLIC = 0.0;
+		if (is_tree_mode > 0.5) {
+			BACKLIGHT = backlight_color.rgb * 0.45;
+		}
+	}
 }

@@ -268,6 +268,38 @@
       "size_bytes": 27148
     },
     {
+      "id": "prop_birch_tree_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_birch_tree_v1.glb",
+      "source_file": "art-source/props/prop_birch_tree_v1.blend",
+      "generator_script": "tools/blender/build_birch_tree_asset.py",
+      "preview_render": "art-source/props/previews/prop_birch_tree_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_birch_tree_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0-LOD3 + trunk _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.1 forked silver-birch tree with lenticel paper bark & alpha leaf cards, LOD0=1350 tris)",
+      "asset_sha256": "989c426166293928f5244994cc08bb4fd2431ce93e56e855c315acd934fd376b",
+      "size_bytes": 149940
+    },
+    {
+      "id": "prop_fallen_log_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_fallen_log_v1.glb",
+      "source_file": "art-source/props/prop_fallen_log_v1.blend",
+      "generator_script": "tools/blender/build_fallen_log_asset.py",
+      "preview_render": "art-source/props/previews/prop_fallen_log_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_fallen_log_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0-LOD3 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.1 moss-draped windfall conifer log with root wad & splinter crown, LOD0=1009 tris)",
+      "asset_sha256": "3b4b99fa81224a870be7a33b677d519cad72173794ee707117a8ac96232993bd",
+      "size_bytes": 97268
+    },
+    {
       "id": "prop_pine_tree_v1",
       "category": "props",
       "asset_path": "assets/props/prop_pine_tree_v1.glb",
@@ -276,12 +308,12 @@
       "preview_render": "art-source/props/previews/prop_pine_tree_v1_preview.png",
       "qa_report": "art-source/props/previews/prop_pine_tree_v1_qa.json",
       "tool": "Blender 4.5.10 LTS",
-      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + trunk _COL)",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0-LOD3 billboard impostor + trunk _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (4-tier boreal conifer silhouette with grounded trunk collider)",
-      "asset_sha256": "3d9188f51475ba3c14b21bc371e31f2f2d85d67c3bd04497f2f1ec20cfd4a62f",
-      "size_bytes": 36040
+      "visual_qa_status": "Approved (Subphase 14.1 multi-whorl boreal pine eliminating DEFECT-002 cone trees, roots + alpha needle cards, LOD0=3469 tris)",
+      "asset_sha256": "41151df5996d751db7f0c29584f298076044effa4248acaa76f92078e0329c16",
+      "size_bytes": 373060
     },
     {
       "id": "mat_boreal_soil_albedo",
@@ -1082,6 +1114,54 @@
       "visual_qa_status": "Approved (Multi-coated dark anti-reflective optical lens glass)",
       "asset_sha256": "380fa5afb60ffd627cb26ebfb07c441719de5bb0f5a76f99671fe1a791139f1f",
       "size_bytes": 1026209
+    },
+    {
+      "id": "mat_pine_needle_card_albedo",
+      "category": "textures",
+      "asset_path": "assets/textures/materials/mat_foliage_needles/mat_pine_needle_card_albedo.png",
+      "source_file": "art-source/materials/mat_foliage_cards_v1.blend",
+      "generator_script": "tools/blender/build_foliage_cards.py",
+      "preview_render": "art-source/materials/previews/mat_foliage_cards_v1_preview.png",
+      "qa_report": "art-source/materials/previews/mat_foliage_cards_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "512x512 RGBA PNG (Alpha-tested spruce/pine botanical needle spray card)",
+      "author": "Zero Line Material Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.1 alpha-tested conifer branchlet needle sprite)",
+      "asset_sha256": "cef922645248cc1c550c2c3ddc628db120e1026b85a36feffcd819351af736b5",
+      "size_bytes": 118564
+    },
+    {
+      "id": "mat_birch_leaf_card_albedo",
+      "category": "textures",
+      "asset_path": "assets/textures/materials/mat_foliage_needles/mat_birch_leaf_card_albedo.png",
+      "source_file": "art-source/materials/mat_foliage_cards_v1.blend",
+      "generator_script": "tools/blender/build_foliage_cards.py",
+      "preview_render": "art-source/materials/previews/mat_foliage_cards_v1_preview.png",
+      "qa_report": "art-source/materials/previews/mat_foliage_cards_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "512x512 RGBA PNG (Alpha-tested ovate silver-birch leaf spray card)",
+      "author": "Zero Line Material Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.1 alpha-tested silver birch leaf twig sprite)",
+      "asset_sha256": "05380946512e4125afe9b80cd6dd4193e65238f78033f5727bb9babef4113aaa",
+      "size_bytes": 114943
+    },
+    {
+      "id": "mat_birch_bark_albedo",
+      "category": "textures",
+      "asset_path": "assets/textures/materials/mat_conifer_bark/mat_birch_bark_albedo.png",
+      "source_file": "art-source/materials/mat_foliage_cards_v1.blend",
+      "generator_script": "tools/blender/build_foliage_cards.py",
+      "preview_render": "art-source/materials/previews/mat_foliage_cards_v1_preview.png",
+      "qa_report": "art-source/materials/previews/mat_foliage_cards_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "512x512 RGB PNG (Silvery white paper-birch bark with dark lenticel bands)",
+      "author": "Zero Line Material Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.1 silver birch lenticel bark map)",
+      "asset_sha256": "102aa906bb611efd5c5dbd6d7b3ae8c1a50d93ada988a2775a8b6cd985db6a49",
+      "size_bytes": 343949
     }
   ]
 }

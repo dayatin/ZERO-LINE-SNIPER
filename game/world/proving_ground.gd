@@ -25,6 +25,7 @@ var acoustic_controller: AcousticBallisticsController
 var atmosphere_controller: AtmosphereController = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 var horizon_vista: HorizonVistaRing = null
+var foliage_field: FoliageField = null
 
 
 func _ready() -> void:
@@ -259,6 +260,21 @@ func _spawn_production_assets() -> void:
 			spot.light_color = Color(1.0, 0.94, 0.82)
 			add_child(spot)
 			range_floodlights.append(spot)
+
+	# 5. Ecological perimeter Boreal Pine, Silver Birch & Fallen Log forest flanks (outside |X| < 20m firing lanes)
+	foliage_field = FoliageField.new()
+	foliage_field.name = "RangePerimeterForest"
+	foliage_field.wind_field = projectile_manager.solver.wind_field
+	var range_excludes: Array[Dictionary] = [
+		{"center": Vector2(-6.2, -3.5), "radius": 6.0},
+		{"center": Vector2(1.8, -3.0), "radius": 5.0},
+		{"center": Vector2(0.0, 0.0), "radius": 10.0},
+	]
+	foliage_field.populate_forest_groves(null, 26, 18, 4, range_excludes, 68.0, -240.0, 12.0, 14205, 22.0, 0.0)
+	add_child(foliage_field)
+	for fm: Material in foliage_field.warmup_materials:
+		if not warmup_materials.has(fm):
+			warmup_materials.append(fm)
 
 
 func _on_floodlights_toggled(_actor: Node, new_state: bool) -> void:

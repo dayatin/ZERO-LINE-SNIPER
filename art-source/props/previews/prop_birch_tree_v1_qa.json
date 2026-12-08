@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_birch_tree_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 5,
+  "materials_checked": [
+    "MAT_Birch_LeafFoliage",
+    "MAT_Birch_PaperBark"
+  ],
+  "triangles": {
+    "LOD0": 1350,
+    "LOD1": 659,
+    "LOD2": 417,
+    "LOD3": 6,
+    "COLLISION": 28,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3800,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

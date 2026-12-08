@@ -414,23 +414,30 @@ func _spawn_production_kits() -> void:
 
 	# 5. Boreal Pine Grove outside central sniper corridor
 	var pine_positions := [
-		Vector2(-14.0, -8.0), Vector2(15.0, -10.0), Vector2(-20.0, -28.0), Vector2(19.0, -30.0),
+		Vector2(-14.0, -8.0), Vector2(15.0, -10.0), Vector2(-24.0, -30.0), Vector2(19.0, -30.0),
 		Vector2(-18.0, -52.0), Vector2(18.5, -55.0), Vector2(-24.0, -78.0), Vector2(23.0, -80.0),
 		Vector2(-16.0, -108.0), Vector2(17.0, -106.0), Vector2(-28.0, -14.0), Vector2(27.0, -16.0),
 	]
+	var hero_pine_mat: ShaderMaterial = FoliageField.build_tree_canopy_shader_material(FoliageField.PINE_CARD_TEX_PATH, 9.6, true)
+	var hero_bark_mat: StandardMaterial3D = pbr_library.get_standard_material("mat_conifer_bark") if pbr_library != null else null
+	if hero_pine_mat != null and not warmup_materials.has(hero_pine_mat):
+		warmup_materials.append(hero_pine_mat)
+	if hero_bark_mat != null and not warmup_materials.has(hero_bark_mat):
+		warmup_materials.append(hero_bark_mat)
 	for p_idx: int in range(pine_positions.size()):
 		var pxz: Vector2 = pine_positions[p_idx]
-		var py: float = terrain_chunk.sample_height_at(pxz.x, pxz.y) - 0.12
-		var scale_f: float = 0.92 + float(p_idx % 4) * 0.11
+		var py: float = terrain_chunk.sample_height_at(pxz.x, pxz.y) - 0.16
+		var scale_f: float = 0.88 + float(p_idx % 4) * 0.12
 		var tree_node: Node3D = _instantiate_glb(
 			PINE_TREE_SCENE_PATH,
 			"BorealPine_%d" % p_idx,
 			Vector3(pxz.x, py, pxz.y),
 			float((p_idx * 47) % 360),
-			Vector3(scale_f, scale_f, scale_f)
+			Vector3(scale_f, scale_f * (0.94 + float(p_idx % 3) * 0.06), scale_f)
 		)
 		if tree_node != null:
 			tree_node.set_meta("ballistic_material", "wood")
+			FoliageField.apply_wind_shader_to_tree_instance(tree_node, hero_pine_mat, hero_bark_mat)
 			placed_pines.append(tree_node)
 
 
@@ -542,13 +549,28 @@ func _setup_living_details() -> void:
 	foliage_field.wind_field = projectile_manager.solver.wind_field
 	var pad_excludes: Array[Dictionary] = [
 		{"center": SPAWN_PAD_XZ, "radius": 5.5},
-		{"center": OUTPOST_PAD_XZ, "radius": 7.5},
-		{"center": RADAR_PAD_XZ, "radius": 6.0},
+		{"center": OUTPOST_PAD_XZ, "radius": 8.0},
+		{"center": RADAR_PAD_XZ, "radius": 6.5},
+		{"center": TARN_BASIN_XZ, "radius": 9.8},
+		{"center": CAVE_PAD_XZ, "radius": 6.5},
 	]
 	foliage_field.populate_on_terrain(terrain_chunk, 240, pad_excludes, 85.0)
+	var forest_excludes: Array[Dictionary] = pad_excludes.duplicate()
+	for p_hero: Node3D in placed_pines:
+		forest_excludes.append({"center": Vector2(p_hero.position.x, p_hero.position.z), "radius": 4.2})
+		if p_hero.get_child_count() > 0:
+			for c: Node in p_hero.get_children():
+				if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).mesh.get_surface_count() >= 2:
+					var ov: Material = (c as MeshInstance3D).get_surface_override_material(1)
+					if ov is ShaderMaterial and not foliage_field.forest_shader_materials.has(ov):
+						foliage_field.forest_shader_materials.append(ov as ShaderMaterial)
+	for c_node: Node3D in placed_cliffs:
+		forest_excludes.append({"center": Vector2(c_node.position.x, c_node.position.z), "radius": 6.0})
+	foliage_field.populate_forest_groves(terrain_chunk, 28, 20, 6, forest_excludes, 92.0, -112.0, 16.0, 14101, 7.5)
 	add_child(foliage_field)
-	if foliage_field.shader_material != null and not warmup_materials.has(foliage_field.shader_material):
-		warmup_materials.append(foliage_field.shader_material)
+	for fm: Material in foliage_field.warmup_materials:
+		if not warmup_materials.has(fm):
+			warmup_materials.append(fm)
 
 	forensic_traces = ForensicTraceManager.new()
 	forensic_traces.name = "ForensicTraceManager"

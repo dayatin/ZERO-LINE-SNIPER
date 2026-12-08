@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_fallen_log_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 5,
+  "materials_checked": [
+    "MAT_Log_ForestMoss",
+    "MAT_Log_Heartwood",
+    "MAT_Log_PineBark"
+  ],
+  "triangles": {
+    "LOD0": 1009,
+    "LOD1": 445,
+    "LOD2": 177,
+    "LOD3": 55,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3800,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}
