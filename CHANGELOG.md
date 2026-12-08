@@ -441,3 +441,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=194 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 6 — Subphase 6.5] — 2026-12-08 (Stage 6 Missions & Campaign Complete)
+### Added
+- Implemented `tests/gameplay/test_stage6_e2e.gd` (full multi-chapter campaign + `.dat` corruption/`.bak` recovery + Chapter II regional intel + survival contract E2E suite, registered in `TestHarness`), `--benchmark-stage6` in `AppRoot` (`game/core/app_root.gd`), and `scripts/validate_stage6.ps1`.
+- Fixed typed `smoke_vols` fallback in `TacticalNpcAgent` (`game/ai/tactical_npc_agent.gd`) when running standalone agents without a `SquadCoordinator`.
+- Recorded Stage 6.5 Intel Arc `130T` profiling telemetry in `docs/PERFORMANCE.md` (Section `1.10`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=196 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU (`--benchmark-stage6`): `Forward+` `--no-vsync` achieved **`543.4 FPS`** (`1.84 ms` avg, `1.85 ms` p99, `0.298 ms` avg AI step across 12 NPCs, `mission_completed=true`, `save_verified=true`, `92.2 MB` peak RAM); `Forward Mobile` held **`139` draw calls** & `84.1 MB` peak RAM; standalone `ZeroLine.exe` (`32.2 FPS` VSync, `0.587 ms` AI step) and 5-platform `dist/stage6/` exports + `SHA256SUMS.txt` passed cleanly.
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

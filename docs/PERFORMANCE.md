@@ -1,7 +1,7 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.5.0`
+- **Version:** `0.6.0`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
@@ -101,6 +101,23 @@ Measured inside live [`BorealOutpostLevel`](file:///h:/sniper/game/world/boreal_
 ### Profiling Observations (Stage 5.6)
 1. **Sub-Millisecond AI Budget Under `--no-vsync`:** With 12 active tactical agents (perception, cover evaluation, forensic scanning, squad radio & smoke), `AiLodScheduler` skipped **`8,727`** of **`26,772`** candidate updates (`~32.6%` tick reduction) and held AI simulation CPU time at **`0.837 ms` avg** cleanly inside **`2.24 ms` total frame time** (**`446.0 FPS`** on Intel Arc 130T `Medium` tier) — well below the `2.5 ms` GDExtension threshold (`zero C++ offload needed`).
 2. **Mobile Draw-Call Discipline with 12 Rigged Characters:** `Forward Mobile` rendered the full terrain, outpost, `240` foliage clumps, and **12 live 27-bone rigged NPCs + weapons** in **`143` draw calls** (`<= 250` mobile budget) and **`83.5 MB` peak RAM**.
+
+---
+
+## 1.10 Stage 6.5 Full Campaign, Dialogue, Progression & Persistence Telemetry (Intel Arc 130T)
+
+Measured inside live [`BorealOutpostLevel`](file:///h:/sniper/game/world/boreal_outpost_level.gd) running `op_frostline_relay` through [`MissionManager`](file:///h:/sniper/game/gameplay/mission_manager.gd), [`DialogueController`](file:///h:/sniper/game/narrative/dialogue_controller.gd), [`CampaignSaveController`](file:///h:/sniper/game/gameplay/campaign_save_controller.gd) SHA-256 atomic profile save/load, and 12 active AI NPCs (`AiLodScheduler`):
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | AI Step Avg / Max (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage6_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.0 | 31.24 | 30.95 | 88.21 | `0.631` / `1.443` | 92.2 | 373 |
+| Editor (`stage6_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **543.4** | **1.84** | **1.85** | **1.85** | **`0.298`** / `0.791` | **92.2** | 373 |
+| Editor (`stage6_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 32.4 | 30.91 | 30.56 | 46.26 | `0.576` / `1.203` | **84.1** | **139** |
+| Standalone Release EXE (`stage6_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.2 | 31.09 | 30.56 | 74.76 | `0.587` / `1.577` | N/A (release) | 373 |
+
+### Profiling Observations (Stage 6.5)
+1. **Zero Campaign/Save Overhead on Frame Pacing:** With live objective dependency resolution, handler radio dialogue queueing, and SHA-256 atomic save/load active alongside 12 rigged AI NPCs, `--no-vsync` achieved **`543.4 FPS`** (**`1.84 ms` avg**, `1.85 ms` p99, `0.298 ms` avg AI step) on Intel Arc `130T`.
+2. **Mobile Margin Preserved:** `Forward Mobile` held **`139` draw calls** (`<= 250` mobile limit) and **`84.1 MB` peak RAM** while completing mission objectives and atomic SHA-256 persistence cleanly.
 
 ---
 

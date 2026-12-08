@@ -31,6 +31,9 @@ var _bench_phase: int = 0
 var _bench_enemy: CharacterVisualRig = null
 var _bench_squad: SquadCoordinator = null
 var _bench_ai_lod: AiLodScheduler = null
+var _bench_mission: MissionManager = null
+var _bench_dialogue: DialogueController = null
+var _bench_save_ok: bool = false
 var _last_warmup_ms: float = 0.0
 
 
@@ -62,6 +65,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage5":
 			_bench_mode = true
 			_bench_stage_label = "5.6"
+		elif a == "--benchmark-stage6":
+			_bench_mode = true
+			_bench_stage_label = "6.5"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -93,7 +99,7 @@ func _bootstrap_services() -> void:
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6":
+	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5":
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -329,6 +335,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "5.6":
 		_step_stage5_benchmark(delta)
 		return
+	if _bench_stage_label == "6.5":
+		_step_stage6_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -401,6 +410,9 @@ func _write_stage1_benchmark() -> void:
 		"ai_ticks_skipped": _bench_ai_lod.ticks_skipped if _bench_ai_lod != null else 0,
 		"ai_step_ms_avg": snappedf(_bench_ai_lod.get_avg_step_ms(), 0.001) if _bench_ai_lod != null else 0.0,
 		"ai_step_ms_max": snappedf(_bench_ai_lod.max_step_ms, 0.001) if _bench_ai_lod != null else 0.0,
+		"mission_completed": _bench_mission != null and _bench_mission.current_state == MissionManager.MissionState.COMPLETED,
+		"dialogue_cues_played": _bench_dialogue.history_log.size() if _bench_dialogue != null else 0,
+		"save_verified": _bench_save_ok,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -569,6 +581,75 @@ func _step_stage5_benchmark(delta: float) -> void:
 		_bench_phase = 3
 		if _boreal_outpost != null and _boreal_outpost.atmosphere_controller != null:
 			_boreal_outpost.atmosphere_controller.transition_weather("alpine_blizzard", 1.2)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage6_benchmark(delta: float) -> void:
+	if _bench_mission == null and _boreal_outpost != null:
+		var db := MissionDatabase.new(); db.load_all()
+		var spec: MissionSpec = db.get_mission("op_frostline_relay")
+		_bench_dialogue = DialogueController.new()
+		_bench_dialogue.name = "BenchDialogueStage6"
+		_boreal_outpost.add_child(_bench_dialogue)
+		_bench_mission = MissionManager.new()
+		_bench_mission.name = "BenchMissionStage6"
+		_boreal_outpost.add_child(_bench_mission)
+		if spec != null:
+			_bench_mission.start_mission(spec, false, _boreal_outpost)
+
+	if _bench_ai_lod == null and _boreal_outpost != null:
+		_bench_ai_lod = AiLodScheduler.new()
+		_bench_ai_lod.apply_quality_tier(int(platform.quality.current_tier))
+		_bench_squad = SquadCoordinator.new()
+		_bench_squad.name = "BenchSquadStage6"
+		_boreal_outpost.add_child(_bench_squad)
+		_bench_ai_lod.register_squad(_bench_squad)
+		for idx: int in range(12):
+			var ag := TacticalNpcAgent.new()
+			ag.npc_id = "s6_npc_%d" % idx
+			ag.numeric_id = 200 + idx
+			ag.position = Vector3(float(idx - 6) * 4.0, 9.0, -38.0 - float(idx) * 9.0)
+			ag.bind_world(_boreal_outpost.nav_manager, _boreal_outpost.cover_graph, _boreal_outpost.terrain_chunk, _boreal_outpost.atmosphere_controller, _boreal_outpost.forensic_traces)
+			_bench_squad.add_child(ag)
+			_bench_squad.register_member(ag)
+			_bench_ai_lod.register_agent(ag)
+
+	var viewer_p: Vector3 = _player.global_position if _player != null else Vector3.ZERO
+	if _bench_ai_lod != null and _boreal_outpost != null:
+		_bench_ai_lod.step_all(delta, viewer_p, _player, _boreal_outpost.foliage_field)
+	if _bench_dialogue != null:
+		_bench_dialogue.step_dialogue(delta)
+
+	if _bench_phase == 0 and _bench_elapsed >= 0.8 and _boreal_outpost != null:
+		_bench_phase = 1
+		if _boreal_outpost.radar_hit_zone != null:
+			_boreal_outpost.radar_hit_zone.apply_hit(_boreal_outpost.radar_hit_zone.global_position + Vector3(0.0, 1.3, 0.0), 400.0, 20.0)
+	elif _bench_phase == 1 and _bench_elapsed >= 1.8 and _boreal_outpost != null:
+		_bench_phase = 2
+		if _boreal_outpost.outpost_comms_console != null:
+			_boreal_outpost.outpost_comms_console.interact(_player)
+	elif _bench_phase == 2 and _bench_elapsed >= 2.8 and _bench_mission != null and _bench_mission.active_mission != null:
+		_bench_phase = 3
+		_bench_mission.step_mission(delta, _bench_mission.active_mission.exfil_pos, true)
+		var st := StorageAdapter.new("user://bench_stage6_tmp")
+		var ctrl := CampaignSaveController.new(st)
+		var r1: Dictionary = ctrl.save_profile("bench_s6")
+		var r2: Dictionary = ctrl.load_profile("bench_s6")
+		_bench_save_ok = bool(r1.get("ok", false)) and bool(r2.get("ok", false))
+		var abs_d: String = ProjectSettings.globalize_path("user://bench_stage6_tmp")
+		var da := DirAccess.open(abs_d)
+		if da != null:
+			da.list_dir_begin()
+			var fn: String = da.get_next()
+			while not fn.is_empty():
+				if not da.current_is_dir():
+					da.remove(fn)
+				fn = da.get_next()
+			da.list_dir_end()
+			DirAccess.remove_absolute(abs_d)
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

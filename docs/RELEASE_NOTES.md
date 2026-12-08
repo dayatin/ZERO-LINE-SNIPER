@@ -170,3 +170,6 @@
 
 ### Subphase 6.4 — Progression, Unlocks, Regional Persistence & Crash-Safe Save/Load (2026-12-08)
 - Added `ProgressionManager` (`unlock_catalog.json` rank/XP/Ghost equipment unlocks enforced by `ReconPlanner`), `RegionalPersistence` (durable consequence flags & alert heat modulating downstream operations), and `CampaignSaveController` providing SHA-256 atomic profile/checkpoint saves and automatic `.bak` corruption recovery (`194/194` tests passing).
+
+### Subphase 6.5 — Stage 6 Campaign & Persistence End-to-End Validation (2026-12-08)
+- **Stage 6 Complete:** Added multi-chapter Stage 6 E2E workflow tests (`tests/gameplay/test_stage6_e2e.gd`), `--benchmark-stage6`, and `scripts/validate_stage6.ps1`. Passed **`196/196`** tests twice cleanly, `35/35` asset checks, Intel Arc `130T` `Forward+` uncapped (**`543.4 FPS`**, `1.84 ms` avg, `0.298 ms` avg AI step across 12 NPCs with live mission + save recovery), `Forward Mobile` (`139` draw calls), and 5-platform standalone exports (`dist/stage6/`).

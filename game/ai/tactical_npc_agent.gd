@@ -143,7 +143,9 @@ func step_agent(
 			player_node.stance, player_node.current_speed_mps, "boreal_ghillie", "boreal_alpine",
 			foliage_cov, w_vis, glint_val, w_glint
 		)
-		var smoke_vols: Array[Dictionary] = squad_coordinator.get_smoke_volumes() if squad_coordinator != null else []
+		var smoke_vols: Array[Dictionary] = []
+		if squad_coordinator != null:
+			smoke_vols = squad_coordinator.get_smoke_volumes()
 		var vres: Dictionary = vision.step_vision(npc_eye, fwd, p_pos + Vector3(0.0, eye_h, 0.0), vis_info, delta_s, sp, exclude_rids, npc_id, smoke_vols)
 		if bool(vres["has_los"]) and float(vres["awareness"]) >= 0.30:
 			memory.record_visual_contact(p_pos, float(vres["awareness"]), bool(vres["glint_spotted"]))
