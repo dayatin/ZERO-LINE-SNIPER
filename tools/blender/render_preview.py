@@ -48,13 +48,15 @@ def main() -> None:
         min_v = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
         max_v = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
         center = (min_v + max_v) * 0.5
-        radius = max((max_v - min_v).length * 0.5, 0.5)
+        radius = max((max_v - min_v).length * 0.5, 0.15)
+        floor_z = min(0.0, min_v.z - 0.005)
     else:
         center = Vector((0.0, 0.0, 0.8))
         radius = 1.0
+        floor_z = 0.0
 
     # Neutral studio ground shadow catcher / backdrop plane
-    bpy.ops.mesh.primitive_plane_add(size=radius * 12.0, location=(center.x, center.y, 0.0))
+    bpy.ops.mesh.primitive_plane_add(size=radius * 12.0, location=(center.x, center.y, floor_z))
     floor = bpy.context.active_object
     floor.name = "_PreviewStudioFloor"
     floor_mat = bpy.data.materials.new("_StudioFloorMat")
@@ -75,9 +77,10 @@ def main() -> None:
         direction = center - lo.location
         lo.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
-    add_area_light("_KeyLight", (center.x + radius * 2.4, center.y - radius * 2.2, center.z + radius * 2.0), 320.0, radius * 1.5)
-    add_area_light("_FillLight", (center.x - radius * 2.6, center.y - radius * 1.6, center.z + radius * 1.1), 110.0, radius * 2.0)
-    add_area_light("_RimLight", (center.x - radius * 0.6, center.y + radius * 2.5, center.z + radius * 1.8), 180.0, radius * 1.2)
+    e_scale = max(min(radius * radius, 2.5), 0.08)
+    add_area_light("_KeyLight", (center.x + radius * 2.4, center.y - radius * 2.2, center.z + radius * 2.0), 320.0 * e_scale, radius * 1.5)
+    add_area_light("_FillLight", (center.x - radius * 2.6, center.y - radius * 1.6, center.z + radius * 1.1), 110.0 * e_scale, radius * 2.0)
+    add_area_light("_RimLight", (center.x - radius * 0.6, center.y + radius * 2.5, center.z + radius * 1.8), 180.0 * e_scale, radius * 1.2)
 
     # Neutral world background
     if scene.world is None:

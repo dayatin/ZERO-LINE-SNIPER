@@ -1,0 +1,26 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\weapons\\wpn_mr762_talon_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 6,
+  "materials_checked": [
+    "MAT_Talon_BrassAccent",
+    "MAT_Talon_ChassisOD",
+    "MAT_Talon_CoatedLens",
+    "MAT_Talon_ParkerizedSteel",
+    "MAT_Talon_PolymerGrip",
+    "MAT_Talon_ScopeAnodized"
+  ],
+  "triangles": {
+    "LOD0": 1148,
+    "LOD1": 68,
+    "LOD2": 0,
+    "COLLISION": 0,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 32000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [
+    "No dedicated collision mesh (*_COL) found"
+  ]
+}

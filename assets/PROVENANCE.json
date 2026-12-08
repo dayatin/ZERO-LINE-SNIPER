@@ -66,6 +66,34 @@
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved"
+    },
+    {
+      "id": "wpn_mr762_talon_v1",
+      "category": "weapons",
+      "asset_path": "assets/weapons/wpn_mr762_talon_v1.glb",
+      "source_file": "art-source/weapons/wpn_mr762_talon_v1.blend",
+      "generator_script": "tools/blender/build_mr762_talon_weapon.py",
+      "preview_render": "art-source/weapons/previews/wpn_mr762_talon_v1_preview.png",
+      "qa_report": "art-source/weapons/previews/wpn_mr762_talon_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
+      "author": "Zero Line Weapons Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (re-rendered & verified grip angle and lower stock strut alignment)"
+    },
+    {
+      "id": "wpn_p9c_kestrel_v1",
+      "category": "weapons",
+      "asset_path": "assets/weapons/wpn_p9c_kestrel_v1.glb",
+      "source_file": "art-source/weapons/wpn_p9c_kestrel_v1.blend",
+      "generator_script": "tools/blender/build_p9c_kestrel_weapon.py",
+      "preview_render": "art-source/weapons/previews/wpn_p9c_kestrel_v1_preview.png",
+      "qa_report": "art-source/weapons/previews/wpn_p9c_kestrel_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
+      "author": "Zero Line Weapons Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (re-rendered & verified flush magazine basepad and grip alignment)"
     }
   ]
 }

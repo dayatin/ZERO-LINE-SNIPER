@@ -68,3 +68,8 @@
 ### Subphase 2.4 — Terminal Ballistics, Material Penetration, Ricochet & Hit Zones (2026-12-08)
 - Added `SurfaceMaterialTable` (9 calibrated surfaces), `TerminalBallistics` (barrier penetration & grazing ricochets), and `HitZoneTarget` (`HEAD`/`VITAL_TORSO`/`TORSO`/`LIMB`/`ARMOR_PLATE` with `7.62 AP` vs. `Subsonic` armor defeat).
 - Verified 73/73 unit & `PhysicsServer3D` integration tests (`exit 0`) and standalone Windows smoke boot.
+
+### Subphase 2.5 — Production Weapon Assets (Blender), Weapon Animation & Recoil (2026-12-08)
+- Produced articulated Blender `4.5.10 LTS` hero weapon models for `MR-762 Talon` (`wpn_mr762_talon_v1.glb`) and `P-9C Kestrel` (`wpn_p9c_kestrel_v1.glb`) with editable `.blend` sources, Cycles QA studio previews, and full provenance registration (`6/6` assets).
+- Implemented `WeaponViewmodelRig` with bolt lift/pull cycling, magazine drop/re-seat reload motion, bipod folding/deploying, pistol slide blowback/lockback, recoil kickback spring recovery, and barrel wall-obstruction retraction.
+- Verified 78/78 automated unit & integration tests (`exit 0`), Intel Arc 130T `Vulkan Forward+` smoke boot, and standalone Windows export smoke boot.

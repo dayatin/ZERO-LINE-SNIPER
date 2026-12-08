@@ -245,6 +245,9 @@ func _process(delta: float) -> void:
 			_player._camera_rig.camera,
 			_player._camera_rig.base_fov
 		)
+		_player.optic_overlay_active = _scope_overlay.visible
+		if _player.viewmodel_rig != null:
+			_player.viewmodel_rig.visible = _player._camera_rig.is_first_person_active and not (_scope_overlay.visible and not _player._camera_rig.pip_scope_active)
 
 	_telemetry_accum += delta
 	if _telemetry_accum >= 0.25:

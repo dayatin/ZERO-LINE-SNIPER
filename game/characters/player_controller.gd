@@ -71,6 +71,8 @@ var current_lean_input: float = 0.0
 var traversal_probe: TraversalProbe = TraversalProbe.new()
 var interaction_scanner: InteractionScanner = InteractionScanner.new()
 var weapon_controller: WeaponController = WeaponController.new()
+var viewmodel_rig: WeaponViewmodelRig = null
+var optic_overlay_active: bool = false
 
 var _collider: CollisionShape3D
 var _capsule: CapsuleShape3D
@@ -94,6 +96,22 @@ func _ready() -> void:
 	weapon_controller.equip_loadout(["mr762_talon", "p9c_kestrel"])
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"weapon_controller", weapon_controller)
+	_ensure_viewmodel_rig()
+
+
+func _ensure_viewmodel_rig() -> void:
+	if viewmodel_rig != null or _camera_rig == null:
+		return
+	_camera_rig._ensure_nodes()
+	if _camera_rig.camera == null:
+		return
+	var existing := _camera_rig.camera.get_node_or_null("WeaponViewmodelRig") as WeaponViewmodelRig
+	if existing != null:
+		viewmodel_rig = existing
+	else:
+		viewmodel_rig = WeaponViewmodelRig.new()
+		viewmodel_rig.name = "WeaponViewmodelRig"
+		_camera_rig.camera.add_child(viewmodel_rig)
 
 
 func _ensure_collider() -> void:
@@ -333,6 +351,25 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 			current_lean_input,
 			weapon_controller.recoil_offset_rad
 		)
+	_update_viewmodel_rig(delta, ads_active)
+
+
+func _update_viewmodel_rig(delta: float, ads_active: bool) -> void:
+	if _camera_rig == null:
+		return
+	_ensure_viewmodel_rig()
+	if viewmodel_rig == null:
+		return
+	viewmodel_rig.update_rig(
+		delta,
+		weapon_controller,
+		ads_active,
+		optic_overlay_active,
+		current_speed_mps,
+		get_sway_amplitude() * weapon_controller.get_effective_sway_multiplier(),
+		_camera_rig.is_first_person_active,
+		_camera_rig.pip_scope_active
+	)
 
 
 func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool) -> void:

@@ -142,6 +142,8 @@ REQUIRED_WORKFLOWS = [
     "tools/blender/build_watchtower_asset.py",
     "tools/blender/build_concrete_barrier_prop.py",
     "tools/blender/build_range_bench_prop.py",
+    "tools/blender/build_mr762_talon_weapon.py",
+    "tools/blender/build_p9c_kestrel_weapon.py",
     "tests/asset/test_asset_pipeline.py",
 ]
 

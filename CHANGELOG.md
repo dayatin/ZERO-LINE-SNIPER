@@ -195,3 +195,14 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=73 Failed=0` (`exit 0`, zero errors) verifying `7.62 AP` wood penetration into `HitZoneTarget`, `7.62 Subsonic` thick-wood stop, `10°` concrete ricochet, and armor plate defeat.
 - Exported standalone `ZeroLine.exe` (`surface_materials.json` packed) and passed `--smoke-boot` (`exit 0`).
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 2 — Subphase 2.5] — 2026-12-08
+### Added
+- Authored headless Blender `4.5.10 LTS` production generators `tools/blender/build_mr762_talon_weapon.py` and `tools/blender/build_p9c_kestrel_weapon.py`, producing editable `.blend` sources and glTF 2.0 `.glb` exports (`wpn_mr762_talon_v1.glb` at `1,148` LOD0 tris / `68` LOD1 tris; `wpn_p9c_kestrel_v1.glb` at `164` LOD0 tris / `40` LOD1 tris) with articulated child parts and calibrated ACES PBR materials; registered both in `assets/PROVENANCE.json` (`6/6` registered assets).
+- Implemented `WeaponViewmodelRig` (`game/weapons/weapon_viewmodel_rig.gd`) and integrated into `PlayerController` + `AppRoot` (`res://weapons/weapon_viewmodel_rig.gd`), driving first-person ADS/hipfire pose blending, magnified optic hide gate, recoil kickback, breath/walk sway, bolt handle lift/pull/return, magazine drop/re-seat, bipod fold/deploy, pistol slide blowback, and wall barrel-obstruction retraction.
+- Improved `tools/blender/render_preview.py` floor elevation and compact-weapon light energy scaling after Visual QA studio inspection caught submerged grips and tight-radius overexposure.
+- Added `tests/integration/test_weapon_viewmodel_rig.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=78 Failed=0` (`exit 0`, zero errors or ObjectDB leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot` (`Vulkan 1.4.325 Forward+`) and standalone `ZeroLine.exe -- --smoke-boot` passed (`exit 0`, both weapon `.glb`s verified packed).
+- `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, and `python tests/asset/test_asset_pipeline.py` (`6/6` assets) all passed (`exit 0`).
