@@ -68,8 +68,8 @@
 | **4.2** | Production Environments (Core Biomes, Interiors & Props) | 4.1 | `Completed` | 90 min | ~9 min | 32k–48k (cap 68k) | ~31k (est.) | Approved |
 | **4.3** | PBR Material Library (Material Maker / ArmorPaint / Blender) | 4.1 | `Completed` | 90 min | ~7 min | 30k–44k (cap 62k) | ~26k (est.) | Approved |
 | **4.4** | Dynamic Weather, Day/Night Cycle & Atmospheric Lighting | 4.2, 4.3 | `Completed` | 80 min | ~6 min | 26k–38k (cap 56k) | ~24k (est.) | Approved |
-| **4.5** | Interactive Vegetation, Footprints, Wildlife & Persistent Details | 4.4 | `Completed` | 90 min | ~8 min | 30k–45k (cap 64k) | ~29k (est.) | Pending User Approval |
-| **4.6** | World Streaming, HLODs, Adaptive Quality & Stage 4 Optimization | 4.5 | `Pending` | Locked |
+| **4.5** | Interactive Vegetation, Footprints, Wildlife & Persistent Details | 4.4 | `Completed` | 90 min | ~8 min | 30k–45k (cap 64k) | ~29k (est.) | Approved |
+| **4.6** | World Streaming, HLODs, Adaptive Quality & Stage 4 Optimization | 4.5 | `Completed` | 85 min | ~9 min | 28k–42k (cap 60k) | ~29k (est.) | Pending User Approval |
 
 ---
 

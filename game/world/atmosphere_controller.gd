@@ -42,6 +42,7 @@ var _blend_t: float = 1.0
 var _blend_duration_s: float = 0.0
 var _last_emitted_phase: String = ""
 var _last_emitted_weather: String = ""
+var _quality_precip_scale: float = 1.0
 
 
 func _init() -> void:
@@ -53,11 +54,27 @@ func _init() -> void:
 
 func _ready() -> void:
 	_ensure_precipitation()
+	if EventBus != null and not EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
+		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 	apply_atmosphere()
 
 
 func _exit_tree() -> void:
+	if EventBus != null and EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
+		EventBus.quality_tier_changed.disconnect(_on_quality_tier_changed)
 	_precip_materials.clear()
+
+
+func apply_quality_tier(tier_idx: int) -> void:
+	var scales := [1.0, 1.0, 0.75, 0.50, 0.25]
+	_quality_precip_scale = float(scales[clampi(tier_idx, 0, scales.size() - 1)])
+	if is_instance_valid(sun_light):
+		sun_light.shadow_enabled = (tier_idx < int(QualityAdapter.Tier.MOBILE_BATTERY))
+	_update_precipitation(base_wind_mps)
+
+
+func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> void:
+	apply_quality_tier(new_tier)
 
 
 func load_weather_library() -> bool:
@@ -300,12 +317,22 @@ func _update_precipitation(live_wind: Vector3) -> void:
 	var wind_dir_rain := Vector3(live_wind.x * 0.4, -14.0, live_wind.z * 0.4).normalized()
 	_rain_particles.direction = wind_dir_rain
 	_rain_particles.spread = 8.0
-	_rain_particles.emitting = (p_kind == "rain" and intensity > 0.05)
+	var rain_ratio: float = clampf(intensity * _quality_precip_scale, 0.0, 1.0)
+	_rain_particles.emitting = (p_kind == "rain" and rain_ratio > 0.05)
 
 	var wind_dir_snow := Vector3(live_wind.x * 0.85, -2.5, live_wind.z * 0.85).normalized()
 	_snow_particles.direction = wind_dir_snow
 	_snow_particles.spread = 22.0
-	_snow_particles.emitting = (p_kind == "snow" and intensity > 0.05)
+	var snow_ratio: float = clampf(intensity * _quality_precip_scale, 0.0, 1.0)
+	_snow_particles.emitting = (p_kind == "snow" and snow_ratio > 0.05)
+
+	# Note: CPUParticles3D adjusts emitter count cleanly when scale changes while inactive/active
+	var target_rain_amt: int = maxi(int(round(140.0 * _quality_precip_scale)), 16)
+	if _rain_particles.amount != target_rain_amt:
+		_rain_particles.amount = target_rain_amt
+	var target_snow_amt: int = maxi(int(round(120.0 * _quality_precip_scale)), 16)
+	if _snow_particles.amount != target_snow_amt:
+		_snow_particles.amount = target_snow_amt
 
 
 func _get_state_dict(weather_id: String) -> Dictionary:

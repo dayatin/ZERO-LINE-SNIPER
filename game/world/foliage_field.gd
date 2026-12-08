@@ -19,6 +19,26 @@ var current_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
 
 func _ready() -> void:
 	_ensure_setup()
+	if EventBus != null and not EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
+		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
+		EventBus.quality_tier_changed.disconnect(_on_quality_tier_changed)
+
+
+func apply_quality_tier(tier_idx: int) -> void:
+	_ensure_setup()
+	# Cull distant foliage clumps aggressively on Low / Mobile-Battery tiers
+	var ranges := [120.0, 95.0, 75.0, 48.0, 28.0]
+	var r: float = float(ranges[clampi(tier_idx, 0, ranges.size() - 1)])
+	multimesh_instance.visibility_range_end = r
+	multimesh_instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
+func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> void:
+	apply_quality_tier(new_tier)
 
 
 func _ensure_setup() -> void:

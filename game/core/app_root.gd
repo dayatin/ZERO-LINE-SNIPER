@@ -17,6 +17,7 @@ var _scope_overlay: ScopeOverlay
 var _touch_preview_forced: bool = false
 var _player: PlayerController
 var _proving_ground: ProvingGroundLevel
+var _boreal_outpost: BorealOutpostLevel
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
@@ -53,6 +54,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage3":
 			_bench_mode = true
 			_bench_stage_label = "3.6"
+		elif a == "--benchmark-stage4":
+			_bench_mode = true
+			_bench_stage_label = "4.6"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -83,11 +87,18 @@ func _bootstrap_services() -> void:
 	if not EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
-	var pg_scene: PackedScene = load("res://scenes/proving_ground.tscn")
-	_proving_ground = pg_scene.instantiate() as ProvingGroundLevel
-	add_child(_proving_ground)
+	var warm_mats: Array[Material] = []
+	if _bench_stage_label == "4.6":
+		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
+		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
+		add_child(_boreal_outpost)
+		warm_mats = _boreal_outpost.warmup_materials.duplicate()
+	else:
+		var pg_scene: PackedScene = load("res://scenes/proving_ground.tscn")
+		_proving_ground = pg_scene.instantiate() as ProvingGroundLevel
+		add_child(_proving_ground)
+		warm_mats = _proving_ground.warmup_materials.duplicate()
 
-	var warm_mats: Array[Material] = _proving_ground.warmup_materials.duplicate()
 	var warm_res: Dictionary = prewarmer.warmup_materials(self, warm_mats)
 	_last_warmup_ms = float(warm_res["duration_ms"])
 
@@ -98,7 +109,16 @@ func _bootstrap_services() -> void:
 func _build_bootstrap_world_and_player() -> void:
 	var player_scene: PackedScene = load("res://scenes/player_rig.tscn")
 	_player = player_scene.instantiate() as PlayerController
-	_player.position = Vector3(0.0, 0.08, 0.0)
+	if _boreal_outpost != null:
+		_player.global_transform = _boreal_outpost.get_player_spawn_transform()
+		if _boreal_outpost.foliage_field != null:
+			_boreal_outpost.foliage_field.trample_target = _player
+		if _boreal_outpost.wildlife_flocks != null:
+			_boreal_outpost.wildlife_flocks.disturbance_source = _player
+		if _boreal_outpost.streaming_controller != null:
+			_boreal_outpost.streaming_controller.viewer_node = _player
+	else:
+		_player.position = Vector3(0.0, 0.08, 0.0)
 	add_child(_player)
 
 
@@ -298,6 +318,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "3.6":
 		_step_stage3_benchmark(delta)
 		return
+	if _bench_stage_label == "4.6":
+		_step_stage4_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -336,6 +359,10 @@ func _write_stage1_benchmark() -> void:
 	var p95_ms: float = sorted_ms[clampi(int(float(n) * 0.95), 0, max(n - 1, 0))] if n > 0 else 0.0
 	var p99_ms: float = sorted_ms[clampi(int(float(n) * 0.99), 0, max(n - 1, 0))] if n > 0 else 0.0
 
+	var pm_ref: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_proving_ground.projectile_manager if _proving_ground != null else null)
+	var vfx_ref: ImpactVfxManager = _boreal_outpost.impact_vfx_manager if (_boreal_outpost != null) else (_proving_ground.impact_vfx_manager if _proving_ground != null else null)
+	var ac_ref: AcousticBallisticsController = _boreal_outpost.acoustic_controller if (_boreal_outpost != null) else (_proving_ground.acoustic_controller if _proving_ground != null else null)
+
 	var report := {
 		"stage": _bench_stage_label,
 		"engine_version": Engine.get_version_info().string,
@@ -355,9 +382,12 @@ func _write_stage1_benchmark() -> void:
 		"peak_ram_mb": snappedf(float(OS.get_static_memory_peak_usage()) / (1024.0 * 1024.0), 0.1),
 		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"shots_fired_total": _player.weapon_controller.shots_fired_total if _player != null else 0,
-		"impacts_recorded": _proving_ground.projectile_manager.total_impacts if (_proving_ground != null and _proving_ground.projectile_manager != null) else 0,
-		"vfx_spawned": _proving_ground.impact_vfx_manager.total_vfx_spawned if (_proving_ground != null and _proving_ground.impact_vfx_manager != null) else 0,
-		"audio_dispatched": _proving_ground.acoustic_controller.total_events_dispatched if (_proving_ground != null and _proving_ground.acoustic_controller != null) else 0,
+		"impacts_recorded": pm_ref.total_impacts if pm_ref != null else 0,
+		"vfx_spawned": vfx_ref.total_vfx_spawned if vfx_ref != null else 0,
+		"audio_dispatched": ac_ref.total_events_dispatched if ac_ref != null else 0,
+		"foliage_clumps": _boreal_outpost.foliage_field.clump_count if (_boreal_outpost != null and _boreal_outpost.foliage_field != null) else 0,
+		"lod_switches": _boreal_outpost.streaming_controller.lod_switch_count if (_boreal_outpost != null and _boreal_outpost.streaming_controller != null) else 0,
+		"hlod_active": _boreal_outpost.streaming_controller.active_hlod_count if (_boreal_outpost != null and _boreal_outpost.streaming_controller != null) else 0,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -432,6 +462,44 @@ func _step_stage3_benchmark(delta: float) -> void:
 		_bench_phase = 3
 		if _bench_enemy != null and _bench_enemy.head_hit_zone != null:
 			_bench_enemy.head_hit_zone.apply_hit(_bench_enemy.head_hit_zone.global_position, 100.0, 18.0)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage4_benchmark(_delta: float) -> void:
+	if _bench_phase == 0 and _bench_elapsed >= 0.4:
+		_bench_phase = 1
+		if _boreal_outpost != null and _boreal_outpost.atmosphere_controller != null:
+			_boreal_outpost.atmosphere_controller.transition_weather("alpine_blizzard", 1.8)
+			_boreal_outpost.atmosphere_controller.set_time_of_day(17.8) # Dusk sunset
+		if _player != null:
+			platform.input.set_touch_move_vector(Vector2(0.0, -1.0))
+	elif _bench_phase == 1 and _bench_elapsed >= 1.8:
+		_bench_phase = 2
+		platform.input.set_touch_move_vector(Vector2.ZERO)
+		if _player != null and _boreal_outpost != null:
+			var sp: Vector3 = _boreal_outpost.get_outpost_interior_center_pos()
+			_player.global_position = sp
+			_player._camera_rig.yaw = 0.0
+			if _boreal_outpost.radar_dish_node != null:
+				var eye_p: Vector3 = sp + Vector3(0.0, 1.68, 0.0)
+				var d_vec: Vector3 = (_boreal_outpost.radar_dish_node.global_position + Vector3(0.0, 1.45, 0.0)) - eye_p
+				_player._camera_rig.pitch = atan2(d_vec.y, Vector2(d_vec.x, d_vec.z).length())
+			else:
+				_player._camera_rig.pitch = 0.02
+			platform.input.feed_touch_action(&"ads", true)
+	elif _bench_phase == 2 and _bench_elapsed >= 2.8:
+		_bench_phase = 3
+		platform.input.feed_touch_action(&"fire", true)
+	elif _bench_phase == 3 and _bench_elapsed >= 3.0:
+		_bench_phase = 4
+		platform.input.feed_touch_action(&"fire", false)
+		platform.input.feed_touch_action(&"ads", false)
+		if _boreal_outpost != null and _boreal_outpost.forensic_traces != null and _player != null:
+			_boreal_outpost.forensic_traces.record_footprint(_player.global_position, 0.0, "soil", true)
+			_boreal_outpost.forensic_traces.record_brass_casing(_player.global_position, 0.0)
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

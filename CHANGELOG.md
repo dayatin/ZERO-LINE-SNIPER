@@ -340,3 +340,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=137 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 4 — Subphase 4.6] — 2026-12-08
+### Added
+- Implemented `WorldLodAndStreamingController` (`game/world/world_lod_and_streaming.gd`) driving distance `LOD0`/`LOD1`/`LOD2` switching across `.glb` environment/prop assets, hysteresis sector streaming (`load_radius_m < unload_radius_m`), single-draw batched HLOD proxies, and `QualityAdapter` tier scaling (`1.35x` Ultra down to `0.45x` Mobile-Battery).
+- Extended `FoliageField` (`visibility_range_end` tier culling) and `AtmosphereController` (precipitation count & `Mobile-Battery` shadow toggles), and integrated `WorldLodAndStreamingController` into `BorealOutpostLevel`.
+- Extended `AppRoot` (`game/core/app_root.gd`) with `--benchmark-stage4` targeting live `BorealOutpostLevel`, added `tests/unit/test_world_streaming_and_hlod.gd` & `tests/gameplay/test_stage4_e2e.gd` (registered in `TestHarness`), and added `scripts/validate_stage4.ps1` (registered in `tools/validate_repo.py`).
+- Updated `docs/PERFORMANCE.md` (§1.8 Stage 4 Intel Arc `130T` telemetry) and `docs/RISKS.md` (`RISK-004` partially mitigated).
+### Validated
+- `scripts/validate_stage4.ps1` passed all 6 Stage 4 QA gates (`exit 0`): `Passed=142 Failed=0` (zero warnings, zero errors, zero ObjectDB/RID leaks), `test_asset_pipeline.py` (`35/35` registered assets), `validate_repo.py`, and `audit_security_licenses.py`.
+- Intel Arc `130T` GPU benchmarks (`tests/performance/stage4_benchmark_*.json`): uncapped `--no-vsync` `Forward+` achieved **`474.7 FPS`** (`2.11 ms` avg, `3.03 ms` p99, `80.2 MB` peak RAM, `186` draw calls) on `Medium` tier; VSync `Forward+` (`31.5 FPS`, `84.3 MB` peak RAM); `Forward Mobile` (`31.8 FPS`, `53` draw calls, `77.3 MB` peak RAM); standalone `ZeroLine.exe` (`31.9 FPS`, `192` draw calls).
+- Verified 5-platform exports (`dist/stage4/{windows,linux,macos,android,ios}`) + `SHA256SUMS.txt` + `build-metadata.json`.

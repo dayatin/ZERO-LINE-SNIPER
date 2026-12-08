@@ -129,3 +129,6 @@
 
 ### Subphase 4.5 — Interactive Vegetation, Footprints, Wildlife & Persistent Details (2026-12-08)
 - Added Blender `prop_grass_clump_v1.glb` & `prop_wildlife_crow_v1.glb` props (`35/35` assets), single-draw `MultiMeshInstance3D` `FoliageField` with real-time wind sway & actor trample crushing, pooled weather-decaying `ForensicTraceManager` (footprints, brass casings, impact scars), and acoustic-reactive `WildlifeFlockController` alarm flocks (`137/137` tests passing).
+
+### Subphase 4.6 — World Streaming, HLODs, Adaptive Quality & Stage 4 Optimization (2026-12-08)
+- **Stage 4 Complete:** Added `WorldLodAndStreamingController` (`LOD0`/`LOD1`/`LOD2` distance switching, hysteresis sector streaming, single-draw HLOD cluster batching) and tier-driven foliage/precipitation/shadow scaling inside `BorealOutpostLevel`. Passed `142/142` tests, `35/35` asset checks, Intel Arc `130T` `Forward+` uncapped (**`474.7 FPS`**, `2.11 ms` avg, `80.2 MB` peak RAM) and `Forward Mobile` (`53` draw calls) profiling, and 5-platform standalone exports (`dist/stage4/`).

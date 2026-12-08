@@ -70,6 +70,23 @@ Measured inside `game/scenes/proving_ground.tscn` with all 10 production Blender
 
 ---
 
+## 1.8 Stage 4.6 Living World, PBR Terrain, Weather & Streaming Telemetry (Intel Arc 130T)
+
+Measured inside `game/scenes/boreal_outpost.tscn` (`256m x 256m` ORM PBR terrain splat shader, 5 production Blender `.glb` environment/prop kits + `prop_grass_clump_v1.glb` MultiMesh x 240 clumps + `prop_wildlife_crow_v1.glb` flocks, dynamic `alpine_blizzard` snow/wind weather & dusk lighting transition, window-glass shatter + radar hit, forensic traces, patrolling `chr_enemy_rifleman_v1.glb`, and live `WorldLodAndStreamingController` LOD/HLOD streaming):
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage4_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.5 | 31.72 | 31.03 | 133.33 | 84.3 | 192 |
+| Editor (`stage4_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **474.7** | **2.11** | **2.78** | **3.03** | **80.2** | 186 |
+| Editor (`stage4_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 31.8 | 31.46 | 30.95 | 130.73 | 77.3 | **53** |
+| Standalone Release EXE (`stage4_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.9 | 31.36 | 30.57 | 133.33 | N/A (release) | 192 |
+
+### Profiling Observations (Stage 4.6)
+1. **Substantial iGPU Headroom with Full Living-World Stack:** Even with ORM PBR textures, `240` wind-swaying MultiMesh grass clumps, snow precipitation particles, dusk lighting, and multi-LOD environment props, `--no-vsync` sustains **`474.7 FPS`** (**`2.11 ms` avg**, `3.03 ms` p99) — ~**8x faster** than the `16.6 ms` (`60 FPS`) target on Intel Arc 130T `Medium` tier, keeping `avg_frame_ms < 2.5 ms` without requiring C++ GDExtension offload.
+2. **Mobile Draw-Call & Memory Discipline:** Single-draw `MultiMeshInstance3D` instancing, ORM texture channel packing (`-66%` bandwidth), `WorldLodAndStreamingController` `LOD0/LOD1/LOD2` switching (`38–46` transitions per pass), and batched HLOD proxies kept `Forward Mobile` at **`53` draw calls** (`<= 250` cap) and **`77.3 MB` peak RAM** (`56.7 MB` static).
+
+---
+
 ## 2. Measurable Target Budgets by Platform & Tier
 
 | Target Class | Quality Tier | Target FPS | Avg Frame Budget | p99 Frame Budget | Peak RAM Budget | Max Draw Calls |

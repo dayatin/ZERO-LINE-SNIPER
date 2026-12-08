@@ -43,6 +43,7 @@ var atmosphere_controller: AtmosphereController = null
 var foliage_field: FoliageField = null
 var forensic_traces: ForensicTraceManager = null
 var wildlife_flocks: WildlifeFlockController = null
+var streaming_controller: WorldLodAndStreamingController = null
 var world_environment: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 
@@ -410,6 +411,44 @@ func _setup_living_details() -> void:
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"forensic_trace_manager", forensic_traces)
 		ServiceRegistry.register_service(&"wildlife_flock_controller", wildlife_flocks)
+
+	streaming_controller = WorldLodAndStreamingController.new()
+	streaming_controller.name = "WorldLodAndStreamingController"
+	add_child(streaming_controller)
+
+	if field_outpost != null:
+		streaming_controller.register_lod_instance(field_outpost, 42.0, 95.0)
+	if radar_dish_node != null:
+		streaming_controller.register_lod_instance(radar_dish_node, 36.0, 88.0)
+
+	var west_nodes: Array[Node3D] = []
+	var east_nodes: Array[Node3D] = []
+	for c: Node3D in placed_cliffs:
+		streaming_controller.register_lod_instance(c, 34.0, 85.0)
+		if c.position.x < 0.0:
+			west_nodes.append(c)
+		else:
+			east_nodes.append(c)
+	for b: Node3D in placed_boulders:
+		streaming_controller.register_lod_instance(b, 28.0, 72.0)
+		if b.position.x < 0.0:
+			west_nodes.append(b)
+		else:
+			east_nodes.append(b)
+	for p_node: Node3D in placed_pines:
+		streaming_controller.register_lod_instance(p_node, 30.0, 76.0)
+		if p_node.position.x < 0.0:
+			west_nodes.append(p_node)
+		else:
+			east_nodes.append(p_node)
+
+	streaming_controller.register_sector("WestFlankSector", Vector3(-24.0, terrain_chunk.sample_height_at(-24.0, -52.0), -52.0), 70.0, 92.0, west_nodes, true)
+	streaming_controller.register_sector("EastFlankSector", Vector3(24.0, terrain_chunk.sample_height_at(24.0, -52.0), -52.0), 70.0, 92.0, east_nodes, true)
+	for hm: Material in streaming_controller.warmup_materials:
+		if not warmup_materials.has(hm):
+			warmup_materials.append(hm)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"world_lod_and_streaming", streaming_controller)
 
 
 func get_player_spawn_transform() -> Transform3D:
