@@ -405,7 +405,8 @@ func _update_viewmodel_rig(delta: float, ads_active: bool) -> void:
 			_camera_rig.pitch,
 			space_state,
 			[get_rid()],
-			0.0
+			0.0,
+			is_holding_breath or is_sprinting
 		)
 
 

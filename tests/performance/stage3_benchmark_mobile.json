@@ -1,0 +1,23 @@
+{
+  "audio_dispatched": 0,
+  "avg_fps": 32.4,
+  "avg_frame_ms": 30.88,
+  "draw_calls": 46,
+  "duration_s": 5.0,
+  "engine_version": "4.7.2-stable (official)",
+  "frames_sampled": 162,
+  "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+  "impacts_recorded": 0,
+  "os_name": "Windows",
+  "p95_frame_ms": 30.95,
+  "p99_frame_ms": 39.08,
+  "peak_ram_mb": 54.9,
+  "quality_tier": "Low",
+  "render_scale": 0.78,
+  "rendering_method": "forward_plus",
+  "shader_warmup_ms": 87.75,
+  "shots_fired_total": 0,
+  "stage": "3.6",
+  "static_ram_mb": 53.5,
+  "vfx_spawned": 0
+}

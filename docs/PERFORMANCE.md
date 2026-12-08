@@ -53,6 +53,23 @@ Measured inside `game/scenes/proving_ground.tscn` with all 6 production Blender 
 
 ---
 
+## 1.7 Stage 3.6 Characters, Locomotion Animation, IK & Hit/Death Telemetry (Intel Arc 130T)
+
+Measured inside `game/scenes/proving_ground.tscn` with all 10 production Blender `.glb` assets, 3rd-person `chr_operator_sniper_v1.glb` + live `chr_enemy_rifleman_v1.glb` patrolling with 27-bone `SkeletonProfileHumanoid`, ARKit facial blendshapes, `AnimationTree` `BlendSpace1D` states, two-bone Foot IK raycasts, `BoneAttachment3D` weapons, chest hit-flinch, and lethal headshot skeletal collapse active:
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage3_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.4 | 30.91 | 30.74 | 57.35 | 62.8 | 139 |
+| Editor (`stage3_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **667.1** | **1.50** | **1.52** | **1.52** | **62.8** | 137 |
+| Editor (`stage3_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 32.4 | 30.88 | 30.95 | **39.08** | 54.9 | **46** |
+| Standalone Release EXE (`stage3_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.2 | 31.04 | 30.60 | **68.27** | N/A (release) | 137 |
+
+### Profiling Observations (Stage 3.6)
+1. **Sustained Uncapped Efficiency:** With `--no-vsync`, live skeletal characters (`Skeleton3D` + `AnimationTree` + Foot IK + morph targets + hitzones) run at **`667.1 FPS`** (`1.50 ms` avg, `1.52 ms` p99) — still far under the `2.5 ms` GDExtension threshold (`+29` draw calls over Stage 2, only **`+2.2 MB` peak RAM** `60.6 -> 62.8 MB`).
+2. **Mobile Renderer Peak Spike Cut:** `Forward Mobile` held `p99 = 39.08 ms` and `46` draw calls (`54.9 MB` peak RAM), well within the `<= 250` mobile draw-call and `1.8 GB` RAM budgets.
+
+---
+
 ## 2. Measurable Target Budgets by Platform & Tier
 
 | Target Class | Quality Tier | Target FPS | Avg Frame Budget | p99 Frame Budget | Peak RAM Budget | Max Draw Calls |

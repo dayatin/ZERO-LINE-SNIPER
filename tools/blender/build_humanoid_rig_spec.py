@@ -183,6 +183,21 @@ def apply_smooth_joint_blending(mesh_obj: bpy.types.Object, arm_obj: bpy.types.O
                 vg_name_to_group[partner_name].add([v.index], blend, "REPLACE")
 
 
+def add_facial_shape_keys(mesh_obj: bpy.types.Object) -> None:
+    """Author ARKit-compatible Basis, eyeBlinkLeft/Right & jawOpen shape keys on Head region."""
+    mesh_obj.shape_key_add(name="Basis", from_mix=False)
+    for sk_name, x_sign, is_jaw in (("eyeBlinkLeft", -1.0, False), ("eyeBlinkRight", 1.0, False), ("jawOpen", 0.0, True)):
+        sk = mesh_obj.shape_key_add(name=sk_name, from_mix=False)
+        for idx, v in enumerate(mesh_obj.data.vertices):
+            co = v.co
+            if is_jaw:
+                if co.z >= 1.59 and co.z <= 1.655 and co.y > 0.02:
+                    sk.data[idx].co = Vector((co.x, co.y - 0.004, co.z - 0.016))
+            else:
+                if co.z >= 1.665 and co.z <= 1.72 and co.y > 0.04 and (co.x * x_sign >= -0.005):
+                    sk.data[idx].co = Vector((co.x, co.y, co.z - 0.008))
+
+
 def join_and_bind(parts: list[bpy.types.Object], final_name: str, arm_obj: bpy.types.Object) -> bpy.types.Object:
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
@@ -193,6 +208,9 @@ def join_and_bind(parts: list[bpy.types.Object], final_name: str, arm_obj: bpy.t
     obj.name = final_name
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     apply_smooth_joint_blending(obj, arm_obj)
+
+    if final_name.endswith("_LOD0"):
+        add_facial_shape_keys(obj)
 
     # Smart UV unwrap
     bpy.ops.object.mode_set(mode="EDIT")

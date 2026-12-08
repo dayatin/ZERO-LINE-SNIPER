@@ -104,3 +104,6 @@
 
 ### Subphase 3.5 — Full-Body/Foot IK, Procedural Aiming & Motion Warping (2026-12-08)
 - Added physics-backed two-bone Foot IK (step height detection, pelvis compensation, knee flexion & slope ankle alignment), distributed upper-body aim look-at solver, and smooth vault/climb `MotionWarper` inside `CharacterVisualRig` & `PlayerController` (`107/107` tests passing).
+
+### Subphase 3.6 — Facial Animation, Hit/Death Reactions & Stage 3 Visual QA (2026-12-08)
+- **Stage 3 Complete:** Added ARKit facial blendshapes (`eyeBlinkLeft`/`eyeBlinkRight`/`jawOpen`), directional hit-flinch & skeletal death collapse (`CharacterDamageReactor`) bound to skeletal `HitZoneTarget` colliders, Stage 3 E2E regression tests (`110/110` passing), Intel Arc `130T` GPU telemetry (**`667.1 FPS`**, `1.50 ms` avg, `1.52 ms` p99 uncapped on `Medium` tier), and 5-platform standalone verification exports (`dist/stage3/`).

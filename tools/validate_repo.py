@@ -137,6 +137,7 @@ REQUIRED_WORKFLOWS = [
     "scripts/validate_stage0.ps1",
     "scripts/validate_stage1.ps1",
     "scripts/validate_stage2.ps1",
+    "scripts/validate_stage3.ps1",
     "tools/audit_security_licenses.py",
     "tools/blender/validate_asset.py",
     "tools/blender/validate_rig_rom.py",

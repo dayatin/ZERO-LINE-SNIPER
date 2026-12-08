@@ -27,6 +27,7 @@ var _bench_elapsed: float = 0.0
 var _bench_duration_s: float = 5.0
 var _bench_frame_ms: Array[float] = []
 var _bench_phase: int = 0
+var _bench_enemy: CharacterVisualRig = null
 var _last_warmup_ms: float = 0.0
 
 
@@ -49,6 +50,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage2" or a == "--benchmark":
 			_bench_mode = true
 			_bench_stage_label = "2.7"
+		elif a == "--benchmark-stage3":
+			_bench_mode = true
+			_bench_stage_label = "3.6"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -291,6 +295,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "2.7":
 		_step_stage2_benchmark(delta)
 		return
+	if _bench_stage_label == "3.6":
+		_step_stage3_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -389,6 +396,42 @@ func _step_stage2_benchmark(_delta: float) -> void:
 	elif _bench_phase == 6 and _bench_elapsed >= 4.0:
 		_bench_phase = 7
 		platform.input.feed_touch_action(&"fire", false)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage3_benchmark(delta: float) -> void:
+	if _bench_enemy == null and _proving_ground != null:
+		_bench_enemy = CharacterVisualRig.new()
+		_bench_enemy.name = "BenchEnemyRifleman"
+		_bench_enemy.character_glb_path = "res://assets/characters/chr_enemy_rifleman_v1.glb"
+		_bench_enemy.enable_hit_zones = true
+		_bench_enemy.position = Vector3(-4.0, 0.0, -35.0)
+		_proving_ground.add_child(_bench_enemy)
+		_bench_enemy.set_equipped_weapon("mr762_talon", "")
+
+	if _bench_enemy != null and _proving_ground != null and _proving_ground.get_world_3d() != null:
+		var sp := _proving_ground.get_world_3d().direct_space_state
+		_bench_enemy.update_locomotion(delta, 0, 1.8 if _bench_phase < 3 else 0.0, false, false, 0.0, sp, [], 0.0, true)
+
+	if _bench_phase == 0 and _bench_elapsed >= 0.5:
+		_bench_phase = 1
+		if _player != null and _player._camera_rig != null:
+			_player._camera_rig.third_person_requested = true
+			platform.input.set_touch_move_vector(Vector2(0.0, -1.0))
+	elif _bench_phase == 1 and _bench_elapsed >= 1.8:
+		_bench_phase = 2
+		platform.input.set_touch_move_vector(Vector2.ZERO)
+		if _player != null and _player._camera_rig != null:
+			_player._camera_rig.third_person_requested = false
+			if _bench_enemy != null and _bench_enemy.chest_hit_zone != null:
+				_bench_enemy.chest_hit_zone.apply_hit(_bench_enemy.chest_hit_zone.global_position, 100.0, 6.0)
+	elif _bench_phase == 2 and _bench_elapsed >= 3.2:
+		_bench_phase = 3
+		if _bench_enemy != null and _bench_enemy.head_hit_zone != null:
+			_bench_enemy.head_hit_zone.apply_hit(_bench_enemy.head_hit_zone.global_position, 100.0, 18.0)
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

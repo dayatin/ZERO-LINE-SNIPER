@@ -26,6 +26,7 @@ var head_hit_zone: HitZoneTarget = null
 var chest_hit_zone: HitZoneTarget = null
 var locomotion_anim: LocomotionAnimController = null
 var ik_solver: FullBodyIKSolver = FullBodyIKSolver.new()
+var damage_reactor: CharacterDamageReactor = CharacterDamageReactor.new()
 
 var active_weapon_id: String = ""
 var first_person_hidden: bool = false
@@ -88,8 +89,12 @@ func _find_lod_mesh(node: Node, suffix: String) -> MeshInstance3D:
 
 
 func _hide_col_meshes(node: Node) -> void:
-	if node is MeshInstance3D and "COL" in node.name.to_upper():
+	var upper: String = node.name.to_upper()
+	if node is MeshInstance3D and "COL" in upper:
 		(node as MeshInstance3D).visible = false
+	if node is CollisionObject3D and node.name != "HeadHitBody" and node.name != "ChestHitBody":
+		(node as CollisionObject3D).collision_layer = 0
+		(node as CollisionObject3D).collision_mask = 0
 	for child: Node in node.get_children():
 		_hide_col_meshes(child)
 
@@ -153,7 +158,20 @@ func _setup_hit_zones() -> void:
 		head_hit_zone.name = "HeadHitZone"
 		head_hit_zone.head_y_min_local = -0.30
 		head_hit_zone.armor_rha_mm = 0.0
+		head_hit_zone.set_meta("ballistic_material", "flesh")
 		h_att.add_child(head_hit_zone)
+		var h_body := StaticBody3D.new()
+		h_body.name = "HeadHitBody"
+		var h_col := CollisionShape3D.new()
+		var h_sphere := SphereShape3D.new()
+		h_sphere.radius = 0.14
+		h_col.shape = h_sphere
+		h_col.position = Vector3(0.0, 0.08, 0.0)
+		h_body.add_child(h_col)
+		head_hit_zone.add_child(h_body)
+		head_hit_zone.damaged.connect(func(zn: String, dmg: float, _ad: bool, hp: float) -> void:
+			damage_reactor.trigger_hit(zn, dmg, hp, Vector3.BACK)
+		)
 
 	if skeleton.find_bone("Chest") >= 0:
 		var c_att := BoneAttachment3D.new()
@@ -166,7 +184,20 @@ func _setup_hit_zones() -> void:
 		chest_hit_zone.armor_rha_mm = 10.0
 		chest_hit_zone.armor_y_min_local = -0.40
 		chest_hit_zone.armor_y_max_local = 0.40
+		chest_hit_zone.set_meta("ballistic_material", "armor_plate")
 		c_att.add_child(chest_hit_zone)
+		var c_body := StaticBody3D.new()
+		c_body.name = "ChestHitBody"
+		var c_col := CollisionShape3D.new()
+		var c_box := BoxShape3D.new()
+		c_box.size = Vector3(0.36, 0.36, 0.26)
+		c_col.shape = c_box
+		c_col.position = Vector3(0.0, 0.08, 0.0)
+		c_body.add_child(c_col)
+		chest_hit_zone.add_child(c_body)
+		chest_hit_zone.damaged.connect(func(zn: String, dmg: float, _ad: bool, hp: float) -> void:
+			damage_reactor.trigger_hit(zn, dmg, hp, Vector3.BACK)
+		)
 
 
 func set_equipped_weapon(weapon_id: String, stowed_id: String = "") -> void:
@@ -216,15 +247,26 @@ func update_locomotion(
 	aim_pitch_rad: float = 0.0,
 	space_state: PhysicsDirectSpaceState3D = null,
 	exclude_rids: Array[RID] = [],
-	aim_yaw_offset_rad: float = 0.0
+	aim_yaw_offset_rad: float = 0.0,
+	breath_exerted: bool = false
 ) -> void:
 	ensure_loaded()
+	if damage_reactor.is_dead:
+		# Reset base pose cleanly before applying progressive death collapse
+		if skeleton != null:
+			for bi: int in _rest_poses.keys():
+				skeleton.set_bone_pose(bi, _rest_poses[bi])
+		damage_reactor.update_facial(delta, lod0_mesh, skeleton, false)
+		damage_reactor.step_reactions(delta, skeleton, weapon_hand_attach)
+		return
 	if locomotion_anim != null:
 		locomotion_anim.update_locomotion(delta, stance_id, speed_mps, ads_active, traversal_active)
 	if skeleton != null:
 		ik_solver.solve_procedural_aim(skeleton, aim_pitch_rad, aim_yaw_offset_rad, ads_active)
 		if space_state != null:
 			ik_solver.solve_foot_ik(skeleton, space_state, global_transform, exclude_rids, stance_id, delta)
+		damage_reactor.update_facial(delta, lod0_mesh, skeleton, breath_exerted)
+		damage_reactor.step_reactions(delta, skeleton, weapon_hand_attach)
 
 
 func apply_stance_pose(stance_id: int, aim_pitch_rad: float = 0.0) -> void:

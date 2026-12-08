@@ -29,6 +29,7 @@ def main() -> None:
         export_materials="EXPORT",
         export_normals=True,
         export_texcoords=True,
+        export_morph=True,
         export_skins=True,
         export_all_influences=False,
         export_animations=True,

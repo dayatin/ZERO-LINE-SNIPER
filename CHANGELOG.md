@@ -278,3 +278,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=107 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`full_body_ik_solver.gdc` & `motion_warper.gdc` verified packed), `test_asset_pipeline.py` (`10/10` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 3 — Subphase 3.6] — 2026-12-08
+### Added
+- Authored ARKit facial shape keys (`Basis`, `eyeBlinkLeft`, `eyeBlinkRight`, `jawOpen`) in `tools/blender/build_humanoid_rig_spec.py` and enabled `export_morph=True` in `tools/blender/export_glb.py`, re-exporting `chr_operator_sniper_v1.glb`, `chr_enemy_rifleman_v1.glb`, and `chr_humanoid_ref_v1.glb`.
+- Implemented `CharacterDamageReactor` (`game/characters/character_damage_reactor.gd`) driving periodic eye blinks, breath-hold jaw tension, non-lethal directional impact flinches, and lethal skeletal collapse (floor drop, eye closure, `WeaponMount_R` unequip), wired to live skeletal `HeadHitBody`/`ChestHitBody` `HitZoneTarget`s in `CharacterVisualRig`.
+- Added Stage 3 E2E test `tests/gameplay/test_stage3_e2e.gd`, `--benchmark-stage3` in `AppRoot`, and automation gate `scripts/validate_stage3.ps1` (registered in `tools/validate_repo.py`).
+- Updated `docs/PERFORMANCE.md` (§1.7 Stage 3 Intel Arc 130T telemetry) and `docs/RISKS.md` (`RISK-003` mitigated).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=110 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU benchmarks (`tests/performance/stage3_benchmark_*.json`): uncapped `--no-vsync` `Forward+` achieved **`667.1 FPS`** (`1.50 ms` avg, `1.52 ms` p99, `62.8 MB` peak RAM, `137` draw calls) on `Medium` tier; VSync `Forward+` (`32.4 FPS`, `57.35 ms` p99); `Forward Mobile` (`32.4 FPS`, `39.08 ms` p99, `46` draw calls, `54.9 MB` peak RAM); standalone `ZeroLine.exe` (`32.2 FPS`, `68.27 ms` p99).
+- Verified 5-platform exports (`dist/stage3/{windows,linux,macos,android,ios}`) + `SHA256SUMS.txt` + `build-metadata.json`; `validate_repo.py`, `audit_security_licenses.py`, and `test_asset_pipeline.py` (`10/10` assets) all passed (`exit 0`).
