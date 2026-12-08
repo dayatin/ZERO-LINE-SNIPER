@@ -472,6 +472,34 @@
       "author": "Zero Line Material Artist / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved (ACES calibrated PBR normal map for mat_brushed_gunmetal)"
+    },
+    {
+      "id": "prop_grass_clump_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_grass_clump_v1.glb",
+      "source_file": "art-source/props/prop_grass_clump_v1.blend",
+      "generator_script": "tools/blender/build_grass_clump_asset.py",
+      "preview_render": "art-source/props/previews/prop_grass_clump_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_grass_clump_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (9-blade arched boreal grass clump anchored at Z=0)"
+    },
+    {
+      "id": "prop_wildlife_crow_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_wildlife_crow_v1.glb",
+      "source_file": "art-source/props/prop_wildlife_crow_v1.blend",
+      "generator_script": "tools/blender/build_wildlife_crow_asset.py",
+      "preview_render": "art-source/props/previews/prop_wildlife_crow_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_wildlife_crow_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (swept-wing soaring boreal crow; detached wing gap fixed on Visual QA re-render)"
     }
   ]
 }

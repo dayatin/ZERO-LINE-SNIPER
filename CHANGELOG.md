@@ -329,3 +329,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=131 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`33/33` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 4 — Subphase 4.5] — 2026-12-08
+### Added
+- Created Blender `4.5.10 LTS` builders `tools/blender/build_grass_clump_asset.py` (`prop_grass_clump_v1`, `54` LOD0 tris, `PASS`) and `tools/blender/build_wildlife_crow_asset.py` (`prop_wildlife_crow_v1`, `96` LOD0 tris, `PASS`; detached wing gaps resolved after Visual QA render review); registered in `assets/PROVENANCE.json` (`35/35` assets) & `tools/validate_repo.py` and synced via `scripts/sync_assets_to_game.py`.
+- Implemented `FoliageField` (`game/world/foliage_field.gd`) & `game/world/shaders/foliage_wind_sway.gdshader` rendering terrain-grounded `MultiMeshInstance3D` grass clumps deflected dynamically by `WindField3D` velocity and radial actor trample compression.
+- Implemented `ForensicTraceManager` (`game/world/forensic_trace_manager.gd`) pooling footprints (4x decay in `heavy_rain`/`alpine_blizzard`), brass casings, and projectile impact scars in `PoolManager` with spatial `query_traces_near()` queries for Stage 5 AI.
+- Implemented `WildlifeFlockController` (`game/world/wildlife_flock_controller.gd`) spawning boreal raven flocks that launch into ascending spiral flight on nearby unsuppressed gunshots (`<= 135 m`) or sprint noise.
+- Extended `EventBus` (`wildlife_alarm_triggered`, `forensic_trace_recorded`), wired all three subsystems into `BorealOutpostLevel`, and added `tests/unit/test_forensic_traces_and_wildlife.gd` + `tests/integration/test_vegetation_and_persistent_details.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=137 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

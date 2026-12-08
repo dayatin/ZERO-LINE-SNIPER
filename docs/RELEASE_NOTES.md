@@ -126,3 +126,6 @@
 
 ### Subphase 4.4 — Dynamic Weather, Day/Night Cycle & Atmospheric Lighting (2026-12-08)
 - Implemented `AtmosphereController` with `24 h` Dawn/Day/Dusk/Night solar & lunar lighting curves, Kelvin ACES sky/fog grading, pooled `CPUParticles3D` rain and snow emitters across 5 weather presets (`clear_day`, `overcast_mist`, `heavy_rain`, `alpine_blizzard`, `desert_haze`), and live `BallisticsSolver` + `WindField3D` environmental coupling inside `BorealOutpostLevel` (`131/131` tests passing).
+
+### Subphase 4.5 — Interactive Vegetation, Footprints, Wildlife & Persistent Details (2026-12-08)
+- Added Blender `prop_grass_clump_v1.glb` & `prop_wildlife_crow_v1.glb` props (`35/35` assets), single-draw `MultiMeshInstance3D` `FoliageField` with real-time wind sway & actor trample crushing, pooled weather-decaying `ForensicTraceManager` (footprints, brass casings, impact scars), and acoustic-reactive `WildlifeFlockController` alarm flocks (`137/137` tests passing).

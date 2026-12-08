@@ -40,6 +40,9 @@ var projectile_manager: ProjectileManager = null
 var impact_vfx_manager: ImpactVfxManager = null
 var acoustic_controller: AcousticBallisticsController = null
 var atmosphere_controller: AtmosphereController = null
+var foliage_field: FoliageField = null
+var forensic_traces: ForensicTraceManager = null
+var wildlife_flocks: WildlifeFlockController = null
 var world_environment: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_setup_ballistics_and_wind()
 	_build_atmosphere_and_sun()
 	_spawn_production_kits()
+	_setup_living_details()
 	_spawn_enemy_patrol()
 
 
@@ -371,6 +375,41 @@ func _physics_process(delta: float) -> void:
 	enemy_rifleman.position = Vector3(target_x, gy, _patrol_center.z)
 	enemy_rifleman.rotation.y = (PI * 0.5) if dir_x < 0.0 else (-PI * 0.5)
 	enemy_rifleman.update_locomotion(delta, 0, 1.45, false, false, 0.0, space_state, [])
+
+
+func _setup_living_details() -> void:
+	foliage_field = FoliageField.new()
+	foliage_field.name = "BorealFoliageField"
+	foliage_field.wind_field = projectile_manager.solver.wind_field
+	var pad_excludes: Array[Dictionary] = [
+		{"center": SPAWN_PAD_XZ, "radius": 5.5},
+		{"center": OUTPOST_PAD_XZ, "radius": 7.5},
+		{"center": RADAR_PAD_XZ, "radius": 6.0},
+	]
+	foliage_field.populate_on_terrain(terrain_chunk, 240, pad_excludes, 85.0)
+	add_child(foliage_field)
+	if foliage_field.shader_material != null and not warmup_materials.has(foliage_field.shader_material):
+		warmup_materials.append(foliage_field.shader_material)
+
+	forensic_traces = ForensicTraceManager.new()
+	forensic_traces.name = "ForensicTraceManager"
+	add_child(forensic_traces)
+	for tm: Material in forensic_traces.collect_materials():
+		if not warmup_materials.has(tm):
+			warmup_materials.append(tm)
+
+	wildlife_flocks = WildlifeFlockController.new()
+	wildlife_flocks.name = "WildlifeFlockController"
+	add_child(wildlife_flocks)
+	wildlife_flocks.spawn_flock("PineClearing_W", Vector3(-16.0, 0.0, -34.0), 4, terrain_chunk)
+	wildlife_flocks.spawn_flock("PineClearing_E", Vector3(17.0, 0.0, -72.0), 4, terrain_chunk)
+	for wm: Material in wildlife_flocks.warmup_materials:
+		if not warmup_materials.has(wm):
+			warmup_materials.append(wm)
+
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"forensic_trace_manager", forensic_traces)
+		ServiceRegistry.register_service(&"wildlife_flock_controller", wildlife_flocks)
 
 
 func get_player_spawn_transform() -> Transform3D:

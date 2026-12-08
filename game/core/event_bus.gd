@@ -30,3 +30,5 @@ signal impact_vfx_spawned(surface_material: String, outcome: String, hit_pos: Ve
 signal acoustic_event_triggered(event_type: String, origin: Vector3, distance_m: float, delay_s: float, supersonic: bool)
 signal weather_changed(weather_id: String, visibility_factor: float, wind_multiplier: float)
 signal time_of_day_changed(hour_24: float, phase_name: String, solar_elevation_deg: float)
+signal wildlife_alarm_triggered(flock_id: String, origin: Vector3, cause: String)
+signal forensic_trace_recorded(trace_type: String, origin: Vector3)
