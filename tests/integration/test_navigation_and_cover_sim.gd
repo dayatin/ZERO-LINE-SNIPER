@@ -21,8 +21,8 @@ func run_tests_with_host(host: Node) -> Dictionary:
 	host.add_child(level)
 
 	var tree: SceneTree = host.get_tree()
-	await tree.physics_frame
-	await tree.physics_frame
+	var approach_pt: Vector3 = level.get_outpost_door_approach_pos()
+	await level.nav_manager.ensure_map_synced(tree, approach_pt)
 
 	# 1. Verify NavMesh baked & registered in ServiceRegistry
 	var reg_nav: Variant = ServiceRegistry.get_service(&"tactical_nav_manager") if ServiceRegistry != null else null
@@ -46,7 +46,6 @@ func run_tests_with_host(host: Node) -> Dictionary:
 		])
 
 	# 2. Pathfind from north/outside of outpost -> inside bunker doorway onto concrete floor!
-	var approach_pt: Vector3 = level.get_outpost_door_approach_pos()
 	var interior_pt: Vector3 = level.get_outpost_interior_center_pos()
 	var exterior_north := Vector3(0.0, level.terrain_chunk.sample_height_at(0.0, -56.0), -56.0)
 	var path_in: PackedVector3Array = level.nav_manager.find_path(approach_pt, interior_pt)
@@ -62,8 +61,20 @@ func run_tests_with_host(host: Node) -> Dictionary:
 		passed += 1
 	else:
 		failed += 1
-		errors.append("NavMesh doorway infiltration path failed: in=%s around=%s target=%s" % [
-			str(path_in), str(path_around), str(interior_pt)
+		var mr := level.get_world_3d().get_navigation_map()
+		var rr := level.nav_manager.nav_region.get_rid()
+		errors.append("NavMesh doorway infiltration path failed: in=%s around=%s target=%s active=%s iter=%d regs=%d polys=%d verts=%d bounds=%s reg_map=%s mr=%s c_app=%s c_int=%s" % [
+			str(path_in), str(path_around), str(interior_pt),
+			str(NavigationServer3D.map_is_active(mr)),
+			NavigationServer3D.map_get_iteration_id(mr),
+			NavigationServer3D.map_get_regions(mr).size(),
+			level.nav_manager.nav_mesh.get_polygon_count(),
+			level.nav_manager.nav_mesh.get_vertices().size(),
+			str(NavigationServer3D.region_get_bounds(rr)),
+			str(NavigationServer3D.region_get_map(rr) == mr),
+			str(mr),
+			str(level.nav_manager.get_closest_nav_point(approach_pt)),
+			str(level.nav_manager.get_closest_nav_point(interior_pt)),
 		])
 
 	# 3. Dynamic obstacle steering deflection + Live PhysicsServer3D cover occlusion verification

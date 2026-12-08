@@ -368,3 +368,12 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=154 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 5 — Subphase 5.3] — 2026-12-08
+### Added
+- Implemented `AiMemoryBlackboard` (`game/ai/ai_memory_blackboard.gd`), 7-state `AiCognitiveStateMachine` (`game/ai/ai_cognitive_state_machine.gd` handling `Unaware` through `Suppressed` and `Retreating` with dwell hysteresis), and runnable `TacticalNpcAgent` (`game/ai/tactical_npc_agent.gd`) integrating `CharacterVisualRig`, multi-modal perception, navmesh movement, cover reservations, and lethal cover release.
+- Hardened `TacticalNavManager` (`game/ai/tactical_nav_manager.gd`) post-bake `NavigationRegion3D` assignment & `ensure_map_synced()` across `process_frame` + `physics_frame` for deterministic `NavigationServer3D` synchronization.
+- Extended `EventBus` (`ai_state_changed`) and added `tests/unit/test_cognitive_fsm_and_memory.gd` + `tests/integration/test_npc_investigation_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=159 Failed=0` across consecutive runs (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

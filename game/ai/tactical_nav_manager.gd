@@ -30,7 +30,6 @@ func _ensure_region() -> void:
 	nav_mesh.agent_max_slope = 42.0
 	nav_mesh.cell_size = 0.25
 	nav_mesh.cell_height = 0.25
-	nav_region.navigation_mesh = nav_mesh
 	add_child(nav_region)
 
 
@@ -47,7 +46,6 @@ func bake_from_world_root(world_root: Node3D, bake_aabb: AABB = AABB()) -> bool:
 
 	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
 	var src_data := NavigationMeshSourceGeometryData3D.new()
-	# Parse static colliders under world_root cleanly so visual LOD1/2 or Foliage MultiMesh are skipped
 	NavigationServer3D.parse_source_geometry_data(nav_mesh, src_data, world_root)
 	NavigationServer3D.bake_from_source_geometry_data(nav_mesh, src_data)
 	nav_region.navigation_mesh = nav_mesh
@@ -78,6 +76,18 @@ func find_path(from_pos: Vector3, to_pos: Vector3, optimize: bool = true) -> Pac
 	if not map_rid.is_valid():
 		return PackedVector3Array()
 	return NavigationServer3D.map_get_path(map_rid, from_pos, to_pos, optimize)
+
+
+func ensure_map_synced(tree: SceneTree, sample_world_pos: Vector3, max_frames: int = 8) -> bool:
+	if not is_inside_tree() or get_world_3d() == null or tree == null:
+		return false
+	var rr: RID = nav_region.get_rid()
+	for _i: int in range(max_frames):
+		await tree.process_frame
+		await tree.physics_frame
+		if NavigationServer3D.region_get_bounds(rr).has_volume() and is_point_navigable(sample_world_pos, 3.0):
+			return true
+	return is_point_navigable(sample_world_pos, 3.0)
 
 
 func get_closest_nav_point(world_pos: Vector3) -> Vector3:

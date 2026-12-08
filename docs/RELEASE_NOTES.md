@@ -142,3 +142,6 @@
 
 ### Subphase 5.2 — Multi-Modal Perception (Vision, Camouflage, Acoustics, Mirage/Glint) (2026-12-08)
 - Added `StealthCamouflageEvaluator`, `VisionPerceptionSensor` (central/peripheral FOV + physics LOS + transparent glass + ADS optic glint spikes), and `AcousticPerceptionSensor` (`343 m/s` delay queues, supersonic crack vs. muzzle report separation, rain/blizzard masking, wildlife alarms, and repeat-shot sniper triangulation `42° -> 10°`; `154/154` tests passing).
+
+### Subphase 5.3 — Cognitive State Machine, Suspicion, Investigation & Memory (2026-12-08)
+- Added `AiMemoryBlackboard` (non-omniscient belief & confidence decay), 7-state `AiCognitiveStateMachine` (`Unaware` -> `Curious` -> `Investigating` -> `Alerted/Searching` -> `Combat` -> `Suppressed/Pinned` -> `Retreating`), and runnable `TacticalNpcAgent` driving navmesh investigation & cover-seeking inside `BorealOutpostLevel` (`159/159` tests passing).
