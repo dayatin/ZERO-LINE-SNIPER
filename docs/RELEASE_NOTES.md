@@ -306,3 +306,7 @@
 ### Subphase 14.2 — Realistic Grasses, Ferns, Bushes, Wildflowers & Ground Scatter (2026-12-08)
 - Overhauled [`prop_grass_clump_v1`](file:///h:/sniper/tools/blender/build_grass_clump_asset.py) (`26` tiered arched blades, `LOD0=234` tris) and built `prop_fern_cluster_v1`, `prop_alpine_bush_v1`, and `prop_ground_debris_v1` via [`build_undergrowth_kit.py`](file:///h:/sniper/tools/blender/build_undergrowth_kit.py) with `LOD0-LOD2`, cavity vertex AO, and `_COL` proxies (`75/75` SHA-256 verified assets).
 - Upgraded `FoliageField` (`foliage_wind_sway.gdshader` `INSTANCE_CUSTOM` tinting, slope/moisture placement, meadow patch clustering) and `StealthCamouflageEvaluator` (alpine bush/fern crouch & prone concealment), passing `423/423` tests consecutively cleanly and holding `41–85` mobile draw calls (`<= 250`) across `BorealOutpostLevel` & `ProvingGroundLevel`.
+
+
+### Subphase 14.3 — Rigged Mammals, Birds, Insects/Aquatic Life & Ecological Wildlife AI (2026-12-08)
+- **Stage 14 Complete:** Delivered rigged Blender wildlife (`chr_wildlife_deer_v1` 22-bone quadruped with 5 NLA animations, overhauled `prop_wildlife_crow_v1` 7-bone raven with 3 wing clips, plus GPU-instanced `prop_wildlife_insect_v1` butterflies & `prop_wildlife_trout_v1` fish -> `78/78` verified assets) and `WildlifeEcosystemController` (blizzard sheltering, stance-aware deer flush distances, suppressed vs loud gunshot stampedes, `AlpineTarn` schooling trout), passing `454/454` tests consecutively cleanly (`41–89` mobile draw calls `<= 250`).

@@ -1,0 +1,23 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_wildlife_deer_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Deer_AntlerIvory",
+    "MAT_Deer_CreamBelly",
+    "MAT_Deer_HoofNose",
+    "MAT_Deer_WinterCoat"
+  ],
+  "triangles": {
+    "LOD0": 1988,
+    "LOD1": 1088,
+    "LOD2": 804,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 4200,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

@@ -363,7 +363,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": ["Closed dark grass tufts half of DEFECT-002; fixed StealthCamouflageEvaluator grass_positions headless Dummy MultiMesh query fallback & buttercup/pebble luminance tuning"],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "14.3",
@@ -374,13 +374,33 @@
       "objective": "Author rigged Blender wildlife (red deer/elk, mountain crow/raptor, ambient insect/fish schools) with feeding, resting, flocking, weather sheltering, and gunshot/human flee reactions.",
       "dependencies": ["14.2"],
       "agents": ["character-artist-3d", "rigging-animation-specialist", "npc-ai-simulation-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.95, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_wildlife_deer_asset.py", "tools/blender/build_wildlife_crow_asset.py", "game/world/wildlife_ecosystem_controller.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.80, "elapsed_hours": 0.55, "tokens_est": 36000},
+      "deliverables": [
+        "tools/blender/build_wildlife_deer_asset.py",
+        "tools/blender/build_wildlife_crow_asset.py",
+        "tools/blender/build_wildlife_ambient_kit.py",
+        "art-source/characters/chr_wildlife_deer_v1.blend",
+        "art-source/props/prop_wildlife_crow_v1.blend",
+        "art-source/props/prop_wildlife_insect_v1.blend",
+        "art-source/props/prop_wildlife_trout_v1.blend",
+        "assets/PROVENANCE.json",
+        "game/world/wildlife_flock_controller.gd",
+        "game/world/wildlife_ecosystem_controller.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_wildlife_ecosystem_sim.gd",
+        "tests/visual_baseline/subphase_14_3/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS Cycles previews inspected & validate_asset.py PASS across all 4 wildlife assets (chr_wildlife_deer_v1 22-bone quadruped rig + 5 NLA clips LOD0=1,988 tris, prop_wildlife_crow_v1 7-bone avian rig + 3 NLA clips LOD0=232 tris, prop_wildlife_insect_v1 LOD0=10 tris, prop_wildlife_trout_v1 LOD0=100 tris); fixed gallop shoulder/hip socket skinning & frame-0 Alert_Stare staging during Cycles QA",
+        "78/78 registered assets (56,834,122 bytes) SHA-256 verified by audit_provenance_and_deps.py and Godot 4.7.2-stable import verified by test_asset_pipeline.py",
+        "Passed=454 Failed=0 twice consecutively in headless Godot 4.7.2-stable (rig skeleton bone count, 5 deer + 3 crow NLA animation clips, alpine_blizzard timber sheltering, stance-aware prone/standing flush distance, subsonic vs loud gunshot stampede, and live BorealOutpost multi-species spawning)",
+        "Intel Arc 130T Vulkan screenshots visually inspected under tests/visual_baseline/subphase_14_3/: BorealOutpost Forward+ (302 draw calls) & mobile tag (89 draw calls <= 250 cap, 26.8 FPS), ProvingGround Forward+ (127 draw calls) & mobile tag (41 draw calls)"
+      ],
       "risks": ["RISK-003", "RISK-004"],
-      "defects": [],
+      "defects": ["Fixed EventBus.weather_changed & time_of_day_changed 3-arg callback signatures and Array[String] ternary typing caught on first test run"],
       "approval": "PENDING"
     },
     {
@@ -392,7 +412,7 @@
       "objective": "Replace boxy outpost/watchtower meshes with detailed regional Nordic/Alpine timber-and-concrete houses, radar/industrial stations, weathered facades, roof trim, glass windows, and furnished walkable sniper interiors.",
       "dependencies": ["14.3"],
       "agents": ["environment-artist", "material-texture-artist", "technical-artist-pipeline"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.60, "elapsed_hours": 1.00, "tokens_best": 38000, "tokens_cap": 56000},
       "actuals": {},
       "deliverables": ["tools/blender/build_field_outpost_asset.py", "tools/blender/build_watchtower_asset.py", "tools/blender/build_regional_house_asset.py"],

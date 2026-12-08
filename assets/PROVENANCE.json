@@ -628,12 +628,12 @@
       "preview_render": "art-source/props/previews/prop_wildlife_crow_v1_preview.png",
       "qa_report": "art-source/props/previews/prop_wildlife_crow_v1_qa.json",
       "tool": "Blender 4.5.10 LTS",
-      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL, 7-bone avian armature + 3 NLA animations)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (swept-wing soaring boreal crow; detached wing gap fixed on Visual QA re-render)",
-      "asset_sha256": "c4fb42f57d5361824e251c2d7ac5cc05bf14ea7e637fa95e724756c06f93743c",
-      "size_bytes": 13120
+      "visual_qa_status": "Approved (Subphase 14.3 sculpted fusiform boreal raven with cambered feathered wings, 7-bone rig & Idle_Perch/Fly_Flap/Glide_Soar clips, LOD0=232 tris)",
+      "asset_sha256": "932916f94a6e3a9e857ee4bffb213d408c488db851f068209c62de11d38a02af",
+      "size_bytes": 68252
     },
     {
       "id": "mat_conifer_bark_albedo",
@@ -1210,6 +1210,54 @@
       "visual_qa_status": "Approved (Subphase 14.2 forest-floor pebbles, dead twigs, pinecone & 5-petal wildflower scatter kit, LOD0=363 tris)",
       "asset_sha256": "8b8f551acf16d5bdbb4a378a58110b9fccc8106b78439a84913bc3cf23455fe9",
       "size_bytes": 56464
+    },
+    {
+      "id": "chr_wildlife_deer_v1",
+      "category": "characters",
+      "asset_path": "assets/characters/chr_wildlife_deer_v1.glb",
+      "source_file": "art-source/characters/chr_wildlife_deer_v1.blend",
+      "generator_script": "tools/blender/build_wildlife_deer_asset.py",
+      "preview_render": "art-source/characters/previews/chr_wildlife_deer_v1_preview.png",
+      "qa_report": "art-source/characters/previews/chr_wildlife_deer_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, 22-bone quadruped rig, 5 NLA clips, LOD0-LOD2 + _COL)",
+      "author": "Zero Line Character & Rigging Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.3 sculpted anatomical red deer stag with recessed shoulder/hip socket skinning & Alert_Stare/Idle_Graze/Walk_Forage/Trot_Alert/Flee_Gallop animations)",
+      "asset_sha256": "33578fbb4b3b54fe136586732098e9488d3349a649008ab498561ead90221766",
+      "size_bytes": 336956
+    },
+    {
+      "id": "prop_wildlife_insect_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_wildlife_insect_v1.glb",
+      "source_file": "art-source/props/prop_wildlife_insect_v1.blend",
+      "generator_script": "tools/blender/build_wildlife_ambient_kit.py",
+      "preview_render": "art-source/props/previews/prop_wildlife_insect_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_wildlife_insect_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.3 GPU-instanced Boreal Fritillary meadow butterfly with amber fore/hindwings)",
+      "asset_sha256": "4bcd6824a82cf9ef5b7c7e18bc653e56bdebe01438bc0f8711438a87edf6b16d",
+      "size_bytes": 8244
+    },
+    {
+      "id": "prop_wildlife_trout_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_wildlife_trout_v1.glb",
+      "source_file": "art-source/props/prop_wildlife_trout_v1.blend",
+      "generator_script": "tools/blender/build_wildlife_ambient_kit.py",
+      "preview_render": "art-source/props/previews/prop_wildlife_trout_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_wildlife_trout_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 14.3 streamlined Arctic Char / Brook Trout for shallow-tarn MultiMesh schooling)",
+      "asset_sha256": "361328c4a654f1cf759df8bdb95527bcb35b9aef533d63e4790594e0fe847986",
+      "size_bytes": 13456
     }
   ]
 }

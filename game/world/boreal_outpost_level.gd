@@ -581,18 +581,29 @@ func _setup_living_details() -> void:
 		if not warmup_materials.has(tm):
 			warmup_materials.append(tm)
 
-	wildlife_flocks = WildlifeFlockController.new()
-	wildlife_flocks.name = "WildlifeFlockController"
-	add_child(wildlife_flocks)
-	wildlife_flocks.spawn_flock("PineClearing_W", Vector3(-16.0, 0.0, -34.0), 4, terrain_chunk)
-	wildlife_flocks.spawn_flock("PineClearing_E", Vector3(17.0, 0.0, -72.0), 4, terrain_chunk)
-	for wm: Material in wildlife_flocks.warmup_materials:
+	var eco := WildlifeEcosystemController.new()
+	eco.name = "WildlifeEcosystemController"
+	add_child(eco)
+	eco.spawn_flock("PineClearing_W", Vector3(-16.0, 0.0, -34.0), 4, terrain_chunk)
+	eco.spawn_flock("PineClearing_E", Vector3(17.0, 0.0, -72.0), 4, terrain_chunk)
+	eco.spawn_deer("TarnStag_NW", Vector3(-24.0, 0.0, -18.0), Vector3(-34.0, 0.0, -14.0), terrain_chunk, -40.0)
+	eco.spawn_deer("MeadowStag_SE", Vector3(26.0, 0.0, -54.0), Vector3(36.0, 0.0, -60.0), terrain_chunk, 125.0)
+	var tarn_w_y: float = terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y) + 1.05
+	eco.spawn_tarn_trout(Vector3(TARN_BASIN_XZ.x, tarn_w_y, TARN_BASIN_XZ.y), 6)
+	eco.spawn_ambient_insects([
+		Vector3(TARN_BASIN_XZ.x + 5.5, 0.0, TARN_BASIN_XZ.y + 4.0),
+		Vector3(-9.0, 0.0, -14.0),
+		Vector3(14.0, 0.0, -48.0),
+	], 4, terrain_chunk)
+	wildlife_flocks = eco
+	for wm: Material in eco.warmup_materials:
 		if not warmup_materials.has(wm):
 			warmup_materials.append(wm)
 
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"forensic_trace_manager", forensic_traces)
 		ServiceRegistry.register_service(&"wildlife_flock_controller", wildlife_flocks)
+		ServiceRegistry.register_service(&"wildlife_ecosystem", eco)
 
 	streaming_controller = WorldLodAndStreamingController.new()
 	streaming_controller.name = "WorldLodAndStreamingController"

@@ -14,6 +14,7 @@ class BirdFlock extends RefCounted:
 	var startled: bool = false
 	var elapsed_flight_s: float = 0.0
 	var birds: Array[Node3D] = []
+	var anim_players: Array[AnimationPlayer] = []
 	var home_offsets: Array[Vector3] = []
 
 var flocks: Array[BirdFlock] = []
@@ -61,6 +62,10 @@ func spawn_flock(flock_id: String, anchor_pos: Vector3, count: int = 4, terrain:
 		bird_node.rotation.y = ang + PI * 0.5
 		add_child(bird_node)
 		f.birds.append(bird_node)
+		var ap: AnimationPlayer = _find_animation_player(bird_node)
+		f.anim_players.append(ap)
+		if ap != null:
+			_play_clip_if_present(ap, ["Idle_Perch", "Glide_Soar"])
 		f.home_offsets.append(spawn_pos)
 
 	flocks.append(f)
@@ -71,14 +76,39 @@ func _strip_col_hide_lods(root: Node) -> void:
 	for ch: Node in root.get_children():
 		if ch is MeshInstance3D:
 			var mi := ch as MeshInstance3D
-			if "COL" in mi.name or "LOD1" in mi.name:
+			var u: String = mi.name.to_upper()
+			if "COL" in u or "LOD1" in u or "LOD2" in u or "LOD3" in u:
 				mi.visible = false
 			else:
-				for si: int in range(mi.get_surface_override_material_count()):
-					var m: Material = mi.mesh.surface_get_material(si) if mi.mesh != null else null
+				for si: int in range(mi.mesh.get_surface_count() if mi.mesh != null else 0):
+					var m: Material = mi.mesh.surface_get_material(si)
 					if m != null and not warmup_materials.has(m):
 						warmup_materials.append(m)
 		_strip_col_hide_lods(ch)
+
+
+static func _find_animation_player(root: Node) -> AnimationPlayer:
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is AnimationPlayer:
+			return n as AnimationPlayer
+		for c: Node in n.get_children():
+			stack.append(c)
+	return null
+
+
+static func _play_clip_if_present(ap: AnimationPlayer, candidates: Array, speed: float = 1.0) -> void:
+	if ap == null:
+		return
+	for cname: String in candidates:
+		if ap.has_animation(cname):
+			var anim: Animation = ap.get_animation(cname)
+			if anim != null:
+				anim.loop_mode = Animation.LOOP_LINEAR
+			if ap.current_animation != cname:
+				ap.play(cname, 0.2, speed)
+			return
 
 
 func check_disturbance(source_pos: Vector3, noise_radius_m: float, cause: String = "footstep") -> int:
@@ -87,13 +117,19 @@ func check_disturbance(source_pos: Vector3, noise_radius_m: float, cause: String
 		if f.startled:
 			continue
 		if f.anchor_pos.distance_to(source_pos) <= (f.base_alert_radius_m + noise_radius_m):
-			f.startled = true
-			f.elapsed_flight_s = 0.0
-			alarm_count += 1
+			_trigger_flock_flight(f, cause)
 			triggered_now += 1
-			if EventBus != null:
-				EventBus.wildlife_alarm_triggered.emit(f.id, f.anchor_pos, cause)
 	return triggered_now
+
+
+func _trigger_flock_flight(f: BirdFlock, cause: String) -> void:
+	f.startled = true
+	f.elapsed_flight_s = 0.0
+	alarm_count += 1
+	for ap: AnimationPlayer in f.anim_players:
+		_play_clip_if_present(ap, ["Fly_Flap", "Glide_Soar"], 1.35)
+	if EventBus != null:
+		EventBus.wildlife_alarm_triggered.emit(f.id, f.anchor_pos, cause)
 
 
 func step_flocks(delta_s: float) -> void:
@@ -106,6 +142,8 @@ func step_flocks(delta_s: float) -> void:
 			var b: Node3D = f.birds[idx]
 			if not is_instance_valid(b):
 				continue
+			if idx < f.anim_players.size() and f.anim_players[idx] != null and t > 4.2:
+				_play_clip_if_present(f.anim_players[idx], ["Glide_Soar", "Fly_Flap"], 1.0)
 			var home: Vector3 = f.home_offsets[idx]
 			var orbit_ang: float = t * 1.65 + float(idx) * 1.15
 			var radius: float = 2.5 + t * 3.8
@@ -129,8 +167,4 @@ func _on_weapon_fired(weapon_id: String, ammo_id: String, _shot_count: int) -> v
 	)
 	for f: BirdFlock in flocks:
 		if not f.startled and f.anchor_pos.distance_to(origin) <= hear_radius_m:
-			f.startled = true
-			f.elapsed_flight_s = 0.0
-			alarm_count += 1
-			if EventBus != null:
-				EventBus.wildlife_alarm_triggered.emit(f.id, f.anchor_pos, "gunshot:" + weapon_id)
+			_trigger_flock_flight(f, "gunshot:" + weapon_id)

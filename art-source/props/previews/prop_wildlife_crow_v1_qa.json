@@ -1,19 +1,20 @@
 {
   "blend_file": "H:\\sniper\\art-source\\props\\prop_wildlife_crow_v1.blend",
   "blender_version": "4.5.10 LTS",
-  "mesh_objects": 3,
+  "mesh_objects": 4,
   "materials_checked": [
     "MAT_Crow_BeakHorn",
     "MAT_Crow_PlumageSlate"
   ],
   "triangles": {
-    "LOD0": 96,
-    "LOD1": 24,
-    "LOD2": 0,
+    "LOD0": 232,
+    "LOD1": 164,
+    "LOD2": 124,
+    "LOD3": 0,
     "COLLISION": 12,
     "OTHER": 0
   },
-  "max_lod0_tris": 500,
+  "max_lod0_tris": 2000,
   "status": "PASS",
   "errors": [],
   "warnings": []
