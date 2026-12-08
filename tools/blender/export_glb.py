@@ -25,10 +25,13 @@ def main() -> None:
         filepath=str(out_path),
         export_format="GLB",
         export_yup=True,
-        export_apply=True,
+        export_apply=False,
         export_materials="EXPORT",
         export_normals=True,
         export_texcoords=True,
+        export_skins=True,
+        export_all_influences=False,
+        export_animations=True,
         use_selection=False,
     )
     print(f"EXPORTED GLB: {out_path} ({out_path.stat().st_size} bytes)")

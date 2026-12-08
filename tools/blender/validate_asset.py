@@ -19,6 +19,7 @@ def parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Validate Blender asset against Art Bible rules.")
     parser.add_argument("--max-lod0-tris", type=int, default=3500, help="Max allowed LOD0 triangle count")
+    parser.add_argument("--require-humanoid-rig", action="store_true", help="Validate humanoid armature, bone hierarchy, and <=4 vertex weights")
     parser.add_argument("--out", default="", help="Optional JSON QA report output path")
     return parser.parse_args(argv)
 
@@ -99,6 +100,64 @@ def main() -> None:
     if lod_buckets["COLLISION"] == 0:
         warnings.append("No dedicated collision mesh (*_COL) found")
 
+    rig_summary: dict[str, object] | None = None
+    if args.require_humanoid_rig:
+        required_bones = [
+            "Hips", "Spine", "Chest", "UpperChest", "Neck", "Head",
+            "LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand",
+            "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand",
+            "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+            "RightUpperLeg", "RightLowerLeg", "RightFoot",
+            "WeaponMount_R",
+        ]
+        armatures = [o for o in bpy.data.objects if o.type == "ARMATURE"]
+        if not armatures:
+            errors.append("Missing ARMATURE object required by --require-humanoid-rig")
+        else:
+            arm = armatures[0]
+            bone_names = {b.name for b in arm.data.bones}
+            missing_bones = [b for b in required_bones if b not in bone_names]
+            if missing_bones:
+                errors.append(f"Humanoid rig missing required bones: {', '.join(missing_bones)}")
+
+            max_inf_seen = 0
+            unskinned_verts = 0
+            unnormalized_verts = 0
+            skinned_meshes = 0
+            for obj in mesh_objs:
+                if "COL" in obj.name.upper():
+                    continue
+                if obj.parent != arm and not any(m.type == "ARMATURE" and m.object == arm for m in obj.modifiers):
+                    continue
+                skinned_meshes += 1
+                vg_names = {vg.index: vg.name for vg in obj.vertex_groups}
+                for v in obj.data.vertices:
+                    infs = [g.weight for g in v.groups if vg_names.get(g.group, "") in bone_names and g.weight > 1e-4]
+                    if not infs:
+                        unskinned_verts += 1
+                    else:
+                        max_inf_seen = max(max_inf_seen, len(infs))
+                        wsum = sum(infs)
+                        if wsum < 0.98 or wsum > 1.02:
+                            unnormalized_verts += 1
+            if skinned_meshes == 0:
+                errors.append("No mesh objects skinned to humanoid armature")
+            if max_inf_seen > 4:
+                errors.append(f"Vertex bone influences exceed mobile limit (4): max={max_inf_seen}")
+            if unskinned_verts > 0:
+                errors.append(f"Found {unskinned_verts} unskinned vertices with 0 bone weight")
+            if unnormalized_verts > 0:
+                errors.append(f"Found {unnormalized_verts} vertices with unnormalized weight sum (!= 1.0)")
+            rig_summary = {
+                "armature": arm.name,
+                "bones_total": len(bone_names),
+                "missing_bones": missing_bones,
+                "skinned_meshes": skinned_meshes,
+                "max_vertex_influences": max_inf_seen,
+                "unskinned_vertices": unskinned_verts,
+                "unnormalized_vertices": unnormalized_verts,
+            }
+
     report = {
         "blend_file": bpy.data.filepath,
         "blender_version": bpy.app.version_string,
@@ -110,6 +169,8 @@ def main() -> None:
         "errors": errors,
         "warnings": warnings,
     }
+    if rig_summary is not None:
+        report["rig_qa"] = rig_summary
 
     if args.out:
         out_path = Path(args.out)

@@ -228,3 +228,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=90 Failed=0` (`exit 0`, zero errors or ObjectDB/RID leaks).
 - Intel Arc `130T` GPU benchmarks (`tests/performance/stage2_benchmark_*.json`): uncapped `--no-vsync` `Forward+` achieved **`647.8 FPS`** (`1.54 ms` avg, `2.41 ms` p99, `61.0 MB` peak RAM, `108` draw calls) on `Medium` tier; VSync `Forward+` (`31.8 FPS`, `60.6 MB` peak RAM); `Forward Mobile` (`31.6 FPS`, `45` draw calls, `59.5 MB` peak RAM); standalone `ZeroLine.exe` (`32.2 FPS`, `83.33 ms` p99).
 - Verified 5-platform exports (`dist/stage2/{windows,linux,macos,android,ios}`) + `SHA256SUMS.txt` + `build-metadata.json`; `validate_repo.py`, `audit_security_licenses.py`, and `test_asset_pipeline.py` all passed (`exit 0`).
+
+## [Stage 3 — Subphase 3.1] — 2026-12-08
+### Added
+- Created `docs/CHARACTER_PIPELINE.md` (`DOC-CHR-001`) specifying `1.80 m` stature / `1.68 m` eye height anatomical metrics, 27-bone `SkeletonProfileHumanoid` + socket hierarchy (`WeaponMount_R`, `BackSlingMount`), `<= 4` bone influences per vertex rule, and LOD/hit-zone bindings.
+- Extended `tools/blender/validate_asset.py` with `--require-humanoid-rig` skeletal/skin-weight verification and updated `tools/blender/export_glb.py` for clean glTF 2.0 skinning/animation export (`export_skins=True`, `export_all_influences=False`, `export_animations=True`).
+- Authored `tools/blender/build_humanoid_rig_spec.py` generating `art-source/characters/chr_humanoid_ref_v1.blend` and `assets/characters/chr_humanoid_ref_v1.glb` (`836` LOD0 tris, `488` LOD1 tris, `27` bones, `max_vertex_influences=1`, `0` unskinned/unnormalized vertices, `PASS`); registered in `assets/PROVENANCE.json` (`7/7` assets).
+- Implemented `HumanoidRigSpec` (`game/characters/humanoid_rig_spec.gd`) and `tests/integration/test_character_rig_spec.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=92 Failed=0` (`exit 0`, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`7/7` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

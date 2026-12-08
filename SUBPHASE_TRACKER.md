@@ -43,15 +43,15 @@
 | **2.4** | Terminal Ballistics, Material Penetration, Ricochet & Hit Zones | 2.3 | `Completed` | 65 min | ~5 min | 26k–38k (cap 55k) | ~23k (est.) | Approved |
 | **2.5** | Production Weapon Assets (Blender), Weapon Animation & Recoil | 2.1, 2.2 | `Completed` | 90 min | ~8 min | 32k–48k (cap 68k) | ~26k (est.) | Approved |
 | **2.6** | Impact VFX, Acoustic Ballistics (Crack/Report Delay) & Audio | 2.4, 2.5 | `Completed` | 65 min | ~6 min | 26k–38k (cap 55k) | ~24k (est.) | Approved |
-| **2.7** | Stage 2 End-to-End Sniper Gameplay QA & Profiling | 2.6 | `Completed` | 65 min | ~7 min | 26k–38k (cap 55k) | ~25k (est.) | Pending User Approval |
+| **2.7** | Stage 2 End-to-End Sniper Gameplay QA & Profiling | 2.6 | `Completed` | 65 min | ~7 min | 26k–38k (cap 55k) | ~25k (est.) | Approved |
 
 ---
 
 ## Stage 3 — Characters & Animation
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **3.1** | Character Production Pipeline & Anatomical Spec (Blender/MakeHuman) | Stage 2 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **3.1** | Character Production Pipeline & Anatomical Spec (Blender/MakeHuman) | Stage 2 | `Completed` | 65 min | ~6 min | 26k–38k (cap 55k) | ~24k (est.) | Pending User Approval |
 | **3.2** | Production Character Models, Tactical Gear, UVs & PBR Materials | 3.1 | `Pending` | Locked |
 | **3.3** | Skeletons, Rigging, Skin Weights & Deformation QA | 3.2 | `Pending` | Locked |
 | **3.4** | Locomotion Animation Suite, State Machines & Motion Blending | 3.3 | `Pending` | Locked |

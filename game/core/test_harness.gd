@@ -27,6 +27,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/integration/test_penetration_and_ricochet_sim.gd"),
 		repo_root.path_join("tests/integration/test_weapon_viewmodel_rig.gd"),
 		repo_root.path_join("tests/integration/test_impact_vfx_and_audio_sim.gd"),
+		repo_root.path_join("tests/integration/test_character_rig_spec.gd"),
 		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage2_e2e.gd"),
 	]

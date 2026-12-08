@@ -81,3 +81,11 @@
 
 ### Subphase 2.7 — Stage 2 End-to-End Sniper Gameplay QA & Profiling (2026-12-08)
 - **Stage 2 Complete:** Passed `90/90` unit, `PhysicsServer3D` integration, and Stage 1/Stage 2 E2E sniper tests (`test_stage2_e2e.gd`), `6/6` Blender `.glb` asset checks, Intel Arc `130T` `Forward+` / `--no-vsync` (`647.8 FPS`, `1.54 ms` avg, `2.41 ms` p99, `61.0 MB` peak RAM) / `Mobile` / standalone `ZeroLine.exe` GPU benchmarks, and 5-platform standalone exports (`dist/stage2/` + `SHA256SUMS.txt` + `build-metadata.json`).
+
+---
+
+## Stage 3 — Characters & Animation (In Progress)
+
+### Subphase 3.1 — Character Production Pipeline & Anatomical Spec (2026-12-08)
+- Defined metric anatomical baseline (`1.80 m` stature / `1.68 m` eye height) and 27-bone `SkeletonProfileHumanoid` hierarchy + tactical mount sockets in `docs/CHARACTER_PIPELINE.md`.
+- Upgraded Blender QA (`--require-humanoid-rig`) & glTF skin exporter, produced verified reference skeletal asset `chr_humanoid_ref_v1.glb` (`7/7` registered assets), and implemented runtime `HumanoidRigSpec` `Skeleton3D` validation (`92/92` tests passing).

@@ -77,6 +77,7 @@ REQUIRED_DOCS = [
     "docs/ARCHITECTURE.md",
     "docs/GAME_DESIGN_DOCUMENT.md",
     "docs/ART_BIBLE.md",
+    "docs/CHARACTER_PIPELINE.md",
     "docs/TECH_STACK.md",
     "docs/ENGINE_EVALUATION.md",
     "docs/CODEBASE_GUIDE.md",
@@ -145,6 +146,7 @@ REQUIRED_WORKFLOWS = [
     "tools/blender/build_range_bench_prop.py",
     "tools/blender/build_mr762_talon_weapon.py",
     "tools/blender/build_p9c_kestrel_weapon.py",
+    "tools/blender/build_humanoid_rig_spec.py",
     "tests/asset/test_asset_pipeline.py",
 ]
 

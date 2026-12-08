@@ -1,0 +1,31 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_humanoid_ref_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 3,
+  "materials_checked": [
+    "MAT_Humanoid_CarrierCoyote",
+    "MAT_Humanoid_EyeVisorAmber",
+    "MAT_Humanoid_GloveBootDark",
+    "MAT_Humanoid_TacticalSlate"
+  ],
+  "triangles": {
+    "LOD0": 836,
+    "LOD1": 488,
+    "LOD2": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 40000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [],
+  "rig_qa": {
+    "armature": "ARMATURE_HumanoidRef",
+    "bones_total": 27,
+    "missing_bones": [],
+    "skinned_meshes": 2,
+    "max_vertex_influences": 1,
+    "unskinned_vertices": 0,
+    "unnormalized_vertices": 0
+  }
+}
