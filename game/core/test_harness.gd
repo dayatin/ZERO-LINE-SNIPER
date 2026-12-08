@@ -35,6 +35,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/unit/test_bullet_follow_and_time_dilation.gd"),
 		repo_root.path_join("tests/unit/test_cutscene_director_and_vfx.gd"),
 		repo_root.path_join("tests/unit/test_spatial_audio_and_adaptive_music.gd"),
+		repo_root.path_join("tests/unit/test_ui_design_system.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
 		repo_root.path_join("tests/integration/test_input_persistence.gd"),
 		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
@@ -69,6 +70,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/integration/test_bullet_cam_sim.gd"),
 		repo_root.path_join("tests/integration/test_cutscene_vfx_sim.gd"),
 		repo_root.path_join("tests/integration/test_spatial_audio_and_acoustics_sim.gd"),
+		repo_root.path_join("tests/integration/test_responsive_ui_layouts.gd"),
 		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage2_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage3_e2e.gd"),
@@ -100,6 +102,10 @@ func run_all(host_node: Node = null) -> int:
 			res = await suite.call("run_tests_with_host", host_node)
 		else:
 			res = suite.call("run_tests")
+		if not (res is Dictionary) or not res.has("passed"):
+			push_error("[TEST FAIL] Suite aborted without returning pass/fail dictionary: " + abs_path)
+			total_failed += 1
+			continue
 		total_passed += int(res.get("passed", 0))
 		total_failed += int(res.get("failed", 0))
 		for msg: String in res.get("errors", []):

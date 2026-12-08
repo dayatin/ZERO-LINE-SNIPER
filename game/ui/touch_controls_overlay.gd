@@ -22,17 +22,33 @@ var _stick_knob: Vector2 = Vector2(120.0, 560.0)
 var _aim_touch_idx: int = -1
 var _buttons_root: Control
 var _safe_margin_px: Vector2 = Vector2(24.0, 24.0)
+var _min_touch_px: float = 48.0
 
 
-func configure(adapter: InputAdapter, safe_area: Rect2i, viewport_size: Vector2) -> void:
+func configure(
+	adapter: InputAdapter,
+	safe_area: Rect2i,
+	viewport_size: Vector2,
+	layout_snapshot: Dictionary = {},
+	tokens: UiDesignTokens = null
+) -> void:
 	input_adapter = adapter
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
+	if tokens != null:
+		theme = tokens.build_godot_theme()
+
 	# Compute safe-area margins so notch/home indicators never clip touch buttons
-	var left_pad: float = maxf(float(safe_area.position.x), 24.0)
-	var bottom_pad: float = maxf(viewport_size.y - float(safe_area.end.y), 24.0)
-	_safe_margin_px = Vector2(left_pad, bottom_pad)
+	if layout_snapshot.has("safe_margins") and layout_snapshot["safe_margins"] is Dictionary:
+		var m := layout_snapshot["safe_margins"] as Dictionary
+		_safe_margin_px = Vector2(maxf(float(m.get("left", 24)), 24.0), maxf(float(m.get("bottom", 24)), 24.0))
+	else:
+		var left_pad: float = maxf(float(safe_area.position.x), 24.0)
+		var bottom_pad: float = maxf(viewport_size.y - float(safe_area.end.y), 24.0)
+		_safe_margin_px = Vector2(left_pad, bottom_pad)
+	_min_touch_px = maxf(48.0, float(layout_snapshot.get("min_touch_target_px", 48)))
+
 	_stick_origin = Vector2(_safe_margin_px.x + 96.0, maxf(viewport_size.y - _safe_margin_px.y - 96.0, 200.0))
 	_stick_knob = _stick_origin
 
@@ -50,8 +66,8 @@ func _rebuild_action_buttons(viewport_size: Vector2) -> void:
 
 	var right_edge: float = viewport_size.x - _safe_margin_px.x
 	var bottom_edge: float = viewport_size.y - _safe_margin_px.y
-	var btn_w: float = 88.0
-	var btn_h: float = 52.0
+	var btn_w: float = maxf(88.0, _min_touch_px * 1.75)
+	var btn_h: float = maxf(52.0, _min_touch_px)
 	var gap: float = 12.0
 
 	for spec: Dictionary in BUTTON_DEFINITIONS:

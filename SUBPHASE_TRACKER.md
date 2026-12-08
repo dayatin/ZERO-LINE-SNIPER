@@ -106,15 +106,15 @@
 | **7.2** | Bullet-Follow Camera, Slow-Motion Time Dilation & Impact Framing | 7.1 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
 | **7.3** | Real-Time Cutscenes & Advanced Synchronized VFX | 7.2 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
 | **7.4** | Spatial 3D Audio, Environmental Acoustics & Adaptive Music | 7.1 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
-| **7.5** | Stage 7 Audio/Visual Synchronization & Cinematic Polish QA | 7.3, 7.4 | `Completed` | 85 min | ~12 min | 26k–38k (cap 56k) | ~36k (est.) | Pending User Approval |
+| **7.5** | Stage 7 Audio/Visual Synchronization & Cinematic Polish QA | 7.3, 7.4 | `Completed` | 85 min | ~12 min | 26k–38k (cap 56k) | ~36k (est.) | Approved |
 
 ---
 
 ## Stage 8 — UI/UX & Innovation
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **8.1** | Tactical UI Design System & Responsive Multi-Device Layouts | Stage 7 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **8.1** | Tactical UI Design System & Responsive Multi-Device Layouts | Stage 7 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~32k (est.) | Pending User Approval |
 | **8.2** | Menus, HUD, Ballistic DOPE Overlay & Mobile Touch/Gyro Ergonomics | 8.1 | `Pending` | Locked |
 | **8.3** | Weapon/Equipment Customization, Inventory & Mission Planning UI | 8.2 | `Pending` | Locked |
 | **8.4** | Accessibility Suite (Colorblind, Remapping, Subtitles, Assists) | 8.2 | `Pending` | Locked |

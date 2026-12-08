@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "design_system_id": "zero_line_tactical_ui_v1",
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24
+  },
+  "typography": {
+    "caption": 12,
+    "body": 14,
+    "subtitle": 16,
+    "title": 20,
+    "headline": 26,
+    "display": 32
+  },
+  "metrics": {
+    "corner_radius_px": 4,
+    "border_width_px": 1,
+    "high_contrast_border_width_px": 2,
+    "min_touch_target_px": 48,
+    "ultrawide_min_aspect": 2.05,
+    "max_hud_width_ratio_base": 1920
+  },
+  "palettes": {
+    "standard_tactical": {
+      "label": "Standard Tactical",
+      "bg_panel": "#10161ce6",
+      "bg_elevated": "#18222cf2",
+      "bg_button_normal": "#1c2834e8",
+      "bg_button_hover": "#253748f5",
+      "bg_button_pressed": "#134054ff",
+      "border_subtle": "#33485cff",
+      "border_focus": "#38bdf8ff",
+      "text_primary": "#eef4f8ff",
+      "text_muted": "#9fb1c2ff",
+      "accent_primary": "#38bdf8ff",
+      "accent_confirm": "#34d399ff",
+      "accent_warning": "#fbbf24ff",
+      "accent_danger": "#f87171ff"
+    },
+    "high_contrast": {
+      "label": "High Contrast",
+      "bg_panel": "#05070af8",
+      "bg_elevated": "#0c1118fc",
+      "bg_button_normal": "#111923ff",
+      "bg_button_hover": "#1d2c3dff",
+      "bg_button_pressed": "#005a82ff",
+      "border_subtle": "#8aa4bdff",
+      "border_focus": "#fde047ff",
+      "text_primary": "#ffffffff",
+      "text_muted": "#d7e3eeff",
+      "accent_primary": "#7dd3fcff",
+      "accent_confirm": "#4ade80ff",
+      "accent_warning": "#fde047ff",
+      "accent_danger": "#ff6b6bff"
+    },
+    "colorblind_deuteranopia": {
+      "label": "Deuteranopia Safe",
+      "bg_panel": "#10161ce6",
+      "bg_elevated": "#18222cf2",
+      "bg_button_normal": "#1c2834e8",
+      "bg_button_hover": "#253748f5",
+      "bg_button_pressed": "#134054ff",
+      "border_subtle": "#3e556bff",
+      "border_focus": "#56b4e9ff",
+      "text_primary": "#f0f5faff",
+      "text_muted": "#abc0d1ff",
+      "accent_primary": "#56b4e9ff",
+      "accent_confirm": "#009e73ff",
+      "accent_warning": "#f0e442ff",
+      "accent_danger": "#d55e00ff"
+    },
+    "colorblind_protanopia": {
+      "label": "Protanopia Safe",
+      "bg_panel": "#10161ce6",
+      "bg_elevated": "#18222cf2",
+      "bg_button_normal": "#1c2834e8",
+      "bg_button_hover": "#253748f5",
+      "bg_button_pressed": "#134054ff",
+      "border_subtle": "#3e556bff",
+      "border_focus": "#56b4e9ff",
+      "text_primary": "#f0f5faff",
+      "text_muted": "#abc0d1ff",
+      "accent_primary": "#56b4e9ff",
+      "accent_confirm": "#0072b2ff",
+      "accent_warning": "#f0e442ff",
+      "accent_danger": "#e69f00ff"
+    },
+    "colorblind_tritanopia": {
+      "label": "Tritanopia Safe",
+      "bg_panel": "#10161ce6",
+      "bg_elevated": "#18222cf2",
+      "bg_button_normal": "#1c2834e8",
+      "bg_button_hover": "#253748f5",
+      "bg_button_pressed": "#134054ff",
+      "border_subtle": "#3e556bff",
+      "border_focus": "#4cc9f0ff",
+      "text_primary": "#f0f5faff",
+      "text_muted": "#abc0d1ff",
+      "accent_primary": "#4cc9f0ff",
+      "accent_confirm": "#2ec4b6ff",
+      "accent_warning": "#ffd166ff",
+      "accent_danger": "#ef476fff"
+    }
+  },
+  "action_glyphs": {
+    "fire": {
+      "kb_mouse": "LMB",
+      "xbox": "RT",
+      "playstation": "R2",
+      "switch": "ZR",
+      "touch": "FIRE"
+    },
+    "ads": {
+      "kb_mouse": "RMB",
+      "xbox": "LT",
+      "playstation": "L2",
+      "switch": "ZL",
+      "touch": "ADS"
+    },
+    "hold_breath": {
+      "kb_mouse": "SHIFT",
+      "xbox": "LS",
+      "playstation": "L3",
+      "switch": "L3",
+      "touch": "BREATH"
+    },
+    "interact": {
+      "kb_mouse": "F",
+      "xbox": "X",
+      "playstation": "SQUARE",
+      "switch": "Y",
+      "touch": "USE"
+    },
+    "reload": {
+      "kb_mouse": "R",
+      "xbox": "X",
+      "playstation": "SQUARE",
+      "switch": "Y",
+      "touch": "RELOAD"
+    },
+    "crouch": {
+      "kb_mouse": "C",
+      "xbox": "B",
+      "playstation": "CIRCLE",
+      "switch": "B",
+      "touch": "STANCE"
+    },
+    "prone": {
+      "kb_mouse": "Z",
+      "xbox": "HOLD B",
+      "playstation": "HOLD O",
+      "switch": "HOLD B",
+      "touch": "PRONE"
+    },
+    "zoom_in": {
+      "kb_mouse": "WHEEL+",
+      "xbox": "D-UP",
+      "playstation": "D-UP",
+      "switch": "D-UP",
+      "touch": "ZOOM+"
+    },
+    "zoom_out": {
+      "kb_mouse": "WHEEL-",
+      "xbox": "D-DN",
+      "playstation": "D-DN",
+      "switch": "D-DN",
+      "touch": "ZOOM-"
+    },
+    "pause": {
+      "kb_mouse": "ESC",
+      "xbox": "MENU",
+      "playstation": "OPTIONS",
+      "switch": "+",
+      "touch": "MENU"
+    }
+  }
+}

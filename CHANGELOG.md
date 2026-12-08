@@ -495,3 +495,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=213 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU (`--benchmark-stage7`): `Forward+` `--no-vsync` achieved **`502.1 FPS`** (`1.99 ms` avg, `2.38 ms` p95, `2.78 ms` p99, `92.7 MB` peak RAM, `322` draw calls, `cutscene_vfx_fired: 3`, `spatial_audio_cues: 3`, `dialogue_cues_played: 1`); `Forward Mobile` held **`107` draw calls** & `84.6 MB` peak RAM; standalone `ZeroLine.exe` (`31.8 FPS` VSync, `325` draw calls) and 5-platform `dist/stage7/` exports + `SHA256SUMS.txt` passed cleanly.
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 8 — Subphase 8.1] — 2026-12-08
+### Added
+- Authored `game/data/ui/tactical_theme_tokens.json` (`schema_version: 1`) and `UiDesignTokens` (`game/ui/ui_design_tokens.gd`) providing runtime Godot `Theme` construction (`StyleBoxFlat`), Standard/High-Contrast/Colorblind palettes (`>= 7.0:1` WCAG text contrast), `12–32 sp` typography, `4–24 px` spacing, `>= 48x48 px` touch targets, and multi-device action glyph lookup (`kb_mouse`, `xbox`, `playstation`, `switch`, `touch`).
+- Implemented `UIBreakpointManager` (`game/ui/ui_breakpoint_manager.gd`), `ResponsiveSafeContainer` (`game/ui/responsive_safe_container.gd`), and `TacticalActionChip` (`game/ui/tactical_action_chip.gd`) handling Desktop, Ultrawide (`>= 2.05:1` pillar-boxing), Tablet, and Mobile Phone notch/home-bar safe-area insets.
+- Extended `EventBus` (`ui_layout_changed`, `ui_theme_changed`), upgraded `TouchControlsOverlay` & `AppRoot` live resize/`ServiceRegistry` wiring, hardened `TestHarness` coroutine abort checking, and added `tests/unit/test_ui_design_system.gd` + `tests/integration/test_responsive_ui_layouts.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=219 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`game/ui/*` and `tactical_theme_tokens.json` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

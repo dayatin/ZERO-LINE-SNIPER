@@ -9,9 +9,12 @@ var input_profiles: InputProfileManager = InputProfileManager.new()
 var pool_manager: PoolManager = PoolManager.new()
 var telemetry: PerfTelemetry = PerfTelemetry.new()
 var prewarmer: ShaderPrewarmer = ShaderPrewarmer.new()
+var ui_breakpoints: UIBreakpointManager = UIBreakpointManager.new()
 
 var _status_label: Label
 var _prompt_label: Label
+var _prompt_chip: TacticalActionChip
+var _safe_container: ResponsiveSafeContainer
 var _touch_overlay: TouchControlsOverlay
 var _scope_overlay: ScopeOverlay
 var _touch_preview_forced: bool = false
@@ -95,6 +98,7 @@ func _bootstrap_services() -> void:
 	ServiceRegistry.register_service(&"input_profiles", input_profiles)
 	ServiceRegistry.register_service(&"pool_manager", pool_manager)
 	ServiceRegistry.register_service(&"telemetry", telemetry)
+	ServiceRegistry.register_service(&"ui_breakpoints", ui_breakpoints)
 
 	input_profiles.load_profile(platform.storage, platform.input)
 	if not EventBus.input_device_changed.is_connected(_on_input_device_changed):
@@ -143,23 +147,35 @@ func _build_bootstrap_overlay() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 
+	_safe_container = ResponsiveSafeContainer.new()
+	canvas.add_child(_safe_container)
+
+	var hud_box := Control.new()
+	hud_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_safe_container.add_child(hud_box)
+
 	var panel := PanelContainer.new()
-	panel.position = Vector2(20, 20)
-	canvas.add_child(panel)
+	panel.position = Vector2.ZERO
+	hud_box.add_child(panel)
 
 	_status_label = Label.new()
-	_status_label.add_theme_font_size_override("font_size", 15)
+	_status_label.add_theme_font_size_override("font_size", ui_breakpoints.tokens.get_font_size("body", false))
 	panel.add_child(_status_label)
 
+	_prompt_chip = TacticalActionChip.new()
+	_prompt_chip.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt_chip.offset_left = -150.0
+	_prompt_chip.offset_right = 150.0
+	_prompt_chip.offset_top = -96.0
+	_prompt_chip.offset_bottom = -48.0
+	_prompt_chip.visible = false
+	_prompt_chip.configure_chip("interact", "Interact", ui_breakpoints.tokens, platform.input, platform.supports_touch, platform.input.active_glyph_family)
+	hud_box.add_child(_prompt_chip)
+
 	_prompt_label = Label.new()
-	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt_label.offset_left = -160.0
-	_prompt_label.offset_right = 160.0
-	_prompt_label.offset_top = -130.0
-	_prompt_label.offset_bottom = -96.0
-	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.visible = false
-	canvas.add_child(_prompt_label)
+	hud_box.add_child(_prompt_label)
 
 	_scope_overlay = ScopeOverlay.new()
 	_scope_overlay.configure_pip_mode(platform.quality.pip_scope_enabled, self)
@@ -167,11 +183,35 @@ func _build_bootstrap_overlay() -> void:
 
 	_touch_overlay = TouchControlsOverlay.new()
 	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
-	var vp_size: Vector2 = Vector2(1280, 720) if DisplayServer.get_name() == "headless" else get_viewport().get_visible_rect().size
-	_touch_overlay.configure(platform.input, platform.get_safe_area_insets(), vp_size)
 	canvas.add_child(_touch_overlay)
 
+	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):
+		get_viewport().size_changed.connect(_update_responsive_layout)
+
+	_update_responsive_layout()
 	_refresh_overlay()
+
+
+func _update_responsive_layout() -> void:
+	if platform == null or ui_breakpoints == null:
+		return
+	var vp_size: Vector2 = Vector2(1280, 720) if DisplayServer.get_name() == "headless" else get_viewport().get_visible_rect().size
+	var snap: Dictionary = ui_breakpoints.evaluate_layout(
+		vp_size,
+		platform.get_safe_area_insets(),
+		platform.get_dpi_scale(),
+		platform.display_form_factor,
+		platform.supports_touch,
+		_touch_preview_forced,
+		platform.input.active_glyph_family
+	)
+	if _safe_container != null:
+		_safe_container.apply_layout_snapshot(snap, ui_breakpoints.tokens)
+	if _touch_overlay != null:
+		_touch_overlay.configure(platform.input, platform.get_safe_area_insets(), vp_size, snap, ui_breakpoints.tokens)
+	if _prompt_chip != null:
+		_prompt_chip.touch_mode = bool(snap.get("is_touch_layout", false))
+		_prompt_chip.set_glyph_family(platform.input.active_glyph_family)
 
 
 func _refresh_overlay() -> void:
@@ -257,18 +297,25 @@ func _input(event: InputEvent) -> void:
 		_touch_preview_forced = not _touch_preview_forced
 		if _touch_overlay != null:
 			_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
+		_update_responsive_layout()
 	platform.input.process_input_event(event)
 
 
 func _on_input_device_changed(_dev_name: String, _glyph: String) -> void:
 	if _touch_overlay != null and platform != null:
 		_touch_overlay.visible = platform.supports_touch or _touch_preview_forced or platform.input.active_device == InputAdapter.DeviceType.TOUCH
+	_update_responsive_layout()
 	_refresh_overlay()
 
 
 func _on_interaction_prompt_changed(is_visible: bool, prompt_text: String) -> void:
+	if _prompt_chip != null:
+		_prompt_chip.visible = is_visible
+		if is_visible:
+			_prompt_chip.action_label = prompt_text
+			_prompt_chip.set_glyph_family(platform.input.active_glyph_family if platform != null else "kb_mouse")
 	if _prompt_label != null:
-		_prompt_label.visible = is_visible
+		_prompt_label.visible = false
 		_prompt_label.text = "[F / USE] " + prompt_text if is_visible else ""
 
 
