@@ -1,4 +1,4 @@
-﻿# Zero Line — Stage 2 End-to-End Sniper Gameplay QA, Profiling & Five-Platform Validation Gate
+# Zero Line — Stage 2 End-to-End Sniper Gameplay QA, Profiling & Five-Platform Validation Gate
 $ErrorActionPreference = "Stop"
 Set-Location "h:\sniper"
 

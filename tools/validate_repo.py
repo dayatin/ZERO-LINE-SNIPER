@@ -139,6 +139,7 @@ REQUIRED_WORKFLOWS = [
     "scripts/validate_stage2.ps1",
     "tools/audit_security_licenses.py",
     "tools/blender/validate_asset.py",
+    "tools/blender/validate_rig_rom.py",
     "tools/blender/render_preview.py",
     "tools/blender/export_glb.py",
     "tools/blender/build_watchtower_asset.py",

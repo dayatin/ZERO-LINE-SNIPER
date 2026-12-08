@@ -72,6 +72,7 @@ var traversal_probe: TraversalProbe = TraversalProbe.new()
 var interaction_scanner: InteractionScanner = InteractionScanner.new()
 var weapon_controller: WeaponController = WeaponController.new()
 var viewmodel_rig: WeaponViewmodelRig = null
+var character_rig: CharacterVisualRig = null
 var optic_overlay_active: bool = false
 
 var _collider: CollisionShape3D
@@ -97,6 +98,21 @@ func _ready() -> void:
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"weapon_controller", weapon_controller)
 	_ensure_viewmodel_rig()
+	_ensure_character_rig()
+
+
+func _ensure_character_rig() -> void:
+	if character_rig != null:
+		return
+	var existing := get_node_or_null("CharacterVisualRig") as CharacterVisualRig
+	if existing != null:
+		character_rig = existing
+	else:
+		character_rig = CharacterVisualRig.new()
+		character_rig.name = "CharacterVisualRig"
+		character_rig.character_glb_path = "res://assets/characters/chr_operator_sniper_v1.glb"
+		add_child(character_rig)
+	character_rig.set_first_person_hidden(true)
 
 
 func _ensure_viewmodel_rig() -> void:
@@ -370,6 +386,15 @@ func _update_viewmodel_rig(delta: float, ads_active: bool) -> void:
 		_camera_rig.is_first_person_active,
 		_camera_rig.pip_scope_active
 	)
+	_ensure_character_rig()
+	if character_rig != null:
+		character_rig.set_first_person_hidden(_camera_rig.is_first_person_active)
+		character_rig.rotation.y = _camera_rig.yaw
+		var slot: WeaponController.WeaponSlotInstance = weapon_controller.get_active_slot()
+		if slot != null and slot.spec != null:
+			var stowed: String = "mr762_talon" if slot.spec.id == "p9c_kestrel" else "p9c_kestrel"
+			character_rig.set_equipped_weapon(slot.spec.id, stowed)
+		character_rig.apply_stance_pose(int(stance), _camera_rig.pitch)
 
 
 func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool) -> void:

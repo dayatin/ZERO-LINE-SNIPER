@@ -1,0 +1,28 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_operator_sniper_v1.blend",
+  "lod0_mesh": "OperatorSniper_LOD0",
+  "poses_tested": {
+    "T_POSE": {
+      "max_edge_stretch": 1.0,
+      "min_edge_compress": 1.0,
+      "invalid_vertices": 0
+    },
+    "CROUCH_AIM": {
+      "max_edge_stretch": 1.121,
+      "min_edge_compress": 0.879,
+      "invalid_vertices": 0
+    },
+    "PRONE_AIM": {
+      "max_edge_stretch": 1.058,
+      "min_edge_compress": 0.882,
+      "invalid_vertices": 0
+    },
+    "VAULT_STRIDE": {
+      "max_edge_stretch": 1.118,
+      "min_edge_compress": 0.888,
+      "invalid_vertices": 0
+    }
+  },
+  "status": "PASS",
+  "errors": []
+}

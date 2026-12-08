@@ -93,3 +93,7 @@
 ### Subphase 3.2 — Production Character Models, Tactical Gear & PBR Materials (2026-12-08)
 - Produced skinned `LOD0`–`LOD2` + `_COL` character `.glb` assets (`chr_operator_sniper_v1.glb` with ghillie shoulder mantle, plate carrier, NVG helmet, comms & thigh holster; `chr_enemy_rifleman_v1.glb` with wolf-gray parka, khaki trousers, patrol rucksack & ribbed steel helmet), bringing `assets/PROVENANCE.json` to `9/9` verified assets.
 - Verified `94/94` automated tests (`exit 0`), Intel Arc `130T` GPU smoke boot, and standalone Windows export smoke boot.
+
+### Subphase 3.3 — Skeletons, Rigging, Skin Weights & Deformation QA (2026-12-08)
+- Added smooth multi-bone joint blending across articulation seams and headless Blender ROM QA (`validate_rig_rom.py`) proving zero polygon spikes/collapses across `T_POSE`, `CROUCH_AIM`, `PRONE_AIM`, and `VAULT_STRIDE`.
+- Implemented runtime `CharacterVisualRig` with `BoneAttachment3D` rifle/pistol equipping, back sling mounts, bone-linked `HitZoneTarget` hitboxes, LOD switching, and 3rd-person toggle on `PlayerController` (`99/99` tests passing).

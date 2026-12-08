@@ -26,7 +26,7 @@
     "bones_total": 27,
     "missing_bones": [],
     "skinned_meshes": 3,
-    "max_vertex_influences": 1,
+    "max_vertex_influences": 2,
     "unskinned_vertices": 0,
     "unnormalized_vertices": 0
   }

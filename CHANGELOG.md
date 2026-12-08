@@ -248,3 +248,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=94 Failed=0` (`exit 0`, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`9/9` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 3 — Subphase 3.3] — 2026-12-08
+### Added
+- Upgraded `tools/blender/build_humanoid_rig_spec.py` with `apply_smooth_joint_blending` (smooth `<= 2`-bone joint falloff, normalized sums `1.0`) and origin-aligned transform bake, rebuilding `chr_operator_sniper_v1`, `chr_enemy_rifleman_v1`, and `chr_humanoid_ref_v1`.
+- Created `tools/blender/validate_rig_rom.py` testing `T_POSE`, `CROUCH_AIM`, `PRONE_AIM`, and `VAULT_STRIDE` depsgraph mesh deformation (`max_edge_stretch=1.058`, `min_edge_compress=0.882`, `invalid_vertices=0`, `PASS`) and rendering `CROUCH_AIM` Cycles previews.
+- Implemented `CharacterVisualRig` (`game/characters/character_visual_rig.gd`) supporting `Skeleton3D` LOD0/1/2 switching (`< 25m / 25–75m / >= 75m`), `BoneAttachment3D` weapon mounting (`WeaponMount_R`, `BackSlingMount`), bone-attached `HitZoneTarget` evaluation (`Head 3.0x`, `Chest Armor`), procedural stance/aim posing, and `PlayerController` 1st/3rd-person integration.
+- Added `tests/integration/test_skeleton_deformation_and_attachments.gd` (registered in `TestHarness` and `validate_repo.py`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=99 Failed=0` (`exit 0`, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`character_visual_rig.gdc` verified packed), `test_asset_pipeline.py` (`9/9` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).

@@ -125,6 +125,64 @@ def make_box_part(name: str, loc: tuple[float, float, float], dims: tuple[float,
     return obj
 
 
+def apply_smooth_joint_blending(mesh_obj: bpy.types.Object, arm_obj: bpy.types.Object) -> None:
+    """Apply normalized <=2-bone linear weight falloff across major articulation joints."""
+    joint_neighbors = [
+        ("Hips", "Spine"), ("Spine", "Chest"), ("Chest", "UpperChest"),
+        ("UpperChest", "Neck"), ("Neck", "Head"),
+        ("LeftShoulder", "LeftUpperArm"), ("LeftUpperArm", "LeftLowerArm"), ("LeftLowerArm", "LeftHand"),
+        ("RightShoulder", "RightUpperArm"), ("RightUpperArm", "RightLowerArm"), ("RightLowerArm", "RightHand"),
+        ("Hips", "LeftUpperLeg"), ("LeftUpperLeg", "LeftLowerLeg"), ("LeftLowerLeg", "LeftFoot"),
+        ("Hips", "RightUpperLeg"), ("RightUpperLeg", "RightLowerLeg"), ("RightLowerLeg", "RightFoot"),
+    ]
+    bones = arm_obj.data.bones
+    for b_name in {n for pair in joint_neighbors for n in pair}:
+        if mesh_obj.vertex_groups.get(b_name) is None and b_name in bones:
+            mesh_obj.vertex_groups.new(name=b_name)
+
+    vg_idx_to_name = {vg.index: vg.name for vg in mesh_obj.vertex_groups}
+    vg_name_to_group = {vg.name: vg for vg in mesh_obj.vertex_groups}
+    radius = 0.115
+
+    for v in mesh_obj.data.vertices:
+        primary_name = ""
+        best_w = -1.0
+        for g in v.groups:
+            bname = vg_idx_to_name.get(g.group, "")
+            if bname in bones and g.weight > best_w:
+                best_w = g.weight
+                primary_name = bname
+        if not primary_name:
+            continue
+
+        # Find closest neighbor joint across registered articulation pairs
+        partner_name = ""
+        best_dist = radius
+        for a, b in joint_neighbors:
+            other = ""
+            if a == primary_name:
+                other = b
+            elif b == primary_name:
+                other = a
+            if not other or other not in bones or b not in bones:
+                continue
+            pivot = bones[b].head_local
+            dist = (v.co - pivot).length
+            if dist < best_dist:
+                best_dist = dist
+                partner_name = other
+
+        if partner_name:
+            blend = 0.30 * (1.0 - best_dist / radius)
+            if blend > 0.01:
+                for g in list(v.groups):
+                    vg_idx_name = vg_idx_to_name.get(g.group, "")
+                    if vg_idx_name and vg_idx_name != primary_name and vg_idx_name != partner_name:
+                        vg_name_to_group[vg_idx_name].remove([v.index])
+                vg_name_to_group[primary_name].add([v.index], 1.0 - blend, "REPLACE")
+                vg_name_to_group[partner_name].add([v.index], blend, "REPLACE")
+
+
 def join_and_bind(parts: list[bpy.types.Object], final_name: str, arm_obj: bpy.types.Object) -> bpy.types.Object:
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
@@ -133,7 +191,8 @@ def join_and_bind(parts: list[bpy.types.Object], final_name: str, arm_obj: bpy.t
     bpy.ops.object.join()
     obj = bpy.context.active_object
     obj.name = final_name
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    apply_smooth_joint_blending(obj, arm_obj)
 
     # Smart UV unwrap
     bpy.ops.object.mode_set(mode="EDIT")
