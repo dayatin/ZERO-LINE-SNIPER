@@ -21,6 +21,7 @@ var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
 var _bench_mode: bool = false
+var _bench_stage_label: String = "1.6"
 var _bench_out_path: String = ""
 var _bench_elapsed: float = 0.0
 var _bench_duration_s: float = 5.0
@@ -44,6 +45,12 @@ func _ready() -> void:
 			_smoke_boot = true
 		elif a == "--benchmark-stage1":
 			_bench_mode = true
+			_bench_stage_label = "1.6"
+		elif a == "--benchmark-stage2" or a == "--benchmark":
+			_bench_mode = true
+			_bench_stage_label = "2.7"
+		elif a == "--no-vsync":
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
 			_bench_out_path = a.substr("--benchmark-out=".length())
 
@@ -281,6 +288,10 @@ func _step_stage1_benchmark(delta: float) -> void:
 	_bench_frame_ms.append(delta * 1000.0)
 
 	# Exercise real gameplay systems during the 5s GPU pass
+	if _bench_stage_label == "2.7":
+		_step_stage2_benchmark(delta)
+		return
+
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
 		if _proving_ground != null and _proving_ground.floodlight_switch != null:
@@ -319,7 +330,7 @@ func _write_stage1_benchmark() -> void:
 	var p99_ms: float = sorted_ms[clampi(int(float(n) * 0.99), 0, max(n - 1, 0))] if n > 0 else 0.0
 
 	var report := {
-		"stage": "1.6",
+		"stage": _bench_stage_label,
 		"engine_version": Engine.get_version_info().string,
 		"os_name": OS.get_name(),
 		"gpu_adapter": RenderingServer.get_video_adapter_name(),
@@ -336,6 +347,10 @@ func _write_stage1_benchmark() -> void:
 		"static_ram_mb": snappedf(float(OS.get_static_memory_usage()) / (1024.0 * 1024.0), 0.1),
 		"peak_ram_mb": snappedf(float(OS.get_static_memory_peak_usage()) / (1024.0 * 1024.0), 0.1),
 		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"shots_fired_total": _player.weapon_controller.shots_fired_total if _player != null else 0,
+		"impacts_recorded": _proving_ground.projectile_manager.total_impacts if (_proving_ground != null and _proving_ground.projectile_manager != null) else 0,
+		"vfx_spawned": _proving_ground.impact_vfx_manager.total_vfx_spawned if (_proving_ground != null and _proving_ground.impact_vfx_manager != null) else 0,
+		"audio_dispatched": _proving_ground.acoustic_controller.total_events_dispatched if (_proving_ground != null and _proving_ground.acoustic_controller != null) else 0,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -343,7 +358,41 @@ func _write_stage1_benchmark() -> void:
 		if f != null:
 			f.store_string(out_json + "\n")
 			f.close()
-	print("[BENCHMARK STAGE 1]\n" + out_json)
+	print("[BENCHMARK STAGE %s]\n%s" % [_bench_stage_label, out_json])
+
+
+func _step_stage2_benchmark(_delta: float) -> void:
+	if _bench_phase == 0 and _bench_elapsed >= 0.4:
+		_bench_phase = 1
+		if _player != null and _player._camera_rig != null:
+			_player.request_stance(PlayerController.Stance.PRONE)
+			_player.weapon_controller.bipod_deployed = true
+			_player.weapon_controller.optic_controller.zero_distance_idx = 2 # 300 m
+			_player._camera_rig.pitch = atan2(0.85 - 0.38, 300.0)
+			platform.input.feed_touch_action(&"ads", true)
+	elif _bench_phase == 1 and _bench_elapsed >= 1.2:
+		_bench_phase = 2
+		platform.input.feed_touch_action(&"fire", true)
+	elif _bench_phase == 2 and _bench_elapsed >= 1.35:
+		_bench_phase = 3
+		platform.input.feed_touch_action(&"fire", false)
+		platform.input.feed_touch_action(&"ads", false)
+	elif _bench_phase == 3 and _bench_elapsed >= 2.8:
+		_bench_phase = 4
+		platform.input.feed_touch_action(&"switch_weapon", true)
+	elif _bench_phase == 4 and _bench_elapsed >= 2.95:
+		_bench_phase = 5
+		platform.input.feed_touch_action(&"switch_weapon", false)
+	elif _bench_phase == 5 and _bench_elapsed >= 3.8:
+		_bench_phase = 6
+		platform.input.feed_touch_action(&"fire", true)
+	elif _bench_phase == 6 and _bench_elapsed >= 4.0:
+		_bench_phase = 7
+		platform.input.feed_touch_action(&"fire", false)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
 
 
 func _notification(what: int) -> void:

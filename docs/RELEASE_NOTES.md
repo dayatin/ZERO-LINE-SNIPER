@@ -78,3 +78,6 @@
 - Added pooled surface-aware ballistic impact & muzzle VFX (`metal_sparks`, `concrete_dust`, `wood_splinters`, `soil_plume`, `glass_shards`) via `ImpactVfxManager`.
 - Added zero-dependency 16-bit 44.1 kHz PCM `ProceduralAudioBank` + `AcousticBallisticsController` modeling `343 m/s` propagation delay, supersonic crack vs. subsonic whiz separation, suppressed signatures, and delayed downrange target echoes (`impact_steel` gong at `distance / 343 s`).
 - Verified 86/86 automated unit & integration tests (`exit 0`, zero leaks), Intel Arc 130T `Vulkan Forward+` smoke boot, and standalone Windows export smoke boot.
+
+### Subphase 2.7 — Stage 2 End-to-End Sniper Gameplay QA & Profiling (2026-12-08)
+- **Stage 2 Complete:** Passed `90/90` unit, `PhysicsServer3D` integration, and Stage 1/Stage 2 E2E sniper tests (`test_stage2_e2e.gd`), `6/6` Blender `.glb` asset checks, Intel Arc `130T` `Forward+` / `--no-vsync` (`647.8 FPS`, `1.54 ms` avg, `2.41 ms` p99, `61.0 MB` peak RAM) / `Mobile` / standalone `ZeroLine.exe` GPU benchmarks, and 5-platform standalone exports (`dist/stage2/` + `SHA256SUMS.txt` + `build-metadata.json`).

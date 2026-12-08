@@ -35,6 +35,24 @@ Measured inside `game/scenes/proving_ground.tscn` with all 4 production Blender 
 
 ---
 
+## 1.6 Stage 2.7 Full Sniper Gameplay Stack Telemetry (Intel Arc 130T)
+
+Measured inside `game/scenes/proving_ground.tscn` with all 6 production Blender `.glb` assets (environments/props + `wpn_mr762_talon_v1.glb` + `wpn_p9c_kestrel_v1.glb`), `WeaponViewmodelRig`, `ScopeOverlay` magnified optic shader, RK4 `ProjectileManager`, `WindField3D`, `TerminalBallistics`, `ImpactVfxManager`, and `AcousticBallisticsController` actively firing both weapons and scoring a 300 m target hit during the 5.0 s pass (`shots_fired_total=2`, `impacts_recorded=1`, `vfx_spawned=3`, `audio_dispatched=5`):
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage2_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.8 | 31.48 | 31.71 | 134.57 | 60.6 | 108 |
+| Editor (`stage2_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **647.8** | **1.54** | **1.67** | **2.41** | **61.0** | 108 |
+| Editor (`stage2_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 31.6 | 31.68 | 31.24 | 135.89 | 59.5 | **45** |
+| Standalone Release EXE (`stage2_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.2 | 31.08 | 30.95 | **83.33** | N/A (release) | 108 |
+
+### Profiling Observations (Stage 2.7)
+1. **True Intel Arc 130T Compute Headroom Proved:** With `--no-vsync`, Stage 2 renders full sniper gameplay at **`647.8 FPS`** (**`1.54 ms` avg**, **`2.41 ms` p99**) on `Medium` tier (`0.90` scale) with zero hysteresis downscaling — over **10x headroom** under the 60 FPS (`16.6 ms`) integrated-GPU budget.
+2. **Negligible Simulation & Memory Footprint:** Adding `WeaponViewmodelRig` `.glb` assets, `ScopeOverlay` shader, 6-DOF RK4 ballistics, `ImpactVfxManager` bursts, and 16-voice `ProceduralAudioBank` added only **`+5.9 MB` peak RAM** (`54.7 -> 60.6 MB`, `< 2%` of 3.5 GB budget) and **`+28` draw calls** (`80 -> 108`, `< 14%` of 800-call budget).
+3. **GDExtension Threshold Check (`ARCHITECTURE.md` / `PERFORMANCE.md` §3.5):** Sustained Stage 2 CPU+GPU total frame time is `1.54 ms` (`< 2.5 ms` GDExtension threshold); GDScript 6-DOF RK4 + pooled raycasts require zero C++ offload in Stage 2.
+
+---
+
 ## 2. Measurable Target Budgets by Platform & Tier
 
 | Target Class | Quality Tier | Target FPS | Avg Frame Budget | p99 Frame Budget | Peak RAM Budget | Max Draw Calls |

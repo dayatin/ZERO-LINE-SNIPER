@@ -218,3 +218,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=86 Failed=0` (`exit 0`, zero errors or ObjectDB leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot` and standalone `ZeroLine.exe -- --smoke-boot` passed (`exit 0`).
 - `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, and `python tests/asset/test_asset_pipeline.py` passed (`exit 0`).
+
+## [Stage 2 — Subphase 2.7] — 2026-12-08
+### Added
+- Added Stage 2 End-to-End Sniper Gameplay regression suite `tests/gameplay/test_stage2_e2e.gd` verifying full integrated loop (`WeaponViewmodelRig` + Prone/Bipod + `ScopeOverlay` hide gate + 300 m zero + windage clicks + bolt cycle + `SteelTarget_300m` RK4 wind hit + `metal_sparks` VFX + speed-of-sound delayed `impact_steel` echo + `7.62 AP` armor defeat + `P9C Kestrel` swap/blowback).
+- Added `--benchmark-stage2` and `--no-vsync` profiling support to `AppRoot` (`game/core/app_root.gd`) plus full 6-step automation gate `scripts/validate_stage2.ps1` (registered in `tools/validate_repo.py`).
+- Updated `docs/PERFORMANCE.md` (§1.6 Stage 2.7 Intel Arc 130T benchmarks) and `docs/RISKS.md` (`RISK-002` mitigated, `RISK-007` partially mitigated).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=90 Failed=0` (`exit 0`, zero errors or ObjectDB/RID leaks).
+- Intel Arc `130T` GPU benchmarks (`tests/performance/stage2_benchmark_*.json`): uncapped `--no-vsync` `Forward+` achieved **`647.8 FPS`** (`1.54 ms` avg, `2.41 ms` p99, `61.0 MB` peak RAM, `108` draw calls) on `Medium` tier; VSync `Forward+` (`31.8 FPS`, `60.6 MB` peak RAM); `Forward Mobile` (`31.6 FPS`, `45` draw calls, `59.5 MB` peak RAM); standalone `ZeroLine.exe` (`32.2 FPS`, `83.33 ms` p99).
+- Verified 5-platform exports (`dist/stage2/{windows,linux,macos,android,ios}`) + `SHA256SUMS.txt` + `build-metadata.json`; `validate_repo.py`, `audit_security_licenses.py`, and `test_asset_pipeline.py` all passed (`exit 0`).
