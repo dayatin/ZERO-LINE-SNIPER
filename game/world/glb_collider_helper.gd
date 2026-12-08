@@ -22,10 +22,15 @@ static func _process_recursive(node: Node, materials: Array[Material]) -> void:
 
 	var mi: MeshInstance3D = node as MeshInstance3D
 	var upper: String = mi.name.to_upper()
+	var has_auto_col: bool = false
+	for c: Node in mi.get_children():
+		if c is StaticBody3D:
+			has_auto_col = true
+			break
 
-	if "COL" in upper:
+	if "COL" in upper or has_auto_col:
 		mi.visible = false
-		if mi.mesh != null:
+		if not has_auto_col and mi.mesh != null:
 			var body := StaticBody3D.new()
 			body.name = mi.name + "_Body"
 			var col_shape := CollisionShape3D.new()

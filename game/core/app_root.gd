@@ -153,11 +153,26 @@ func _refresh_overlay() -> void:
 				WeaponController.STATE_NAMES[int(_player.weapon_controller.state)],
 				" [BRACED]" if _player.weapon_controller.is_braced else "",
 			]
+	var ballistics_line: String = "Wind: N/A"
+	if _proving_ground != null and _proving_ground.projectile_manager != null:
+		var pm: ProjectileManager = _proving_ground.projectile_manager
+		var w_vec: Vector3 = pm.solver.wind_field.sample_wind_at(_player.global_position if _player != null else Vector3.ZERO, true)
+		var imp_str: String = "Ready"
+		if not pm.last_impact.is_empty():
+			imp_str = "Hit %s @ %.1fm (ToF %.3fs, %.0fm/s, %.0fJ)" % [
+				pm.last_impact["collider_name"],
+				pm.last_impact["distance_m"],
+				pm.last_impact["time_of_flight_s"],
+				pm.last_impact["impact_speed_mps"],
+				pm.last_impact["kinetic_energy_j"],
+			]
+		ballistics_line = "Wind: (%.1f, %.1f) m/s | %s" % [w_vec.x, w_vec.z, imp_str]
 	_status_label.text = (
-		"ZERO LINE — Stage 2.1 Weapons & Handling (%s / %s)\n"
+		"ZERO LINE — Stage 2.3 Ballistics & Wind Corridors (%s / %s)\n"
 		+ "GPU: %s | Tier: %s | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
 		+ "Stance: %s | Trav: %s | Lean: %.2f | Speed: %.2f m/s | Stam: %.0f%% | HR: %.0f BPM | Cam: %s (V)\n"
-		+ "%s | Input: %s (%s) | F9 Touch HUD"
+		+ "%s | %s\n"
+		+ "Input: %s (%s) | F9 Touch HUD"
 	) % [
 		platform.platform_id.to_upper(),
 		platform.display_form_factor,
@@ -174,6 +189,7 @@ func _refresh_overlay() -> void:
 		bpm,
 		cam_mode,
 		weap_line,
+		ballistics_line,
 		InputAdapter.DEVICE_NAMES[int(platform.input.active_device)],
 		platform.input.active_glyph_family,
 	]

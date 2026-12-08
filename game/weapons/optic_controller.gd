@@ -16,6 +16,7 @@ var windage_clicks: int = 0
 var elevation_trim_clicks: int = 0
 var reticle_illuminated: bool = false
 var eye_box_shadow: float = 0.0 # 0 = crystal clear, 1 = severe parallax darkening
+var _zero_cache: Dictionary = {}
 
 
 func _init(initial_spec: OpticSpec = null) -> void:
@@ -106,21 +107,22 @@ func get_windage_offset_rad() -> float:
 	return float(windage_clicks) * get_click_angle_rad()
 
 
-func compute_zero_pitch_rad(ammo: AmmoSpec) -> float:
-	# Computes ballistic elevation angle for active zero distance & cartridge profile
+func compute_zero_pitch_rad(ammo: AmmoSpec, solver: BallisticsSolver = null) -> float:
 	var dist: float = get_zero_distance_m()
-	var v0: float = ammo.muzzle_velocity_mps if ammo != null else 860.0
-	var mass: float = ammo.bullet_mass_kg if ammo != null else 0.01134
-	var cd: float = ammo.ballistic_coefficient_g7 if ammo != null else 0.245
-	var area: float = ammo.cross_section_m2 if ammo != null else 0.000048
-	var k_drag: float = (0.5 * 1.225 * cd * area) / maxf(mass, 0.001)
+	var ammo_id: String = ammo.id if ammo != null else "default"
+	var alt: float = solver.altitude_m if solver != null else 350.0
+	var temp: float = solver.temperature_c if solver != null else 15.0
+	var cache_key: String = "%s_%.0f_%.0f_%.0f" % [ammo_id, dist, alt, temp]
 
-	# Analytic-corrected time of flight under quadratic drag: t = (exp(k*d) - 1) / (k*v0)
-	var kd: float = clampf(k_drag * dist, 0.0001, 4.0)
-	var tof: float = (exp(kd) - 1.0) / maxf(k_drag * v0, 0.0001)
-	var drop_m: float = 0.5 * GRAVITY * tof * tof
-	var pitch_rad: float = atan2(drop_m, dist) + float(elevation_trim_clicks) * get_click_angle_rad()
-	return pitch_rad
+	var base_pitch: float
+	if _zero_cache.has(cache_key):
+		base_pitch = float(_zero_cache[cache_key])
+	else:
+		var s: BallisticsSolver = solver if solver != null else BallisticsSolver.new()
+		base_pitch = s.solve_zero_pitch_rad(dist, ammo)
+		_zero_cache[cache_key] = base_pitch
+
+	return base_pitch + float(elevation_trim_clicks) * get_click_angle_rad()
 
 
 func get_pixels_per_reticle_unit(viewport_height_px: float, base_fov_deg: float = 70.0) -> float:

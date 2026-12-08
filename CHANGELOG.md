@@ -171,3 +171,15 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=60 Failed=0` (`exit 0`, zero errors) — unit tests caught and resolved an analytic time-of-flight drag denominator clamp bug in `OpticController.compute_zero_pitch_rad()`.
 - Exported standalone `ZeroLine.exe` (`data/optics/*.json` + `scope_lens.gdshader` packed cleanly) and passed `--smoke-boot` (`exit 0`).
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 2 — Subphase 2.3] — 2026-12-08
+### Added
+- Implemented `WindField3D` (`game/ballistics/wind_field_3d.gd`) modeling baseline wind, altitude shear, gust modulation, and micro-climate `WindCorridor` zones.
+- Implemented `BallisticsSolver` (`game/ballistics/ballistics_solver.gd`) with 4th-order Runge-Kutta (`RK4`), barometric altitude/temperature/humidity air density, G7 drag, `WindField3D` sampling, Spin Drift, Coriolis deflection, and exact RK4 zero-pitch solver (`< 2 cm` error from `100 m` to `1000 m`).
+- Implemented `ProjectileManager` (`game/ballistics/projectile_manager.gd`) using `PoolManager` pooling, `4x` substeps/frame, swept raycasts, kinetic energy calculation, and clean `_exit_tree()` pool cleanup.
+- Wired ballistics + wind corridors into `OpticController`, `PlayerController`, `ProvingGroundLevel` (`ValleyFunnel_200m` & `RidgeShear_400m`), `EventBus`, and `AppRoot` HUD; fixed `GlbColliderHelper` to hide Godot auto-generated `_COL` proxy meshes.
+- Added `tests/unit/test_ballistics_and_wind.gd` and `tests/integration/test_live_shooting_range.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=66 Failed=0` (`exit 0`, zero ObjectDB leaks or errors), proving live zeroed hits on `SteelTarget_100m` and `SteelTarget_300m` (`prop_steel_target_v1.glb`).
+- Exported standalone `ZeroLine.exe` and passed `--smoke-boot` (`exit 0`).
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

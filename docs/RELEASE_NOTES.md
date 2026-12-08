@@ -59,3 +59,8 @@
 - Added data-driven FFP/SFP MIL/MOA optics (`Vortex-M 4-16x50`, `Strider 1-8x24`, `Meridian-LR 6-24x56`, `Backup Iron Sights`), turret zeroing (`100–1000 m`), `0.1 MIL` / `0.25 MOA` windage clicks, eye-box parallax, and scope glint calculation.
 - Added `scope_lens.gdshader` + `ScopeOverlay` with hardware-scaled `FOV+Shader` and `PiP` scope modes.
 - Verified 60/60 automated unit & integration tests (`exit 0`) and standalone Windows smoke boot.
+
+### Subphase 2.3 — 6-DOF Ballistics, Wind Corridors & Projectile Physics (2026-12-08)
+- Added numerical RK4 `BallisticsSolver` (gravity, altitude/humidity air density, G7 drag, Spin Drift, Coriolis, `< 2 cm` zeroing to `1000 m`), `WindField3D` micro-climate wind corridors, and pooled `ProjectileManager` with swept raycasts.
+- Connected live rifle firing in `ProvingGroundLevel` with downrange hits on `100 m` / `300 m` AR500 steel targets.
+- Verified 66/66 automated unit & integration tests (`exit 0`, zero leaks) and standalone Windows smoke boot.

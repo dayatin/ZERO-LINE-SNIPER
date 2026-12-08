@@ -19,12 +19,26 @@ var floodlight_switch: Interactable
 var range_floodlights: Array[SpotLight3D] = []
 var placed_barriers: Array[Node3D] = []
 var placed_targets: Array[Node3D] = []
+var projectile_manager: ProjectileManager
 
 
 func _ready() -> void:
+	_setup_ballistics_and_wind()
 	_build_atmosphere_and_sun()
 	_build_range_terrain()
 	_spawn_production_assets()
+
+
+func _setup_ballistics_and_wind() -> void:
+	projectile_manager = ProjectileManager.new()
+	projectile_manager.name = "ProjectileManager"
+	# Configure two micro-climate wind corridors downrange: valley funnel (200m) & ridge shear (400m)
+	projectile_manager.solver.wind_field.base_wind_mps = Vector3(2.4, 0.0, -0.5)
+	projectile_manager.solver.wind_field.add_corridor("ValleyFunnel_200m", Vector3(0.0, 12.0, -200.0), Vector3(60.0, 30.0, 55.0), Vector3(2.8, 0.0, 0.0), 14.0)
+	projectile_manager.solver.wind_field.add_corridor("RidgeShear_400m", Vector3(0.0, 16.0, -400.0), Vector3(65.0, 35.0, 60.0), Vector3(-1.8, 0.0, -0.8), 14.0)
+	add_child(projectile_manager)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"projectile_manager", projectile_manager)
 
 
 func _build_atmosphere_and_sun() -> void:

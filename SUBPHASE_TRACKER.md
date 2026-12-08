@@ -38,8 +38,8 @@
 | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **2.1** | Modular Weapon Architecture & Handling Mechanics | Stage 1 | `Completed` | 65 min | ~5 min | 28k–40k (cap 58k) | ~23k (est.) | Approved |
-| **2.2** | Optics, Scopes (FFP/SFP), Zeroing & Aiming Systems | 2.1 | `Completed` | 65 min | ~6 min | 28k–40k (cap 58k) | ~24k (est.) | Awaiting User Approval |
-| **2.3** | 6-DOF Ballistics, Wind Corridors & Projectile Physics | 2.1 | `Pending` | Locked |
+| **2.2** | Optics, Scopes (FFP/SFP), Zeroing & Aiming Systems | 2.1 | `Completed` | 65 min | ~6 min | 28k–40k (cap 58k) | ~24k (est.) | Approved |
+| **2.3** | 6-DOF Ballistics, Wind Corridors & Projectile Physics | 2.1 | `Completed` | 65 min | ~6 min | 28k–40k (cap 58k) | ~25k (est.) | Awaiting User Approval |
 | **2.4** | Terminal Ballistics, Material Penetration, Ricochet & Hit Zones | 2.3 | `Pending` | Locked |
 | **2.5** | Production Weapon Assets (Blender), Weapon Animation & Recoil | 2.1, 2.2 | `Pending` | Locked |
 | **2.6** | Impact VFX, Acoustic Ballistics (Crack/Report Delay) & Audio | 2.4, 2.5 | `Pending` | Locked |

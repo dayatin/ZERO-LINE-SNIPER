@@ -381,14 +381,46 @@ func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool
 	if input.consume_just_pressed(&"reload"):
 		weapon_controller.start_reload()
 	if input.consume_just_pressed(&"fire"):
+		# Capture pre-recoil sight line BEFORE try_fire() applies post-shot muzzle kick
+		var pre_fire_recoil: Vector2 = weapon_controller.recoil_offset_rad
 		var fire_res: Dictionary = weapon_controller.try_fire(int(stance))
 		if fire_res.get("fired", false):
 			noise_radius_m = maxf(noise_radius_m, float(fire_res.get("noise_m", 25.0)))
+			_spawn_ballistic_round(pre_fire_recoil)
 			if ServiceRegistry != null and ServiceRegistry.has_service(&"platform"):
 				var plat := ServiceRegistry.get_service(&"platform") as PlatformAdapterBase
 				if plat != null:
 					plat.haptics.trigger_shot_impulse(0.70, 85)
 	var _unused_ads := ads_active
+
+
+func _spawn_ballistic_round(pre_fire_recoil: Vector2 = Vector2.ZERO) -> void:
+	if _camera_rig == null:
+		return
+	var pm: ProjectileManager = null
+	if ServiceRegistry != null and ServiceRegistry.has_service(&"projectile_manager"):
+		pm = ServiceRegistry.get_service(&"projectile_manager") as ProjectileManager
+	if pm == null:
+		return
+
+	var aim_basis: Basis = Basis.from_euler(Vector3(
+		_camera_rig.pitch + pre_fire_recoil.y,
+		_camera_rig.yaw + pre_fire_recoil.x,
+		0.0
+	))
+	var forward_dir: Vector3 = (-aim_basis.z).normalized()
+	var up_dir: Vector3 = aim_basis.y.normalized()
+	var right_dir: Vector3 = aim_basis.x.normalized()
+
+	var ammo: AmmoSpec = weapon_controller.get_active_ammo()
+	var opt: OpticController = weapon_controller.optic_controller
+	var zero_pitch: float = opt.compute_zero_pitch_rad(ammo, pm.solver) if opt != null else 0.0
+	var windage_rad: float = opt.get_windage_offset_rad() if opt != null else 0.0
+
+	var bore_dir: Vector3 = (forward_dir + up_dir * tan(zero_pitch) + right_dir * tan(windage_rad)).normalized()
+	var muzzle_origin: Vector3 = global_position + Vector3(0.0, get_eye_height(), 0.0) + forward_dir * 0.45
+	var slot: WeaponController.WeaponSlotInstance = weapon_controller.get_active_slot()
+	pm.spawn_projectile(muzzle_origin, bore_dir, ammo, slot.spec.id if slot != null else "", [get_rid()])
 
 
 func _update_interaction(input: InputAdapter) -> void:
