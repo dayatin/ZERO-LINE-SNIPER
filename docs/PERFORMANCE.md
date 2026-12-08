@@ -1,7 +1,7 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.9.0`
+- **Version:** `0.10.0`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
@@ -169,6 +169,23 @@ Captured via `scripts/validate_stage9.ps1` (`--benchmark-stage9`) running live `
 ### Profiling Observations (Stage 9.4)
 1. **Sector Streaming & Async Telemetry Margin:** Crossing into `sector_arid_overlook` (`open_world_sector: "sector_arid_overlook"`, `lod_switches: 53`), executing live Spotter MIL wind calls (`spotter_callouts: 1`), and SHA-256 Ghost Sync verification (`async_ghost_verified: true`) achieved **`482.5 FPS`** (**`2.07 ms` avg**, `2.78 ms` p95, `3.92 ms` p99, `97.6 MB` peak RAM) uncapped on Intel Arc `130T`.
 2. **Mobile Streaming Culling Efficiency:** `Forward Mobile` dropped draw calls cleanly down to **`61` draw calls** (`<= 250` mobile limit) and **`89.5 MB` peak RAM** when streaming into adjacent free-roam sectors cleanly.
+
+---
+
+### 1.14 Verified Stage 10 Performance, Memory, Thermal & Battery Optimization Telemetry (Subphase 10.1 — 2026-12-08)
+
+Captured via `--benchmark-stage10` stress loop (`BorealOutpostLevel` + `240` foliage clumps + `12` LOD-stepped AI agents + `OpenWorldDirector` crossing `sector_boreal_outpost -> sector_arid_overlook` + RK4 DOPE telemetry + live projectile shot + `ThermalAndPowerGovernor` + `PerfTelemetry` VRAM & ObjectDB tracking) on **Intel Arc 130T**:
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Warmup (ms) | Peak RAM (MB) | Video Mem (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage10_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.8 | 31.40 | 30.94 | 139.82 | 37.88 | 97.7 | 109.5 | 380 |
+| Editor (`stage10_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **450.1** | **2.22** | **2.78** | **3.33** | **38.63** | **98.3** | **114.2** | 380 |
+| Editor (`stage10_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 32.3 | 30.94 | 30.56 | 66.67 | 53.36 | **89.6** | **78.4** | **146** |
+| Standalone Release EXE (`stage10_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.1 | 31.11 | 30.56 | 77.78 | 36.28 | N/A (release) | 109.5 | 380 |
+
+### Profiling Observations (Stage 10.1)
+1. **12-Agent AI LOD Stress Headroom:** Under 12 concurrent AI agents (`ai_ticks_executed: 9717`, `ai_ticks_skipped: 17295` for ~64% LOD skip efficiency), `ai_step_ms_avg` held **`0.333 ms`** (`1.001 ms` max), keeping uncapped performance at **`450.1 FPS`** (`2.22 ms` avg, `2.78 ms` p95, `3.33 ms` p99, `98.3 MB` peak RAM, `114.2 MB` VRAM) on Intel Arc `130T`.
+2. **Mobile Draw-Call & VRAM Optimization:** `Forward Mobile` held **`146` draw calls** (`<= 250` mobile limit), **`78.4 MB` VRAM**, and **`89.6 MB` peak RAM** across the full 12-agent stress & sector-crossing workload, supported by `ThermalAndPowerGovernor` FPS/tier clamping, `SHADOW_QUALITY_HARD` on `Low`/`Mobile-Battery`, and `PoolManager.trim_half_all()` on memory pressure.
 
 ---
 

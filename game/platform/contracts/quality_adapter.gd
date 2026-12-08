@@ -18,6 +18,9 @@ const UPSCALE_HEADROOM_SEC := 10.0
 
 var current_tier: Tier = Tier.MEDIUM
 var manual_override: bool = false
+var is_mobile_platform: bool = false
+var auto_upscale_ceiling: Tier = Tier.HIGH
+var thermal_min_tier_idx: int = 0 # Higher index = lower fidelity clamp from ThermalAndPowerGovernor
 var target_frame_budget_ms: float = 16.6
 var render_scale: float = 1.0
 var pip_scope_enabled: bool = false
@@ -67,6 +70,9 @@ func apply_tier(tier: Tier, viewport: Viewport = null, is_manual: bool = false) 
 	if viewport != null:
 		viewport.scaling_3d_scale = render_scale
 		viewport.msaa_3d = profile["msaa"]
+	if DisplayServer.get_name() != "headless":
+		var sq: RenderingServer.ShadowQuality = RenderingServer.SHADOW_QUALITY_HARD if int(tier) >= int(Tier.LOW) else RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM
+		RenderingServer.directional_soft_shadow_filter_set_quality(sq)
 	return profile
 
 
@@ -82,11 +88,12 @@ func evaluate_hysteresis(delta_s: float, p95_frame_ms: float, viewport: Viewport
 			var next_down: Tier = (current_tier + 1) as Tier
 			apply_tier(next_down, viewport, false)
 			return true
-	# Sustained headroom > 10s -> step up quality tier (never exceed MEDIUM automatically on mobile)
+	# Sustained headroom > 10s -> step up quality tier (respect mobile & thermal ceiling)
 	elif p95_frame_ms < target_frame_budget_ms * 0.72:
 		_under_budget_accum += delta_s
 		_over_budget_accum = 0.0
-		if _under_budget_accum >= UPSCALE_HEADROOM_SEC and current_tier > Tier.HIGH:
+		var best_allowed_idx: int = maxi(int(auto_upscale_ceiling), thermal_min_tier_idx)
+		if _under_budget_accum >= UPSCALE_HEADROOM_SEC and int(current_tier) > best_allowed_idx:
 			var next_up: Tier = (current_tier - 1) as Tier
 			apply_tier(next_up, viewport, false)
 			return true

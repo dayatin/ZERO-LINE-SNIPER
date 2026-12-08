@@ -129,15 +129,15 @@
 | **9.1** | Expandable Open-World Sector Architecture & Free-Roam Operations | Stage 8 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~35k (est.) | Approved |
 | **9.2** | Firing Range, Ballistic Training & Competitive Challenges | 9.1 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~34k (est.) | Approved |
 | **9.3** | Scenario Editor & Modding SDK / Validation Pipeline | 9.1 | `Completed` | 85 min | ~12 min | 26k–36k (cap 54k) | ~36k (est.) | Approved |
-| **9.4** | Optional Co-Op / Asynchronous Multiplayer Evaluation & Integration | 9.2, 9.3 | `Completed` | 85 min | ~12 min | 26k–38k (cap 56k) | ~36k (est.) | Pending User Approval |
+| **9.4** | Optional Co-Op / Asynchronous Multiplayer Evaluation & Integration | 9.2, 9.3 | `Completed` | 85 min | ~12 min | 26k–38k (cap 56k) | ~36k (est.) | Approved |
 
 ---
 
 ## Stage 10 — Release
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **10.1** | Full Performance, Memory, Thermal & Battery Optimization Pass | Stage 9 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **10.1** | Full Performance, Memory, Thermal & Battery Optimization Pass | Stage 9 | `Completed` | 85 min | ~22 min | 26k–36k (cap 54k) | ~48k (est.) | Pending User Approval |
 | **10.2** | Five-Platform Real-Device Validation (Win/Linux/macOS/Android/iOS) | 10.1 | `Pending` | Locked |
 | **10.3** | Stability, Crash Recovery, Security & Accessibility Audit | 10.2 | `Pending` | Locked |
 | **10.4** | Complete Asset Provenance, Dependency & License Audit | 10.3 | `Pending` | Locked |

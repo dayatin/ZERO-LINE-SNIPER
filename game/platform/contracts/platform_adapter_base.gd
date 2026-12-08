@@ -10,6 +10,7 @@ var supports_gyro: bool = false
 var default_renderer: String = "forward_plus"
 
 var quality: QualityAdapter = QualityAdapter.new()
+var power_governor: ThermalAndPowerGovernor = ThermalAndPowerGovernor.new()
 var storage: StorageAdapter = StorageAdapter.new()
 var lifecycle: LifecycleAdapter = LifecycleAdapter.new()
 var haptics: HapticsAdapter = HapticsAdapter.new()

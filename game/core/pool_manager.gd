@@ -49,3 +49,14 @@ func available_count(pool_id: StringName) -> int:
 func clear_pool(pool_id: StringName) -> void:
 	if _pools.has(pool_id):
 		(_pools[pool_id] as Array).clear()
+
+
+func trim_half_all() -> int:
+	var trimmed: int = 0
+	for pid: Variant in _pools.keys():
+		var items: Array = _pools[pid]
+		var drop_cnt: int = int(items.size() / 2)
+		for _i: int in range(drop_cnt):
+			items.pop_back()
+			trimmed += 1
+	return trimmed

@@ -101,6 +101,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage9":
 			_bench_mode = true
 			_bench_stage_label = "9.4"
+		elif a == "--benchmark-stage10":
+			_bench_mode = true
+			_bench_stage_label = "10.1"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -123,6 +126,8 @@ func _bootstrap_services() -> void:
 	ServiceRegistry.register_service(&"pool_manager", pool_manager)
 	ServiceRegistry.register_service(&"telemetry", telemetry)
 	ServiceRegistry.register_service(&"ui_breakpoints", ui_breakpoints)
+	if _bench_mode:
+		platform.power_governor.allow_engine_fps_cap = false
 
 	input_profiles.load_profile(platform.storage, platform.input)
 	if not EventBus.input_device_changed.is_connected(_on_input_device_changed):
@@ -131,9 +136,11 @@ func _bootstrap_services() -> void:
 		EventBus.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 	if not EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
+	if not EventBus.memory_pressure_warning.is_connected(_on_memory_pressure_warning):
+		EventBus.memory_pressure_warning.connect(_on_memory_pressure_warning)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5" or _bench_stage_label == "7.5" or _bench_stage_label == "8.5" or _bench_stage_label == "9.4":
+	if _bench_stage_label in ["4.6", "5.6", "6.5", "7.5", "8.5", "9.4", "10.1"]:
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -447,6 +454,11 @@ func _on_quality_tier_changed(_new_tier: int, _tier_name: String, _render_scale:
 			_player._camera_rig.pip_scope_active = _scope_overlay.pip_mode_enabled
 
 
+func _on_memory_pressure_warning(_level: int) -> void:
+	if pool_manager != null:
+		pool_manager.trim_half_all()
+
+
 func _process(delta: float) -> void:
 	if platform == null:
 		return
@@ -474,6 +486,8 @@ func _process(delta: float) -> void:
 	_telemetry_accum += delta
 	if _telemetry_accum >= 0.25:
 		_telemetry_accum = 0.0
+		if platform != null and not _bench_mode:
+			platform.power_governor.evaluate_power_and_thermals(platform.quality, platform.quality.is_mobile_platform, get_viewport())
 		var snap: Dictionary = telemetry.get_snapshot()
 		EventBus.telemetry_updated.emit(snap)
 		if _player != null:
@@ -522,6 +536,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 		return
 	if _bench_stage_label == "9.4":
 		_step_stage9_benchmark(delta)
+		return
+	if _bench_stage_label == "10.1":
+		_step_stage10_benchmark(delta)
 		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
@@ -605,6 +622,9 @@ func _write_stage1_benchmark() -> void:
 		"open_world_sector": _open_world_director.active_sector_id if _open_world_director != null else "",
 		"spotter_callouts": _spotter_relay.callout_log.size() if _spotter_relay != null else 0,
 		"async_ghost_verified": _bench_stage9_ghost_ok,
+		"video_mem_mb": snappedf(float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / (1024.0 * 1024.0), 0.1),
+		"object_count": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"fps_cap": platform.power_governor.target_fps_cap if platform != null else 0,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -942,6 +962,44 @@ func _step_stage9_benchmark(_delta: float) -> void:
 		var pkt: String = _async_ghost_sync.export_ghost_packet("Falcon-One", {"drill_id": "drill_cold_bore_300m", "medal": "GOLD", "score": 965.0, "spread_moa": 0.72, "elapsed_s": 5.4, "hits": 1}, _spotter_relay.callout_log if _spotter_relay != null else [])
 		var imp: Dictionary = _async_ghost_sync.verify_and_import_packet(pkt)
 		_bench_stage9_ghost_ok = bool(imp.get("ok", false))
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage10_benchmark(delta: float) -> void:
+	if _bench_ai_lod == null and _boreal_outpost != null:
+		_bench_ai_lod = AiLodScheduler.new()
+		_bench_ai_lod.apply_quality_tier(int(platform.quality.current_tier))
+		_bench_squad = SquadCoordinator.new()
+		_bench_squad.name = "BenchSquad10"
+		_boreal_outpost.add_child(_bench_squad)
+		_bench_ai_lod.register_squad(_bench_squad)
+		for idx: int in range(12):
+			var ag := TacticalNpcAgent.new()
+			ag.npc_id = "s10_npc_%d" % idx
+			ag.numeric_id = 300 + idx
+			ag.position = Vector3(float(idx - 6) * 4.0, 9.0, -40.0 - float(idx) * 8.0)
+			ag.bind_world(_boreal_outpost.nav_manager, _boreal_outpost.cover_graph, _boreal_outpost.terrain_chunk, _boreal_outpost.atmosphere_controller, _boreal_outpost.forensic_traces)
+			_bench_squad.add_child(ag)
+			_bench_squad.register_member(ag)
+			_bench_ai_lod.register_agent(ag)
+
+	var viewer_p: Vector3 = _player.global_position if _player != null else Vector3.ZERO
+	if _bench_ai_lod != null and _boreal_outpost != null:
+		_bench_ai_lod.step_all(delta, viewer_p, _player, _boreal_outpost.foliage_field)
+
+	if _bench_phase == 0 and _bench_elapsed >= 0.5 and _tactical_hud != null:
+		_bench_phase = 1
+		_tactical_hud.toggle_dope_card(true)
+	elif _bench_phase == 1 and _bench_elapsed >= 1.5 and _open_world_director != null:
+		_bench_phase = 2
+		_open_world_director.step_director(Vector3(280.0, 0.0, -45.0))
+	elif _bench_phase == 2 and _bench_elapsed >= 2.8 and _boreal_outpost != null and _player != null:
+		_bench_phase = 3
+		var ammo: AmmoSpec = _player.weapon_controller.database.get_ammo("762_ap")
+		_boreal_outpost.projectile_manager.spawn_projectile(_player.global_position + Vector3(0.0, 1.5, 0.0), Vector3.FORWARD, ammo, "mr762_talon")
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

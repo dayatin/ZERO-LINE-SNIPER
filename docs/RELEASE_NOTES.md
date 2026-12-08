@@ -237,3 +237,8 @@
 
 ### Subphase 9.4 — Optional Co-Op / Asynchronous Multiplayer Evaluation & Integration (2026-12-08)
 - **Stage 9 Complete:** Authored `ADR-008` in `docs/DECISIONS.md` (`AsyncGhostChallengeSync` + `SpotterCoopRelay`), integrated SHA-256 tamper-checked challenge ghost exchange & wingman range/wind MIL callouts cleanly into `RangeChallengePanel`, passed Stage 9 E2E (`250/250` tests consecutively cleanly), Intel Arc `130T` `Forward+` uncapped (**`482.5 FPS`**, `2.07 ms` avg, `3.92 ms` p99, `97.6 MB` peak RAM), `Forward Mobile` (`61` draw calls), and 5-platform standalone exports (`dist/stage9/`).
+
+
+
+### Subphase 10.1 — Full Performance, Memory, Thermal & Battery Optimization Pass (2026-12-08)
+- Added `ThermalAndPowerGovernor`, `QualityAdapter` mobile/thermal render-scale & shadow optimizations (`SHADOW_QUALITY_HARD` on `Low`/`Mobile-Battery`), `PoolManager.trim_half_all()` memory-pressure trim, and `PerfTelemetry` `p99`/VRAM/ObjectDB instrumentation; verified `254/254` tests passing twice cleanly, **`450.1 FPS`** uncapped (`0.333 ms` avg 12-agent AI step) and **`146` draw calls** (`78.4 MB` VRAM) on `Forward Mobile` (`Intel Arc 130T`).

@@ -587,3 +587,14 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=250 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU (`--benchmark-stage9`): `Forward+` `--no-vsync` achieved **`482.5 FPS`** (`2.07 ms` avg, `2.78 ms` p95, `3.92 ms` p99, `97.6 MB` peak RAM, `175` draw calls, `async_ghost_verified: true`, `spotter_callouts: 1`); `Forward Mobile` held **`61` draw calls** & `89.5 MB` peak RAM; standalone `ZeroLine.exe` (`32.3 FPS` VSync, `181` draw calls) and 5-platform `dist/stage9/` exports + `SHA256SUMS.txt` passed cleanly.
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_mod_scenario.py`, `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 10 — Subphase 10.1] — 2026-12-08
+### Added
+- Created `ThermalAndPowerGovernor` (`game/platform/contracts/thermal_power_governor.gd` with `ThermalState {NOMINAL, MODERATE, SERIOUS, CRITICAL}`, FPS cap throttling `0/60/45/30`, thermal/mobile tier ceilings, and `EventBus.memory_pressure_warning` emission) and wired it into `PlatformAdapterBase` (`game/platform/contracts/platform_adapter_base.gd`) and `AppRoot` (`game/core/app_root.gd`).
+- Enhanced `QualityAdapter` (`game/platform/contracts/quality_adapter.gd` with `is_mobile_platform`, `auto_upscale_ceiling`, `thermal_min_tier_idx`, `SHADOW_QUALITY_HARD` on `Low`/`Mobile-Battery`, and upscale clamping), added `PoolManager.trim_half_all()` (`game/core/pool_manager.gd`), and extended `PerfTelemetry` (`game/core/perf_telemetry.gd` with `get_p99_frame_ms()`, `video_mem_mb`, and `object_count`).
+- Added `--benchmark-stage10` 12-agent AI LOD stress benchmark mode in `AppRoot` (`game/core/app_root.gd`), unit/integration suites (`tests/unit/test_thermal_and_perf_budgets.gd`, `tests/integration/test_memory_and_budget_compliance_sim.gd`) registered in `TestHarness`, and updated `docs/PERFORMANCE.md` (`Section 1.14`, v`0.10.0`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=254 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU (`--benchmark-stage10`): `Forward+` `--no-vsync` achieved **`450.1 FPS`** (`2.22 ms` avg, `2.78 ms` p95, `3.33 ms` p99, `98.3 MB` peak RAM, `114.2 MB` VRAM, `0.333 ms` avg AI step across 12 agents); `Forward Mobile` held **`146` draw calls** (`78.4 MB` VRAM, `89.6 MB` peak RAM); standalone `ZeroLine.exe` (`32.1 FPS` VSync, `109.5 MB` VRAM, `380` draw calls) ran cleanly.
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` passed (`exit 0`).
