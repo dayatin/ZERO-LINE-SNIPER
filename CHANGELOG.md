@@ -483,3 +483,15 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=212 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 7 — Subphase 7.5] — 2026-12-08 (Stage 7 Cinematics, Audio & Polish Complete)
+### Added
+- Coupled `BulletFollowCamera` (`game/cinematics/bullet_follow_camera.gd`) slow-motion time dilation directly to `SpatialAudioBusManager.apply_time_dilation_audio()` for synchronized bullet-cam Master LPF damping & guaranteed `1.0x / 18.5 kHz` restoration.
+- Implemented `tests/gameplay/test_stage7_e2e.gd` (full end-to-end intro sequence + RK4 AP glass penetration + `BulletFollowCamera` slow-mo DSP + `cutscene_radar_sabotage` VFX + 3D spatial boom + `AdaptiveMusicDirector` state sweep, registered in `TestHarness`), `--benchmark-stage7` in `AppRoot` (`game/core/app_root.gd`), and `scripts/validate_stage7.ps1`.
+- Hardened `EnvironmentalAmbienceController` (`game/audio/environmental_ambience_controller.gd`) & `AdaptiveMusicDirector` (`game/audio/adaptive_music_director.gd`) stream stop/null teardown and headless `AudioServer` `Dummy` guard (`DisplayServer.get_name() != "headless"`) matching `AcousticBallisticsController`.
+- Recorded Stage 7.5 Intel Arc `130T` profiling telemetry in `docs/PERFORMANCE.md` (Section `1.11`, version `0.7.0`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=213 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU (`--benchmark-stage7`): `Forward+` `--no-vsync` achieved **`502.1 FPS`** (`1.99 ms` avg, `2.38 ms` p95, `2.78 ms` p99, `92.7 MB` peak RAM, `322` draw calls, `cutscene_vfx_fired: 3`, `spatial_audio_cues: 3`, `dialogue_cues_played: 1`); `Forward Mobile` held **`107` draw calls** & `84.6 MB` peak RAM; standalone `ZeroLine.exe` (`31.8 FPS` VSync, `325` draw calls) and 5-platform `dist/stage7/` exports + `SHA256SUMS.txt` passed cleanly.
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

@@ -34,6 +34,9 @@ var _bench_ai_lod: AiLodScheduler = null
 var _bench_mission: MissionManager = null
 var _bench_dialogue: DialogueController = null
 var _bench_save_ok: bool = false
+var _bench_director: CutsceneDirector = null
+var _bench_ambience: EnvironmentalAmbienceController = null
+var _bench_music: AdaptiveMusicDirector = null
 var _last_warmup_ms: float = 0.0
 
 
@@ -68,6 +71,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage6":
 			_bench_mode = true
 			_bench_stage_label = "6.5"
+		elif a == "--benchmark-stage7":
+			_bench_mode = true
+			_bench_stage_label = "7.5"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -99,7 +105,7 @@ func _bootstrap_services() -> void:
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5":
+	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6" or _bench_stage_label == "6.5" or _bench_stage_label == "7.5":
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -338,6 +344,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "6.5":
 		_step_stage6_benchmark(delta)
 		return
+	if _bench_stage_label == "7.5":
+		_step_stage7_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -413,6 +422,8 @@ func _write_stage1_benchmark() -> void:
 		"mission_completed": _bench_mission != null and _bench_mission.current_state == MissionManager.MissionState.COMPLETED,
 		"dialogue_cues_played": _bench_dialogue.history_log.size() if _bench_dialogue != null else 0,
 		"save_verified": _bench_save_ok,
+		"cutscene_vfx_fired": _bench_director.synced_vfx_fired_count if _bench_director != null else 0,
+		"spatial_audio_cues": _bench_ambience.spatial_cues_played if _bench_ambience != null else 0,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -650,6 +661,41 @@ func _step_stage6_benchmark(delta: float) -> void:
 				fn = da.get_next()
 			da.list_dir_end()
 			DirAccess.remove_absolute(abs_d)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage7_benchmark(delta: float) -> void:
+	if _bench_director == null and _boreal_outpost != null:
+		_bench_dialogue = DialogueController.new(); _bench_dialogue.name = "BenchDlg7"; _boreal_outpost.add_child(_bench_dialogue)
+		var cin_rig := CinematicCameraRig.new(); cin_rig.name = "BenchCinRig7"; _boreal_outpost.add_child(cin_rig)
+		var seq := CinematicSequencer.new(); seq.name = "BenchSeq7"; _boreal_outpost.add_child(seq)
+		seq.bind_rigs(cin_rig, _player._camera_rig if _player != null else null, _bench_dialogue)
+		_bench_ambience = EnvironmentalAmbienceController.new(); _bench_ambience.name = "BenchAmb7"; _boreal_outpost.add_child(_bench_ambience)
+		_bench_music = AdaptiveMusicDirector.new(); _bench_music.name = "BenchMusic7"; _boreal_outpost.add_child(_bench_music)
+		_bench_director = CutsceneDirector.new(); _bench_director.name = "BenchDir7"; _boreal_outpost.add_child(_bench_director)
+		_bench_director.bind_systems(seq, _boreal_outpost.impact_vfx_manager, _boreal_outpost.atmosphere_controller, _player.character_rig if _player != null else null)
+		_bench_director.start_cutscene("cutscene_radar_sabotage", int(platform.quality.current_tier))
+
+	if _bench_director != null:
+		_bench_director.step_cutscene(delta)
+	if _bench_dialogue != null:
+		_bench_dialogue.step_dialogue(delta)
+	if _bench_music != null:
+		_bench_music.step_music(delta)
+
+	if _bench_phase == 0 and _bench_elapsed >= 1.5 and _boreal_outpost != null:
+		_bench_phase = 1
+		if _boreal_outpost.wildlife_flocks != null:
+			_boreal_outpost.wildlife_flocks.check_disturbance(Vector3(-15.0, 0.0, -34.0), 8.0, "gunshot")
+		if _bench_music != null:
+			_bench_music.request_state(AdaptiveMusicDirector.MusicState.OPEN_COMBAT)
+	elif _bench_phase == 1 and _bench_elapsed >= 3.4:
+		_bench_phase = 2
+		if _bench_music != null:
+			_bench_music.request_state(AdaptiveMusicDirector.MusicState.EXFIL_TRIUMPH, true)
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

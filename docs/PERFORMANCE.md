@@ -1,7 +1,7 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.6.0`
+- **Version:** `0.7.0`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
@@ -118,6 +118,23 @@ Measured inside live [`BorealOutpostLevel`](file:///h:/sniper/game/world/boreal_
 ### Profiling Observations (Stage 6.5)
 1. **Zero Campaign/Save Overhead on Frame Pacing:** With live objective dependency resolution, handler radio dialogue queueing, and SHA-256 atomic save/load active alongside 12 rigged AI NPCs, `--no-vsync` achieved **`543.4 FPS`** (**`1.84 ms` avg**, `1.85 ms` p99, `0.298 ms` avg AI step) on Intel Arc `130T`.
 2. **Mobile Margin Preserved:** `Forward Mobile` held **`139` draw calls** (`<= 250` mobile limit) and **`84.1 MB` peak RAM** while completing mission objectives and atomic SHA-256 persistence cleanly.
+
+---
+
+### 1.11 Verified Stage 7 Cinematics, VFX & Spatial Audio Telemetry (Subphase 7.5 — 2026-12-08)
+
+Captured via `scripts/validate_stage7.ps1` (`--benchmark-stage7`) running live `BorealOutpostLevel` + `CutsceneDirector` (`cutscene_radar_sabotage` synchronized bursts & atmosphere keyframes) + `BulletFollowCamera` (`BusManager` DSP coupling) + `EnvironmentalAmbienceController` (spatialized `AudioServer` buses & `SFX`/`Ambience`/`Music` stems) + `AdaptiveMusicDirector` on **Intel Arc 130T**:
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Warmup (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage7_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.8 | 31.46 | 30.95 | 117.74 | 35.50 | 92.7 | 325 |
+| Editor (`stage7_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **502.1** | **1.99** | **2.38** | **2.78** | **35.82** | **92.7** | 322 |
+| Editor (`stage7_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 31.9 | 31.37 | 30.56 | 123.32 | 48.73 | **84.6** | **107** |
+| Standalone Release EXE (`stage7_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.8 | 31.44 | 30.95 | 120.73 | 37.32 | N/A (release) | 325 |
+
+### Profiling Observations (Stage 7.5)
+1. **Zero Stutter on Cutscene VFX & Spatial Audio Synchronization:** With live synchronized `cutscene_radar_sabotage` bursts (`cutscene_vfx_fired: 3`, `vfx_spawned: 3`, `dialogue_cues_played: 1`, `spatial_audio_cues: 3`), `--no-vsync` achieved **`502.1 FPS`** (**`1.99 ms` avg**, `2.38 ms` p95, `2.78 ms` p99, `92.7 MB` peak RAM) on Intel Arc `130T`.
+2. **Mobile Render & Memory Budget:** `Forward Mobile` held **`107` draw calls** (`<= 250` mobile limit) and **`84.6 MB` peak RAM** while executing the full cutscene, pooled VFX, and spatial audio benchmark cleanly.
 
 ---
 

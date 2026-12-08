@@ -40,6 +40,7 @@ var impact_linger_duration_s: float = DEFAULT_LINGER_REAL_S
 var impact_received: bool = false
 var last_impact_payload: Dictionary = {}
 var auto_listen_events: bool = true
+var bus_manager: SpatialAudioBusManager = null
 
 var _term_helper: TerminalBallistics = TerminalBallistics.new()
 
@@ -255,12 +256,16 @@ func _set_time_scale(ts: float) -> void:
 	current_time_scale = clampf(ts, 0.10, 1.0)
 	if apply_engine_time_scale:
 		Engine.time_scale = current_time_scale
+	if bus_manager != null:
+		bus_manager.apply_time_dilation_audio(current_time_scale)
 
 
 func _restore_time_scale() -> void:
 	current_time_scale = 1.0
 	if apply_engine_time_scale:
 		Engine.time_scale = 1.0
+	if bus_manager != null:
+		bus_manager.apply_time_dilation_audio(1.0)
 
 
 func _on_projectile_impacted(impact: Dictionary) -> void:

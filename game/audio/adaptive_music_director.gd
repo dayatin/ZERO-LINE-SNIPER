@@ -58,8 +58,11 @@ func _exit_tree() -> void:
 
 func _cleanup_players() -> void:
 	for p: AudioStreamPlayer in [_p_stealth, _p_tension, _p_combat]:
-		if is_instance_valid(p) and p.get_parent() == null:
-			p.free()
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+			if p.get_parent() == null:
+				p.free()
 	_p_stealth = null
 	_p_tension = null
 	_p_combat = null

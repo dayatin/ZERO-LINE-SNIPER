@@ -55,14 +55,20 @@ func _exit_tree() -> void:
 
 func _cleanup_owned() -> void:
 	for p: AudioStreamPlayer in [_wind_player, _storm_player, _bunker_player]:
-		if is_instance_valid(p) and p.get_parent() == null:
-			p.free()
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+			if p.get_parent() == null:
+				p.free()
 	_wind_player = null
 	_storm_player = null
 	_bunker_player = null
 	for v: AudioStreamPlayer3D in _spatial_voices:
-		if is_instance_valid(v) and v.get_parent() == null:
-			v.free()
+		if is_instance_valid(v):
+			v.stop()
+			v.stream = null
+			if v.get_parent() == null:
+				v.free()
 	_spatial_voices.clear()
 
 
@@ -128,7 +134,7 @@ func play_spatial_sfx(clip_id: String, world_pos: Vector3, volume_db: float = -4
 		player.position = world_pos
 	player.stream = st
 	player.volume_db = volume_db
-	if player.is_inside_tree():
+	if player.is_inside_tree() and DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy":
 		player.play()
 	spatial_cues_played += 1
 	return true
