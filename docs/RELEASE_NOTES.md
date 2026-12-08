@@ -89,3 +89,7 @@
 ### Subphase 3.1 — Character Production Pipeline & Anatomical Spec (2026-12-08)
 - Defined metric anatomical baseline (`1.80 m` stature / `1.68 m` eye height) and 27-bone `SkeletonProfileHumanoid` hierarchy + tactical mount sockets in `docs/CHARACTER_PIPELINE.md`.
 - Upgraded Blender QA (`--require-humanoid-rig`) & glTF skin exporter, produced verified reference skeletal asset `chr_humanoid_ref_v1.glb` (`7/7` registered assets), and implemented runtime `HumanoidRigSpec` `Skeleton3D` validation (`92/92` tests passing).
+
+### Subphase 3.2 — Production Character Models, Tactical Gear & PBR Materials (2026-12-08)
+- Produced skinned `LOD0`–`LOD2` + `_COL` character `.glb` assets (`chr_operator_sniper_v1.glb` with ghillie shoulder mantle, plate carrier, NVG helmet, comms & thigh holster; `chr_enemy_rifleman_v1.glb` with wolf-gray parka, khaki trousers, patrol rucksack & ribbed steel helmet), bringing `assets/PROVENANCE.json` to `9/9` verified assets.
+- Verified `94/94` automated tests (`exit 0`), Intel Arc `130T` GPU smoke boot, and standalone Windows export smoke boot.

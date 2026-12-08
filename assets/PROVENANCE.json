@@ -108,6 +108,34 @@
       "author": "Zero Line Character Rigger / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved (27-bone SkeletonProfileHumanoid rig QA passed)"
+    },
+    {
+      "id": "chr_operator_sniper_v1",
+      "category": "characters",
+      "asset_path": "assets/characters/chr_operator_sniper_v1.glb",
+      "source_file": "art-source/characters/chr_operator_sniper_v1.blend",
+      "generator_script": "tools/blender/build_operator_sniper_character.py",
+      "preview_render": "art-source/characters/previews/chr_operator_sniper_v1_preview.png",
+      "qa_report": "art-source/characters/previews/chr_operator_sniper_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Character Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (re-rendered & verified helmet crown & ghillie drape)"
+    },
+    {
+      "id": "chr_enemy_rifleman_v1",
+      "category": "characters",
+      "asset_path": "assets/characters/chr_enemy_rifleman_v1.glb",
+      "source_file": "art-source/characters/chr_enemy_rifleman_v1.blend",
+      "generator_script": "tools/blender/build_enemy_rifleman_character.py",
+      "preview_render": "art-source/characters/previews/chr_enemy_rifleman_v1_preview.png",
+      "qa_report": "art-source/characters/previews/chr_enemy_rifleman_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Character Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (re-rendered & verified patrol helmet fit & rucksack silhouette)"
     }
   ]
 }

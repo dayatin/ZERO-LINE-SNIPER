@@ -147,6 +147,8 @@ REQUIRED_WORKFLOWS = [
     "tools/blender/build_mr762_talon_weapon.py",
     "tools/blender/build_p9c_kestrel_weapon.py",
     "tools/blender/build_humanoid_rig_spec.py",
+    "tools/blender/build_operator_sniper_character.py",
+    "tools/blender/build_enemy_rifleman_character.py",
     "tests/asset/test_asset_pipeline.py",
 ]
 

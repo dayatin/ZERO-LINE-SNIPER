@@ -1,0 +1,33 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_enemy_rifleman_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Enemy_CargoKhaki",
+    "MAT_Enemy_GoggleTint",
+    "MAT_Enemy_PackOliveDrab",
+    "MAT_Enemy_RigCharcoal",
+    "MAT_Enemy_SteelHelmet",
+    "MAT_Enemy_WolfGray"
+  ],
+  "triangles": {
+    "LOD0": 900,
+    "LOD1": 612,
+    "LOD2": 360,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 40000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [],
+  "rig_qa": {
+    "armature": "ARMATURE_HumanoidRef",
+    "bones_total": 27,
+    "missing_bones": [],
+    "skinned_meshes": 3,
+    "max_vertex_influences": 1,
+    "unskinned_vertices": 0,
+    "unnormalized_vertices": 0
+  }
+}

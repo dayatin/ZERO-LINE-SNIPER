@@ -51,8 +51,8 @@
 
 | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **3.1** | Character Production Pipeline & Anatomical Spec (Blender/MakeHuman) | Stage 2 | `Completed` | 65 min | ~6 min | 26k–38k (cap 55k) | ~24k (est.) | Pending User Approval |
-| **3.2** | Production Character Models, Tactical Gear, UVs & PBR Materials | 3.1 | `Pending` | Locked |
+| **3.1** | Character Production Pipeline & Anatomical Spec (Blender/MakeHuman) | Stage 2 | `Completed` | 65 min | ~6 min | 26k–38k (cap 55k) | ~24k (est.) | Approved |
+| **3.2** | Production Character Models, Tactical Gear, UVs & PBR Materials | 3.1 | `Completed` | 90 min | ~8 min | 32k–48k (cap 68k) | ~26k (est.) | Pending User Approval |
 | **3.3** | Skeletons, Rigging, Skin Weights & Deformation QA | 3.2 | `Pending` | Locked |
 | **3.4** | Locomotion Animation Suite, State Machines & Motion Blending | 3.3 | `Pending` | Locked |
 | **3.5** | Full-Body/Foot IK, Procedural Aiming & Motion Warping | 3.4 | `Pending` | Locked |

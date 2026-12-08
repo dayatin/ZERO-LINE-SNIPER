@@ -238,3 +238,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=92 Failed=0` (`exit 0`, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`7/7` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 3 — Subphase 3.2] — 2026-12-08
+### Added
+- Created `tools/blender/build_operator_sniper_character.py` producing `art-source/characters/chr_operator_sniper_v1.blend` and `assets/characters/chr_operator_sniper_v1.glb` (`996` LOD0 / `708` LOD1 / `360` LOD2 tris, `12` COL tris, 6 ACES PBR materials, 27 `SkeletonProfileHumanoid` bones, `PASS`).
+- Created `tools/blender/build_enemy_rifleman_character.py` producing `art-source/characters/chr_enemy_rifleman_v1.blend` and `assets/characters/chr_enemy_rifleman_v1.glb` (`900` LOD0 / `612` LOD1 / `360` LOD2 tris, `12` COL tris, 6 ACES PBR materials, 27 `SkeletonProfileHumanoid` bones, `PASS`).
+- Registered both characters in `assets/PROVENANCE.json` (`9/9` registered assets) and `tools/validate_repo.py`, synced via `scripts/sync_assets_to_game.py`, and visually verified Cycles previews (`art-source/characters/previews/chr_{operator_sniper,enemy_rifleman}_v1_preview.png`).
+- Added `tests/integration/test_production_character_models.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=94 Failed=0` (`exit 0`, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`9/9` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
