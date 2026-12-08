@@ -150,7 +150,7 @@
       ],
       "risks": ["RISK-002", "RISK-004"],
       "defects": ["Closed DEFECT-001 (top-left HUD clipping fixed); Sky/clouds half of DEFECT-003 closed"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "12.3",
@@ -161,14 +161,26 @@
       "objective": "Implement physically plausible water shader with depth absorption, normal-mapped flow ripples, Fresnel reflections, shoreline foam, wind responsiveness, and mobile fallback.",
       "dependencies": ["12.2"],
       "agents": ["graphics-rendering-engineer", "environment-artist"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 1.80, "elapsed_hours": 0.70, "tokens_best": 28000, "tokens_cap": 44000},
-      "actuals": {},
-      "deliverables": ["game/world/shaders/realistic_water.gdshader", "game/world/water_body_controller.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.40, "elapsed_hours": 0.45, "tokens_est": 29000},
+      "deliverables": [
+        "game/world/shaders/realistic_water.gdshader",
+        "game/world/water_body_controller.gd",
+        "game/world/terrain_chunk_builder.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/vfx/impact_vfx_manager.gd",
+        "tests/unit/test_water_and_lighting.gd",
+        "tests/visual_baseline/subphase_12_3/"
+      ],
+      "evidence": [
+        "Passed=280 Failed=0 twice consecutively (zero script errors/warnings)",
+        "Intel Arc 130T Forward+ (171 draw calls) & Forward Mobile (60 draw calls) water captures visually verified",
+        "Layer-2 ballistic water surface triggers water_splash VFX without blocking wading"
+      ],
       "risks": ["RISK-004"],
-      "defects": [],
-      "approval": "PENDING"
+      "defects": ["Relocated alpine tarn basin to (-15, -24) clear of patrol nav lanes; tuned depth/Fresnel contrast after first visual pass"],
+      "approval": "NEEDS_REVIEW"
     },
     {
       "id": "13.1",
@@ -179,7 +191,7 @@
       "objective": "Expand playable world scale to multi-kilometer connected landscapes with distant mountain horizon ring, carved river valleys/watersheds, and ecological biome blending (alpine, forest, wetland, arid, coastal, snowfield).",
       "dependencies": ["12.3"],
       "agents": ["environment-artist", "gameplay-engine-engineer", "graphics-rendering-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.90, "tokens_best": 36000, "tokens_cap": 54000},
       "actuals": {},
       "deliverables": ["game/world/terrain_chunk_builder.gd", "game/world/horizon_vista_ring.gd", "game/data/biomes/"],

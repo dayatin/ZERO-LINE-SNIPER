@@ -19,6 +19,7 @@ var collider_body: StaticBody3D = null
 var height_shape: HeightMapShape3D = null
 var shader_material: ShaderMaterial = null
 var flat_pads: Array[Dictionary] = []
+var carved_basins: Array[Dictionary] = []
 
 var _built: bool = false
 
@@ -28,6 +29,16 @@ func add_flat_pad(center_xz: Vector2, flat_radius_m: float, blend_radius_m: floa
 		"center": center_xz,
 		"flat_r": maxf(flat_radius_m, 1.0),
 		"blend_r": maxf(blend_radius_m, flat_radius_m + 1.0),
+	})
+	_built = false
+
+
+func add_water_basin(center_xz: Vector2, flat_radius_m: float, blend_radius_m: float, depth_below_center_m: float = 1.6) -> void:
+	carved_basins.append({
+		"center": center_xz,
+		"flat_r": maxf(flat_radius_m, 2.0),
+		"blend_r": maxf(blend_radius_m, flat_radius_m + 3.0),
+		"depth": maxf(depth_below_center_m, 0.4),
 	})
 	_built = false
 
@@ -74,6 +85,21 @@ func build_chunk(p_biome: TerrainBiomeSpec = null) -> void:
 					var w: float = 1.0 - smoothstep(flat_r, blend_r, d)
 					var idx: int = gz * res + gx
 					height_data[idx] = lerpf(height_data[idx], target_h, w)
+
+	for basin: Dictionary in carved_basins:
+		var bc: Vector2 = basin["center"]
+		var bflat_r: float = basin["flat_r"]
+		var bblend_r: float = basin["blend_r"]
+		var floor_y: float = sample_height_at(bc.x, bc.y) - float(basin["depth"])
+		for gz: int in range(res):
+			for gx: int in range(res):
+				var wx: float = -half_m + float(gx) * cell_m
+				var wz: float = -half_m + float(gz) * cell_m
+				var d: float = Vector2(wx, wz).distance_to(bc)
+				if d < bblend_r:
+					var w: float = 1.0 - smoothstep(bflat_r, bblend_r, d)
+					var idx: int = gz * res + gx
+					height_data[idx] = lerpf(height_data[idx], floor_y, w)
 
 	_build_visual_mesh(res, cell_m, half_m)
 	_build_physics_heightmap(res, cell_m)

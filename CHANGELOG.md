@@ -672,3 +672,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=277 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
 - Captured and visually inspected 4 Intel Arc `130T` Vulkan screenshots (`tests/visual_baseline/subphase_12_2/`): confirmed sunlit clouds, Rayleigh sky, and crisp non-overlapping HUD (`33–59` draw calls on `Forward Mobile`, `89–170` on `Forward+`, zero mobile SSAO warnings).
 - `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, and `test_asset_pipeline.py` passed cleanly.
+
+
+## [Stage 12 — Subphase 12.3] — 2026-12-08 (Stage 12 Water & Lighting Complete)
+### Added
+- Created `game/world/shaders/realistic_water.gdshader` and `WaterBodyController` (`game/world/water_body_controller.gd`) supporting procedural lakes, river spline ribbons, wind/atmosphere reflection sync, `use_depth_effects` mobile scaling, and layer-2 `ballistic_material = "water"` surfaces.
+- Added `TerrainChunkBuilder.add_water_basin()` (`game/world/terrain_chunk_builder.gd`), integrated `AlpineTarn` at `(-15.0, -24.0)` in `BorealOutpostLevel` (`game/world/boreal_outpost_level.gd`), wired `"water": "water_splash"` in `ImpactVfxManager` (`game/vfx/impact_vfx_manager.gd`), and registered `tests/unit/test_water_and_lighting.gd` in `TestHarness`.
+### Validated
+- Visually inspected `tests/visual_baseline/subphase_12_3/` Intel Arc `130T` Vulkan screenshots (`Forward+` `171` draw calls, `Forward Mobile` `60` draw calls) after refining depth absorption & Fresnel contrast.
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=280 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
+- `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, and `test_asset_pipeline.py` passed (`exit 0`).

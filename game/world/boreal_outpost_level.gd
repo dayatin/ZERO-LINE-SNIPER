@@ -17,6 +17,7 @@ const ENEMY_CHARACTER_PATH := "res://assets/characters/chr_enemy_rifleman_v1.glb
 const SPAWN_PAD_XZ := Vector2(0.0, 0.0)
 const OUTPOST_PAD_XZ := Vector2(0.0, -45.0)
 const RADAR_PAD_XZ := Vector2(0.0, -95.0)
+const TARN_BASIN_XZ := Vector2(-15.0, -24.0)
 
 var biome_spec: TerrainBiomeSpec = null
 var terrain_chunk: TerrainChunkBuilder = null
@@ -50,6 +51,7 @@ var world_environment: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 var outpost_interior_zone: InteriorExposureZone = null
+var water_body_controller: WaterBodyController = null
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
@@ -76,10 +78,22 @@ func _build_terrain() -> void:
 	terrain_chunk.add_flat_pad(SPAWN_PAD_XZ, 6.0, 14.0)
 	terrain_chunk.add_flat_pad(OUTPOST_PAD_XZ, 8.0, 16.0)
 	terrain_chunk.add_flat_pad(RADAR_PAD_XZ, 7.0, 15.0)
+	terrain_chunk.add_water_basin(TARN_BASIN_XZ, 4.5, 7.5, 1.8)
 	terrain_chunk.build_chunk(biome_spec)
 	add_child(terrain_chunk)
 	if terrain_chunk.shader_material != null and not warmup_materials.has(terrain_chunk.shader_material):
 		warmup_materials.append(terrain_chunk.shader_material)
+
+	water_body_controller = WaterBodyController.new()
+	water_body_controller.name = "BorealWaterBody"
+	add_child(water_body_controller)
+	var bed_y: float = terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y)
+	water_body_controller.create_lake_basin("AlpineTarn", Vector3(TARN_BASIN_XZ.x, bed_y + 1.05, TARN_BASIN_XZ.y), Vector2(13.0, 13.0))
+	for wmat: Material in water_body_controller.collect_materials():
+		if not warmup_materials.has(wmat):
+			warmup_materials.append(wmat)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"water_body", water_body_controller)
 
 
 func _setup_ballistics_and_wind() -> void:
@@ -150,6 +164,8 @@ func _build_atmosphere_and_sun() -> void:
 	atmosphere_controller.pbr_library = pbr_library
 	add_child(atmosphere_controller)
 	atmosphere_controller.bind_world(world_environment, sun_light, projectile_manager.solver, biome_spec)
+	if water_body_controller != null:
+		water_body_controller.sync_with_atmosphere(atmosphere_controller)
 	for p_mat: Material in atmosphere_controller.collect_materials():
 		if not warmup_materials.has(p_mat):
 			warmup_materials.append(p_mat)

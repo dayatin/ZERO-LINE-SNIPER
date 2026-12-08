@@ -272,3 +272,8 @@
 
 ### Subphase 12.2 — Physical Sun/Sky, Volumetric Clouds, Aerial Fog, GI Transitions & HUD Fix (2026-12-08)
 - Added Rayleigh/Mie `sky_volumetric_clouds.gdshader`, `InteriorExposureZone` proximity light/reflection probes, automatic weather-to-`PbrMaterialLibrary` wetness coupling, and permanently fixed top-left HUD clipping (`DEFECT-001`); visually inspected Intel Arc `130T` `Forward+` & `Forward Mobile` frames and passed `277/277` tests cleanly.
+
+
+
+### Subphase 12.3 — Rivers, Lakes, Wet Shorelines & Dynamic Water Shader System (2026-12-08)
+- **Stage 12 Complete:** Delivered `realistic_water.gdshader` (Beer-Lambert depth fade, wind-driven wave normals, Schlick Fresnel reflections, shoreline foam), `WaterBodyController`, carved `BorealOutpostLevel` alpine tarn (`(-15, -24)`), and `ImpactVfxManager` `"water_splash"` feedback (`280/280` tests passing, `60` mobile draw calls).

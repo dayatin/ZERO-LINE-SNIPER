@@ -16,6 +16,7 @@ const SURFACE_PRESET_MAP := {
 	"dirt": "soil_plume",
 	"sand": "soil_plume",
 	"glass": "glass_shards",
+	"water": "water_splash",
 	"flesh": "soil_plume",
 }
 
@@ -84,6 +85,19 @@ const PRESET_CONFIGS := {
 		"spread_deg": 48.0,
 		"gravity": Vector3(0.0, -9.8, 0.0),
 		"scale": 0.65,
+	},
+	"water_splash": {
+		"color": Color(0.82, 0.92, 0.98, 0.78),
+		"emission": Color(0.18, 0.28, 0.34),
+		"emission_energy": 0.25,
+		"unshaded": false,
+		"amount": 22,
+		"lifetime": 0.65,
+		"vel_min": 4.0,
+		"vel_max": 11.5,
+		"spread_deg": 28.0,
+		"gravity": Vector3(0.0, -11.0, 0.0),
+		"scale": 1.30,
 	},
 	"muzzle_suppressed": {
 		"color": Color(0.52, 0.54, 0.56, 0.45),
