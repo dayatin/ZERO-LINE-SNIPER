@@ -127,6 +127,12 @@ REQUIRED_SKILLS = [
 REQUIRED_WORKFLOWS = [
     ".agent/workflows/TASK_CONTRACT_TEMPLATE.md",
     ".agent/workflows/PARALLEL_DELEGATION_PROTOCOL.md",
+    ".github/workflows/ci.yml",
+    ".github/workflows/build-multiplatform.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/CODEOWNERS",
+    "scripts/package_artifact.py",
+    "tools/audit_security_licenses.py",
 ]
 
 FORBIDDEN_SECRET_SUFFIXES = (

@@ -53,3 +53,8 @@
 
 ## [2026-12-08] Subphase 0.5 Completion Update
 - **COMPLETED** `TODO-006`: Configured native Antigravity workspace customizations (`AGENTS.md`, 4 `.agent/rules/*.md` files under the 24 KB cap, all 16 specialist agent profiles + `ROSTER.md` under `.agent/agents/`, 4 native `.agent/skills/*/SKILL.md` packages with YAML frontmatter, and 2 workflow contracts under `.agent/workflows/`). Extended `tools/validate_repo.py` and verified all checks pass (`exit 0`) with clean commit on `main`. Awaiting user approval to proceed to Subphase 0.6.
+
+---
+
+## [2026-12-08] Subphase 0.6 Completion Update
+- **COMPLETED** `TODO-007`: Authored GitHub Actions CI (`.github/workflows/ci.yml`), manually selectable 5-platform `workflow_dispatch` build matrix (`.github/workflows/build-multiplatform.yml` for Windows, Linux, macOS, Android, iOS with independent standalone artifacts and `unsigned-validation` vs. `signed-release` tagging), PR template & `CODEOWNERS`, `scripts/package_artifact.py`, and `tools/audit_security_licenses.py`. Local repo validation, security/license audit (incl. negative secret test), and Windows artifact packaging (`SHA256SUMS.txt` + `build-metadata.json`) all passed (`exit 0`). Committed cleanly on `main`; ready to push once a GitHub remote is attached. Awaiting user approval to proceed to Subphase 0.7.

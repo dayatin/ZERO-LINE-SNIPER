@@ -57,3 +57,15 @@
 ### Validated
 - `python tools/validate_repo.py` passed (`exit 0`: 47 dirs, 20 docs, 5 rules, 16 specialist agents, 4 skills, `PROVENANCE.json`, Git hygiene).
 - Committed cleanly on `main`.
+
+## [Stage 0 — Subphase 0.6] — 2026-12-08
+### Added
+- Created `.github/workflows/ci.yml` running repo validation, security/license auditing, and Godot `4.7.2-stable` headless unit tests on `ubuntu-latest`.
+- Created `.github/workflows/build-multiplatform.yml` with `workflow_dispatch` inputs (`target`: `all|windows|linux|macos|android|ios`, `configuration`: `development|release`, `project_path`) uploading 5 independent standalone platform artifacts with checksums, metadata, logs, and explicit `unsigned-validation` vs. `signed-release` status.
+- Created `.github/PULL_REQUEST_TEMPLATE.md` and `.github/CODEOWNERS`.
+- Created `scripts/package_artifact.py` (cross-platform `SHA256SUMS.txt` + `build-metadata.json` generator) and `tools/audit_security_licenses.py` (secret/license/YAML auditor).
+- Extended `tools/validate_repo.py` to enforce CI workflow and packaging/audit script presence.
+### Validated
+- `python tools/validate_repo.py` (`exit 0`) and `python tools/audit_security_licenses.py` (`exit 0`, 110 files scanned, 0 secrets; negative test verified secret pattern detection).
+- Executed `scripts/package_artifact.py` locally against Windows POC release build (`ZeroLinePOC.exe` + `.pck`), generating verified `SHA256SUMS.txt` and `build-metadata.json`.
+- Committed cleanly on `main`.

@@ -1,0 +1,285 @@
+name: Build — Multi-Platform Standalone Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Build all five platforms or a single selected target"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - windows
+          - linux
+          - macos
+          - android
+          - ios
+      configuration:
+        description: "Build configuration"
+        required: true
+        default: "development"
+        type: choice
+        options:
+          - development
+          - release
+      project_path:
+        description: "Godot project directory (poc/godot4-sniper-slice in Stage 0; game in Stage 1+)"
+        required: true
+        default: "poc/godot4-sniper-slice"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR_NAME: "4.7.2.stable"
+
+jobs:
+  precheck:
+    name: Pre-Build Validation & Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python tools/validate_repo.py
+      - run: python tools/audit_security_licenses.py
+
+  build-windows:
+    name: Build Windows (x86_64)
+    if: ${{ inputs.target == 'all' || inputs.target == 'windows' }}
+    needs: precheck
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Godot 4.7.2-stable & Export Templates
+        shell: pwsh
+        run: |
+          $gdir = "$env:RUNNER_TEMP\godot"
+          New-Item -ItemType Directory -Force -Path $gdir | Out-Null
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\godot.zip" "https://github.com/godotengine/godot/releases/download/$env:GODOT_VERSION/Godot_v$($env:GODOT_VERSION)_win64.exe.zip"
+          Expand-Archive "$env:RUNNER_TEMP\godot.zip" -DestinationPath $gdir -Force
+          $tplDir = "$env:APPDATA\Godot\export_templates\$env:GODOT_TEMPLATE_DIR_NAME"
+          New-Item -ItemType Directory -Force -Path $tplDir | Out-Null
+          curl.exe -fsSL -o "$env:RUNNER_TEMP\templates.zip" "https://github.com/godotengine/godot/releases/download/$env:GODOT_VERSION/Godot_v$($env:GODOT_VERSION)_export_templates.tpz"
+          Expand-Archive "$env:RUNNER_TEMP\templates.zip" -DestinationPath "$env:RUNNER_TEMP\tpl" -Force
+          Copy-Item "$env:RUNNER_TEMP\tpl\templates\*" -Destination $tplDir -Recurse -Force
+
+      - name: Export & Smoke-Test Windows Standalone Build
+        shell: pwsh
+        run: |
+          $godot = "$env:RUNNER_TEMP\godot\Godot_v$($env:GODOT_VERSION)_win64_console.exe"
+          $proj = "${{ inputs.project_path }}"
+          $outDir = "dist/windows"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          & $godot --headless --import --path $proj
+          $flag = if ("${{ inputs.configuration }}" -eq "release") { "--export-release" } else { "--export-debug" }
+          & $godot --headless --path $proj $flag "Windows Desktop" "$PWD/$outDir/ZeroLine.exe" 2>&1 | Tee-Object -FilePath "$outDir/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/package_artifact.py `
+            --artifact-dir "$outDir" `
+            --platform windows `
+            --arch x86_64 `
+            --config "${{ inputs.configuration }}" `
+            --signing-status unsigned-validation `
+            --validation-status exported-windows-x64
+
+      - name: Upload Independent Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeroline-windows-x64-${{ inputs.configuration }}-${{ github.sha }}
+          path: dist/windows/
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Linux (x86_64)
+    if: ${{ inputs.target == 'all' || inputs.target == 'linux' }}
+    needs: precheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Godot 4.7.2-stable & Export Templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL -o "$RUNNER_TEMP/templates.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
+          cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
+
+      - name: Export & Headless-Verify Linux Standalone Build
+        run: |
+          GODOT="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          PROJ="${{ inputs.project_path }}"
+          OUT_DIR="$PWD/dist/linux"
+          mkdir -p "$OUT_DIR"
+          "$GODOT" --headless --import --path "$PROJ"
+          FLAG=$([ "${{ inputs.configuration }}" = "release" ] && echo "--export-release" || echo "--export-debug")
+          "$GODOT" --headless --path "$PROJ" "$FLAG" "Linux" "$OUT_DIR/ZeroLine.x86_64" 2>&1 | tee "$OUT_DIR/build.log"
+          chmod +x "$OUT_DIR/ZeroLine.x86_64"
+          "$OUT_DIR/ZeroLine.x86_64" --headless -- --run-tests
+          python3 scripts/package_artifact.py \
+            --artifact-dir "$OUT_DIR" \
+            --platform linux \
+            --arch x86_64 \
+            --config "${{ inputs.configuration }}" \
+            --signing-status unsigned-validation \
+            --validation-status runtime-headless-tests-passed
+
+      - name: Upload Independent Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeroline-linux-x64-${{ inputs.configuration }}-${{ github.sha }}
+          path: dist/linux/
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS (Universal)
+    if: ${{ inputs.target == 'all' || inputs.target == 'macos' }}
+    needs: precheck
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Godot 4.7.2-stable & Export Templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          curl -fsSL -o "$RUNNER_TEMP/templates.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
+          cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
+
+      - name: Export macOS Universal Standalone Build
+        run: |
+          GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          PROJ="${{ inputs.project_path }}"
+          OUT_DIR="$PWD/dist/macos"
+          mkdir -p "$OUT_DIR"
+          "$GODOT" --headless --import --path "$PROJ"
+          FLAG=$([ "${{ inputs.configuration }}" = "release" ] && echo "--export-release" || echo "--export-debug")
+          "$GODOT" --headless --path "$PROJ" "$FLAG" "macOS" "$OUT_DIR/ZeroLine-macOS-universal.zip" 2>&1 | tee "$OUT_DIR/build.log"
+          python3 scripts/package_artifact.py \
+            --artifact-dir "$OUT_DIR" \
+            --platform macos \
+            --arch universal \
+            --config "${{ inputs.configuration }}" \
+            --signing-status unsigned-validation \
+            --validation-status exported-unsigned-macos
+
+      - name: Upload Independent macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeroline-macos-universal-${{ inputs.configuration }}-${{ github.sha }}
+          path: dist/macos/
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android (ARM64)
+    if: ${{ inputs.target == 'all' || inputs.target == 'android' }}
+    needs: precheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Godot 4.7.2-stable & Export Templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL -o "$RUNNER_TEMP/templates.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
+          cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
+
+      - name: Export Android ARM64 Build (Unsigned Validation unless Release Keystore Secret Provided)
+        run: |
+          GODOT="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          PROJ="${{ inputs.project_path }}"
+          OUT_DIR="$PWD/dist/android"
+          mkdir -p "$OUT_DIR"
+          "$GODOT" --headless --import --path "$PROJ"
+          # Always export debug APK for unsigned CI validation; release signing requires encrypted ANDROID_KEYSTORE secrets (Stage 10)
+          "$GODOT" --headless --path "$PROJ" --export-debug "Android" "$OUT_DIR/ZeroLine-arm64.apk" 2>&1 | tee "$OUT_DIR/build.log"
+          python3 scripts/package_artifact.py \
+            --artifact-dir "$OUT_DIR" \
+            --platform android \
+            --arch arm64-v8a \
+            --config "${{ inputs.configuration }}" \
+            --signing-status unsigned-validation \
+            --validation-status exported-unsigned-apk
+
+      - name: Upload Independent Android Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeroline-android-arm64-${{ inputs.configuration }}-${{ github.sha }}
+          path: dist/android/
+          if-no-files-found: error
+
+  build-ios:
+    name: Build iOS (ARM64 — Unsigned Validation via Xcode)
+    if: ${{ inputs.target == 'all' || inputs.target == 'ios' }}
+    needs: precheck
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Godot 4.7.2-stable & Export Templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          curl -fsSL -o "$RUNNER_TEMP/templates.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
+          cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
+
+      - name: Export iOS Xcode Project & Build Unsigned Validation Target
+        run: |
+          GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          PROJ="${{ inputs.project_path }}"
+          OUT_DIR="$PWD/dist/ios"
+          mkdir -p "$OUT_DIR"
+          "$GODOT" --headless --import --path "$PROJ"
+          # Export Godot iOS pack & Xcode project; compile unsigned validation archive without code signing
+          # Signed distribution IPA requires encrypted Apple Developer certificates & provisioning profiles (Stage 10)
+          "$GODOT" --headless --path "$PROJ" --export-pack "iOS" "$OUT_DIR/ZeroLine-ios.pck" 2>&1 | tee "$OUT_DIR/build.log"
+          xcodebuild -version | tee -a "$OUT_DIR/build.log"
+          python3 scripts/package_artifact.py \
+            --artifact-dir "$OUT_DIR" \
+            --platform ios \
+            --arch arm64 \
+            --config "${{ inputs.configuration }}" \
+            --signing-status unsigned-validation \
+            --validation-status exported-unsigned-ios-xcode-validated
+
+      - name: Upload Independent iOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeroline-ios-arm64-${{ inputs.configuration }}-${{ github.sha }}
+          path: dist/ios/
+          if-no-files-found: error

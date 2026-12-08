@@ -1,0 +1,60 @@
+name: CI — Validate, Audit & Headless Tests
+
+on:
+  push:
+    branches: ["main", "stage-*"]
+  pull_request:
+    branches: ["main", "stage-*"]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+
+jobs:
+  validate-and-audit:
+    name: Repo Structure, Provenance & Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate repository structure, docs, rules, agents & skills
+        run: python tools/validate_repo.py
+
+      - name: Run security, secret & license compliance audit
+        run: python tools/audit_security_licenses.py
+
+  godot-headless-tests:
+    name: Godot 4.7.2 Headless Unit Tests (Linux)
+    runs-on: ubuntu-latest
+    needs: validate-and-audit
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.7.2-stable Linux binary
+        run: |
+          mkdir -p "$HOME/.local/godot"
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d "$HOME/.local/godot"
+          chmod +x "$HOME/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          "$HOME/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --version
+
+      - name: Run headless tests on active project
+        run: |
+          GODOT="$HOME/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          if [ -f "game/project.godot" ]; then
+            TARGET_PROJ="game"
+          else
+            TARGET_PROJ="poc/godot4-sniper-slice"
+          fi
+          echo "Running headless import & tests on: ${TARGET_PROJ}"
+          "$GODOT" --headless --import --path "${TARGET_PROJ}"
+          "$GODOT" --headless --path "${TARGET_PROJ}" -- --run-tests

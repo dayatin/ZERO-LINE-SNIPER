@@ -14,8 +14,8 @@
 | **0.2** | Engine/Toolchain & 5-Platform Feasibility + Vertical-Slice POC | 0.1 | `Completed` | 85 min | ~6 min | 30k–45k (cap 65k) | ~22k (est.) | Approved |
 | **0.3** | Architecture, GDD & Art Bible | 0.1, 0.2 | `Completed` | 60 min | ~3 min | 30k–45k (cap 65k) | ~18k (est.) | Approved |
 | **0.4** | Repository Structure & Remaining Core Docs | 0.3 | `Completed` | 60 min | ~3 min | 25k–38k (cap 55k) | ~17k (est.) | Approved |
-| **0.5** | Antigravity Agents, Rules, Skills, Workflows & Contracts | 0.4 | `Completed` | 65 min | ~4 min | 28k–42k (cap 60k) | ~22k (est.) | Awaiting User Approval |
-| **0.6** | GitHub Repo, Branching & Multi-Platform CI/CD | 0.2, 0.4 | `Pending` | TBD | — | TBD | — | Locked |
+| **0.5** | Antigravity Agents, Rules, Skills, Workflows & Contracts | 0.4 | `Completed` | 65 min | ~4 min | 28k–42k (cap 60k) | ~22k (est.) | Approved |
+| **0.6** | GitHub Repo, Branching & Multi-Platform CI/CD | 0.2, 0.4 | `Completed` | 60 min | ~3 min | 25k–38k (cap 55k) | ~17k (est.) | Awaiting User Approval |
 | **0.7** | Engineering, Blender Asset Pipeline & Platform Validation | 0.2, 0.5, 0.6 | `Pending` | TBD | — | TBD | — | Locked |
 
 ---
