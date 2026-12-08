@@ -515,3 +515,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=224 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`ballistic_dope_card.gd`, `tactical_hud_controller.gd`, `main_menu_controller.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 8 — Subphase 8.3] — 2026-12-08
+### Added
+- Implemented `LoadoutCustomizationPanel` (`game/ui/loadout_customization_panel.gd`) with `ProgressionManager` unlock-gate enforcement, caliber compatibility verification, `SurvivalOpsModifier` reserve cap preview, and live `BallisticsSolver` 600 m RK4 DOPE summary readout.
+- Implemented `MissionPlanningOverlay` (`game/ui/mission_planning_overlay.gd`) combining `MissionDatabase`, `BriefingSpec`, `RegionalPersistence` consequence intel, interactive insertion window cycling, Recon POI pinboard toggles, stealth/storm `ReconPlanner` advisories, and `CONFIRM & DEPLOY` live deployment onto `MissionManager`, `BorealOutpostLevel`, and `PlayerController`.
+- Integrated `MissionPlanningOverlay` (`KEY_L` & `ServiceRegistry`) into `MainMenuAndPauseController` (`game/ui/main_menu_controller.gd`) & `AppRoot` (`game/core/app_root.gd`), fixed `ReconPlanner.evaluate_readiness()` empty `Array[String]` fallback (`game/narrative/recon_planner.gd`), and added `tests/unit/test_loadout_and_planning_ui.gd` + `tests/integration/test_armory_and_mission_planning_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=229 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`loadout_customization_panel.gd`, `mission_planning_overlay.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

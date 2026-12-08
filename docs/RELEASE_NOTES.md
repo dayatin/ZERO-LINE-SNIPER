@@ -205,3 +205,7 @@
 
 ### Subphase 8.2 — Menus, HUD, Ballistic DOPE Overlay & Mobile Touch/Gyro Ergonomics (2026-12-08)
 - Implemented `BallisticDopeCard` (live RK4 `100–1000 m` drop/wind/transonic table), `TacticalHudController` (weapon/optic/wind/mission/vitals/dialogue strips hiding cleanly during cutscenes), `MainMenuAndPauseController` (functional `ESC` menu with VSync, Quality, Palette, Audio, and Gyro toggles), and persistent Touch HUD customization (`224/224` tests passing).
+
+
+### Subphase 8.3 — Weapon/Equipment Customization, Inventory & Mission Planning UI (2026-12-08)
+- Implemented `LoadoutCustomizationPanel` (progression unlock-gated weapons/optics/cartridges, survival reserve previews, RK4 ballistic stats) and `MissionPlanningOverlay` (insertion windows, POI pinboard, regional intel, and live deployment via `ReconPlanner`, `229/229` tests passing).

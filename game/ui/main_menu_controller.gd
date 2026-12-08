@@ -12,6 +12,7 @@ var bus_manager: SpatialAudioBusManager = null
 var hud_controller: TacticalHudController = null
 var ui_breakpoints: UIBreakpointManager = null
 var touch_overlay: TouchControlsOverlay = null
+var planning_overlay: MissionPlanningOverlay = null
 
 var menu_open: bool = false
 var vsync_enabled: bool = true
@@ -23,6 +24,7 @@ var btn_quality: Button
 var btn_vsync: Button
 var btn_palette: Button
 var btn_dope: Button
+var btn_planning: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -46,7 +48,8 @@ func bind_systems(
 	p_bus: SpatialAudioBusManager,
 	p_hud: TacticalHudController,
 	p_bp: UIBreakpointManager,
-	p_touch: TouchControlsOverlay
+	p_touch: TouchControlsOverlay,
+	p_planning: MissionPlanningOverlay = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -54,6 +57,7 @@ func bind_systems(
 	hud_controller = p_hud
 	ui_breakpoints = p_bp
 	touch_overlay = p_touch
+	planning_overlay = p_planning
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -172,6 +176,11 @@ func _build_menu() -> void:
 		if hud_controller != null:
 			hud_controller.toggle_dope_card()
 		_sync_labels()
+	)
+	btn_planning = _make_btn(vb, "Loadout & Mission Planning (L)", func() -> void:
+		if planning_overlay != null:
+			toggle_menu(false)
+			planning_overlay.toggle_board(true)
 	)
 	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())

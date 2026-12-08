@@ -130,7 +130,9 @@ func evaluate_readiness() -> Dictionary:
 	if ammo != null and ammo.is_subsonic and weather_id == "alpine_blizzard":
 		advisories.append("SYNERGY: Subsonic stealth + storm masking keeps signature near zero; compensate heavy drop beyond 200m.")
 
-	var intel_notes: Array[String] = briefing_spec.resolve_dynamic_intel(regional_flags) if briefing_spec != null else []
+	var intel_notes: Array[String] = []
+	if briefing_spec != null:
+		intel_notes = briefing_spec.resolve_dynamic_intel(regional_flags)
 	return {
 		"weather_id": weather_id,
 		"time_of_day_hours": tod_h,
