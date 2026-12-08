@@ -115,3 +115,7 @@
 ### Subphase 4.1 — Terrain Pipeline & Modular Biome Kit Foundation (2026-12-08)
 - Implemented data-driven biome heightmap & physics terrain pipeline (`TerrainBiomeSpec`, `terrain_biome_splat.gdshader`, `TerrainChunkBuilder` with `HeightMapShape3D` collision synced 1:1 with `sample_height_at` and Foot IK rays).
 - Produced modular Blender `4.5.10 LTS` `env_boulder_cluster_v1.glb` and `env_cliff_modular_v1.glb` biome kit assets (`12/12` registered assets) and verified `117/117` tests passing.
+
+### Subphase 4.2 — Production Environments (Core Biomes, Interiors & Props) (2026-12-08)
+- Produced three Visual-QA-approved Blender `4.5.10 LTS` environment/prop kits (`env_field_outpost_v1` enterable tactical bunker, `env_radar_dish_v1` objective transceiver, `prop_pine_tree_v1` boreal conifer), bringing `assets/PROVENANCE.json` to `15/15` verified production assets.
+- Built `BorealOutpostLevel` (`game/scenes/boreal_outpost.tscn`) assembling a `256m x 256m` Boreal Alpine valley with altitude/temperature ballistics, open bunker doorway navigation, shatterable glass window shooting lines onto the radar objective, and patrolling skeletal enemy riflemen (`120/120` tests passing).

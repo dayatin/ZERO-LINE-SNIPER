@@ -298,3 +298,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=117 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`terrain_chunk_builder.gdc`, `terrain_biome_spec.gdc`, & biome `.glb`s verified packed), `test_asset_pipeline.py` (`12/12` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 4 — Subphase 4.2] — 2026-12-08
+### Added
+- Created Blender `4.5.10 LTS` generators `tools/blender/build_field_outpost_asset.py` (`env_field_outpost_v1`, `264` LOD0 tris, `PASS`), `tools/blender/build_radar_dish_asset.py` (`env_radar_dish_v1`, `276` LOD0 tris, `PASS`), and `tools/blender/build_pine_tree_asset.py` (`prop_pine_tree_v1`, `220` LOD0 tris, `PASS`); rendered & visually QA-checked Cycles studio previews, exported `.glb`s to `assets/{environments,props}/`, registered in `assets/PROVENANCE.json` (`15/15` verified assets) & `tools/validate_repo.py`, and synced via `scripts/sync_assets_to_game.py`.
+- Added smoothstep pad leveling `TerrainChunkBuilder.add_flat_pad()` (`game/world/terrain_chunk_builder.gd`).
+- Implemented `BorealOutpostLevel` (`game/world/boreal_outpost_level.gd`, `game/scenes/boreal_outpost.tscn`) with `256m x 256m` `boreal_alpine` terrain, `BallisticsSolver` atmosphere (`1650 m`, `6.0°C`, `52%` RH) + `AlpineGap_70m` wind corridor, all 5 environment/prop kits (`env_field_outpost_v1`, `env_radar_dish_v1`, `env_cliff_modular_v1`, `env_boulder_cluster_v1`, `prop_pine_tree_v1`), shatterable `OutpostWindowGlass` (`glass` penetration & `glass_shards` VFX), `OutpostCommsInteractable` & `RadarControlConsole` objectives, and patrolling `CharacterVisualRig` enemy rifleman.
+- Added `tests/integration/test_boreal_outpost_environment.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=120 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`15/15` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

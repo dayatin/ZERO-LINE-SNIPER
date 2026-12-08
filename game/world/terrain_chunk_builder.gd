@@ -18,8 +18,18 @@ var mesh_instance: MeshInstance3D = null
 var collider_body: StaticBody3D = null
 var height_shape: HeightMapShape3D = null
 var shader_material: ShaderMaterial = null
+var flat_pads: Array[Dictionary] = []
 
 var _built: bool = false
+
+
+func add_flat_pad(center_xz: Vector2, flat_radius_m: float, blend_radius_m: float) -> void:
+	flat_pads.append({
+		"center": center_xz,
+		"flat_r": maxf(flat_radius_m, 1.0),
+		"blend_r": maxf(blend_radius_m, flat_radius_m + 1.0),
+	})
+	_built = false
 
 
 func _ready() -> void:
@@ -49,6 +59,21 @@ func build_chunk(p_biome: TerrainBiomeSpec = null) -> void:
 			# Subtle ridge emphasis for natural sniper overlooks & valley troughs
 			var h: float = pow(n01, 1.35) * biome_spec.height_scale_m
 			height_data[gz * res + gx] = h
+
+	for pad: Dictionary in flat_pads:
+		var c: Vector2 = pad["center"]
+		var flat_r: float = pad["flat_r"]
+		var blend_r: float = pad["blend_r"]
+		var target_h: float = sample_height_at(c.x, c.y)
+		for gz: int in range(res):
+			for gx: int in range(res):
+				var wx: float = -half_m + float(gx) * cell_m
+				var wz: float = -half_m + float(gz) * cell_m
+				var d: float = Vector2(wx, wz).distance_to(c)
+				if d < blend_r:
+					var w: float = 1.0 - smoothstep(flat_r, blend_r, d)
+					var idx: int = gz * res + gx
+					height_data[idx] = lerpf(height_data[idx], target_h, w)
 
 	_build_visual_mesh(res, cell_m, half_m)
 	_build_physics_heightmap(res, cell_m)

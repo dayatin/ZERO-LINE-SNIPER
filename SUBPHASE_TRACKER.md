@@ -64,8 +64,8 @@
 
 | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **4.1** | Terrain Pipeline & Modular Biome Kit Foundation | Stage 3 | `Completed` | 80 min | ~8 min | 28k–42k (cap 60k) | ~26k (est.) | Pending User Approval |
-| **4.2** | Production Environments (Core Biomes, Interiors & Props) | 4.1 | `Pending` | Locked |
+| **4.1** | Terrain Pipeline & Modular Biome Kit Foundation | Stage 3 | `Completed` | 80 min | ~8 min | 28k–42k (cap 60k) | ~26k (est.) | Approved |
+| **4.2** | Production Environments (Core Biomes, Interiors & Props) | 4.1 | `Completed` | 90 min | ~9 min | 32k–48k (cap 68k) | ~31k (est.) | Pending User Approval |
 | **4.3** | PBR Material Library (Material Maker / ArmorPaint / Blender) | 4.1 | `Pending` | Locked |
 | **4.4** | Dynamic Weather, Day/Night Cycle & Atmospheric Lighting | 4.2, 4.3 | `Pending` | Locked |
 | **4.5** | Interactive Vegetation, Footprints, Wildlife & Persistent Details | 4.4 | `Pending` | Locked |

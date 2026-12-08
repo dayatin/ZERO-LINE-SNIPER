@@ -178,6 +178,48 @@
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved (3-tier stratified cliff retaining block with buttresses)"
+    },
+    {
+      "id": "env_field_outpost_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_field_outpost_v1.glb",
+      "source_file": "art-source/environments/env_field_outpost_v1.blend",
+      "generator_script": "tools/blender/build_field_outpost_asset.py",
+      "preview_render": "art-source/environments/previews/env_field_outpost_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_field_outpost_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + multi-part _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (enterable tactical concrete outpost with doorway, 3 windows, interior desk & comms terminal)"
+    },
+    {
+      "id": "env_radar_dish_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_radar_dish_v1.glb",
+      "source_file": "art-source/environments/env_radar_dish_v1.blend",
+      "generator_script": "tools/blender/build_radar_dish_asset.py",
+      "preview_render": "art-source/environments/previews/env_radar_dish_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_radar_dish_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (base plinth, mast, turret yoke, tilted parabolic dish, feed boom & amber beacon)"
+    },
+    {
+      "id": "prop_pine_tree_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_pine_tree_v1.glb",
+      "source_file": "art-source/props/prop_pine_tree_v1.blend",
+      "generator_script": "tools/blender/build_pine_tree_asset.py",
+      "preview_render": "art-source/props/previews/prop_pine_tree_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_pine_tree_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + trunk _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (4-tier boreal conifer silhouette with grounded trunk collider)"
     }
   ]
 }

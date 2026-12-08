@@ -1,0 +1,374 @@
+class_name BorealOutpostLevel
+extends Node3D
+
+## Stage 4.2 Production Boreal Alpine Outpost Level.
+## Assembles a 256m x 256m Boreal Alpine terrain chunk with leveled tactical pads,
+## altitude/temperature-driven RK4 ballistics & wind corridor, all 5 production
+## Blender environment/prop kits, breakable glass window ballistics, radar objective,
+## and a patrolling enemy rifleman using SkeletonProfileHumanoid + Foot IK.
+
+const FIELD_OUTPOST_SCENE_PATH := "res://assets/environments/env_field_outpost_v1.glb"
+const RADAR_DISH_SCENE_PATH := "res://assets/environments/env_radar_dish_v1.glb"
+const PINE_TREE_SCENE_PATH := "res://assets/props/prop_pine_tree_v1.glb"
+const BOULDER_CLUSTER_SCENE_PATH := "res://assets/environments/env_boulder_cluster_v1.glb"
+const CLIFF_MODULAR_SCENE_PATH := "res://assets/environments/env_cliff_modular_v1.glb"
+const ENEMY_CHARACTER_PATH := "res://assets/characters/chr_enemy_rifleman_v1.glb"
+
+const SPAWN_PAD_XZ := Vector2(0.0, 0.0)
+const OUTPOST_PAD_XZ := Vector2(0.0, -45.0)
+const RADAR_PAD_XZ := Vector2(0.0, -95.0)
+
+var biome_spec: TerrainBiomeSpec = null
+var terrain_chunk: TerrainChunkBuilder = null
+var field_outpost: Node3D = null
+var outpost_window_glass: StaticBody3D = null
+var outpost_window_mesh: MeshInstance3D = null
+var outpost_window_col: CollisionShape3D = null
+var outpost_window_broken: bool = false
+var outpost_comms_console: Interactable = null
+var radar_dish_node: Node3D = null
+var radar_hit_zone: HitZoneTarget = null
+var radar_console: Interactable = null
+var enemy_rifleman: CharacterVisualRig = null
+
+var placed_pines: Array[Node3D] = []
+var placed_boulders: Array[Node3D] = []
+var placed_cliffs: Array[Node3D] = []
+var warmup_materials: Array[Material] = []
+
+var projectile_manager: ProjectileManager = null
+var impact_vfx_manager: ImpactVfxManager = null
+var acoustic_controller: AcousticBallisticsController = null
+
+var _patrol_phase: float = 0.0
+var _patrol_center: Vector3 = Vector3.ZERO
+
+
+func _ready() -> void:
+	biome_spec = TerrainBiomeSpec.load_biome("boreal_alpine")
+	_build_terrain()
+	_setup_ballistics_and_wind()
+	_build_atmosphere_and_sun()
+	_spawn_production_kits()
+	_spawn_enemy_patrol()
+
+
+func _build_terrain() -> void:
+	terrain_chunk = TerrainChunkBuilder.new()
+	terrain_chunk.name = "BorealTerrainChunk"
+	terrain_chunk.biome_id = "boreal_alpine"
+	terrain_chunk.chunk_size_m = 256.0
+	terrain_chunk.grid_resolution = 129
+	terrain_chunk.noise_seed = 20264201
+	terrain_chunk.add_flat_pad(SPAWN_PAD_XZ, 6.0, 14.0)
+	terrain_chunk.add_flat_pad(OUTPOST_PAD_XZ, 8.0, 16.0)
+	terrain_chunk.add_flat_pad(RADAR_PAD_XZ, 7.0, 15.0)
+	terrain_chunk.build_chunk(biome_spec)
+	add_child(terrain_chunk)
+	if terrain_chunk.shader_material != null and not warmup_materials.has(terrain_chunk.shader_material):
+		warmup_materials.append(terrain_chunk.shader_material)
+
+
+func _setup_ballistics_and_wind() -> void:
+	projectile_manager = ProjectileManager.new()
+	projectile_manager.name = "ProjectileManager"
+	projectile_manager.solver.altitude_m = biome_spec.altitude_m
+	projectile_manager.solver.temperature_c = biome_spec.temperature_c
+	projectile_manager.solver.humidity_pct = biome_spec.humidity_pct
+	projectile_manager.solver.wind_field.base_wind_mps = biome_spec.base_wind_mps
+
+	var gap_y: float = terrain_chunk.sample_height_at(0.0, -70.0) + 10.0
+	projectile_manager.solver.wind_field.add_corridor(
+		"AlpineGap_70m",
+		Vector3(0.0, gap_y, -70.0),
+		Vector3(70.0, 32.0, 42.0),
+		Vector3(2.1, 0.0, -0.4),
+		12.0
+	)
+	add_child(projectile_manager)
+
+	impact_vfx_manager = ImpactVfxManager.new()
+	impact_vfx_manager.name = "ImpactVfxManager"
+	add_child(impact_vfx_manager)
+	for vmat: Material in impact_vfx_manager.collect_materials():
+		if not warmup_materials.has(vmat):
+			warmup_materials.append(vmat)
+
+	acoustic_controller = AcousticBallisticsController.new()
+	acoustic_controller.name = "AcousticBallisticsController"
+	add_child(acoustic_controller)
+
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"projectile_manager", projectile_manager)
+		ServiceRegistry.register_service(&"impact_vfx_manager", impact_vfx_manager)
+		ServiceRegistry.register_service(&"acoustic_controller", acoustic_controller)
+
+
+func _build_atmosphere_and_sun() -> void:
+	var world_env := WorldEnvironment.new()
+	world_env.name = "BorealWorldEnvironment"
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.14, 0.25, 0.42)
+	sky_mat.sky_horizon_color = Color(0.56, 0.64, 0.72)
+	sky_mat.ground_bottom_color = Color(0.12, 0.14, 0.11)
+	sky.sky_material = sky_mat
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.fog_enabled = true
+	env.fog_density = 0.00075
+	env.fog_light_color = Color(0.60, 0.68, 0.74)
+	world_env.environment = env
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "AlpineSun"
+	sun.rotation_degrees = Vector3(-28.0, 34.0, 0.0)
+	sun.light_energy = 1.2
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 350.0
+	add_child(sun)
+
+
+func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE) -> Node3D:
+	if not ResourceLoader.exists(path):
+		push_error("BorealOutpostLevel: Missing production asset: " + path)
+		return null
+	var scene: PackedScene = ResourceLoader.load(path) as PackedScene
+	if scene == null:
+		push_error("BorealOutpostLevel: Failed to load production asset: " + path)
+		return null
+	var inst: Node3D = scene.instantiate() as Node3D
+	inst.name = node_name
+	inst.position = pos
+	inst.rotation_degrees = Vector3(0.0, rot_y_deg, 0.0)
+	inst.scale = scale_vec
+	add_child(inst)
+	var mats: Array[Material] = GlbColliderHelper.prepare_asset_instance(inst)
+	for m: Material in mats:
+		if not warmup_materials.has(m):
+			warmup_materials.append(m)
+	return inst
+
+
+func _spawn_production_kits() -> void:
+	# 1. Enterable Field Outpost Interior (doorway oriented +Z toward approach ridge; wide window facing -Z radar)
+	var outpost_y: float = terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x, OUTPOST_PAD_XZ.y)
+	field_outpost = _instantiate_glb(
+		FIELD_OUTPOST_SCENE_PATH,
+		"BorealFieldOutpost",
+		Vector3(OUTPOST_PAD_XZ.x, outpost_y - 0.12, OUTPOST_PAD_XZ.y),
+		180.0
+	)
+	if field_outpost != null:
+		field_outpost.set_meta("ballistic_material", "concrete")
+		_attach_outpost_window_and_console(field_outpost)
+
+	# 2. Tactical Radar Dish Objective on Northern Ridge Pad
+	var radar_y: float = terrain_chunk.sample_height_at(RADAR_PAD_XZ.x, RADAR_PAD_XZ.y)
+	radar_dish_node = _instantiate_glb(
+		RADAR_DISH_SCENE_PATH,
+		"ObjectiveRadarDish",
+		Vector3(RADAR_PAD_XZ.x, radar_y - 0.04, RADAR_PAD_XZ.y),
+		0.0
+	)
+	if radar_dish_node != null:
+		radar_dish_node.set_meta("ballistic_material", "ar500_steel")
+		radar_hit_zone = HitZoneTarget.new()
+		radar_hit_zone.name = "ObjectiveRadarDish_HitZone"
+		radar_hit_zone.max_health = 350.0
+		radar_hit_zone.armor_rha_mm = 8.0
+		radar_dish_node.add_child(radar_hit_zone)
+
+		radar_console = _create_interactable(
+			"RadarControlConsole",
+			"Sabotage Radar Transceiver",
+			Vector3(1.6, 1.0, 1.2),
+			true
+		)
+		radar_dish_node.add_child(radar_console)
+
+	# 3. Framing Alpine Cliff Retaining Walls along valley flanks
+	var cliff_specs := [
+		{"pos": Vector2(-34.0, -35.0), "rot": 78.0, "scale": Vector3(1.3, 1.2, 1.3)},
+		{"pos": Vector2(-36.0, -72.0), "rot": 88.0, "scale": Vector3(1.4, 1.35, 1.3)},
+		{"pos": Vector2(34.0, -38.0), "rot": -82.0, "scale": Vector3(1.3, 1.25, 1.3)},
+		{"pos": Vector2(37.0, -76.0), "rot": -94.0, "scale": Vector3(1.45, 1.3, 1.35)},
+	]
+	for idx: int in range(cliff_specs.size()):
+		var cs: Dictionary = cliff_specs[idx]
+		var xz: Vector2 = cs["pos"]
+		var cy: float = terrain_chunk.sample_height_at(xz.x, xz.y) - 0.45
+		var cliff: Node3D = _instantiate_glb(
+			CLIFF_MODULAR_SCENE_PATH,
+			"AlpineCliff_%d" % idx,
+			Vector3(xz.x, cy, xz.y),
+			float(cs["rot"]),
+			cs["scale"]
+		)
+		if cliff != null:
+			cliff.set_meta("ballistic_material", "concrete")
+			placed_cliffs.append(cliff)
+
+	# 4. Granite Boulder Clusters for tactical cover along flanks & approach
+	var boulder_specs := [
+		{"pos": Vector2(-7.5, -18.0), "rot": 22.0, "scale": Vector3(1.1, 1.0, 1.1)},
+		{"pos": Vector2(8.5, -24.0), "rot": -40.0, "scale": Vector3(1.25, 1.1, 1.2)},
+		{"pos": Vector2(-11.0, -64.0), "rot": 65.0, "scale": Vector3(1.3, 1.15, 1.3)},
+		{"pos": Vector2(10.5, -68.0), "rot": -115.0, "scale": Vector3(1.15, 1.05, 1.1)},
+		{"pos": Vector2(-6.5, -102.0), "rot": 15.0, "scale": Vector3(1.2, 1.0, 1.2)},
+	]
+	for b_idx: int in range(boulder_specs.size()):
+		var bs: Dictionary = boulder_specs[b_idx]
+		var bx: Vector2 = bs["pos"]
+		var by: float = terrain_chunk.sample_height_at(bx.x, bx.y) - 0.16
+		var b: Node3D = _instantiate_glb(
+			BOULDER_CLUSTER_SCENE_PATH,
+			"GraniteBoulder_%d" % b_idx,
+			Vector3(bx.x, by, bx.y),
+			float(bs["rot"]),
+			bs["scale"]
+		)
+		if b != null:
+			b.set_meta("ballistic_material", "concrete")
+			placed_boulders.append(b)
+
+	# 5. Boreal Pine Grove outside central sniper corridor
+	var pine_positions := [
+		Vector2(-14.0, -8.0), Vector2(15.0, -10.0), Vector2(-20.0, -28.0), Vector2(19.0, -30.0),
+		Vector2(-18.0, -52.0), Vector2(18.5, -55.0), Vector2(-24.0, -78.0), Vector2(23.0, -80.0),
+		Vector2(-16.0, -108.0), Vector2(17.0, -106.0), Vector2(-28.0, -14.0), Vector2(27.0, -16.0),
+	]
+	for p_idx: int in range(pine_positions.size()):
+		var pxz: Vector2 = pine_positions[p_idx]
+		var py: float = terrain_chunk.sample_height_at(pxz.x, pxz.y) - 0.12
+		var scale_f: float = 0.92 + float(p_idx % 4) * 0.11
+		var tree_node: Node3D = _instantiate_glb(
+			PINE_TREE_SCENE_PATH,
+			"BorealPine_%d" % p_idx,
+			Vector3(pxz.x, py, pxz.y),
+			float((p_idx * 47) % 360),
+			Vector3(scale_f, scale_f, scale_f)
+		)
+		if tree_node != null:
+			tree_node.set_meta("ballistic_material", "wood")
+			placed_pines.append(tree_node)
+
+
+func _attach_outpost_window_and_console(outpost: Node3D) -> void:
+	# GlTF local (+2.35 Z) rotates 180 deg with outpost -> North window overlooking radar (-Z world)
+	outpost_window_glass = StaticBody3D.new()
+	outpost_window_glass.name = "OutpostWindowGlass"
+	outpost_window_glass.position = Vector3(0.0, 1.56, 2.35)
+	outpost_window_glass.set_meta("ballistic_material", "glass")
+
+	outpost_window_col = CollisionShape3D.new()
+	outpost_window_col.name = "GlassCollision"
+	var glass_box := BoxShape3D.new()
+	glass_box.size = Vector3(2.55, 1.08, 0.04)
+	outpost_window_col.shape = glass_box
+	outpost_window_glass.add_child(outpost_window_col)
+
+	outpost_window_mesh = MeshInstance3D.new()
+	outpost_window_mesh.name = "GlassPaneMesh"
+	var mesh_box := BoxMesh.new()
+	mesh_box.size = Vector3(2.55, 1.08, 0.025)
+	outpost_window_mesh.mesh = mesh_box
+	var glass_mat := StandardMaterial3D.new()
+	glass_mat.albedo_color = Color(0.72, 0.86, 0.92, 0.36)
+	glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_mat.roughness = 0.08
+	glass_mat.metallic = 0.1
+	outpost_window_mesh.material_override = glass_mat
+	warmup_materials.append(glass_mat)
+	outpost_window_glass.add_child(outpost_window_mesh)
+
+	var glass_hz := HitZoneTarget.new()
+	glass_hz.name = "OutpostWindowGlass_HitZone"
+	glass_hz.max_health = 5.0
+	glass_hz.allow_pass_through = true
+	glass_hz.damaged.connect(_on_window_glass_shattered)
+	outpost_window_glass.add_child(glass_hz)
+	outpost.add_child(outpost_window_glass)
+
+	# Interior tactical comms interactable beside interior steel desk
+	outpost_comms_console = _create_interactable(
+		"OutpostCommsInteractable",
+		"Download Field Telemetry",
+		Vector3(-1.35, 1.15, 1.45),
+		true
+	)
+	outpost.add_child(outpost_comms_console)
+
+
+func _on_window_glass_shattered(_zone: String, _dmg: float, _ad: bool, _hp: float) -> void:
+	outpost_window_broken = true
+	if is_instance_valid(outpost_window_mesh):
+		outpost_window_mesh.visible = false
+	if is_instance_valid(outpost_window_col):
+		outpost_window_col.set_deferred("disabled", true)
+
+
+func _create_interactable(node_name: String, label: String, local_pos: Vector3, is_one_shot: bool) -> Interactable:
+	var item := Interactable.new()
+	item.name = node_name
+	item.prompt_label = label
+	item.one_shot = is_one_shot
+	item.position = local_pos
+	var area := Area3D.new()
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.85, 0.85, 0.85)
+	col.shape = box
+	area.add_child(col)
+	item.add_child(area)
+	return item
+
+
+func _spawn_enemy_patrol() -> void:
+	var patrol_xz := Vector2(4.0, -86.0)
+	var py: float = terrain_chunk.sample_height_at(patrol_xz.x, patrol_xz.y)
+	_patrol_center = Vector3(0.0, py, patrol_xz.y)
+
+	enemy_rifleman = CharacterVisualRig.new()
+	enemy_rifleman.name = "PatrolEnemyRifleman"
+	enemy_rifleman.character_glb_path = ENEMY_CHARACTER_PATH
+	enemy_rifleman.enable_hit_zones = true
+	enemy_rifleman.position = Vector3(patrol_xz.x, py, patrol_xz.y)
+	add_child(enemy_rifleman)
+	enemy_rifleman.set_equipped_weapon("mr762_talon", "")
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(enemy_rifleman) or terrain_chunk == null:
+		return
+	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if get_world_3d() != null else null
+	if enemy_rifleman.damage_reactor.is_dead:
+		enemy_rifleman.update_locomotion(delta, 0, 0.0, false, false, 0.0, space_state, [])
+		return
+
+	_patrol_phase += delta * 0.42
+	var target_x: float = sin(_patrol_phase) * 7.0
+	var next_x: float = sin(_patrol_phase + 0.04) * 7.0
+	var dir_x: float = signf(next_x - target_x)
+	var gy: float = terrain_chunk.sample_height_at(target_x, _patrol_center.z)
+	enemy_rifleman.position = Vector3(target_x, gy, _patrol_center.z)
+	enemy_rifleman.rotation.y = (PI * 0.5) if dir_x < 0.0 else (-PI * 0.5)
+	enemy_rifleman.update_locomotion(delta, 0, 1.45, false, false, 0.0, space_state, [])
+
+
+func get_player_spawn_transform() -> Transform3D:
+	var sy: float = terrain_chunk.sample_height_at(SPAWN_PAD_XZ.x, SPAWN_PAD_XZ.y) if terrain_chunk != null else 0.0
+	return Transform3D(Basis.IDENTITY, Vector3(SPAWN_PAD_XZ.x, sy + 0.05, SPAWN_PAD_XZ.y))
+
+
+func get_outpost_door_approach_pos() -> Vector3:
+	var oy: float = terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x, OUTPOST_PAD_XZ.y) if terrain_chunk != null else 0.0
+	return Vector3(OUTPOST_PAD_XZ.x, oy + 0.05, OUTPOST_PAD_XZ.y + 4.8)
+
+
+func get_outpost_interior_center_pos() -> Vector3:
+	var oy: float = terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x, OUTPOST_PAD_XZ.y) if terrain_chunk != null else 0.0
+	return Vector3(OUTPOST_PAD_XZ.x, oy + 0.04, OUTPOST_PAD_XZ.y)

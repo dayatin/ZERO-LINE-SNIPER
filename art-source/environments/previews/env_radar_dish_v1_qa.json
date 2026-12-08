@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_radar_dish_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Radar_BeaconAmber",
+    "MAT_Radar_CompositeDish",
+    "MAT_Radar_SteelFrame"
+  ],
+  "triangles": {
+    "LOD0": 276,
+    "LOD1": 64,
+    "LOD2": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 10000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}
