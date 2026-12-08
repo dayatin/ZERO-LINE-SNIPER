@@ -139,3 +139,6 @@
 
 ### Subphase 5.1 — Navigation Mesh, Dynamic Obstacles & Tactical Cover Graphs (2026-12-08)
 - Added `TacticalNavManager` (`NavigationServer3D` collider navmesh baking enabling open-doorway bunker navigation + `NavigationObstacle3D` dynamic avoidance) and `TacticalCoverGraph` (flank-aware shelter scoring, `PhysicsServer3D` occlusion verification, and squad reservation locking) inside `BorealOutpostLevel` (`148/148` tests passing).
+
+### Subphase 5.2 — Multi-Modal Perception (Vision, Camouflage, Acoustics, Mirage/Glint) (2026-12-08)
+- Added `StealthCamouflageEvaluator`, `VisionPerceptionSensor` (central/peripheral FOV + physics LOS + transparent glass + ADS optic glint spikes), and `AcousticPerceptionSensor` (`343 m/s` delay queues, supersonic crack vs. muzzle report separation, rain/blizzard masking, wildlife alarms, and repeat-shot sniper triangulation `42° -> 10°`; `154/154` tests passing).

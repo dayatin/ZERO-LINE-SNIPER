@@ -360,3 +360,11 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=148 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 5 — Subphase 5.2] — 2026-12-08
+### Added
+- Implemented `StealthCamouflageEvaluator` (`game/ai/stealth_camouflage_evaluator.gd`), `VisionPerceptionSensor` (`game/ai/vision_perception_sensor.gd`), and `AcousticPerceptionSensor` (`game/ai/acoustic_perception_sensor.gd`) delivering continuous camo/stance/weather/foliage visibility, physics-raycast vision cones with transparent glass penetration & glint detection, `343 m/s` supersonic-crack vs. muzzle-report arrival separation, storm acoustic masking, wildlife alarms, and progressive repeat-shot triangulation (`42° -> 26° -> 10°`).
+- Extended `EventBus` (`ai_perception_event`) and added `tests/unit/test_perception_models.gd` + `tests/integration/test_multi_modal_perception_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=154 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

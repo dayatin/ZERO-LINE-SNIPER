@@ -77,8 +77,8 @@
 
 | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **5.1** | Navigation Mesh, Dynamic Obstacles & Tactical Cover Graphs | Stage 4 | `Completed` | 85 min | ~7 min | 26k–38k (cap 56k) | ~25k (est.) | Pending User Approval |
-| **5.2** | Multi-Modal Perception (Vision, Camouflage, Acoustics, Mirage/Glint) | 5.1 | `Pending` | Locked |
+| **5.1** | Navigation Mesh, Dynamic Obstacles & Tactical Cover Graphs | Stage 4 | `Completed` | 85 min | ~7 min | 26k–38k (cap 56k) | ~25k (est.) | Approved |
+| **5.2** | Multi-Modal Perception (Vision, Camouflage, Acoustics, Mirage/Glint) | 5.1 | `Completed` | 85 min | ~7 min | 26k–38k (cap 56k) | ~25k (est.) | Pending User Approval |
 | **5.3** | Cognitive State Machine, Suspicion, Investigation & Memory | 5.2 | `Pending` | Locked |
 | **5.4** | Patrols, Squad Coordination, Flanking & Counter-Sniper AI | 5.3 | `Pending` | Locked |
 | **5.5** | Forensic Trace Discovery, Morale/Retreat & Living-World Reactions | 5.4 | `Pending` | Locked |

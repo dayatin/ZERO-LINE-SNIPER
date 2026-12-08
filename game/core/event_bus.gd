@@ -32,3 +32,4 @@ signal weather_changed(weather_id: String, visibility_factor: float, wind_multip
 signal time_of_day_changed(hour_24: float, phase_name: String, solar_elevation_deg: float)
 signal wildlife_alarm_triggered(flock_id: String, origin: Vector3, cause: String)
 signal forensic_trace_recorded(trace_type: String, origin: Vector3)
+signal ai_perception_event(npc_id: String, modality: String, awareness: float, origin: Vector3, bearing_cone_deg: float)
