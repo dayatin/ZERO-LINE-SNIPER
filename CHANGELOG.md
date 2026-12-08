@@ -459,3 +459,11 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=200 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 7 — Subphase 7.2] — 2026-12-08
+### Added
+- Implemented `BulletFollowCamera` (`game/cinematics/bullet_follow_camera.gd`) with GDD `OFF`/`CRITICAL_ONLY`/`CINEMATIC` qualification policies using `BallisticsSolver` RK4 look-ahead rays through pass-through glass, 3-phase flight/terminal/linger framing tracking live `ProjectileManager` rounds, `PhysicsServer3D` obstacle avoidance, and safe `Engine.time_scale` slow-motion restoration.
+- Extended `EventBus` (`bullet_cam_started`, `bullet_cam_impact`, `bullet_cam_finished`) and added `tests/unit/test_bullet_follow_and_time_dilation.gd` + `tests/integration/test_bullet_cam_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=204 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

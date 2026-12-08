@@ -180,3 +180,6 @@
 
 ### Subphase 7.1 — Cinematic Sequencer, Camera Rigs, Framing & Shot Transitions (2026-12-08)
 - Added data-driven `CameraRigShot` (`DOLLY_TRACK`/`ORBIT_ANCHOR`/`LOOK_AT_TARGET`/`HANDHELD_OVERWATCH`), `CinematicCameraRig` (rule-of-thirds composition, physics anti-clip, tier-gated DOF), and `CinematicSequencer` (`CUT`/`CROSSFADE`/`DIP_TO_BLACK` transitions & safe `PlayerCameraRig` hand-back, `200/200` tests passing).
+
+### Subphase 7.2 — Bullet-Follow Camera, Slow-Motion Time Dilation & Impact Framing (2026-12-08)
+- Added `BulletFollowCamera` (`OFF`/`CRITICAL_ONLY`/`CINEMATIC` RK4 shot qualification through pass-through glass, 3-phase flight/terminal/linger framing tracking live `ProjectileManager` rounds, physics anti-clipping, and guaranteed `Engine.time_scale` + `PlayerCameraRig` restoration, `204/204` tests passing).

@@ -52,3 +52,6 @@ signal regional_state_updated(region_id: String, flags: PackedStringArray, alert
 signal cinematic_started(sequence_id: String, shot_count: int)
 signal cinematic_shot_changed(sequence_id: String, shot_idx: int, shot_id: String)
 signal cinematic_finished(sequence_id: String, was_skipped: bool)
+signal bullet_cam_started(predicted_impact: Vector3, distance_m: float)
+signal bullet_cam_impact(impact_pos: Vector3, impact: Dictionary)
+signal bullet_cam_finished(was_cancelled: bool)
