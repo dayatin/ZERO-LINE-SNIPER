@@ -23,15 +23,19 @@ An original, realistic, cross-platform tactical sniper game built with **Godot `
 
 ## Master Documentation Index
 
-- **Governance & Tracking:** [SUBPHASE_TRACKER.md](SUBPHASE_TRACKER.md) · [TODO.md](TODO.md) · [CHANGELOG.md](CHANGELOG.md)
-- **Vision & Specs:** [REQUIREMENTS.md](docs/REQUIREMENTS.md) · [GAME_DESIGN_DOCUMENT.md](docs/GAME_DESIGN_DOCUMENT.md) · [ART_BIBLE.md](docs/ART_BIBLE.md)
+- **Governance & Tracking:** [SUBPHASE_TRACKER.md](SUBPHASE_TRACKER.md) · [TODO.md](TODO.md) · [CHANGELOG.md](CHANGELOG.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- **Vision & Specs:** [REQUIREMENTS.md](docs/REQUIREMENTS.md) · [GAME_DESIGN_DOCUMENT.md](docs/GAME_DESIGN_DOCUMENT.md) · [ART_BIBLE.md](docs/ART_BIBLE.md) · [MODDING_SDK.md](docs/MODDING_SDK.md)
 - **Architecture & Tech:** [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [TECH_STACK.md](docs/TECH_STACK.md) · [ENGINE_EVALUATION.md](docs/ENGINE_EVALUATION.md) · [DECISIONS.md](docs/DECISIONS.md) · [RISKS.md](docs/RISKS.md)
-- **Engineering & Operations:** [CODEBASE_GUIDE.md](docs/CODEBASE_GUIDE.md) · [TEST_STRATEGY.md](docs/TEST_STRATEGY.md) · [PERFORMANCE.md](docs/PERFORMANCE.md) · [SECURITY.md](docs/SECURITY.md) · [USER_GUIDE.md](docs/USER_GUIDE.md) · [RELEASE_NOTES.md](docs/RELEASE_NOTES.md)
+- **Engineering, Audits & Release:** [CODEBASE_GUIDE.md](docs/CODEBASE_GUIDE.md) · [TEST_STRATEGY.md](docs/TEST_STRATEGY.md) · [PERFORMANCE.md](docs/PERFORMANCE.md) · [PLATFORM_VALIDATION.md](docs/PLATFORM_VALIDATION.md) · [SECURITY.md](docs/SECURITY.md) · [SECURITY_ACCESSIBILITY_AUDIT.md](docs/SECURITY_ACCESSIBILITY_AUDIT.md) · [PROVENANCE_AND_LICENSES.md](docs/PROVENANCE_AND_LICENSES.md) · [SIGNING_AND_RELEASE.md](docs/SIGNING_AND_RELEASE.md) · [FINAL_ACCEPTANCE.md](docs/FINAL_ACCEPTANCE.md) · [USER_GUIDE.md](docs/USER_GUIDE.md) · [RELEASE_NOTES.md](docs/RELEASE_NOTES.md)
 
 ---
 
-## Quick Validation
+## Quick Validation & v1.0.0 Release Pipeline
 
 ```powershell
 python tools/validate_repo.py
+python tools/audit_security_licenses.py
+python tools/audit_provenance_and_deps.py
+python tests/asset/test_asset_pipeline.py
+.\scripts\release_pipeline.ps1
 ```

@@ -1,6 +1,8 @@
 name: Build — Multi-Platform Standalone Artifacts
 
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       target:
@@ -83,20 +85,25 @@ jobs:
           $outDir = "dist/windows"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           & $godot --headless --import --path $proj
-          $flag = if ("${{ inputs.configuration }}" -eq "release") { "--export-release" } else { "--export-debug" }
+          $cfg = if ("${{ inputs.configuration }}") { "${{ inputs.configuration }}" } else { "release" }
+          $flag = if ($cfg -eq "release") { "--export-release" } else { "--export-debug" }
           & $godot --headless --path $proj $flag "Windows Desktop" "$PWD/$outDir/ZeroLine.exe" 2>&1 | Tee-Object -FilePath "$outDir/build.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & "$PWD/$outDir/ZeroLine.exe" --headless -- --smoke-boot
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & "$PWD/$outDir/ZeroLine.exe" --headless -- --run-tests --tests-root="$PWD"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item "LICENSE" "$outDir/LICENSE" -Force
+          Copy-Item "THIRD_PARTY_NOTICES.md" "$outDir/THIRD_PARTY_NOTICES.md" -Force
           python scripts/package_artifact.py `
             --artifact-dir "$outDir" `
             --platform windows `
             --arch x86_64 `
-            --config "${{ inputs.configuration }}" `
+            --config "$cfg" `
             --signing-status unsigned-validation `
             --validation-status runtime-headless-tests-passed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/verify_release_manifest.py "$outDir"
 
       - name: Upload Independent Windows Artifact
         uses: actions/upload-artifact@v4
@@ -134,18 +141,22 @@ jobs:
           OUT_DIR="$PWD/dist/linux"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
-          FLAG=$([ "${{ inputs.configuration }}" = "release" ] && echo "--export-release" || echo "--export-debug")
+          CFG="${{ inputs.configuration }}"
+          CFG="${CFG:-release}"
+          FLAG=$([ "$CFG" = "release" ] && echo "--export-release" || echo "--export-debug")
           "$GODOT" --headless --path "$PROJ" "$FLAG" "Linux" "$OUT_DIR/ZeroLine.x86_64" 2>&1 | tee "$OUT_DIR/build.log"
           chmod +x "$OUT_DIR/ZeroLine.x86_64"
           "$OUT_DIR/ZeroLine.x86_64" --headless -- --smoke-boot
           "$OUT_DIR/ZeroLine.x86_64" --headless -- --run-tests --tests-root="$PWD"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
             --platform linux \
             --arch x86_64 \
-            --config "${{ inputs.configuration }}" \
+            --config "$CFG" \
             --signing-status unsigned-validation \
             --validation-status runtime-headless-tests-passed
+          python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent Linux Artifact
         uses: actions/upload-artifact@v4
@@ -182,15 +193,19 @@ jobs:
           OUT_DIR="$PWD/dist/macos"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
-          FLAG=$([ "${{ inputs.configuration }}" = "release" ] && echo "--export-release" || echo "--export-debug")
+          CFG="${{ inputs.configuration }}"
+          CFG="${CFG:-release}"
+          FLAG=$([ "$CFG" = "release" ] && echo "--export-release" || echo "--export-debug")
           "$GODOT" --headless --path "$PROJ" "$FLAG" "macOS" "$OUT_DIR/ZeroLine-macOS-universal.zip" 2>&1 | tee "$OUT_DIR/build.log"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
             --platform macos \
             --arch universal \
-            --config "${{ inputs.configuration }}" \
+            --config "$CFG" \
             --signing-status unsigned-validation \
             --validation-status exported-unsigned-macos
+          python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent macOS Artifact
         uses: actions/upload-artifact@v4
@@ -233,14 +248,18 @@ jobs:
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
           # Always export debug APK for unsigned CI validation; release signing requires encrypted ANDROID_KEYSTORE secrets (Stage 10)
+          CFG="${{ inputs.configuration }}"
+          CFG="${CFG:-release}"
           "$GODOT" --headless --path "$PROJ" --export-debug "Android" "$OUT_DIR/ZeroLine-arm64.apk" 2>&1 | tee "$OUT_DIR/build.log"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
             --platform android \
             --arch arm64-v8a \
-            --config "${{ inputs.configuration }}" \
+            --config "$CFG" \
             --signing-status unsigned-validation \
             --validation-status exported-unsigned-apk
+          python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent Android Artifact
         uses: actions/upload-artifact@v4
@@ -279,15 +298,19 @@ jobs:
           "$GODOT" --headless --import --path "$PROJ"
           # Export Godot iOS pack & Xcode project; compile unsigned validation archive without code signing
           # Signed distribution IPA requires encrypted Apple Developer certificates & provisioning profiles (Stage 10)
+          CFG="${{ inputs.configuration }}"
+          CFG="${CFG:-release}"
           "$GODOT" --headless --path "$PROJ" --export-pack "iOS" "$OUT_DIR/ZeroLine-ios.pck" 2>&1 | tee "$OUT_DIR/build.log"
           xcodebuild -version | tee -a "$OUT_DIR/build.log"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
             --platform ios \
             --arch arm64 \
-            --config "${{ inputs.configuration }}" \
+            --config "$CFG" \
             --signing-status unsigned-validation \
             --validation-status exported-unsigned-ios-xcode-validated
+          python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent iOS Artifact
         uses: actions/upload-artifact@v4

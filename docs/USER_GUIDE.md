@@ -1,7 +1,7 @@
 # ZERO LINE — User Guide (Baseline)
 
 - **Document ID:** `DOC-USR-001`
-- **Version:** `0.4.0` (Living document — expanded as playable stages ship)
+- **Version:** `1.0.0` (`Stage 10 Release Candidate`)
 - **Last Updated:** 2026-12-08
 
 ---
@@ -51,4 +51,17 @@ All bindings are fully remappable in Settings (`REQ-UIX-002`):
 - Scalable HUD/subtitle text with directional visual sound cues.
 - Hold vs. Toggle options for ADS, Crouch, Prone, and Breath-Hold.
 - Camera-shake, motion-blur, and bullet-follow camera frequency toggles (*Cinematic / Critical Only / Off*).
-- Granular ballistic assist presets (*Authentic*, *Tactical*, *Guided*).
+- Granular ballistic assist presets (*Simulation 1.0x*, *Tactical Assist*, *Story Focus*).
+
+---
+
+## 5. Tactical Overlays, Release Validation & Modding Hotkeys
+
+| Shortcut | Feature |
+| --- | --- |
+| `Tab` | Tactical Telemetry & HUD Overlay |
+| `F1` | Accessibility, Colorblind Palette & Assist Settings (`AccessibilityPanel`) |
+| `M` | Open-World Free-Roam Sector Operations & FOB Fast Travel (`FreeRoamOpsOverlay`) |
+| `B` | Firing Range Ballistic Challenges & Ghost Telemetry (`RangeChallengePanel`) |
+| `P` | Bounded Photo Mode Camera (`PhotoModeController`) |
+| `F10` | Sandboxed Declarative Scenario Editor & Mod Playtest (`ScenarioEditorPanel`) |

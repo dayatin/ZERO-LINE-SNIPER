@@ -257,3 +257,8 @@
 
 ### Subphase 10.4 — Complete Asset Provenance, Dependency & License Audit (2026-12-08)
 - Added cryptographic `asset_sha256` & `size_bytes` digests across all `35` registered assets (`17` `.glb`, `18` `.png`) in `assets/PROVENANCE.json`, gated CI on `tools/audit_provenance_and_deps.py` + `game/assets/` sync parity, published `THIRD_PARTY_NOTICES.md` & `docs/PROVENANCE_AND_LICENSES.md` (`DOC-LIC-001`), and mitigated `RISK-009`.
+
+
+
+### Subphase 10.5 — Packaging, Code Signing, Release Pipeline & Final Acceptance (Zero Line v1.0.0 — 2026-12-08)
+- **Stage 10 & v1.0.0 Roadmap Complete:** Delivered reproducible `scripts/release_pipeline.ps1`, cryptographic `tools/verify_release_manifest.py`, notice-bundled 5-platform artifacts (`dist/release-v1.0.0/`), zero-secret CI signing architecture (`docs/SIGNING_AND_RELEASE.md`), and [`FINAL_ACCEPTANCE.md`](file:///h:/sniper/docs/FINAL_ACCEPTANCE.md) (`273/273` tests passing across Godot CLI, standalone Windows `ZeroLine.exe` on Intel Arc `130T`, and standalone Linux `ZeroLine.x86_64` on WSL2; `35/35` assets SHA-256 verified).

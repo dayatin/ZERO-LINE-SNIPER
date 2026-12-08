@@ -632,3 +632,13 @@
 ### Validated
 - `python tools/audit_provenance_and_deps.py`: passed cleanly (`35` assets SHA-256 verified, `0` unregistered files, `0` third-party addons).
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, and Godot `4.7.2-stable` `-- --run-tests` (`Passed=273 Failed=0`) all exited `0`.
+
+
+## [Stage 10 — Subphase 10.5] — 2026-12-08 (Zero Line v1.0.0 Release Complete)
+### Added
+- Created unified 7-gate `scripts/release_pipeline.ps1` and cryptographic manifest verifier `tools/verify_release_manifest.py` (`SHA256SUMS.txt`, `build-metadata.json`, `release-manifest.json`, bundled `LICENSE` + `THIRD_PARTY_NOTICES.md`, zero-secret enforcement).
+- Updated `.github/workflows/build-multiplatform.yml` with `v*` tag support, per-platform notice bundling, and `verify_release_manifest.py` validation across all 5 targets (`windows`, `linux`, `macos`, `android`, `ios`).
+- Authored `docs/SIGNING_AND_RELEASE.md` (`DOC-REL-001`) and `docs/FINAL_ACCEPTANCE.md` (`DOC-ACC-001`); updated `README.md`, `docs/USER_GUIDE.md` (`v1.0.0`), and `docs/RISKS.md` (`RISK-005`).
+### Validated
+- Full 7-stage `scripts/release_pipeline.ps1` (`exit 0`): `Passed=273 Failed=0` twice consecutively in headless Godot editor, inside compiled Windows standalone `ZeroLine.exe` (plus `Intel Arc 130T` `Forward+` & `Forward Mobile` GPU smoke), and inside compiled Linux `ZeroLine.x86_64` on WSL2 `debian:bookworm-slim`.
+- `tools/verify_release_manifest.py dist/release-v1.0.0`: cryptographically verified all `5` standalone bundles (`unsigned-validation`, zero secrets), alongside `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py` (`35/35`), `test_asset_pipeline.py` (`35/35`), and `validate_mod_scenario.py`.
