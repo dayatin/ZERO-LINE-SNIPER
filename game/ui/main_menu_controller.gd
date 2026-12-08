@@ -17,6 +17,7 @@ var accessibility_panel: AccessibilityPanel = null
 var shot_telemetry: ShotTelemetryRecorder = null
 var photo_mode: PhotoModeController = null
 var freeroam_overlay: FreeRoamOpsOverlay = null
+var challenge_panel: RangeChallengePanel = null
 var player_ref: PlayerController = null
 
 var menu_open: bool = false
@@ -34,6 +35,7 @@ var btn_accessibility: Button
 var btn_replay: Button
 var btn_photo: Button
 var btn_freeroam: Button
+var btn_challenges: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -63,7 +65,8 @@ func bind_systems(
 	p_telemetry: ShotTelemetryRecorder = null,
 	p_photo: PhotoModeController = null,
 	p_player: PlayerController = null,
-	p_freeroam: FreeRoamOpsOverlay = null
+	p_freeroam: FreeRoamOpsOverlay = null,
+	p_challenges: RangeChallengePanel = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -77,6 +80,7 @@ func bind_systems(
 	photo_mode = p_photo
 	player_ref = p_player
 	freeroam_overlay = p_freeroam
+	challenge_panel = p_challenges
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -220,6 +224,11 @@ func _build_menu() -> void:
 		if freeroam_overlay != null:
 			toggle_menu(false)
 			freeroam_overlay.toggle_overlay(true)
+	)
+	btn_challenges = _make_btn(vb, "Proving Ground Drills (B)", func() -> void:
+		if challenge_panel != null:
+			toggle_menu(false)
+			challenge_panel.toggle_panel(true)
 	)
 	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())

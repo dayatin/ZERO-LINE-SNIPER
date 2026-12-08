@@ -556,3 +556,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=240 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`free_roam_ops_overlay.gd`, `open_world_director.gd`, `open_world_sector_spec.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 9 — Subphase 9.2] — 2026-12-08
+### Added
+- Authored `game/data/challenges/proving_ground_drills.json` (`schema_version: 1`) and `ChallengeSpec` (`game/gameplay/challenge_spec.gd`) defining `drill_cold_bore_300m`, `drill_distance_ladder` (`100–500 m`), and `drill_submoa_grouping`.
+- Implemented `RangeChallengeDirector` (`game/gameplay/range_challenge_director.gd`) & `RangeChallengePanel` (`game/ui/range_challenge_panel.gd`, `KEY_B`) driving sequential target tracking, angular extreme-spread MOA calculation, Gold/Silver/Bronze medal evaluation, par timer & max ammo failure checks, and SHA-256 `StorageAdapter` personal-best persistence.
+- Extended `EventBus` (`challenge_updated`), wired `range_challenges` cleanly into `MainMenuAndPauseController` & `AppRoot` (`ServiceRegistry` & `_process`), and added `tests/unit/test_range_challenges.gd` + `tests/integration/test_firing_range_drills_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=244 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`challenge_spec.gd`, `range_challenge_director.gd`, `range_challenge_panel.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

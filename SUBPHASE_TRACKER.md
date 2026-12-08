@@ -126,8 +126,8 @@
 
 | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **9.1** | Expandable Open-World Sector Architecture & Free-Roam Operations | Stage 8 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~35k (est.) | Pending User Approval |
-| **9.2** | Firing Range, Ballistic Training & Competitive Challenges | 9.1 | `Pending` | Locked |
+| **9.1** | Expandable Open-World Sector Architecture & Free-Roam Operations | Stage 8 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~35k (est.) | Approved |
+| **9.2** | Firing Range, Ballistic Training & Competitive Challenges | 9.1 | `Completed` | 85 min | ~10 min | 26k–36k (cap 54k) | ~34k (est.) | Pending User Approval |
 | **9.3** | Scenario Editor & Modding SDK / Validation Pipeline | 9.1 | `Pending` | Locked |
 | **9.4** | Optional Co-Op / Asynchronous Multiplayer Evaluation & Integration | 9.2, 9.3 | `Pending` | Locked |
 

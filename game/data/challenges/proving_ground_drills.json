@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "range_id": "proving_ground_challenges",
+  "drills": [
+    {
+      "id": "drill_cold_bore_300m",
+      "title": "Cold-Bore Wind Read (300m)",
+      "description": "One chambered round at 300m AR500 steel through active valley funnel crosswind.",
+      "mode": "cold_bore",
+      "target_sequence": ["SteelTarget_300m"],
+      "max_ammo": 1,
+      "par_time_s": 18.0,
+      "gold_moa": 1.6,
+      "silver_moa": 3.0,
+      "bronze_moa": 5.0
+    },
+    {
+      "id": "drill_distance_ladder",
+      "title": "100-500m Elevation Ladder",
+      "description": "Engage staged AR500 steel plates cleanly in sequence from 100m out to 500m ridge.",
+      "mode": "ladder",
+      "target_sequence": ["SteelTarget_100m", "SteelTarget_200m", "SteelTarget_300m", "SteelTarget_500m"],
+      "max_ammo": 6,
+      "par_time_s": 48.0,
+      "gold_moa": 2.5,
+      "silver_moa": 4.5,
+      "bronze_moa": 7.5
+    },
+    {
+      "id": "drill_submoa_grouping",
+      "title": "3-Shot Sub-MOA Grouping (300m)",
+      "description": "Deliver three consecutive hits on the 300m plate inside 1.0 MOA extreme spread.",
+      "mode": "grouping",
+      "target_sequence": ["SteelTarget_300m", "SteelTarget_300m", "SteelTarget_300m"],
+      "max_ammo": 3,
+      "par_time_s": 36.0,
+      "gold_moa": 1.0,
+      "silver_moa": 1.8,
+      "bronze_moa": 3.2
+    }
+  ]
+}

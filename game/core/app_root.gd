@@ -24,6 +24,8 @@ var _shot_telemetry: ShotTelemetryRecorder
 var _photo_mode: PhotoModeController
 var _open_world_director: OpenWorldDirector
 var _freeroam_overlay: FreeRoamOpsOverlay
+var _range_director: RangeChallengeDirector
+var _challenge_panel: RangeChallengePanel
 var _touch_overlay: TouchControlsOverlay
 var _app_mission_mgr: MissionManager
 var _app_progression: ProgressionManager = ProgressionManager.new()
@@ -244,9 +246,20 @@ func _build_bootstrap_overlay() -> void:
 	canvas.add_child(_freeroam_overlay)
 	_freeroam_overlay.bind_systems(_open_world_director, _app_mission_mgr, _boreal_outpost, _player)
 
+	_range_director = RangeChallengeDirector.new()
+	add_child(_range_director)
+	_range_director.bind_storage(platform.storage)
+	if _proving_ground != null:
+		_range_director.bind_proving_ground(_proving_ground)
+	ServiceRegistry.register_service(&"range_challenges", _range_director)
+
+	_challenge_panel = RangeChallengePanel.new()
+	canvas.add_child(_challenge_panel)
+	_challenge_panel.bind_director(_range_director)
+
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
-	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay)
+	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
 	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):
@@ -382,6 +395,8 @@ func _input(event: InputEvent) -> void:
 			_photo_mode.toggle_photo_mode(_player._camera_rig, _tactical_hud, _player.global_position)
 		elif kc == KEY_M and _freeroam_overlay != null:
 			_freeroam_overlay.toggle_overlay()
+		elif kc == KEY_B and _challenge_panel != null:
+			_challenge_panel.toggle_panel()
 		elif kc == KEY_ESCAPE and _pause_menu != null:
 			_pause_menu.toggle_menu()
 	platform.input.process_input_event(event)
@@ -418,6 +433,8 @@ func _process(delta: float) -> void:
 	if platform.supports_gyro and platform.input.gyro_enabled:
 		platform.input.feed_gyro_sample(Input.get_gyroscope(), delta)
 	telemetry.record_frame(delta)
+	if _range_director != null:
+		_range_director.step_drill(delta)
 	if platform.quality.evaluate_hysteresis(delta, telemetry.get_p95_frame_ms(), get_viewport()):
 		var t_idx: int = int(platform.quality.current_tier)
 		EventBus.quality_tier_changed.emit(t_idx, QualityAdapter.TIER_NAMES[t_idx], platform.quality.render_scale)

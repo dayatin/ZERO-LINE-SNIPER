@@ -225,3 +225,7 @@
 
 ### Subphase 9.1 — Expandable Open-World Sector Architecture & Free-Roam Operations (2026-12-08)
 - Added `schema_version: 1` `meridian_sectors.json`, `OpenWorldSectorSpec`, `OpenWorldDirector`, and `FreeRoamOpsOverlay` (`KEY_M`) delivering multi-sector XZ boundary detection, bounded HLOD streaming, weather transitions, opportunistic sector contracts, and combat-locked FOB Fast-Travel/Resupply (`240/240` tests passing).
+
+
+### Subphase 9.2 — Firing Range, Ballistic Training & Competitive Challenges (2026-12-08)
+- Delivered `proving_ground_drills.json`, `ChallengeSpec`, `RangeChallengeDirector`, and `RangeChallengePanel` (`KEY_B`) atop `ProvingGroundLevel`'s `100–500 m` AR500 steel targets with extreme-spread MOA group scoring, Gold/Silver/Bronze medals, and SHA-256 personal bests (`244/244` tests passing).
