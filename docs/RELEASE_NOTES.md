@@ -164,3 +164,6 @@
 
 ### Subphase 6.2 — Narrative Architecture, Briefings, Dialogue & Recon Planning (2026-12-08)
 - Added `BriefingSpec` (insertion windows, recon POIs, regional persistence notes), priority-queued `DialogueController` hooked to `EventBus` radio events, and `ReconPlanner` applying validated weapon/ammo/optic loadouts & infiltration weather cleanly onto live missions (`185/185` tests passing).
+
+### Subphase 6.3 — Campaign Missions, Tactical Contracts & Stealth/Survival Ops (2026-12-08)
+- Added 3-chapter `CampaignArcSpec` (`op_frostline_relay` -> `op_glass_watchtower` -> `op_iron_blizzard` across `BorealOutpostLevel` & `ProvingGroundLevel`), deterministic `ContractGenerator`, and `SurvivalOpsModifier` enforcing scarce ammo caps & heightened hunter-killer sensitivity (`190/190` tests passing).

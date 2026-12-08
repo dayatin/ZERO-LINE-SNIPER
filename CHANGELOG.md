@@ -424,3 +424,12 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=185 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 6 — Subphase 6.3] — 2026-12-08
+### Added
+- Implemented `CampaignArcSpec` (`game/gameplay/campaign_arc_spec.gd`), deterministic `ContractGenerator` (`game/gameplay/contract_generator.gd` for HVT Elimination, Hardware Sabotage & Ghost Recon contracts with persistence flag modulation), and `SurvivalOpsModifier` (`game/gameplay/survival_ops_modifier.gd` capping scarce ammo reserves and amplifying AI alertness in `MissionManager`).
+- Authored `game/data/campaigns/campaign_meridian_arc.json`, `game/data/missions/{op_glass_watchtower,op_iron_blizzard}.json`, and matching briefings under `game/data/narrative/`.
+- Added `tests/unit/test_campaign_contracts_and_survival.gd` and `tests/integration/test_campaign_and_survival_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=190 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

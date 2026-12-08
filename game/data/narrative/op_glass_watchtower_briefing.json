@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "briefing_op_glass_watchtower",
+  "mission_id": "op_glass_watchtower",
+  "operation_codename": "OP GLASS WATCHTOWER",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Vanguard overwatch marksmen occupy a 300m alpine firing corridor lined by cross-valley wind shear. Cut the sector floodlight console and silence the ridge sniper before extraction.",
+  "weather_advisory": "Valley funnel gust +2.8 m/s east at 200m reversing to -1.8 m/s ridge shear at 400m.",
+  "ballistic_advisory": "Use 300m zero or MIL wind holds through the opposing 200m/400m wind bands.",
+  "insertion_windows": [
+    {
+      "id": "midday_clear",
+      "label": "14:00 Clear Long-Range Window",
+      "weather_id": "clear_day",
+      "time_of_day_hours": 14.0,
+      "visibility_note": "Full long-range optical clarity; mind solar glint toward northern ridge."
+    }
+  ],
+  "recon_pois": [
+    {
+      "id": "poi_watchtower",
+      "label": "Sniper Observation Tower",
+      "world_pos": [-6.2, 0.0, -3.5],
+      "distance_m": 7.1,
+      "threat_level": "LOW",
+      "notes": "Elevated timber ladder perch for 300m overwatch shots."
+    },
+    {
+      "id": "poi_marksman_300",
+      "label": "300m Marksman Berm",
+      "world_pos": [0.0, 0.0, -300.0],
+      "distance_m": 300.0,
+      "threat_level": "HIGH",
+      "notes": "Dominates valley corridor with counter-sniper optics."
+    }
+  ],
+  "conditional_intels": [
+    {
+      "requires_flag": "radar_destroyed",
+      "unlocked_note": "Outpost Frostline radar loss delayed Vanguard spotter reinforcement by 40%."
+    }
+  ]
+}

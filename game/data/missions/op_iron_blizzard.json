@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "op_iron_blizzard",
+  "title": "Operation Iron Blizzard",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/boreal_outpost.tscn",
+  "weather_id": "alpine_blizzard",
+  "time_of_day_hours": 21.0,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-18.0, 0.0, -8.0],
+  "exfil_radius_m": 6.0,
+  "recommended_weapons": ["s90_whisper", "mr762_talon", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "hunter_sniper", "role": "COUNTER_SNIPER", "pos": [0.0, 0.0, -90.0]},
+    {"npc_id": "outpost_radio_lead", "role": "RADIO_OPERATOR", "pos": [-4.0, 0.0, -54.0]}
+  ],
+  "objectives": [
+    {
+      "id": "sabotage_radar_console",
+      "title": "Sabotage Encrypted Radar Transceiver",
+      "kind": "interact_object",
+      "priority": "primary",
+      "target_key": "RadarControlConsole",
+      "required_count": 1,
+      "consequence_flag": "radar_wiped"
+    },
+    {
+      "id": "eliminate_hunter",
+      "title": "Eliminate Vanguard Counter-Sniper Hunter",
+      "kind": "eliminate_target",
+      "priority": "primary",
+      "target_key": "hunter_sniper",
+      "required_count": 1,
+      "consequence_flag": "hunter_eliminated"
+    },
+    {
+      "id": "sever_radio_lead",
+      "title": "Eliminate Forward Radio Lead (Optional)",
+      "kind": "eliminate_target",
+      "priority": "secondary",
+      "target_key": "outpost_radio_lead",
+      "required_count": 1,
+      "consequence_flag": "comms_blackout"
+    },
+    {
+      "id": "ghost_blizzard",
+      "title": "Survive Without Open Combat (Bonus)",
+      "kind": "stealth_ghost",
+      "priority": "bonus",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfil_blizzard",
+      "title": "Extract Under Storm Cover",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.0,
+      "world_pos": [-18.0, 0.0, -8.0],
+      "unlocks_on_objectives": ["sabotage_radar_console", "eliminate_hunter"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}

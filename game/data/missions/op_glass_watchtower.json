@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "op_glass_watchtower",
+  "title": "Operation Glass Watchtower",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/proving_ground.tscn",
+  "weather_id": "clear_day",
+  "time_of_day_hours": 14.0,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-12.0, 0.0, 2.0],
+  "exfil_radius_m": 6.0,
+  "recommended_weapons": ["mr762_talon", "s90_whisper", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "spotter_watchtower", "role": "PATROL", "pos": [0.0, 0.0, -100.0]},
+    {"npc_id": "hvt_marksman", "role": "COUNTER_SNIPER", "pos": [0.0, 0.0, -300.0]}
+  ],
+  "objectives": [
+    {
+      "id": "cut_range_lights",
+      "title": "Shut Down Sector Floodlight Grid",
+      "kind": "interact_object",
+      "priority": "primary",
+      "target_key": "RangeFloodlightSwitch",
+      "required_count": 1,
+      "consequence_flag": "sector_blackout"
+    },
+    {
+      "id": "eliminate_marksman",
+      "title": "Neutralize Vanguard 300m Ridge Marksman",
+      "kind": "eliminate_target",
+      "priority": "primary",
+      "target_key": "hvt_marksman",
+      "required_count": 1,
+      "consequence_flag": "marksman_neutralized"
+    },
+    {
+      "id": "eliminate_spotter",
+      "title": "Neutralize Forward Spotter (Optional)",
+      "kind": "eliminate_target",
+      "priority": "secondary",
+      "target_key": "spotter_watchtower",
+      "required_count": 1,
+      "consequence_flag": "spotter_eliminated"
+    },
+    {
+      "id": "ghost_watchtower",
+      "title": "Zero Open Combat Escalation (Bonus)",
+      "kind": "stealth_ghost",
+      "priority": "bonus",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfil_watchtower",
+      "title": "Extract via South Timber Trail",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.0,
+      "world_pos": [-12.0, 0.0, 2.0],
+      "unlocks_on_objectives": ["cut_range_lights", "eliminate_marksman"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}

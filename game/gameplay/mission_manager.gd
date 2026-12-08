@@ -41,6 +41,8 @@ var elapsed_s: float = 0.0
 var combat_alerts_triggered: int = 0
 var shots_fired: int = 0
 var headshots_count: int = 0
+var operational_mode: String = "campaign"
+var survival_modifier: SurvivalOpsModifier = null
 var last_outcome: Dictionary = {}
 
 
@@ -72,11 +74,19 @@ func _exit_tree() -> void:
 			EventBus.weapon_fired.disconnect(_on_weapon_fired)
 
 
-func start_mission(spec: MissionSpec, apply_world_env: bool = false, level_ref: BorealOutpostLevel = null) -> bool:
+func start_mission(
+	spec: MissionSpec,
+	apply_world_env: bool = false,
+	level_ref: BorealOutpostLevel = null,
+	p_mode: String = "campaign",
+	p_survival: SurvivalOpsModifier = null
+) -> bool:
 	if spec == null or not spec.validate().is_empty():
 		return false
 
 	active_mission = spec
+	operational_mode = p_mode
+	survival_modifier = p_survival
 	objective_states.clear()
 	objective_map.clear()
 	elapsed_s = 0.0
@@ -242,6 +252,8 @@ func _finalize_outcome(outcome_status: String, reason: String) -> Dictionary:
 	last_outcome = {
 		"mission_id": active_mission.id if active_mission != null else "",
 		"region_id": active_mission.region_id if active_mission != null else "",
+		"operational_mode": operational_mode,
+		"survival_mode": survival_modifier != null and survival_modifier.enabled,
 		"status": outcome_status,
 		"reason": reason,
 		"grade": grade,

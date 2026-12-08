@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "briefing_op_iron_blizzard",
+  "mission_id": "op_iron_blizzard",
+  "operation_codename": "OP IRON BLIZZARD",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Vanguard hunter-killer teams swept back into Boreal Outpost under blizzard conditions. Wipe the encrypted radar transceiver, neutralize the hunter sniper, and hold stealth with rationed survival reserves.",
+  "weather_advisory": "Whiteout snowstorm capping visual line-of-sight and rapidly burying boot tracks.",
+  "ballistic_advisory": "Storm air density and strong crosswinds require steady wind holds even inside 100m.",
+  "insertion_windows": [
+    {
+      "id": "night_blizzard",
+      "label": "21:00 Deep Storm Insertion",
+      "weather_id": "alpine_blizzard",
+      "time_of_day_hours": 21.0,
+      "visibility_note": "Heavy storm acoustic masking; patrol squads shelter near outpost walls."
+    }
+  ],
+  "recon_pois": [
+    {
+      "id": "poi_radar_console",
+      "label": "Encrypted Radar Terminal",
+      "world_pos": [1.6, 1.0, -93.8],
+      "distance_m": 93.8,
+      "threat_level": "HIGH",
+      "notes": "Mounted at the base of the northern Vanguard radar dish."
+    }
+  ],
+  "conditional_intels": [
+    {
+      "requires_flag": "sector_blackout",
+      "unlocked_note": "Sector floodlight sabotage disrupted outpost backup lighting."
+    }
+  ]
+}
