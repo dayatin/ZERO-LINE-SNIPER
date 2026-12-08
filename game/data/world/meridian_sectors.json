@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "world_id": "meridian_borderlands",
+  "sectors": [
+    {
+      "id": "sector_boreal_outpost",
+      "region_id": "meridian_north_01",
+      "display_name": "Meridian Boreal Valley",
+      "biome_id": "boreal_alpine",
+      "default_weather": "overcast_mist",
+      "center_pos": [0.0, 0.0, -45.0],
+      "half_extents_m": [140.0, 120.0],
+      "fob_pos": [-18.0, 0.0, -8.0],
+      "adjacent_sectors": ["sector_alpine_ridge", "sector_arid_overlook"],
+      "contract_archetype": 1,
+      "base_heat": 0.25
+    },
+    {
+      "id": "sector_alpine_ridge",
+      "region_id": "meridian_north_01",
+      "display_name": "Frostline Overlook Ridge",
+      "biome_id": "subarctic_snow",
+      "default_weather": "alpine_blizzard",
+      "center_pos": [0.0, 0.0, -325.0],
+      "half_extents_m": [140.0, 140.0],
+      "fob_pos": [12.0, 0.0, -210.0],
+      "adjacent_sectors": ["sector_boreal_outpost"],
+      "contract_archetype": 2,
+      "base_heat": 0.40
+    },
+    {
+      "id": "sector_arid_overlook",
+      "region_id": "meridian_south_02",
+      "display_name": "Cinder Mesa Foothills",
+      "biome_id": "arid_canyon",
+      "default_weather": "desert_haze",
+      "center_pos": [280.0, 0.0, -45.0],
+      "half_extents_m": [140.0, 140.0],
+      "fob_pos": [168.0, 0.0, -18.0],
+      "adjacent_sectors": ["sector_boreal_outpost"],
+      "contract_archetype": 0,
+      "base_heat": 0.30
+    }
+  ]
+}

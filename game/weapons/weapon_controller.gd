@@ -90,6 +90,19 @@ func get_total_rounds_loaded() -> int:
 	return slot.mag_rounds + (1 if slot.chambered else 0)
 
 
+func replenish_all_ammo() -> int:
+	var restored: int = 0
+	for slot: WeaponSlotInstance in slots:
+		if slot == null or slot.spec == null:
+			continue
+		var diff: int = maxi(0, slot.spec.default_reserve_rounds - slot.reserve_rounds)
+		slot.reserve_rounds = maxi(slot.reserve_rounds, slot.spec.default_reserve_rounds)
+		slot.mag_rounds = maxi(slot.mag_rounds, slot.spec.magazine_capacity)
+		restored += diff
+	_emit_ammo_signal()
+	return restored
+
+
 func get_recoil_stability_multiplier(stance_id: int) -> float:
 	if is_braced:
 		return 0.28

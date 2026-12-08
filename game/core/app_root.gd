@@ -22,6 +22,8 @@ var _accessibility_panel: AccessibilityPanel
 var _accessibility_profile: AccessibilityProfile = AccessibilityProfile.new()
 var _shot_telemetry: ShotTelemetryRecorder
 var _photo_mode: PhotoModeController
+var _open_world_director: OpenWorldDirector
+var _freeroam_overlay: FreeRoamOpsOverlay
 var _touch_overlay: TouchControlsOverlay
 var _app_mission_mgr: MissionManager
 var _app_progression: ProgressionManager = ProgressionManager.new()
@@ -229,9 +231,22 @@ func _build_bootstrap_overlay() -> void:
 	canvas.add_child(_photo_mode)
 	ServiceRegistry.register_service(&"photo_mode", _photo_mode)
 
+	_open_world_director = OpenWorldDirector.new()
+	add_child(_open_world_director)
+	_open_world_director.bind_world_systems(
+		_boreal_outpost.atmosphere_controller if _boreal_outpost != null else null,
+		_boreal_outpost.streaming_controller if _boreal_outpost != null else null,
+		null
+	)
+	ServiceRegistry.register_service(&"open_world_director", _open_world_director)
+
+	_freeroam_overlay = FreeRoamOpsOverlay.new()
+	canvas.add_child(_freeroam_overlay)
+	_freeroam_overlay.bind_systems(_open_world_director, _app_mission_mgr, _boreal_outpost, _player)
+
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
-	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player)
+	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
 	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):
@@ -365,6 +380,8 @@ func _input(event: InputEvent) -> void:
 			_shot_telemetry.toggle_debrief()
 		elif kc == KEY_P and _photo_mode != null and _player != null:
 			_photo_mode.toggle_photo_mode(_player._camera_rig, _tactical_hud, _player.global_position)
+		elif kc == KEY_M and _freeroam_overlay != null:
+			_freeroam_overlay.toggle_overlay()
 		elif kc == KEY_ESCAPE and _pause_menu != null:
 			_pause_menu.toggle_menu()
 	platform.input.process_input_event(event)

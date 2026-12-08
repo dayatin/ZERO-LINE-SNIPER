@@ -60,3 +60,5 @@ signal audio_environment_changed(weather_id: String, is_indoors: bool, reverb_we
 signal music_state_changed(music_state: String)
 signal ui_layout_changed(layout_name: String, safe_margins: Dictionary, ui_scale: float)
 signal ui_theme_changed(palette_id: String, scale_factor: float)
+signal sector_changed(prev_sector_id: String, new_sector_id: String, heat: float)
+signal freeroam_contract_accepted(sector_id: String, contract_id: String)

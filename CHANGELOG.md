@@ -546,3 +546,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=237 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU (`--benchmark-stage8`): `Forward+` `--no-vsync` achieved **`519.1 FPS`** (`1.93 ms` avg, `2.60 ms` p95, `4.43 ms` p99, `96.8 MB` peak RAM, `321` draw calls, `telemetry_shots_recorded: 1`, `photo_mode_verified: true`); `Forward Mobile` held **`116` draw calls** & `88.7 MB` peak RAM; standalone `ZeroLine.exe` (`32.3 FPS` VSync, `322` draw calls) and 5-platform `dist/stage8/` exports + `SHA256SUMS.txt` passed cleanly.
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+
+## [Stage 9 — Subphase 9.1] — 2026-12-08
+### Added
+- Authored `game/data/world/meridian_sectors.json` (`schema_version: 1`) and `OpenWorldSectorSpec` (`game/world/open_world_sector_spec.gd`) defining contiguous/linked tactical sectors, biome/weather defaults, Forward Operating Base (`FOB`) coordinates, and opportunistic contract archetypes.
+- Implemented `OpenWorldDirector` (`game/world/open_world_director.gd`) & `FreeRoamOpsOverlay` (`game/ui/free_roam_ops_overlay.gd`) driving bounded `WorldLodAndStreamingController` streaming, live `AtmosphereController` weather transitions, `ContractGenerator` sector dispatches onto `MissionManager`, combat-locked FOB Fast-Travel, and `+3.5 h` FOB Rest/Ammo Resupply (`WeaponController.replenish_all_ammo()`).
+- Extended `EventBus` (`sector_changed`, `freeroam_contract_accepted`), wired `KEY_M` + Pause Menu + `ServiceRegistry` (`open_world_director`) into `AppRoot` (`game/core/app_root.gd`) & `MainMenuAndPauseController` (`game/ui/main_menu_controller.gd`), and added `tests/unit/test_open_world_sectors.gd` + `tests/integration/test_freeroam_sector_ops_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=240 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`free_roam_ops_overlay.gd`, `open_world_director.gd`, `open_world_sector_spec.gd` verified packed), `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

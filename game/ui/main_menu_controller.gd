@@ -16,6 +16,7 @@ var planning_overlay: MissionPlanningOverlay = null
 var accessibility_panel: AccessibilityPanel = null
 var shot_telemetry: ShotTelemetryRecorder = null
 var photo_mode: PhotoModeController = null
+var freeroam_overlay: FreeRoamOpsOverlay = null
 var player_ref: PlayerController = null
 
 var menu_open: bool = false
@@ -32,6 +33,7 @@ var btn_planning: Button
 var btn_accessibility: Button
 var btn_replay: Button
 var btn_photo: Button
+var btn_freeroam: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -60,7 +62,8 @@ func bind_systems(
 	p_acc_panel: AccessibilityPanel = null,
 	p_telemetry: ShotTelemetryRecorder = null,
 	p_photo: PhotoModeController = null,
-	p_player: PlayerController = null
+	p_player: PlayerController = null,
+	p_freeroam: FreeRoamOpsOverlay = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -73,6 +76,7 @@ func bind_systems(
 	shot_telemetry = p_telemetry
 	photo_mode = p_photo
 	player_ref = p_player
+	freeroam_overlay = p_freeroam
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -211,6 +215,11 @@ func _build_menu() -> void:
 		if photo_mode != null and player_ref != null:
 			toggle_menu(false)
 			photo_mode.toggle_photo_mode(player_ref._camera_rig, hud_controller, player_ref.global_position)
+	)
+	btn_freeroam = _make_btn(vb, "Free-Roam Sector Map (M)", func() -> void:
+		if freeroam_overlay != null:
+			toggle_menu(false)
+			freeroam_overlay.toggle_overlay(true)
 	)
 	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())

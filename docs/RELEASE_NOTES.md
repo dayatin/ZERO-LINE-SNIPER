@@ -217,3 +217,11 @@
 
 ### Subphase 8.5 — Replay Telemetry, Photo Mode & Innovative Feature Polish (2026-12-08)
 - **Stage 8 Complete:** Added `ShotTelemetryRecorder` (RK4 arc breadcrumbs, kinetic/impact debrief, JSON export), bounded `PhotoModeController` (`<= 28 m` tether, anti-clip freecam, FOV/Roll/DOF, rule-of-thirds grid, clean HUD & camera restore), Stage 8 E2E tests (`237/237` passing twice cleanly), Intel Arc `130T` `Forward+` uncapped (**`519.1 FPS`**, `1.93 ms` avg, `4.43 ms` p99, `96.8 MB` peak RAM), `Forward Mobile` (`116` draw calls), and 5-platform standalone exports (`dist/stage8/`).
+
+
+---
+
+## Stage 9 — Expansion (In Progress)
+
+### Subphase 9.1 — Expandable Open-World Sector Architecture & Free-Roam Operations (2026-12-08)
+- Added `schema_version: 1` `meridian_sectors.json`, `OpenWorldSectorSpec`, `OpenWorldDirector`, and `FreeRoamOpsOverlay` (`KEY_M`) delivering multi-sector XZ boundary detection, bounded HLOD streaming, weather transitions, opportunistic sector contracts, and combat-locked FOB Fast-Travel/Resupply (`240/240` tests passing).
