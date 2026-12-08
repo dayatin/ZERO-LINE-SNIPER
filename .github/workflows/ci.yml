@@ -34,6 +34,9 @@ jobs:
       - name: Run complete asset SHA-256 provenance & SBOM audit
         run: python tools/audit_provenance_and_deps.py
 
+      - name: Validate machine-readable enhancement tracker & DAG
+        run: python tools/validate_enhancement_tracker.py
+
   godot-headless-tests:
     name: Godot 4.7.2 Headless Unit Tests (Linux)
     runs-on: ubuntu-latest

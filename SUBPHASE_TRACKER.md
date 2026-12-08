@@ -141,4 +141,34 @@
 | **10.2** | Five-Platform Real-Device Validation (Win/Linux/macOS/Android/iOS) | 10.1 | `Completed` | 80 min | ~25 min | 22k–32k (cap 48k) | ~36k (est.) | Approved |
 | **10.3** | Stability, Crash Recovery, Security & Accessibility Audit | 10.2 | `Completed` | 75 min | ~20 min | 22k–32k (cap 48k) | ~32k (est.) | Approved |
 | **10.4** | Complete Asset Provenance, Dependency & License Audit | 10.3 | `Completed` | 65 min | ~18 min | 18k–26k (cap 42k) | ~26k (est.) | Approved |
-| **10.5** | Packaging, Code Signing, Release Pipeline & Final Acceptance | 10.4 | `Completed` | 85 min | ~28 min | 24k–34k (cap 50k) | ~38k (est.) | Pending Final User Acceptance |
+| **10.5** | Packaging, Code Signing, Release Pipeline & Final Acceptance | 10.4 | `Completed` | 85 min | ~28 min | 24k–34k (cap 50k) | ~38k (est.) | Approved |
+
+---
+
+## Program E — Photorealistic & Living-World Enhancement Roadmap (Stages 11–18, Synced with `SUBPHASE_TRACKER.json`)
+
+> **Policy:** Stages 0–10 (`v1.0.0`, `6bb37e6`) remain 100% preserved. Enhancement statuses use the strict 8-value enum (`NOT_STARTED`, `PLANNED`, `APPROVED`, `IN_PROGRESS`, `BLOCKED`, `FAILED`, `NEEDS_REVIEW`, `COMPLETED`).
+
+| Stage | Phase | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Token Cap | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **11** | 11A | **11.1** | Enhancement Baseline Capture, Machine-Readable Governance & Art/World Specs | 10.5 | `COMPLETED` | `1.10 h` | `~0.85 h` | `40k` | `NEEDS_REVIEW` |
+| **12** | 12A | **12.1** | Expanded High-Resolution PBR Material Library & Surface Weathering | 11.1 | `PLANNED` | `2.20 h` | Pending | `52k` | Locked |
+| **12** | 12B | **12.2** | Physical Sun/Sky, Volumetric Clouds, Aerial Fog, GI Transitions & HUD Fix | 12.1 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
+| **12** | 12C | **12.3** | Rivers, Lakes, Wet Shorelines & Dynamic Water Shader System | 12.2 | `NOT_STARTED` | `1.80 h` | Pending | `44k` | Locked |
+| **13** | 13A | **13.1** | Multi-Kilometer World Partitioning, Watersheds, Distant Horizons & Biomes | 12.3 | `NOT_STARTED` | `2.40 h` | Pending | `54k` | Locked |
+| **13** | 13B | **13.2** | Blender-Sculpted Cliffs, Rock Outcrops, Scree, Riverbanks & Walkable Caves | 13.1 | `NOT_STARTED` | `2.40 h` | Pending | `54k` | Locked |
+| **13** | 13C | **13.3** | Triplanar Macro-Variation Terrain Shader, Async Streaming & HLOD Impostors | 13.2 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
+| **14** | 14A | **14.1** | Realistic Blender Tree Species (Pine, Birch, Oak, Fallen Logs) & Wind | 13.3 | `NOT_STARTED` | `2.60 h` | Pending | `56k` | Locked |
+| **14** | 14B | **14.2** | Realistic Grasses, Ferns, Bushes, Wildflowers, Moss & Ground Scatter | 14.1 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
+| **14** | 14C | **14.3** | Rigged Mammals, Birds, Insects/Aquatic Life & Ecological Wildlife AI | 14.2 | `NOT_STARTED` | `2.40 h` | Pending | `54k` | Locked |
+| **15** | 15A | **15.1** | Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors | 14.3 | `NOT_STARTED` | `2.60 h` | Pending | `56k` | Locked |
+| **15** | 15B | **15.2** | Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines & Signs | 15.1 | `NOT_STARTED` | `2.20 h` | Pending | `50k` | Locked |
+| **15** | 15C | **15.3** | Blender Vehicles, Storytelling Props & Zero-Primitive Runtime Audit | 15.2 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
+| **16** | 16A | **16.1** | High-Detail Anatomical Characters (`8k–15k` LOD0), Faces, Eyes, Hair & NPC Variation | 15.3 | `NOT_STARTED` | `2.80 h` | Pending | `58k` | Locked |
+| **16** | 16B | **16.2** | High-Detail Hero Rifles (`MR-762`, `P9C`, New `S90 Whisper` `.glb`) & Optics | 16.1 | `NOT_STARTED` | `2.40 h` | Pending | `54k` | Locked |
+| **16** | 16C | **16.3** | Full-Body IK Slope Adaptation, Motion Warping, Breathing & Facial Expressions | 16.2 | `NOT_STARTED` | `2.20 h` | Pending | `50k` | Locked |
+| **17** | 17A | **17.1** | Daily Human Schedules, Occupations, Civilian Reactions & Ambient Traffic | 16.3 | `NOT_STARTED` | `2.20 h` | Pending | `50k` | Locked |
+| **17** | 17B | **17.2** | Persistent Snow/Mud Footprints, Disturbed Foliage & Environmental Damage | 17.1 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
+| **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
+| **18** | 18A | **18.1** | Macro-to-Minute Before/After Visual QA & Intel Arc `130T` / Mobile Profiling | 17.3 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
+| **18** | 18B | **18.2** | Five-Platform Export, Provenance/Security Audit & Final Release Acceptance | 18.1 | `NOT_STARTED` | `1.80 h` | Pending | `44k` | Locked |

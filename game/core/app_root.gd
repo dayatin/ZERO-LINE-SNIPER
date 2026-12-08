@@ -42,6 +42,10 @@ var _boreal_outpost: BorealOutpostLevel
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
+var _visual_baseline_dir: String = ""
+var _visual_baseline_scene: String = "proving_ground"
+var _visual_baseline_tag: String = "forward_plus"
+var _visual_baseline_frames: int = 0
 var _bench_mode: bool = false
 var _bench_stage_label: String = "1.6"
 var _bench_out_path: String = ""
@@ -109,6 +113,12 @@ func _ready() -> void:
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
 			_bench_out_path = a.substr("--benchmark-out=".length())
+		elif a.begins_with("--capture-visual-baseline="):
+			_visual_baseline_dir = a.substr("--capture-visual-baseline=".length())
+		elif a.begins_with("--baseline-scene="):
+			_visual_baseline_scene = a.substr("--baseline-scene=".length())
+		elif a.begins_with("--baseline-tag="):
+			_visual_baseline_tag = a.substr("--baseline-tag=".length())
 
 	_bootstrap_services()
 	_build_bootstrap_world_and_player()
@@ -151,7 +161,7 @@ func _bootstrap_services() -> void:
 		EventBus.memory_pressure_warning.connect(_on_memory_pressure_warning)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label in ["4.6", "5.6", "6.5", "7.5", "8.5", "9.4", "10.1"]:
+	if _bench_stage_label in ["4.6", "5.6", "6.5", "7.5", "8.5", "9.4", "10.1"] or (not _visual_baseline_dir.is_empty() and _visual_baseline_scene == "boreal_outpost"):
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -507,6 +517,12 @@ func _process(delta: float) -> void:
 
 	if _bench_mode:
 		_step_stage1_benchmark(delta)
+		return
+
+	if not _visual_baseline_dir.is_empty():
+		_visual_baseline_frames += 1
+		if _visual_baseline_frames >= 12:
+			_capture_visual_baseline_and_quit()
 		return
 
 	if _smoke_boot:
@@ -1039,6 +1055,58 @@ func _notification(what: int) -> void:
 		var res: Dictionary = platform.storage.save_slot("autosave_meta", autosave)
 		if res.get("ok", false):
 			EventBus.save_completed.emit("autosave_meta", false)
+
+
+func _capture_visual_baseline_and_quit() -> void:
+	DirAccess.make_dir_recursive_absolute(_visual_baseline_dir)
+	var png_name: String = "%s_%s.png" % [_visual_baseline_scene, _visual_baseline_tag]
+	var png_path: String = _visual_baseline_dir.path_join(png_name)
+	var img_w: int = 0
+	var img_h: int = 0
+	if DisplayServer.get_name() != "headless":
+		var tex: ViewportTexture = get_viewport().get_texture()
+		if tex != null:
+			var img: Image = tex.get_image()
+			if img != null and not img.is_empty():
+				img_w = img.get_width()
+				img_h = img.get_height()
+				img.save_png(png_path)
+
+	var snap: Dictionary = telemetry.get_snapshot()
+	var gpu_name: String = "headless" if DisplayServer.get_name() == "headless" else RenderingServer.get_video_adapter_name()
+	var entry := {
+		"scene": _visual_baseline_scene,
+		"tag": _visual_baseline_tag,
+		"png_file": png_name,
+		"image_width": img_w,
+		"image_height": img_h,
+		"gpu_adapter": gpu_name,
+		"rendering_method": str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "forward_plus")),
+		"quality_tier": QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)],
+		"avg_fps": snap.get("avg_fps", 0.0),
+		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"primitives_in_frame": int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+		"static_ram_mb": snap.get("static_ram_mb", 0.0),
+		"video_mem_mb": snap.get("video_mem_mb", 0.0),
+		"object_count": snap.get("object_count", 0),
+		"shader_warmup_ms": snappedf(_last_warmup_ms, 0.01),
+	}
+
+	var metrics_path: String = _visual_baseline_dir.path_join("baseline_metrics.json")
+	var payload: Dictionary = {"baseline_version": "1.0.0", "captures": {}}
+	if FileAccess.file_exists(metrics_path):
+		var parser := JSON.new()
+		if parser.parse(FileAccess.get_file_as_string(metrics_path)) == OK and typeof(parser.data) == TYPE_DICTIONARY:
+			payload = parser.data as Dictionary
+			if not payload.has("captures") or not (payload["captures"] is Dictionary):
+				payload["captures"] = {}
+	(payload["captures"] as Dictionary)["%s_%s" % [_visual_baseline_scene, _visual_baseline_tag]] = entry
+	var f := FileAccess.open(metrics_path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(payload, "  ") + "\n")
+		f.close()
+	print("[VISUAL BASELINE] Saved %s (%dx%d, draw_calls=%d, prims=%d)" % [png_name, img_w, img_h, int(entry["draw_calls"]), int(entry["primitives_in_frame"])])
+	get_tree().quit(0)
 
 
 func _run_test_suites() -> void:

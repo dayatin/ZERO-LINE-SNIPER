@@ -642,3 +642,12 @@
 ### Validated
 - Full 7-stage `scripts/release_pipeline.ps1` (`exit 0`): `Passed=273 Failed=0` twice consecutively in headless Godot editor, inside compiled Windows standalone `ZeroLine.exe` (plus `Intel Arc 130T` `Forward+` & `Forward Mobile` GPU smoke), and inside compiled Linux `ZeroLine.x86_64` on WSL2 `debian:bookworm-slim`.
 - `tools/verify_release_manifest.py dist/release-v1.0.0`: cryptographically verified all `5` standalone bundles (`unsigned-validation`, zero secrets), alongside `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py` (`35/35`), `test_asset_pipeline.py` (`35/35`), and `validate_mod_scenario.py`.
+
+
+## [Stage 11 — Subphase 11.1] — 2026-12-08 (Enhancement Baseline & Governance)
+### Added
+- Added `--capture-visual-baseline`, `--baseline-scene`, and `--baseline-tag` GPU screenshot/telemetry capture mode in `game/core/app_root.gd` and captured real Intel Arc `130T` Vulkan `Forward+` & `Forward Mobile` before-state baselines under `tests/visual_baseline/before_v1_0_0/`.
+- Created machine-readable `SUBPHASE_TRACKER.json` (8-state enum `NOT_STARTED..COMPLETED`, 21 enhancement subphases across Stages 11–18, logged visual defects `DEFECT-001`–`DEFECT-006`), extended `SUBPHASE_TRACKER.md`, created `tools/validate_enhancement_tracker.py` (gated in `.github/workflows/ci.yml`), authored `docs/ENHANCEMENT_MASTER_PLAN.md` (`DOC-ENH-001`), and registered `tests/unit/test_visual_baseline_and_tracker.gd` in `TestHarness`.
+### Validated
+- `python tools/validate_enhancement_tracker.py`, `python tools/validate_repo.py`, `python tools/audit_security_licenses.py`, `python tools/audit_provenance_and_deps.py`, and `python tests/asset/test_asset_pipeline.py` passed (`exit 0`).
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=275 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
