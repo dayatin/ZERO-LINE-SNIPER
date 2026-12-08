@@ -433,3 +433,11 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=190 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 6 — Subphase 6.4] — 2026-12-08
+### Added
+- Authored `game/data/progression/unlock_catalog.json` (`schema_version: 1`) and implemented `ProgressionManager` (`game/gameplay/progression_manager.gd`), `RegionalPersistence` (`game/gameplay/regional_persistence.gd`), and `CampaignSaveController` (`game/gameplay/campaign_save_controller.gd`) enforcing equipment unlock gates in `ReconPlanner` plus atomic SHA-256 profile/checkpoint saves and `.bak` corruption fallback via `StorageAdapter`.
+- Extended `EventBus` (`progression_updated`, `regional_state_updated`) and added `tests/unit/test_progression_and_save_recovery.gd` + `tests/integration/test_campaign_progression_persistence_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=194 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

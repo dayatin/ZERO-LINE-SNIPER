@@ -9,6 +9,7 @@ extends RefCounted
 var mission_spec: MissionSpec = null
 var briefing_spec: BriefingSpec = null
 var weapon_db: WeaponDatabase = null
+var progression_gate: ProgressionManager = null
 
 var selected_window_id: String = ""
 var primary_weapon_id: String = "mr762_talon"
@@ -76,6 +77,10 @@ func toggle_pin_poi(poi_id: String) -> bool:
 	return true
 
 
+func set_progression_gate(p_prog: ProgressionManager) -> void:
+	progression_gate = p_prog
+
+
 func select_loadout(p_wid: String, p_ammo_id: String, p_optic_id: String, p_sidearm_id: String = "p9c_kestrel") -> Dictionary:
 	var errs: Array[String] = []
 	var w: WeaponSpec = weapon_db.get_weapon(p_wid)
@@ -91,6 +96,10 @@ func select_loadout(p_wid: String, p_ammo_id: String, p_optic_id: String, p_side
 		errs.append("Unknown optic '%s'" % p_optic_id)
 	if s == null:
 		errs.append("Unknown sidearm '%s'" % p_sidearm_id)
+	if progression_gate != null:
+		for req_id: String in [p_wid, p_ammo_id, p_optic_id, p_sidearm_id]:
+			if not progression_gate.is_unlocked(req_id):
+				errs.append("Locked equipment '%s'" % req_id)
 	if not errs.is_empty():
 		return {"ok": false, "errors": errs}
 

@@ -167,3 +167,6 @@
 
 ### Subphase 6.3 — Campaign Missions, Tactical Contracts & Stealth/Survival Ops (2026-12-08)
 - Added 3-chapter `CampaignArcSpec` (`op_frostline_relay` -> `op_glass_watchtower` -> `op_iron_blizzard` across `BorealOutpostLevel` & `ProvingGroundLevel`), deterministic `ContractGenerator`, and `SurvivalOpsModifier` enforcing scarce ammo caps & heightened hunter-killer sensitivity (`190/190` tests passing).
+
+### Subphase 6.4 — Progression, Unlocks, Regional Persistence & Crash-Safe Save/Load (2026-12-08)
+- Added `ProgressionManager` (`unlock_catalog.json` rank/XP/Ghost equipment unlocks enforced by `ReconPlanner`), `RegionalPersistence` (durable consequence flags & alert heat modulating downstream operations), and `CampaignSaveController` providing SHA-256 atomic profile/checkpoint saves and automatic `.bak` corruption recovery (`194/194` tests passing).

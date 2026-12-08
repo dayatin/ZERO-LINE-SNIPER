@@ -92,8 +92,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **6.1** | Data-Driven Mission Framework, Objectives & Dynamic Outcomes | Stage 5 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
 | **6.2** | Narrative Architecture, Briefings, Dialogue & Recon Planning | 6.1 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
-| **6.3** | Campaign Missions, Tactical Contracts & Stealth/Survival Ops | 6.2 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Pending User Approval |
-| **6.4** | Progression, Unlocks, Regional Persistence & Crash-Safe Save/Load | 6.3 | `Pending` | Locked |
+| **6.3** | Campaign Missions, Tactical Contracts & Stealth/Survival Ops | 6.2 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
+| **6.4** | Progression, Unlocks, Regional Persistence & Crash-Safe Save/Load | 6.3 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Pending User Approval |
 | **6.5** | Stage 6 Campaign & Persistence End-to-End Validation | 6.4 | `Pending` | Locked |
 
 ---
