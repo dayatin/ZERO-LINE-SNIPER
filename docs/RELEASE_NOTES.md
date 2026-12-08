@@ -151,3 +151,6 @@
 
 ### Subphase 5.5 — Forensic Trace Discovery, Morale/Retreat & Living-World Reactions (2026-12-08)
 - Added `ForensicDiscoverySensor` (detecting footprints with directional extrapolation, brass casings, impact scars, and downed squadmates), dynamic morale collapse/rally hysteresis (`RETREATING` with smoke-screened fallback toward outpost shelter), and live `EventBus` couplings to `WildlifeFlockController` alarms and `AtmosphereController` storm/night patrol schedules (`171/171` tests passing).
+
+### Subphase 5.6 — AI LOD, Performance Profiling & Automated AI Validation (2026-12-08)
+- **Stage 5 Complete:** Added `AiLodScheduler` (`60 / 15 / 4 Hz` staggered distance throttling), `--benchmark-stage5`, `tests/unit/test_ai_lod_scheduler.gd`, `tests/gameplay/test_stage5_e2e.gd`, and `scripts/validate_stage5.ps1`. Passed **`177/177`** tests cleanly, `35/35` asset checks, Intel Arc `130T` `Forward+` uncapped (**`446.0 FPS`**, `2.24 ms` avg, `0.837 ms` avg AI step across 12 NPCs), `Forward Mobile` (`143` draw calls), and 5-platform standalone exports (`dist/stage5/`).

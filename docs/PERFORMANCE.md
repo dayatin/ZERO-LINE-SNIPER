@@ -1,7 +1,7 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.4.0`
+- **Version:** `0.5.0`
 - **Last Updated:** 2026-12-08
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
@@ -84,6 +84,23 @@ Measured inside `game/scenes/boreal_outpost.tscn` (`256m x 256m` ORM PBR terrain
 ### Profiling Observations (Stage 4.6)
 1. **Substantial iGPU Headroom with Full Living-World Stack:** Even with ORM PBR textures, `240` wind-swaying MultiMesh grass clumps, snow precipitation particles, dusk lighting, and multi-LOD environment props, `--no-vsync` sustains **`474.7 FPS`** (**`2.11 ms` avg**, `3.03 ms` p99) — ~**8x faster** than the `16.6 ms` (`60 FPS`) target on Intel Arc 130T `Medium` tier, keeping `avg_frame_ms < 2.5 ms` without requiring C++ GDExtension offload.
 2. **Mobile Draw-Call & Memory Discipline:** Single-draw `MultiMeshInstance3D` instancing, ORM texture channel packing (`-66%` bandwidth), `WorldLodAndStreamingController` `LOD0/LOD1/LOD2` switching (`38–46` transitions per pass), and batched HLOD proxies kept `Forward Mobile` at **`53` draw calls** (`<= 250` cap) and **`77.3 MB` peak RAM** (`56.7 MB` static).
+
+---
+
+## 1.9 Stage 5.6 Multi-Squad AI Simulation & AI LOD Telemetry (Intel Arc 130T)
+
+Measured inside live [`BorealOutpostLevel`](file:///h:/sniper/game/world/boreal_outpost_level.gd) (`256m x 256m` ORM terrain, `240` grass clumps, volumetric smoke deployment, `alpine_blizzard` weather transition, forensic trace spawning) with **12 multi-role tactical AI NPCs** (`SquadCoordinator` + `AiLodScheduler` spanning Close `<=55m`, Mid `55–125m`, Far `>125m`):
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | AI Step Avg / Max (ms) | Peak RAM (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`stage5_benchmark_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.1 | 31.18 | 30.63 | 91.95 | `1.678` / `4.461` | 91.5 | 426 |
+| Editor (`stage5_benchmark_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **446.0** | **2.24** | **3.03** | **3.33** | **`0.837`** / `3.050` | **91.5** | 428 |
+| Editor (`stage5_benchmark_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 32.2 | 31.04 | 30.67 | 66.67 | `1.339` / `3.131` | **83.5** | **143** |
+| Standalone Release EXE (`stage5_benchmark_standalone.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 32.2 | 31.04 | 30.72 | 83.33 | `1.264` / `3.678` | N/A (release) | 432 |
+
+### Profiling Observations (Stage 5.6)
+1. **Sub-Millisecond AI Budget Under `--no-vsync`:** With 12 active tactical agents (perception, cover evaluation, forensic scanning, squad radio & smoke), `AiLodScheduler` skipped **`8,727`** of **`26,772`** candidate updates (`~32.6%` tick reduction) and held AI simulation CPU time at **`0.837 ms` avg** cleanly inside **`2.24 ms` total frame time** (**`446.0 FPS`** on Intel Arc 130T `Medium` tier) — well below the `2.5 ms` GDExtension threshold (`zero C++ offload needed`).
+2. **Mobile Draw-Call Discipline with 12 Rigged Characters:** `Forward Mobile` rendered the full terrain, outpost, `240` foliage clumps, and **12 live 27-bone rigged NPCs + weapons** in **`143` draw calls** (`<= 250` mobile budget) and **`83.5 MB` peak RAM**.
 
 ---
 

@@ -81,8 +81,8 @@
 | **5.2** | Multi-Modal Perception (Vision, Camouflage, Acoustics, Mirage/Glint) | 5.1 | `Completed` | 85 min | ~7 min | 26k–38k (cap 56k) | ~25k (est.) | Approved |
 | **5.3** | Cognitive State Machine, Suspicion, Investigation & Memory | 5.2 | `Completed` | 85 min | ~9 min | 26k–38k (cap 56k) | ~29k (est.) | Approved |
 | **5.4** | Patrols, Squad Coordination, Flanking & Counter-Sniper AI | 5.3 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~30k (est.) | Approved |
-| **5.5** | Forensic Trace Discovery, Morale/Retreat & Living-World Reactions | 5.4 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Pending User Approval |
-| **5.6** | AI LOD, Performance Profiling & Automated AI Validation | 5.5 | `Pending` | Locked |
+| **5.5** | Forensic Trace Discovery, Morale/Retreat & Living-World Reactions | 5.4 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
+| **5.6** | AI LOD, Performance Profiling & Automated AI Validation | 5.5 | `Completed` | 85 min | ~9 min | 26k–38k (cap 56k) | ~33k (est.) | Pending User Approval |
 
 ---
 

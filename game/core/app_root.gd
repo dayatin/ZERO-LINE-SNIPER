@@ -29,6 +29,8 @@ var _bench_duration_s: float = 5.0
 var _bench_frame_ms: Array[float] = []
 var _bench_phase: int = 0
 var _bench_enemy: CharacterVisualRig = null
+var _bench_squad: SquadCoordinator = null
+var _bench_ai_lod: AiLodScheduler = null
 var _last_warmup_ms: float = 0.0
 
 
@@ -57,6 +59,9 @@ func _ready() -> void:
 		elif a == "--benchmark-stage4":
 			_bench_mode = true
 			_bench_stage_label = "4.6"
+		elif a == "--benchmark-stage5":
+			_bench_mode = true
+			_bench_stage_label = "5.6"
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -88,7 +93,7 @@ func _bootstrap_services() -> void:
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
 	var warm_mats: Array[Material] = []
-	if _bench_stage_label == "4.6":
+	if _bench_stage_label == "4.6" or _bench_stage_label == "5.6":
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
@@ -321,6 +326,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "4.6":
 		_step_stage4_benchmark(delta)
 		return
+	if _bench_stage_label == "5.6":
+		_step_stage5_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -388,6 +396,11 @@ func _write_stage1_benchmark() -> void:
 		"foliage_clumps": _boreal_outpost.foliage_field.clump_count if (_boreal_outpost != null and _boreal_outpost.foliage_field != null) else 0,
 		"lod_switches": _boreal_outpost.streaming_controller.lod_switch_count if (_boreal_outpost != null and _boreal_outpost.streaming_controller != null) else 0,
 		"hlod_active": _boreal_outpost.streaming_controller.active_hlod_count if (_boreal_outpost != null and _boreal_outpost.streaming_controller != null) else 0,
+		"ai_agents_total": _bench_ai_lod.slots.size() if _bench_ai_lod != null else 0,
+		"ai_ticks_executed": _bench_ai_lod.ticks_executed if _bench_ai_lod != null else 0,
+		"ai_ticks_skipped": _bench_ai_lod.ticks_skipped if _bench_ai_lod != null else 0,
+		"ai_step_ms_avg": snappedf(_bench_ai_lod.get_avg_step_ms(), 0.001) if _bench_ai_lod != null else 0.0,
+		"ai_step_ms_max": snappedf(_bench_ai_lod.max_step_ms, 0.001) if _bench_ai_lod != null else 0.0,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -500,6 +513,62 @@ func _step_stage4_benchmark(_delta: float) -> void:
 		if _boreal_outpost != null and _boreal_outpost.forensic_traces != null and _player != null:
 			_boreal_outpost.forensic_traces.record_footprint(_player.global_position, 0.0, "soil", true)
 			_boreal_outpost.forensic_traces.record_brass_casing(_player.global_position, 0.0)
+
+	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _step_stage5_benchmark(delta: float) -> void:
+	if _bench_ai_lod == null and _boreal_outpost != null:
+		_bench_ai_lod = AiLodScheduler.new()
+		_bench_ai_lod.apply_quality_tier(int(platform.quality.current_tier))
+		_bench_squad = SquadCoordinator.new()
+		_bench_squad.name = "BenchSquadStage5"
+		_boreal_outpost.add_child(_bench_squad)
+		_bench_squad.set_rally_point(_boreal_outpost.get_outpost_interior_center_pos())
+		_bench_ai_lod.register_squad(_bench_squad)
+
+		# Distribute 12 NPCs across Close (<=55m), Mid (55-125m), and Far (>125m) around player spawn (0,0,0)
+		var ring_coords: Array[Vector2] = [
+			Vector2(-6.0, -36.0), Vector2(6.0, -38.0), Vector2(-12.0, -44.0), Vector2(12.0, -46.0),
+			Vector2(-18.0, -70.0), Vector2(16.0, -76.0), Vector2(-10.0, -86.0), Vector2(10.0, -92.0),
+			Vector2(-30.0, -134.0), Vector2(28.0, -138.0), Vector2(-24.0, -148.0), Vector2(24.0, -152.0),
+		]
+		for idx: int in range(ring_coords.size()):
+			var xz: Vector2 = ring_coords[idx]
+			var ag := TacticalNpcAgent.new()
+			ag.npc_id = "bench_npc_%d" % idx
+			ag.numeric_id = 100 + idx
+			var hy: float = _boreal_outpost.terrain_chunk.sample_height_at(xz.x, xz.y) if _boreal_outpost.terrain_chunk != null else 0.0
+			ag.position = Vector3(xz.x, hy, xz.y)
+			ag.patrol_waypoints = [ag.position, ag.position + Vector3(8.0, 0.0, 0.0)]
+			ag.bind_world(_boreal_outpost.nav_manager, _boreal_outpost.cover_graph, _boreal_outpost.terrain_chunk, _boreal_outpost.atmosphere_controller, _boreal_outpost.forensic_traces)
+			ag.squad_coordinator = _bench_squad
+			_bench_squad.add_child(ag)
+			var role_id: int = SquadCoordinator.Role.RADIO_OPERATOR if idx == 1 else (SquadCoordinator.Role.COUNTER_SNIPER if idx == 7 else SquadCoordinator.Role.PATROL)
+			_bench_squad.register_member(ag, role_id)
+			_bench_ai_lod.register_agent(ag)
+
+	var viewer_p: Vector3 = _player.global_position if _player != null else Vector3.ZERO
+	if _bench_ai_lod != null and _boreal_outpost != null:
+		_bench_ai_lod.step_all(delta, viewer_p, _player, _boreal_outpost.foliage_field)
+
+	if _bench_phase == 0 and _bench_elapsed >= 0.6:
+		_bench_phase = 1
+		if _boreal_outpost != null and _boreal_outpost.forensic_traces != null:
+			_boreal_outpost.forensic_traces.record_footprint(Vector3(-6.0, 9.0, -36.0), 0.0, "soil", true)
+			_boreal_outpost.forensic_traces.record_brass_casing(Vector3(-5.0, 9.0, -36.5), 0.0)
+	elif _bench_phase == 1 and _bench_elapsed >= 1.6:
+		_bench_phase = 2
+		if _bench_squad != null and _bench_squad.members.size() > 0:
+			_bench_squad.broadcast_threat_intel(_bench_squad.members[0].agent, viewer_p, 0.88)
+			_bench_squad.assign_squad_tactics(viewer_p)
+			_bench_squad.deploy_smoke_screen(Vector3(-6.0, 9.0, -38.0), 6.5, 16.0)
+	elif _bench_phase == 2 and _bench_elapsed >= 3.0:
+		_bench_phase = 3
+		if _boreal_outpost != null and _boreal_outpost.atmosphere_controller != null:
+			_boreal_outpost.atmosphere_controller.transition_weather("alpine_blizzard", 1.2)
 
 	if _bench_elapsed >= _bench_duration_s:
 		_write_stage1_benchmark()

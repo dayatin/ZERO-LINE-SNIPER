@@ -397,3 +397,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=171 Failed=0` across consecutive runs (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 5 — Subphase 5.6] — 2026-12-08 (Stage 5 NPC AI & World Simulation Complete)
+### Added
+- Implemented `AiLodScheduler` (`game/ai/ai_lod_scheduler.gd`) providing staggered distance-tiered updates (`Close <=55m` `1x`, `Mid 55–125m` `4x`, `Far >125m` `15x`) with delta conservation, quality-tier radius scaling, and `COMBAT`/`SUPPRESSED` promotion.
+- Added `--benchmark-stage5` mode in `AppRoot` (`game/core/app_root.gd`), automated `scripts/validate_stage5.ps1`, unit tests (`tests/unit/test_ai_lod_scheduler.gd`), and full-stack Stage 5 E2E validation (`tests/gameplay/test_stage5_e2e.gd`, registered in `TestHarness`).
+- Updated `docs/PERFORMANCE.md` (Section `1.9` Stage 5.6 telemetry) and `docs/RISKS.md` (`RISK-004`, `RISK-008`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=177 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Intel Arc `130T` GPU (`--benchmark-stage5` across 12 live AI NPCs): `Forward+` `--no-vsync` achieved **`446.0 FPS`** (`2.24 ms` avg, `3.33 ms` p99, `0.837 ms` avg AI step, `8,727` ticks saved by AI LOD, `91.5 MB` peak RAM); `Forward Mobile` held **`143` draw calls** & `83.5 MB` peak RAM; standalone `ZeroLine.exe` (`32.2 FPS` VSync, `1.264 ms` AI step) and 5-platform `dist/stage5/` exports + `SHA256SUMS.txt` passed cleanly.
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
