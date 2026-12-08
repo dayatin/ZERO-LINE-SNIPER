@@ -451,3 +451,11 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=196 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU (`--benchmark-stage6`): `Forward+` `--no-vsync` achieved **`543.4 FPS`** (`1.84 ms` avg, `1.85 ms` p99, `0.298 ms` avg AI step across 12 NPCs, `mission_completed=true`, `save_verified=true`, `92.2 MB` peak RAM); `Forward Mobile` held **`139` draw calls** & `84.1 MB` peak RAM; standalone `ZeroLine.exe` (`32.2 FPS` VSync, `0.587 ms` AI step) and 5-platform `dist/stage6/` exports + `SHA256SUMS.txt` passed cleanly.
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 7 — Subphase 7.1] — 2026-12-08
+### Added
+- Implemented `CameraRigShot` (`game/cinematics/camera_rig_shot.gd`), `CinematicCameraRig` (`game/cinematics/cinematic_camera_rig.gd`), and `CinematicSequencer` (`game/cinematics/cinematic_sequencer.gd`) supporting `DOLLY_TRACK`, `ORBIT_ANCHOR`, `LOOK_AT_TARGET`, and `HANDHELD_OVERWATCH` tracks, rule-of-thirds composition offsets, physics sightline guards, tier-gated bokeh DOF, transition envelopes (`CUT`/`CROSSFADE`/`DIP_TO_BLACK`), and safe `PlayerCameraRig` hand-back on completion or skip.
+- Authored `game/data/cinematics/{intro_frostline_insertion,exfil_meridian_extract}.json`, extended `EventBus` (`cinematic_started`, `cinematic_shot_changed`, `cinematic_finished`), and added `tests/unit/test_cinematic_sequencer_and_rigs.gd` + `tests/integration/test_cinematic_rigs_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=200 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

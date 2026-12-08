@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "intro_frostline_insertion",
+  "title": "Meridian North Ridge Insertion",
+  "shots": [
+    {
+      "id": "valley_ridge_dolly",
+      "rig_mode": "dolly_track",
+      "ease_mode": "smoothstep",
+      "transition_mode": "dip_to_black",
+      "transition_duration_s": 0.45,
+      "duration_s": 2.4,
+      "start_pos": [-14.0, 22.0, 12.0],
+      "end_pos": [-4.0, 16.0, -18.0],
+      "look_target": [0.0, 11.0, -45.0],
+      "start_fov_deg": 54.0,
+      "end_fov_deg": 42.0,
+      "rule_of_thirds_bias": [-0.14, 0.08],
+      "dof_blur_distance_m": 45.0,
+      "dof_amount": 0.10,
+      "dialogue_trigger": "mission_state:ACTIVE"
+    },
+    {
+      "id": "radar_array_orbit",
+      "rig_mode": "orbit_anchor",
+      "ease_mode": "ease_out_cubic",
+      "transition_mode": "crossfade",
+      "transition_duration_s": 0.40,
+      "duration_s": 2.2,
+      "start_pos": [12.0, 15.0, -82.0],
+      "look_target": [0.0, 11.5, -95.0],
+      "orbit_arc_deg": 55.0,
+      "start_fov_deg": 38.0,
+      "end_fov_deg": 32.0,
+      "dutch_roll_deg": -2.5,
+      "rule_of_thirds_bias": [0.16, 0.04],
+      "dof_blur_distance_m": 18.0,
+      "dof_amount": 0.14
+    },
+    {
+      "id": "nest_handheld_lock",
+      "rig_mode": "handheld_overwatch",
+      "ease_mode": "smoothstep",
+      "transition_mode": "crossfade",
+      "transition_duration_s": 0.35,
+      "duration_s": 1.8,
+      "start_pos": [1.8, 12.2, 2.5],
+      "end_pos": [0.0, 11.5, 0.2],
+      "look_target": [0.0, 10.5, -45.0],
+      "start_fov_deg": 46.0,
+      "end_fov_deg": 62.0
+    }
+  ]
+}

@@ -94,15 +94,15 @@
 | **6.2** | Narrative Architecture, Briefings, Dialogue & Recon Planning | 6.1 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
 | **6.3** | Campaign Missions, Tactical Contracts & Stealth/Survival Ops | 6.2 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
 | **6.4** | Progression, Unlocks, Regional Persistence & Crash-Safe Save/Load | 6.3 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Approved |
-| **6.5** | Stage 6 Campaign & Persistence End-to-End Validation | 6.4 | `Completed` | 85 min | ~9 min | 26k–38k (cap 56k) | ~33k (est.) | Pending User Approval |
+| **6.5** | Stage 6 Campaign & Persistence End-to-End Validation | 6.4 | `Completed` | 85 min | ~9 min | 26k–38k (cap 56k) | ~33k (est.) | Approved |
 
 ---
 
 ## Stage 7 — Cinematics, Audio & Polish
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **7.1** | Cinematic Sequencer, Camera Rigs, Framing & Shot Transitions | Stage 6 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **7.1** | Cinematic Sequencer, Camera Rigs, Framing & Shot Transitions | Stage 6 | `Completed` | 85 min | ~8 min | 26k–38k (cap 56k) | ~31k (est.) | Pending User Approval |
 | **7.2** | Bullet-Follow Camera, Slow-Motion Time Dilation & Impact Framing | 7.1 | `Pending` | Locked |
 | **7.3** | Real-Time Cutscenes & Advanced Synchronized VFX | 7.2 | `Pending` | Locked |
 | **7.4** | Spatial 3D Audio, Environmental Acoustics & Adaptive Music | 7.1 | `Pending` | Locked |

@@ -173,3 +173,10 @@
 
 ### Subphase 6.5 — Stage 6 Campaign & Persistence End-to-End Validation (2026-12-08)
 - **Stage 6 Complete:** Added multi-chapter Stage 6 E2E workflow tests (`tests/gameplay/test_stage6_e2e.gd`), `--benchmark-stage6`, and `scripts/validate_stage6.ps1`. Passed **`196/196`** tests twice cleanly, `35/35` asset checks, Intel Arc `130T` `Forward+` uncapped (**`543.4 FPS`**, `1.84 ms` avg, `0.298 ms` avg AI step across 12 NPCs with live mission + save recovery), `Forward Mobile` (`139` draw calls), and 5-platform standalone exports (`dist/stage6/`).
+
+---
+
+## Stage 7 — Cinematics, Audio & Polish (In Progress)
+
+### Subphase 7.1 — Cinematic Sequencer, Camera Rigs, Framing & Shot Transitions (2026-12-08)
+- Added data-driven `CameraRigShot` (`DOLLY_TRACK`/`ORBIT_ANCHOR`/`LOOK_AT_TARGET`/`HANDHELD_OVERWATCH`), `CinematicCameraRig` (rule-of-thirds composition, physics anti-clip, tier-gated DOF), and `CinematicSequencer` (`CUT`/`CROSSFADE`/`DIP_TO_BLACK` transitions & safe `PlayerCameraRig` hand-back, `200/200` tests passing).
