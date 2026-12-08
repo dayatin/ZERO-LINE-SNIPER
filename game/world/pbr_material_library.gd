@@ -103,7 +103,7 @@ func get_standard_material(mat_id: String) -> StandardMaterial3D:
 		mat.normal_scale = 1.0
 
 	var sss_scale: float = float(spec.get("subsurface_scale", 0.0))
-	if sss_scale > 0.0:
+	if sss_scale > 0.0 and RenderingServer.get_current_rendering_method() == "forward_plus":
 		mat.subsurf_scatter_enabled = true
 		mat.subsurf_scatter_strength = clampf(sss_scale, 0.0, 0.5)
 

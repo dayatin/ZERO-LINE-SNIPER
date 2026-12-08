@@ -12,12 +12,15 @@ const RADAR_DISH_SCENE_PATH := "res://assets/environments/env_radar_dish_v1.glb"
 const PINE_TREE_SCENE_PATH := "res://assets/props/prop_pine_tree_v1.glb"
 const BOULDER_CLUSTER_SCENE_PATH := "res://assets/environments/env_boulder_cluster_v1.glb"
 const CLIFF_MODULAR_SCENE_PATH := "res://assets/environments/env_cliff_modular_v1.glb"
+const CAVE_OVERHANG_SCENE_PATH := "res://assets/environments/env_cave_overhang_v1.glb"
+const RIVERBANK_SCREE_SCENE_PATH := "res://assets/environments/env_riverbank_scree_v1.glb"
 const ENEMY_CHARACTER_PATH := "res://assets/characters/chr_enemy_rifleman_v1.glb"
 
 const SPAWN_PAD_XZ := Vector2(0.0, 0.0)
 const OUTPOST_PAD_XZ := Vector2(0.0, -45.0)
 const RADAR_PAD_XZ := Vector2(0.0, -95.0)
 const TARN_BASIN_XZ := Vector2(-15.0, -24.0)
+const CAVE_PAD_XZ := Vector2(21.0, -26.0)
 
 var biome_spec: TerrainBiomeSpec = null
 var terrain_chunk: TerrainChunkBuilder = null
@@ -35,6 +38,8 @@ var enemy_rifleman: CharacterVisualRig = null
 var placed_pines: Array[Node3D] = []
 var placed_boulders: Array[Node3D] = []
 var placed_cliffs: Array[Node3D] = []
+var placed_caves: Array[Node3D] = []
+var placed_scree: Array[Node3D] = []
 var warmup_materials: Array[Material] = []
 
 var projectile_manager: ProjectileManager = null
@@ -51,6 +56,7 @@ var world_environment: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 var outpost_interior_zone: InteriorExposureZone = null
+var cave_interior_zone: InteriorExposureZone = null
 var water_body_controller: WaterBodyController = null
 var horizon_vista: HorizonVistaRing = null
 var perimeter_chunks: Array[TerrainChunkBuilder] = []
@@ -80,6 +86,7 @@ func _build_terrain() -> void:
 	terrain_chunk.add_flat_pad(SPAWN_PAD_XZ, 6.0, 14.0)
 	terrain_chunk.add_flat_pad(OUTPOST_PAD_XZ, 8.0, 16.0)
 	terrain_chunk.add_flat_pad(RADAR_PAD_XZ, 7.0, 15.0)
+	terrain_chunk.add_flat_pad(CAVE_PAD_XZ, 4.2, 8.5)
 	terrain_chunk.add_water_basin(TARN_BASIN_XZ, 4.5, 7.5, 1.8)
 	terrain_chunk.build_chunk(biome_spec)
 	add_child(terrain_chunk)
@@ -206,7 +213,7 @@ func _build_atmosphere_and_sun() -> void:
 		ServiceRegistry.register_service(&"atmosphere_controller", atmosphere_controller)
 
 
-func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE) -> Node3D:
+func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE, pbr_slot_map: Dictionary = {}) -> Node3D:
 	if not ResourceLoader.exists(path):
 		push_error("BorealOutpostLevel: Missing production asset: " + path)
 		return null
@@ -221,10 +228,36 @@ func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: 
 	inst.scale = scale_vec
 	add_child(inst)
 	var mats: Array[Material] = GlbColliderHelper.prepare_asset_instance(inst)
+	if not pbr_slot_map.is_empty():
+		var bound_pbr: Array[Material] = GlbColliderHelper.apply_pbr_material_map(inst, pbr_slot_map, true)
+		for bm: Material in bound_pbr:
+			if not warmup_materials.has(bm):
+				warmup_materials.append(bm)
 	for m: Material in mats:
 		if not warmup_materials.has(m):
 			warmup_materials.append(m)
 	return inst
+
+
+func _build_geology_pbr_slot_map() -> Dictionary:
+	if pbr_library == null:
+		return {}
+	var granite: StandardMaterial3D = pbr_library.get_standard_material("mat_granite_rock")
+	var moss: StandardMaterial3D = pbr_library.get_standard_material("mat_forest_moss")
+	var wet_mud: StandardMaterial3D = pbr_library.get_standard_material("mat_wet_mud")
+	var soil: StandardMaterial3D = pbr_library.get_standard_material("mat_boreal_soil")
+	var map: Dictionary = {}
+	if granite != null:
+		for key: String in ["MAT_Cliff_BasaltDark", "MAT_Cliff_GraniteStrata", "MAT_Biome_GraniteSlate", "MAT_Cave_InteriorRock", "MAT_Cave_GraniteArch", "MAT_Bank_GraniteCobble"]:
+			map[key] = granite
+	if moss != null:
+		for key: String in ["MAT_Cliff_AlpineMoss", "MAT_Biome_LichenMoss", "MAT_Cave_MossCap", "MAT_Bank_ForestMoss"]:
+			map[key] = moss
+	if wet_mud != null:
+		map["MAT_Bank_WetSlate"] = wet_mud
+	if soil != null:
+		map["MAT_Biome_WeatheredScree"] = soil
+	return map
 
 
 func _spawn_production_kits() -> void:
@@ -271,46 +304,99 @@ func _spawn_production_kits() -> void:
 		)
 		radar_dish_node.add_child(radar_console)
 
-	# 3. Framing Alpine Cliff Retaining Walls along valley flanks
+	var geo_pbr_map: Dictionary = _build_geology_pbr_slot_map()
+
+	# 3. Sculpted Alpine Cliff Massifs along asymmetrical valley flanks
 	var cliff_specs := [
-		{"pos": Vector2(-34.0, -35.0), "rot": 78.0, "scale": Vector3(1.3, 1.2, 1.3)},
-		{"pos": Vector2(-36.0, -72.0), "rot": 88.0, "scale": Vector3(1.4, 1.35, 1.3)},
-		{"pos": Vector2(34.0, -38.0), "rot": -82.0, "scale": Vector3(1.3, 1.25, 1.3)},
-		{"pos": Vector2(37.0, -76.0), "rot": -94.0, "scale": Vector3(1.45, 1.3, 1.35)},
+		{"pos": Vector2(-34.0, -35.0), "rot": 78.0, "scale": Vector3(1.32, 1.22, 1.28)},
+		{"pos": Vector2(-36.5, -56.0), "rot": 94.0, "scale": Vector3(1.18, 1.08, 1.24)},
+		{"pos": Vector2(-36.0, -76.0), "rot": 84.0, "scale": Vector3(1.42, 1.35, 1.32)},
+		{"pos": Vector2(34.5, -38.0), "rot": -82.0, "scale": Vector3(1.30, 1.24, 1.28)},
+		{"pos": Vector2(38.0, -58.0), "rot": -68.0, "scale": Vector3(1.20, 1.15, 1.22)},
+		{"pos": Vector2(37.0, -79.0), "rot": -96.0, "scale": Vector3(1.45, 1.32, 1.36)},
 	]
 	for idx: int in range(cliff_specs.size()):
 		var cs: Dictionary = cliff_specs[idx]
 		var xz: Vector2 = cs["pos"]
-		var cy: float = terrain_chunk.sample_height_at(xz.x, xz.y) - 0.45
+		var cy: float = terrain_chunk.sample_height_at(xz.x, xz.y) - 0.50
 		var cliff: Node3D = _instantiate_glb(
 			CLIFF_MODULAR_SCENE_PATH,
 			"AlpineCliff_%d" % idx,
 			Vector3(xz.x, cy, xz.y),
 			float(cs["rot"]),
-			cs["scale"]
+			cs["scale"],
+			geo_pbr_map
 		)
 		if cliff != null:
 			cliff.set_meta("ballistic_material", "concrete")
 			placed_cliffs.append(cliff)
 
-	# 4. Granite Boulder Clusters for tactical cover along flanks & approach
+	# 4. Walkable Alpine Rock Cave Sniper Hideout + InteriorExposureZone
+	var cave_y: float = terrain_chunk.sample_height_at(CAVE_PAD_XZ.x, CAVE_PAD_XZ.y) - 0.14
+	var cave_node: Node3D = _instantiate_glb(
+		CAVE_OVERHANG_SCENE_PATH,
+		"OverwatchRockCave",
+		Vector3(CAVE_PAD_XZ.x, cave_y, CAVE_PAD_XZ.y),
+		-32.0,
+		Vector3(1.12, 1.08, 1.12),
+		geo_pbr_map
+	)
+	if cave_node != null:
+		cave_node.set_meta("ballistic_material", "concrete")
+		placed_caves.append(cave_node)
+		cave_interior_zone = InteriorExposureZone.new()
+		cave_interior_zone.zone_id = "boreal_rock_cave"
+		cave_interior_zone.zone_size = Vector3(4.2, 2.8, 4.2)
+		cave_interior_zone.position = Vector3(CAVE_PAD_XZ.x, cave_y + 1.45, CAVE_PAD_XZ.y)
+		add_child(cave_interior_zone)
+		if atmosphere_controller != null:
+			atmosphere_controller.register_interior_zone(cave_interior_zone)
+
+	# 5. Riverbank & Shoreline Scree framing the AlpineTarn basin
+	var tarn_bed_y: float = terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y)
+	var scree_specs := [
+		{"pos": Vector2(-19.2, -20.2), "rot": 48.0, "scale": Vector3(0.95, 0.92, 0.95)},
+		{"pos": Vector2(-11.2, -27.4), "rot": -132.0, "scale": Vector3(1.05, 0.96, 1.02)},
+		{"pos": Vector2(-18.6, -27.8), "rot": 144.0, "scale": Vector3(0.88, 0.88, 0.92)},
+		{"pos": Vector2(-11.4, -19.8), "rot": -38.0, "scale": Vector3(0.90, 0.85, 0.88)},
+	]
+	for s_idx: int in range(scree_specs.size()):
+		var ss: Dictionary = scree_specs[s_idx]
+		var sxz: Vector2 = ss["pos"]
+		var sy_ground: float = maxf(terrain_chunk.sample_height_at(sxz.x, sxz.y), tarn_bed_y + 0.72) - 0.14
+		var scree: Node3D = _instantiate_glb(
+			RIVERBANK_SCREE_SCENE_PATH,
+			"RiverbankScree_%d" % s_idx,
+			Vector3(sxz.x, sy_ground, sxz.y),
+			float(ss["rot"]),
+			ss["scale"],
+			geo_pbr_map
+		)
+		if scree != null:
+			scree.set_meta("ballistic_material", "concrete")
+			placed_scree.append(scree)
+
+	# 6. Granite Boulder Outcrops for natural asymmetrical tactical cover along flanks
 	var boulder_specs := [
 		{"pos": Vector2(-7.5, -18.0), "rot": 22.0, "scale": Vector3(1.1, 1.0, 1.1)},
 		{"pos": Vector2(8.5, -24.0), "rot": -40.0, "scale": Vector3(1.25, 1.1, 1.2)},
 		{"pos": Vector2(-11.0, -64.0), "rot": 65.0, "scale": Vector3(1.3, 1.15, 1.3)},
 		{"pos": Vector2(10.5, -68.0), "rot": -115.0, "scale": Vector3(1.15, 1.05, 1.1)},
 		{"pos": Vector2(-6.5, -102.0), "rot": 15.0, "scale": Vector3(1.2, 1.0, 1.2)},
+		{"pos": Vector2(-24.5, -44.0), "rot": 138.0, "scale": Vector3(1.08, 0.95, 1.14)},
+		{"pos": Vector2(22.5, -60.0), "rot": -74.0, "scale": Vector3(1.18, 1.04, 1.06)},
 	]
 	for b_idx: int in range(boulder_specs.size()):
 		var bs: Dictionary = boulder_specs[b_idx]
 		var bx: Vector2 = bs["pos"]
-		var by: float = terrain_chunk.sample_height_at(bx.x, bx.y) - 0.16
+		var by: float = terrain_chunk.sample_height_at(bx.x, bx.y) - 0.18
 		var b: Node3D = _instantiate_glb(
 			BOULDER_CLUSTER_SCENE_PATH,
 			"GraniteBoulder_%d" % b_idx,
 			Vector3(bx.x, by, bx.y),
 			float(bs["rot"]),
-			bs["scale"]
+			bs["scale"],
+			geo_pbr_map
 		)
 		if b != null:
 			b.set_meta("ballistic_material", "concrete")
@@ -497,6 +583,12 @@ func _setup_living_details() -> void:
 			west_nodes.append(b)
 		else:
 			east_nodes.append(b)
+	for cv: Node3D in placed_caves:
+		streaming_controller.register_lod_instance(cv, 38.0, 92.0)
+		east_nodes.append(cv)
+	for sc: Node3D in placed_scree:
+		streaming_controller.register_lod_instance(sc, 24.0, 62.0)
+		west_nodes.append(sc)
 	for p_node: Node3D in placed_pines:
 		streaming_controller.register_lod_instance(p_node, 30.0, 76.0)
 		if p_node.position.x < 0.0:
@@ -554,3 +646,8 @@ func get_outpost_door_approach_pos() -> Vector3:
 func get_outpost_interior_center_pos() -> Vector3:
 	var oy: float = terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x, OUTPOST_PAD_XZ.y) if terrain_chunk != null else 0.0
 	return Vector3(OUTPOST_PAD_XZ.x, oy + 0.04, OUTPOST_PAD_XZ.y)
+
+
+func get_cave_overhang_interior_pos() -> Vector3:
+	var cy: float = terrain_chunk.sample_height_at(CAVE_PAD_XZ.x, CAVE_PAD_XZ.y) if terrain_chunk != null else 0.0
+	return Vector3(CAVE_PAD_XZ.x, cy + 0.05, CAVE_PAD_XZ.y)

@@ -12,8 +12,10 @@ class LodInstanceEntry extends RefCounted:
 	var lod0: Array[MeshInstance3D] = []
 	var lod1: Array[MeshInstance3D] = []
 	var lod2: Array[MeshInstance3D] = []
+	var lod3: Array[MeshInstance3D] = []
 	var d_lod1: float = 28.0
 	var d_lod2: float = 75.0
+	var d_lod3: float = 135.0
 	var active_lod: int = 0
 
 class SectorEntry extends RefCounted:
@@ -68,15 +70,16 @@ func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> vo
 	apply_quality_tier(new_tier)
 
 
-func register_lod_instance(node: Node3D, base_lod1_m: float = 28.0, base_lod2_m: float = 75.0) -> void:
+func register_lod_instance(node: Node3D, base_lod1_m: float = 28.0, base_lod2_m: float = 75.0, base_lod3_m: float = -1.0) -> void:
 	if node == null:
 		return
 	var entry := LodInstanceEntry.new()
 	entry.root = node
 	entry.d_lod1 = base_lod1_m
 	entry.d_lod2 = base_lod2_m
+	entry.d_lod3 = base_lod3_m if base_lod3_m > base_lod2_m else base_lod2_m * 1.80
 	_collect_lod_meshes(node, entry)
-	if entry.lod0.is_empty() and entry.lod1.is_empty() and entry.lod2.is_empty():
+	if entry.lod0.is_empty() and entry.lod1.is_empty() and entry.lod2.is_empty() and entry.lod3.is_empty():
 		return
 	_apply_entry_lod(entry, 0)
 	lod_entries.append(entry)
@@ -113,7 +116,9 @@ func update_streaming(camera_pos: Vector3) -> void:
 			continue
 		var dist: float = entry.root.global_position.distance_to(camera_pos) if entry.root.is_inside_tree() else entry.root.position.distance_to(camera_pos)
 		var desired: int = 0
-		if dist >= entry.d_lod2 * lod_distance_scale:
+		if dist >= entry.d_lod3 * lod_distance_scale and not entry.lod3.is_empty():
+			desired = 3
+		elif dist >= entry.d_lod2 * lod_distance_scale:
 			desired = 2 if not entry.lod2.is_empty() else (1 if not entry.lod1.is_empty() else 0)
 		elif dist >= entry.d_lod1 * lod_distance_scale:
 			desired = 1 if not entry.lod1.is_empty() else 0
@@ -158,7 +163,9 @@ func _collect_lod_meshes(node: Node, entry: LodInstanceEntry) -> void:
 		var mi := node as MeshInstance3D
 		var upper: String = mi.name.to_upper()
 		if not ("COL" in upper):
-			if "LOD2" in upper:
+			if "LOD3" in upper:
+				entry.lod3.append(mi)
+			elif "LOD2" in upper:
 				entry.lod2.append(mi)
 			elif "LOD1" in upper:
 				entry.lod1.append(mi)
@@ -179,6 +186,9 @@ func _apply_entry_lod(entry: LodInstanceEntry, target_lod: int) -> void:
 	for m2: MeshInstance3D in entry.lod2:
 		if is_instance_valid(m2):
 			m2.visible = (target_lod == 2)
+	for m3: MeshInstance3D in entry.lod3:
+		if is_instance_valid(m3):
+			m3.visible = (target_lod == 3)
 
 
 func _build_cluster_hlod_mesh(hlod_name: String, nodes: Array[Node3D]) -> MeshInstance3D:

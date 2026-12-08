@@ -1,19 +1,21 @@
 {
   "blend_file": "H:\\sniper\\art-source\\environments\\env_cliff_modular_v1.blend",
   "blender_version": "4.5.10 LTS",
-  "mesh_objects": 4,
+  "mesh_objects": 8,
   "materials_checked": [
+    "MAT_Cliff_AlpineMoss",
     "MAT_Cliff_BasaltDark",
     "MAT_Cliff_GraniteStrata"
   ],
   "triangles": {
-    "LOD0": 792,
-    "LOD1": 420,
-    "LOD2": 168,
-    "COLLISION": 12,
+    "LOD0": 4800,
+    "LOD1": 1950,
+    "LOD2": 740,
+    "LOD3": 238,
+    "COLLISION": 80,
     "OTHER": 0
   },
-  "max_lod0_tris": 10000,
+  "max_lod0_tris": 6000,
   "status": "PASS",
   "errors": [],
   "warnings": []

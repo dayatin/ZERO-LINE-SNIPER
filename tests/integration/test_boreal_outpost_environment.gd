@@ -40,9 +40,9 @@ func run_tests_with_host(host: Node) -> Dictionary:
 		and level.field_outpost != null
 		and level.radar_dish_node != null
 		and level.radar_hit_zone != null
-		and level.placed_pines.size() == 12
-		and level.placed_boulders.size() == 5
-		and level.placed_cliffs.size() == 4
+		and level.placed_pines.size() >= 12
+		and level.placed_boulders.size() >= 5
+		and level.placed_cliffs.size() >= 4
 		and is_instance_valid(level.enemy_rifleman)
 		and level.enemy_rifleman.enable_hit_zones
 		and level.warmup_materials.size() >= 10

@@ -283,3 +283,9 @@
 
 ### Subphase 13.1 — Multi-Kilometer World Partitioning, Watersheds, Distant Horizons & Biomes (2026-12-08)
 - Added multi-kilometer `HorizonVistaRing` snow-capped mountain massifs around `BorealOutpostLevel` and `ProvingGroundLevel`, raised `PlayerCameraRig.camera.far` to `7,500 m`, stitched `8` surrounding `256 m` perimeter terrain chunks cleanly via continuous `world_offset_xz` sampling, expanded biome coverage to `6` ecological JSON specs (`temperate_forest`, `coastal_wetland`, `mountain_pass`), closed remaining `DEFECT-003`, visually verified Intel Arc `130T` captures (`69` mobile draw calls on `BorealOutpostLevel`), and passed `283/283` tests cleanly twice consecutively.
+
+
+
+
+### Subphase 13.2 — Blender-Sculpted Cliffs, Rock Outcrops, Scree, Riverbanks & Walkable Caves (2026-12-08)
+- Replaced blocky cliff prisms (`DEFECT-004` geological half) with Blender `4.5.10 LTS` Voronoi-cleaved granite/basalt cliff massifs, moss-capped outcrops, half-submerged riverbank cobbles, and an open walkable rock cave sniper hideout (`LOD0` `3,680–5,100` tris → `LOD1–LOD3` + non-blocking multi-part `_COL`), mapped onto shared `1024x1024` PBR textures with `0` `Forward Mobile` SSS warnings (`78` mobile draw calls, `67/67` verified assets, `331/331` tests passing twice cleanly).

@@ -33,7 +33,7 @@ def main() -> None:
     for obj in bpy.data.objects:
         if obj.type == "MESH":
             upper = obj.name.upper()
-            if "LOD1" in upper or "LOD2" in upper or "COL" in upper:
+            if "LOD1" in upper or "LOD2" in upper or "LOD3" in upper or "COL" in upper:
                 obj.hide_render = True
             else:
                 obj.hide_render = False

@@ -214,7 +214,7 @@
       ],
       "risks": ["RISK-002", "RISK-004"],
       "defects": ["Closed DEFECT-003 (distant snow-capped HorizonVistaRing encircling both levels alongside 12.2 volumetric clouds/sky)"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "13.2",
@@ -225,14 +225,35 @@
       "objective": "Replace blocky cliffs/boulders (DEFECT-004) with Blender-sculpted, decimated LOD0-LOD3 layered strata cliffs, mossy outcrops, talus scree, and traversable rock cave entrances.",
       "dependencies": ["13.1"],
       "agents": ["environment-artist", "technical-artist-pipeline", "material-texture-artist"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.95, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_cliff_modular_asset.py", "tools/blender/build_boulder_cluster_asset.py", "tools/blender/build_cave_overhang_asset.py"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.95, "elapsed_hours": 0.65, "tokens_est": 38000},
+      "deliverables": [
+        "tools/blender/build_boulder_cluster_asset.py",
+        "tools/blender/build_cliff_modular_asset.py",
+        "tools/blender/build_cave_overhang_asset.py",
+        "tools/blender/build_riverbank_scree_asset.py",
+        "tools/blender/validate_asset.py",
+        "tools/blender/render_preview.py",
+        "art-source/environments/",
+        "assets/environments/",
+        "assets/PROVENANCE.json",
+        "game/world/glb_collider_helper.gd",
+        "game/world/world_lod_and_streaming.gd",
+        "game/world/pbr_material_library.gd",
+        "game/world/boreal_outpost_level.gd",
+        "tests/unit/test_sculpted_geology_and_cave.gd",
+        "tests/visual_baseline/subphase_13_2/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS Cycles previews inspected & automated validate_asset.py PASS across all 4 kits (LOD0 3,680-5,100 tris -> LOD1-3 + sculpted *_COL)",
+        "67/67 registered assets (55,099,122 bytes) SHA-256 verified by audit_provenance_and_deps.py and Godot 4.7.2-stable import verified by test_asset_pipeline.py",
+        "Passed=331 Failed=0 twice consecutively in headless Godot 4.7.2-stable (including unobstructed cave floor/headroom/roof raycast physics tests)",
+        "Intel Arc 130T Vulkan screenshots visually inspected: BorealOutpost Forward+ (221 draw calls) & mobile tag (78 draw calls <= 250 cap, 0 mobile SSS warnings)"
+      ],
       "risks": ["RISK-003"],
-      "defects": ["DEFECT-004"],
-      "approval": "PENDING"
+      "defects": ["Closed geological half of DEFECT-004 (blocky cliff prisms replaced by sculpted granite/basalt strata, cave shelter, boulders & scree; outpost architecture half remains targeted in 15.1)"],
+      "approval": "NEEDS_REVIEW"
     },
     {
       "id": "13.3",
@@ -243,7 +264,7 @@
       "objective": "Eliminate terrain texture tiling via stochastic/macro noise triplanar splatting and wire seamless async chunk/HLOD streaming across connected sectors.",
       "dependencies": ["13.2"],
       "agents": ["graphics-rendering-engineer", "gameplay-engine-engineer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
       "actuals": {},
       "deliverables": ["game/world/shaders/terrain_biome_splat.gdshader", "game/world/world_lod_and_streaming.gd"],

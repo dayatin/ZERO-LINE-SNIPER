@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_riverbank_scree_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 5,
+  "materials_checked": [
+    "MAT_Bank_ForestMoss",
+    "MAT_Bank_GraniteCobble",
+    "MAT_Bank_WetSlate"
+  ],
+  "triangles": {
+    "LOD0": 3680,
+    "LOD1": 1450,
+    "LOD2": 520,
+    "LOD3": 174,
+    "COLLISION": 20,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 6000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

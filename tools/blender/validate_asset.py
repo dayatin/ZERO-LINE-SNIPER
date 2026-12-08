@@ -44,7 +44,7 @@ def main() -> None:
         errors.append("No mesh objects found in .blend file")
 
     lod0_tris = 0
-    lod_buckets: dict[str, int] = {"LOD0": 0, "LOD1": 0, "LOD2": 0, "COLLISION": 0, "OTHER": 0}
+    lod_buckets: dict[str, int] = {"LOD0": 0, "LOD1": 0, "LOD2": 0, "LOD3": 0, "COLLISION": 0, "OTHER": 0}
     materials_checked: set[str] = set()
 
     for obj in mesh_objs:
@@ -62,6 +62,8 @@ def main() -> None:
             lod_buckets["LOD1"] += tris
         elif "LOD2" in upper:
             lod_buckets["LOD2"] += tris
+        elif "LOD3" in upper:
+            lod_buckets["LOD3"] += tris
         else:
             lod_buckets["LOD0"] += tris
             lod0_tris += tris
