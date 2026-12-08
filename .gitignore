@@ -8,6 +8,7 @@ export_credentials.cfg
 build/
 dist/
 poc/*/build/
+game/build/
 *.exe
 *.pck
 *.x86_64

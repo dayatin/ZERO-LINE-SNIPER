@@ -80,3 +80,16 @@
 - Visual QA preview inspection caught and corrected a plate-pivot detachment and occluded center scoring ring before final export (`LOD0: 724 tris`, `LOD1: 316 tris`, `LOD2: 72 tris`, `COL: 12 tris`, 0 QA errors/warnings, Cycles CPU preview in `3.35 s` / `97 MB` peak RAM).
 - `scripts/validate_stage0.ps1` passed all 4 suites (`exit 0`): repo structure/docs/agents, security/secrets/licenses, 3D asset pipeline + Godot `.glb` import, and Godot headless ballistics unit tests.
 - Committed cleanly on `main`. **Stage 0 — Foundation complete (awaiting final user sign-off).**
+
+## [Stage 1 — Subphase 1.1] — 2026-12-08
+### Added
+- Bootstrapped production Godot `4.7.2-stable` project in `game/` (`project.godot`, `export_presets.cfg`, `scenes/main.tscn`, `core/app_root.gd`).
+- Implemented core services: `EventBus`, `ServiceRegistry`, `PoolManager`, `PerfTelemetry`, `ShaderPrewarmer`, and `TestHarness`.
+- Implemented Five-Platform Abstraction Layer (`game/platform/contracts/` + `PlatformFactory` + `windows/`, `linux/`, `macos/`, `android/`, `ios/` adapters) covering 5-tier adaptive quality + hysteresis, SHA-256 atomic crash-safe save/load with `.bak` corruption recovery, OS lifecycle state machine, and haptics routing.
+- Added automated test suites in `tests/unit/test_core_and_platform.gd` and `tests/integration/test_bootstrap_flow.gd`.
+- Updated `.github/workflows/build-multiplatform.yml` default `project_path` to `game` and ignored `game/build/` in `.gitignore`.
+### Validated
+- Godot `4.7.2-stable` headless test run (`-- --run-tests`): `Passed=16 Failed=0` (`exit 0`, zero parser or script errors).
+- Windowed Intel Arc 130T GPU smoke boot (`-- --smoke-boot`): `exit 0` (Vulkan 1.4.325 Forward+, auto-selected `Medium` balanced tier).
+- Exported standalone `ZeroLine.exe` (`Windows Desktop`) and verified `-- --smoke-boot` (`exit 0`), packaged with `SHA256SUMS.txt` and `build-metadata.json`.
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

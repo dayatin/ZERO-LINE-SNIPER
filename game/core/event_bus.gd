@@ -1,0 +1,11 @@
+extends Node
+
+## Central typed signal bus decoupling Zero Line core systems and platform adapters.
+
+signal quality_tier_changed(new_tier: int, tier_name: String, render_scale: float)
+signal lifecycle_state_changed(state_name: String)
+signal memory_pressure_warning(level: int)
+signal save_completed(slot_name: String, recovered_from_backup: bool)
+signal save_failed(slot_name: String, reason: String)
+signal shader_warmup_completed(compiled_count: int, duration_ms: float)
+signal telemetry_updated(snapshot: Dictionary)

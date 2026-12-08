@@ -1,0 +1,38 @@
+class_name TestHarness
+extends RefCounted
+
+## Executes unit and integration test suites located under ../tests/{unit,integration}/
+
+
+func run_all() -> int:
+	var repo_root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	var suite_paths: Array[String] = [
+		repo_root.path_join("tests/unit/test_core_and_platform.gd"),
+		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
+	]
+
+	var total_passed: int = 0
+	var total_failed: int = 0
+
+	for abs_path: String in suite_paths:
+		if not FileAccess.file_exists(abs_path):
+			push_error("[TEST] Missing test suite: " + abs_path)
+			total_failed += 1
+			continue
+		var code: String = FileAccess.get_file_as_string(abs_path)
+		var script := GDScript.new()
+		script.source_code = code
+		var err: Error = script.reload()
+		if err != OK:
+			push_error("[TEST] Failed to compile test suite %s (err=%d)" % [abs_path, err])
+			total_failed += 1
+			continue
+		var suite: Object = script.new()
+		var res: Dictionary = suite.call("run_tests")
+		total_passed += int(res.get("passed", 0))
+		total_failed += int(res.get("failed", 0))
+		for msg: String in res.get("errors", []):
+			push_error("[TEST FAIL] " + msg)
+
+	print("[TEST SUMMARY] Passed=%d Failed=%d" % [total_passed, total_failed])
+	return 0 if total_failed == 0 and total_passed > 0 else 1

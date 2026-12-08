@@ -24,9 +24,9 @@ on:
           - development
           - release
       project_path:
-        description: "Godot project directory (poc/godot4-sniper-slice in Stage 0; game in Stage 1+)"
+        description: "Godot project directory (game in Stage 1+)"
         required: true
-        default: "poc/godot4-sniper-slice"
+        default: "game"
         type: string
 
 permissions:

@@ -16,20 +16,20 @@
 | **0.4** | Repository Structure & Remaining Core Docs | 0.3 | `Completed` | 60 min | ~3 min | 25k–38k (cap 55k) | ~17k (est.) | Approved |
 | **0.5** | Antigravity Agents, Rules, Skills, Workflows & Contracts | 0.4 | `Completed` | 65 min | ~4 min | 28k–42k (cap 60k) | ~22k (est.) | Approved |
 | **0.6** | GitHub Repo, Branching & Multi-Platform CI/CD | 0.2, 0.4 | `Completed` | 60 min | ~3 min | 25k–38k (cap 55k) | ~17k (est.) | Approved |
-| **0.7** | Engineering, Blender Asset Pipeline & Platform Validation | 0.2, 0.5, 0.6 | `Completed` | 80 min | ~6 min | 30k–45k (cap 65k) | ~24k (est.) | Awaiting User Approval |
+| **0.7** | Engineering, Blender Asset Pipeline & Platform Validation | 0.2, 0.5, 0.6 | `Completed` | 80 min | ~6 min | 30k–45k (cap 65k) | ~24k (est.) | Approved |
 
 ---
 
 ## Stage 1 — Playable Foundation
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **1.1** | Engine Project Bootstrap & Platform Abstraction Layer | Stage 0 | `Pending` | Locked |
-| **1.2** | Multi-Platform Input & Control Mapping (KB+M, Gamepad, Touch/Gyro) | 1.1 | `Pending` | Locked |
-| **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Pending` | Locked |
-| **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Pending` | Locked |
-| **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Pending` | Locked |
-| **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **1.1** | Engine Project Bootstrap & Platform Abstraction Layer | Stage 0 | `Completed` | 70 min | ~5 min | 30k–45k (cap 65k) | ~21k (est.) | Awaiting User Approval |
+| **1.2** | Multi-Platform Input & Control Mapping (KB+M, Gamepad, Touch/Gyro) | 1.1 | `Pending` | — | — | — | — | Locked |
+| **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Pending` | — | — | — | — | Locked |
+| **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Pending` | — | — | — | — | Locked |
+| **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Pending` | — | — | — | — | Locked |
+| **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Pending` | — | — | — | — | Locked |
 
 ---
 

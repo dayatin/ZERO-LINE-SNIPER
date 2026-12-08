@@ -14,3 +14,12 @@
 - **Repository & Documentation Foundation (`0.4`):** Initialized local Git repository (`main`), canonical directory structure, `assets/PROVENANCE.json`, automated `tools/validate_repo.py`, and full operational documentation (`CODEBASE_GUIDE`, `USER_GUIDE`, `TEST_STRATEGY`, `PERFORMANCE`, `SECURITY`, `RELEASE_NOTES`).
 
 *No public playable release binaries yet. First playable vertical build is scheduled for Stage 1.*
+
+---
+
+## Stage 1 — Playable Foundation (In Progress)
+
+### Subphase 1.1 — Engine Project Bootstrap & Platform Abstraction Layer (2026-12-08)
+- Bootstrapped the production Godot `4.7.2-stable` project under `game/` with 5-platform export presets (`Windows`, `Linux`, `macOS`, `Android`, `iOS`).
+- Implemented shared core services (`EventBus`, `ServiceRegistry`, `PoolManager`, `PerfTelemetry`, `ShaderPrewarmer`) and platform adapters (`QualityAdapter` with Intel Arc `Medium` baseline & hysteresis, `StorageAdapter` with SHA-256 atomic save & `.bak` corruption recovery, `LifecycleAdapter`, `HapticsAdapter`).
+- Verified 16/16 automated unit & integration checks and standalone Windows `ZeroLine.exe --smoke-boot`.
