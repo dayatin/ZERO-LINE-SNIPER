@@ -377,3 +377,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=159 Failed=0` across consecutive runs (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 5 — Subphase 5.4] — 2026-12-08
+### Added
+- Implemented `SquadCoordinator` (`game/ai/squad_coordinator.gd`) with `PATROL`, `RADIO_OPERATOR`, and `COUNTER_SNIPER` roles, `28 m` vocal vs. `220 m` radio relay disrupted upon `RADIO_OPERATOR` elimination, split `OVERWATCH`/`SUPPRESS` + lateral `FLANK` role assignments, casualty check-in alerts, and tactical smoke deployment.
+- Implemented `CounterSniperController` (`game/ai/counter_sniper_controller.gd`) calculating gravity drop and wind-lead compensated launch vectors and firing live `ProjectileManager` rounds against suspected sniper positions.
+- Extended `VisionPerceptionSensor` (`game/ai/vision_perception_sensor.gd`) with `smoke_volumes` LOS occlusion (`smoke_occluded`), wired squad goals & counter-sniper execution into `TacticalNpcAgent` (`game/ai/tactical_npc_agent.gd`), and added `squad_order_issued` + `smoke_screen_deployed` signals to `EventBus` (`game/core/event_bus.gd`).
+- Added `tests/unit/test_squad_tactics_and_counter_sniper.gd` and `tests/integration/test_squad_coordination_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=164 Failed=0` across consecutive runs (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

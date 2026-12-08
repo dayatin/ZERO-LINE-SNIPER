@@ -25,6 +25,11 @@ var home_position: Vector3 = Vector3.ZERO
 var current_move_target: Vector3 = Vector3.ZERO
 var has_move_target: bool = false
 var current_speed_mps: float = 0.0
+var tactical_order: String = "PATROL"
+var tactical_goal_pos: Vector3 = Vector3.ZERO
+var has_tactical_goal: bool = false
+var counter_sniper: CounterSniperController = CounterSniperController.new()
+var squad_coordinator: SquadCoordinator = null
 
 var _patrol_idx: int = 0
 var _path_points: PackedVector3Array = PackedVector3Array()
@@ -130,9 +135,12 @@ func step_agent(
 			player_node.stance, player_node.current_speed_mps, "boreal_ghillie", "boreal_alpine",
 			foliage_cov, w_vis, glint_val, w_glint
 		)
-		var vres: Dictionary = vision.step_vision(npc_eye, fwd, p_pos + Vector3(0.0, eye_h, 0.0), vis_info, delta_s, sp, exclude_rids, npc_id)
+		var smoke_vols: Array[Dictionary] = squad_coordinator.get_smoke_volumes() if squad_coordinator != null else []
+		var vres: Dictionary = vision.step_vision(npc_eye, fwd, p_pos + Vector3(0.0, eye_h, 0.0), vis_info, delta_s, sp, exclude_rids, npc_id, smoke_vols)
 		if bool(vres["has_los"]) and float(vres["awareness"]) >= 0.30:
 			memory.record_visual_contact(p_pos, float(vres["awareness"]), bool(vres["glint_spotted"]))
+
+	counter_sniper.step(delta_s)
 
 	# 3. Evaluate Cognitive FSM state
 	var prev_state: AiCognitiveStateMachine.State = fsm.current_state
@@ -179,7 +187,12 @@ func step_agent(
 				move_speed = 0.0
 		AiCognitiveStateMachine.State.COMBAT:
 			ads_pose = true
-			if _reserved_cover != null and position.distance_to(_reserved_cover.world_pos) > 0.9:
+			if has_tactical_goal and tactical_order == "FLANK":
+				set_move_target(tactical_goal_pos)
+				move_speed = 4.6 if position.distance_to(tactical_goal_pos) > 1.4 else 0.0
+				if move_speed <= 0.01 and memory.has_known_player_pos:
+					_turn_toward(memory.last_known_player_pos, delta_s * 5.0)
+			elif _reserved_cover != null and position.distance_to(_reserved_cover.world_pos) > 0.9:
 				set_move_target(_reserved_cover.world_pos)
 				move_speed = 4.2
 			else:

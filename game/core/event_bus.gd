@@ -34,3 +34,5 @@ signal wildlife_alarm_triggered(flock_id: String, origin: Vector3, cause: String
 signal forensic_trace_recorded(trace_type: String, origin: Vector3)
 signal ai_perception_event(npc_id: String, modality: String, awareness: float, origin: Vector3, bearing_cone_deg: float)
 signal ai_state_changed(npc_id: String, prev_state: String, new_state: String, reason: String)
+signal squad_order_issued(squad_id: String, order_type: String, member_id: String, target_pos: Vector3)
+signal smoke_screen_deployed(origin: Vector3, radius_m: float)

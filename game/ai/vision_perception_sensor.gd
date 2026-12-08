@@ -30,7 +30,8 @@ func step_vision(
 	delta_s: float,
 	space_state: PhysicsDirectSpaceState3D = null,
 	exclude_rids: Array[RID] = [],
-	npc_id: String = "npc_0"
+	npc_id: String = "npc_0",
+	smoke_volumes: Array[Dictionary] = []
 ) -> Dictionary:
 	has_line_of_sight = false
 	glint_spotted = false
@@ -59,6 +60,10 @@ func step_vision(
 		awareness = maxf(awareness - delta_s * 0.25, 0.0)
 		return _snapshot("out_of_range")
 
+	if not smoke_volumes.is_empty() and _is_blocked_by_smoke(observer_eye, target_eye, smoke_volumes):
+		awareness = maxf(awareness - delta_s * 0.25, 0.0)
+		return _snapshot("smoke_occluded")
+
 	if space_state != null and _is_los_blocked(observer_eye, target_eye, space_state, exclude_rids):
 		awareness = maxf(awareness - delta_s * 0.22, 0.0)
 		return _snapshot("occluded")
@@ -80,6 +85,21 @@ func step_vision(
 			EventBus.ai_perception_event.emit(npc_id, "vision_glint" if glint_spotted else "vision", awareness, target_eye, 2.0)
 
 	return _snapshot("visible")
+
+
+func _is_blocked_by_smoke(start_pos: Vector3, end_pos: Vector3, smoke_volumes: Array[Dictionary]) -> bool:
+	var seg: Vector3 = end_pos - start_pos
+	var seg_len_sq: float = seg.length_squared()
+	if seg_len_sq < 0.001:
+		return false
+	for sv: Dictionary in smoke_volumes:
+		var center: Vector3 = sv.get("origin", Vector3.ZERO) + Vector3(0.0, 1.5, 0.0)
+		var r: float = float(sv.get("radius_m", 6.5))
+		var t: float = clampf((center - start_pos).dot(seg) / seg_len_sq, 0.0, 1.0)
+		var closest: Vector3 = start_pos + seg * t
+		if closest.distance_to(center) <= r:
+			return true
+	return false
 
 
 func _is_los_blocked(start_pos: Vector3, end_pos: Vector3, space_state: PhysicsDirectSpaceState3D, exclude_rids: Array[RID]) -> bool:

@@ -145,3 +145,6 @@
 
 ### Subphase 5.3 — Cognitive State Machine, Suspicion, Investigation & Memory (2026-12-08)
 - Added `AiMemoryBlackboard` (non-omniscient belief & confidence decay), 7-state `AiCognitiveStateMachine` (`Unaware` -> `Curious` -> `Investigating` -> `Alerted/Searching` -> `Combat` -> `Suppressed/Pinned` -> `Retreating`), and runnable `TacticalNpcAgent` driving navmesh investigation & cover-seeking inside `BorealOutpostLevel` (`159/159` tests passing).
+
+### Subphase 5.4 — Patrols, Squad Coordination, Flanking & Counter-Sniper AI (2026-12-08)
+- Added `SquadCoordinator` (`28 m` vocal vs. `220 m` radio relay severed by eliminating the `RADIO_OPERATOR`, split `OVERWATCH`/`SUPPRESS` + lateral `FLANK` tactics, casualty check-ins, and `deploy_smoke_screen` with `VisionPerceptionSensor` smoke occlusion) and `CounterSniperController` firing ballistic wind/gravity-compensated `ProjectileManager` rounds (`164/164` tests passing).
