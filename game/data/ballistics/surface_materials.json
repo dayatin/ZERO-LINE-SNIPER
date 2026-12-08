@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "wood": {
+      "penetration_rha_per_m": 45.0,
+      "ricochet_max_grazing_deg": 8.0,
+      "ricochet_velocity_retain": 0.45,
+      "penetration_velocity_retain_min": 0.55,
+      "exit_scatter_deg": 2.2
+    },
+    "glass": {
+      "penetration_rha_per_m": 12.0,
+      "ricochet_max_grazing_deg": 4.0,
+      "ricochet_velocity_retain": 0.40,
+      "penetration_velocity_retain_min": 0.85,
+      "exit_scatter_deg": 1.1
+    },
+    "foliage": {
+      "penetration_rha_per_m": 2.0,
+      "ricochet_max_grazing_deg": 0.0,
+      "ricochet_velocity_retain": 0.0,
+      "penetration_velocity_retain_min": 0.94,
+      "exit_scatter_deg": 0.6
+    },
+    "soil": {
+      "penetration_rha_per_m": 180.0,
+      "ricochet_max_grazing_deg": 12.0,
+      "ricochet_velocity_retain": 0.35,
+      "penetration_velocity_retain_min": 0.25,
+      "exit_scatter_deg": 4.0
+    },
+    "concrete": {
+      "penetration_rha_per_m": 260.0,
+      "ricochet_max_grazing_deg": 22.0,
+      "ricochet_velocity_retain": 0.62,
+      "penetration_velocity_retain_min": 0.30,
+      "exit_scatter_deg": 3.8
+    },
+    "mild_steel": {
+      "penetration_rha_per_m": 950.0,
+      "ricochet_max_grazing_deg": 24.0,
+      "ricochet_velocity_retain": 0.68,
+      "penetration_velocity_retain_min": 0.35,
+      "exit_scatter_deg": 2.5
+    },
+    "ar500_steel": {
+      "penetration_rha_per_m": 2400.0,
+      "ricochet_max_grazing_deg": 20.0,
+      "ricochet_velocity_retain": 0.52,
+      "penetration_velocity_retain_min": 0.25,
+      "exit_scatter_deg": 3.0
+    },
+    "water": {
+      "penetration_rha_per_m": 95.0,
+      "ricochet_max_grazing_deg": 16.0,
+      "ricochet_velocity_retain": 0.72,
+      "penetration_velocity_retain_min": 0.40,
+      "exit_scatter_deg": 2.0
+    },
+    "snow": {
+      "penetration_rha_per_m": 28.0,
+      "ricochet_max_grazing_deg": 6.0,
+      "ricochet_velocity_retain": 0.30,
+      "penetration_velocity_retain_min": 0.72,
+      "exit_scatter_deg": 1.5
+    }
+  }
+}

@@ -73,6 +73,7 @@ func _build_range_terrain() -> void:
 	# Main 700 m x 180 m terrain floor
 	var ground := StaticBody3D.new()
 	ground.name = "RangeTerrain"
+	ground.set_meta("ballistic_material", "soil")
 	var g_col := CollisionShape3D.new()
 	var g_box := BoxShape3D.new()
 	g_box.size = Vector3(180.0, 1.0, 700.0)
@@ -151,6 +152,7 @@ func _spawn_production_assets() -> void:
 	# 1. Shooting Bench + Interactive Floodlight Console at firing line
 	var bench: Node3D = _instantiate_glb(BENCH_SCENE_PATH, "ShootingBench", Vector3(1.8, 0.0, -3.0), 0.0)
 	if bench != null:
+		bench.set_meta("ballistic_material", "wood")
 		floodlight_switch = Interactable.new()
 		floodlight_switch.name = "RangeFloodlightSwitch"
 		floodlight_switch.prompt_label = "Toggle Range Floodlights"
@@ -190,6 +192,7 @@ func _spawn_production_assets() -> void:
 	for spec: Dictionary in barrier_specs:
 		var b: Node3D = _instantiate_glb(BARRIER_SCENE_PATH, spec["name"], spec["pos"], spec["rot"])
 		if b != null:
+			b.set_meta("ballistic_material", "concrete")
 			placed_barriers.append(b)
 
 	# 4. Distance-staged AR500 Steel Silhouette Targets (100 m, 200 m, 300 m, 500 m)
@@ -202,6 +205,11 @@ func _spawn_production_assets() -> void:
 	for tspec: Dictionary in target_specs:
 		var t: Node3D = _instantiate_glb(TARGET_SCENE_PATH, tspec["name"], tspec["pos"], 0.0)
 		if t != null:
+			t.set_meta("ballistic_material", "ar500_steel")
+			var hz := HitZoneTarget.new()
+			hz.name = tspec["name"] + "_HitZone"
+			hz.max_health = 10000.0 # Reusable range steel plate
+			t.add_child(hz)
 			placed_targets.append(t)
 			# Target illumination spotlight controlled by RangeFloodlightSwitch
 			var spot := SpotLight3D.new()

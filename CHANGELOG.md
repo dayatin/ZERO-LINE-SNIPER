@@ -183,3 +183,15 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=66 Failed=0` (`exit 0`, zero ObjectDB leaks or errors), proving live zeroed hits on `SteelTarget_100m` and `SteelTarget_300m` (`prop_steel_target_v1.glb`).
 - Exported standalone `ZeroLine.exe` and passed `--smoke-boot` (`exit 0`).
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 2 — Subphase 2.4] — 2026-12-08
+### Added
+- Created `game/data/ballistics/surface_materials.json` and `SurfaceMaterialTable` (`game/ballistics/surface_material_table.gd`) calibrating penetration RHA, grazing ricochet angles, velocity retention, and scatter across 9 surfaces.
+- Implemented `TerminalBallistics` (`game/ballistics/terminal_ballistics.gd`) for shallow grazing ricochets, same-collider exit-ray barrier penetration, and post-penetration flight continuation inside `ProjectileManager`.
+- Implemented `HitZoneTarget` (`game/gameplay/hit_zone_target.gd`) with `HEAD (3.0x)`, `VITAL_TORSO (1.5x)`, `TORSO (1.0x)`, `LIMB (0.65x)`, and `ARMOR_PLATE` RHA penetration checks (`7.62 AP` vs. `7.62 Subsonic`).
+- Tagged `ProvingGroundLevel` terrain/cover/bench/targets and added `projectile_penetrated`, `projectile_ricocheted`, and `hit_zone_damaged` signals on `EventBus` + HUD readout in `AppRoot`.
+- Added `tests/unit/test_terminal_ballistics.gd` and `tests/integration/test_penetration_and_ricochet_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=73 Failed=0` (`exit 0`, zero errors) verifying `7.62 AP` wood penetration into `HitZoneTarget`, `7.62 Subsonic` thick-wood stop, `10°` concrete ricochet, and armor plate defeat.
+- Exported standalone `ZeroLine.exe` (`surface_materials.json` packed) and passed `--smoke-boot` (`exit 0`).
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

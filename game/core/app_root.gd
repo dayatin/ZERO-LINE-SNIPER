@@ -159,16 +159,19 @@ func _refresh_overlay() -> void:
 		var w_vec: Vector3 = pm.solver.wind_field.sample_wind_at(_player.global_position if _player != null else Vector3.ZERO, true)
 		var imp_str: String = "Ready"
 		if not pm.last_impact.is_empty():
-			imp_str = "Hit %s @ %.1fm (ToF %.3fs, %.0fm/s, %.0fJ)" % [
+			var hz: Dictionary = pm.last_impact.get("hit_zone", {})
+			var hz_str: String = (" [%s %.0fdmg]" % [hz.get("zone", ""), hz.get("damage", 0.0)]) if not hz.is_empty() else ""
+			imp_str = "%s %s (%s) @ %.1fm (%.0fm/s)%s" % [
+				pm.last_impact.get("outcome", "STOP"),
 				pm.last_impact["collider_name"],
+				pm.last_impact.get("surface_material", "concrete"),
 				pm.last_impact["distance_m"],
-				pm.last_impact["time_of_flight_s"],
 				pm.last_impact["impact_speed_mps"],
-				pm.last_impact["kinetic_energy_j"],
+				hz_str,
 			]
 		ballistics_line = "Wind: (%.1f, %.1f) m/s | %s" % [w_vec.x, w_vec.z, imp_str]
 	_status_label.text = (
-		"ZERO LINE — Stage 2.3 Ballistics & Wind Corridors (%s / %s)\n"
+		"ZERO LINE — Stage 2.4 Terminal Ballistics (%s / %s)\n"
 		+ "GPU: %s | Tier: %s | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
 		+ "Stance: %s | Trav: %s | Lean: %.2f | Speed: %.2f m/s | Stam: %.0f%% | HR: %.0f BPM | Cam: %s (V)\n"
 		+ "%s | %s\n"

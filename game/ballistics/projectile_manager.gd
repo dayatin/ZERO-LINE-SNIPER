@@ -13,11 +13,14 @@ class ProjectileState extends RefCounted:
 	var vel: Vector3 = Vector3.ZERO
 	var origin: Vector3 = Vector3.ZERO
 	var age_s: float = 0.0
+	var ricochet_count: int = 0
+	var penetration_count: int = 0
 	var weapon_id: String = ""
 	var ammo: AmmoSpec = null
 	var tracer_mesh: MeshInstance3D = null
 
 var solver: BallisticsSolver = BallisticsSolver.new()
+var terminal: TerminalBallistics = TerminalBallistics.new()
 var pool_manager: PoolManager = PoolManager.new()
 var active_projectiles: Array[ProjectileState] = []
 var exclude_rids: Array[RID] = []
@@ -80,6 +83,8 @@ func spawn_projectile(
 	st.pos = muzzle_pos
 	st.vel = launch_dir.normalized() * v0
 	st.age_s = 0.0
+	st.ricochet_count = 0
+	st.penetration_count = 0
 	st.weapon_id = weapon_id
 	st.ammo = ammo
 	if st.tracer_mesh != null:
@@ -125,9 +130,33 @@ func step_projectiles(delta: float, space_state_override: PhysicsDirectSpaceStat
 				q.exclude = exclude_rids
 				var hit: Dictionary = space_state.intersect_ray(q)
 				if not hit.is_empty():
-					_record_impact(p, hit)
-					hit_found = true
-					break
+					var term_res: Dictionary = terminal.evaluate_hit(
+						space_state,
+						hit["position"],
+						hit.get("normal", Vector3.UP),
+						hit.get("collider", null),
+						p.vel,
+						p.ammo,
+						p.ricochet_count,
+						p.penetration_count
+					)
+					_record_impact(p, hit, term_res)
+					var outcome: int = int(term_res.get("outcome", TerminalBallistics.Outcome.STOP))
+					if outcome == TerminalBallistics.Outcome.RICOCHET:
+						p.ricochet_count += 1
+						p.pos = term_res["exit_pos"]
+						p.vel = term_res["exit_vel"]
+						if EventBus != null:
+							EventBus.projectile_ricocheted.emit(last_impact)
+					elif outcome == TerminalBallistics.Outcome.PENETRATE:
+						p.penetration_count += 1
+						p.pos = term_res["exit_pos"]
+						p.vel = term_res["exit_vel"]
+						if EventBus != null:
+							EventBus.projectile_penetrated.emit(last_impact)
+					else:
+						hit_found = true
+						break
 
 		if hit_found or p.age_s >= MAX_FLIGHT_TIME_S:
 			_recycle_projectile(i)
@@ -136,7 +165,7 @@ func step_projectiles(delta: float, space_state_override: PhysicsDirectSpaceStat
 		i -= 1
 
 
-func _record_impact(p: ProjectileState, hit: Dictionary) -> void:
+func _record_impact(p: ProjectileState, hit: Dictionary, term_res: Dictionary = {}) -> void:
 	var hit_pos: Vector3 = hit["position"]
 	var hit_normal: Vector3 = hit.get("normal", Vector3.UP)
 	var collider: Object = hit.get("collider", null)
@@ -155,11 +184,15 @@ func _record_impact(p: ProjectileState, hit: Dictionary) -> void:
 	var speed: float = p.vel.length()
 	var energy_j: float = 0.5 * mass * speed * speed
 	var dist_m: float = p.origin.distance_to(hit_pos)
+	var outcome_idx: int = int(term_res.get("outcome", TerminalBallistics.Outcome.STOP))
 
 	last_impact = {
 		"weapon_id": p.weapon_id,
 		"ammo_id": p.ammo.id if p.ammo != null else "",
 		"collider_name": collider_name,
+		"surface_material": term_res.get("surface_material", "concrete"),
+		"outcome": TerminalBallistics.OUTCOME_NAMES[outcome_idx],
+		"hit_zone": term_res.get("hit_zone", {}),
 		"hit_pos": hit_pos,
 		"hit_normal": hit_normal,
 		"distance_m": snappedf(dist_m, 0.1),

@@ -64,3 +64,7 @@
 - Added numerical RK4 `BallisticsSolver` (gravity, altitude/humidity air density, G7 drag, Spin Drift, Coriolis, `< 2 cm` zeroing to `1000 m`), `WindField3D` micro-climate wind corridors, and pooled `ProjectileManager` with swept raycasts.
 - Connected live rifle firing in `ProvingGroundLevel` with downrange hits on `100 m` / `300 m` AR500 steel targets.
 - Verified 66/66 automated unit & integration tests (`exit 0`, zero leaks) and standalone Windows smoke boot.
+
+### Subphase 2.4 — Terminal Ballistics, Material Penetration, Ricochet & Hit Zones (2026-12-08)
+- Added `SurfaceMaterialTable` (9 calibrated surfaces), `TerminalBallistics` (barrier penetration & grazing ricochets), and `HitZoneTarget` (`HEAD`/`VITAL_TORSO`/`TORSO`/`LIMB`/`ARMOR_PLATE` with `7.62 AP` vs. `Subsonic` armor defeat).
+- Verified 73/73 unit & `PhysicsServer3D` integration tests (`exit 0`) and standalone Windows smoke boot.
