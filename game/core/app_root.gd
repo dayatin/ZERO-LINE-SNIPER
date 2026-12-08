@@ -11,6 +11,7 @@ var telemetry: PerfTelemetry = PerfTelemetry.new()
 var prewarmer: ShaderPrewarmer = ShaderPrewarmer.new()
 
 var _status_label: Label
+var _prompt_label: Label
 var _touch_overlay: TouchControlsOverlay
 var _touch_preview_forced: bool = false
 var _player: PlayerController
@@ -53,6 +54,8 @@ func _bootstrap_services() -> void:
 	input_profiles.load_profile(platform.storage, platform.input)
 	if not EventBus.input_device_changed.is_connected(_on_input_device_changed):
 		EventBus.input_device_changed.connect(_on_input_device_changed)
+	if not EventBus.interaction_prompt_changed.is_connected(_on_interaction_prompt_changed):
+		EventBus.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 
 	var base_mat := StandardMaterial3D.new()
 	base_mat.albedo_color = Color(0.28, 0.31, 0.27)
@@ -108,6 +111,16 @@ func _build_bootstrap_overlay() -> void:
 	_status_label.add_theme_font_size_override("font_size", 15)
 	panel.add_child(_status_label)
 
+	_prompt_label = Label.new()
+	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt_label.offset_left = -160.0
+	_prompt_label.offset_right = 160.0
+	_prompt_label.offset_top = -130.0
+	_prompt_label.offset_bottom = -96.0
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.visible = false
+	canvas.add_child(_prompt_label)
+
 	_touch_overlay = TouchControlsOverlay.new()
 	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
 	var vp_size: Vector2 = Vector2(1280, 720) if DisplayServer.get_name() == "headless" else get_viewport().get_visible_rect().size
@@ -129,10 +142,11 @@ func _refresh_overlay() -> void:
 	var bpm: float = _player.heart_rate_bpm if _player != null else 62.0
 	var noise_r: float = _player.noise_radius_m if _player != null else 0.4
 	var cam_mode: String = "FP" if (_player == null or _player._camera_rig == null or _player._camera_rig.is_first_person_active) else "TP"
+	var trav_name: String = PlayerController.TRAVERSAL_NAMES[int(_player.traversal_state)] if _player != null else "None"
 	_status_label.text = (
-		"ZERO LINE — Stage 1.3 Locomotion & Camera (%s / %s)\n"
+		"ZERO LINE — Stage 1.4 Traversal & Interaction (%s / %s)\n"
 		+ "GPU: %s | Tier: %s | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
-		+ "Stance: %s | Speed: %.2f m/s | Stamina: %.0f%% | HR: %.0f BPM | Noise: %.1fm | Cam: %s (V)\n"
+		+ "Stance: %s | Trav: %s | Lean: %.2f | Speed: %.2f m/s | Stam: %.0f%% | HR: %.0f BPM | Cam: %s (V)\n"
 		+ "Input: %s (%s) | F9 Touch HUD"
 	) % [
 		platform.platform_id.to_upper(),
@@ -143,10 +157,11 @@ func _refresh_overlay() -> void:
 		snap["p95_frame_ms"],
 		snap["static_ram_mb"],
 		stance_str,
+		trav_name,
+		_player._camera_rig.current_lean_amount if (_player != null and _player._camera_rig != null) else 0.0,
 		spd,
 		stam,
 		bpm,
-		noise_r,
 		cam_mode,
 		InputAdapter.DEVICE_NAMES[int(platform.input.active_device)],
 		platform.input.active_glyph_family,
@@ -167,6 +182,12 @@ func _on_input_device_changed(_dev_name: String, _glyph: String) -> void:
 	if _touch_overlay != null and platform != null:
 		_touch_overlay.visible = platform.supports_touch or _touch_preview_forced or platform.input.active_device == InputAdapter.DeviceType.TOUCH
 	_refresh_overlay()
+
+
+func _on_interaction_prompt_changed(is_visible: bool, prompt_text: String) -> void:
+	if _prompt_label != null:
+		_prompt_label.visible = is_visible
+		_prompt_label.text = "[F / USE] " + prompt_text if is_visible else ""
 
 
 func _process(delta: float) -> void:

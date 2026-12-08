@@ -12,7 +12,7 @@ const BUTTON_DEFINITIONS := [
 	{"action": &"hold_breath", "label": "BREATH", "col": 0, "row": 1},
 	{"action": &"crouch", "label": "STANCE", "col": 1, "row": 1},
 	{"action": &"zoom_in", "label": "ZOOM+", "col": 0, "row": 2},
-	{"action": &"zero_up", "label": "ZERO+", "col": 1, "row": 2},
+	{"action": &"interact", "label": "USE", "col": 1, "row": 2},
 ]
 
 var input_adapter: InputAdapter

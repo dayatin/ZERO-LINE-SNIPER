@@ -115,3 +115,15 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): all unit & real `PhysicsServer3D` integration suites passed (`exit 0`, zero errors).
 - Exported standalone `ZeroLine.exe` (`Windows Desktop`) and verified `-- --smoke-boot` (`exit 0`).
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 1 — Subphase 1.4] — 2026-12-08
+### Added
+- Implemented `TraversalProbe` (`game/characters/traversal_probe.gd`) for multi-ray obstacle vaulting (`0.45–1.35 m`) and ledge mantling (`0.45–2.15 m`) with headroom & landing clearance validation.
+- Implemented `ClimbableVolume` (`game/world/climbable_volume.gd`) for vertical climbing and clean top/bottom dismounts.
+- Implemented `Interactable` (`game/gameplay/interactable.gd`) and `InteractionScanner` (`game/gameplay/interaction_scanner.gd`) for `2.6 m` eye-ray object interaction and HUD prompt updates.
+- Added collision-safe directional leaning (`±0.38 m`, `±10°` roll) in `PlayerCameraRig` and integrated traversal + interaction into `PlayerController`, `EventBus`, `TouchControlsOverlay`, and `AppRoot`.
+- Added `tests/unit/test_traversal_and_interact.gd` and `tests/integration/test_world_interaction_sim.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=40 Failed=0` (`exit 0`, zero errors).
+- Windowed Intel Arc 130T GPU smoke boot and standalone `ZeroLine.exe --smoke-boot`: `exit 0`.
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

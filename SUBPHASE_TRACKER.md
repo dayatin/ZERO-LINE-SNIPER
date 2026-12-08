@@ -26,8 +26,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **1.1** | Engine Project Bootstrap & Platform Abstraction Layer | Stage 0 | `Completed` | 70 min | ~5 min | 30k–45k (cap 65k) | ~21k (est.) | Approved |
 | **1.2** | Multi-Platform Input & Control Mapping (KB+M, Gamepad, Touch/Gyro) | 1.1 | `Completed` | 65 min | ~4 min | 26k–38k (cap 55k) | ~20k (est.) | Approved |
-| **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Completed` | 65 min | ~5 min | 28k–40k (cap 58k) | ~23k (est.) | Awaiting User Approval |
-| **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Pending` | — | — | — | — | Locked |
+| **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Completed` | 65 min | ~5 min | 28k–40k (cap 58k) | ~23k (est.) | Approved |
+| **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Completed` | 65 min | ~6 min | 28k–40k (cap 58k) | ~24k (est.) | Awaiting User Approval |
 | **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Pending` | — | — | — | — | Locked |
 | **1.6** | Stage 1 Integrated QA, Profiling & 5-Platform Validation | 1.5 | `Pending` | — | — | — | — | Locked |
 

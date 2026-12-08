@@ -33,3 +33,7 @@
 - Added physical `PlayerController` with Standing/Crouching/Prone stances, overhead clearance checks, sprint/crawl speeds, stamina, heart-rate sway, and acoustic noise coupling.
 - Added `PlayerCameraRig` supporting grounded First-Person (`1.68 m / 1.10 m / 0.38 m` eye heights) and anti-clipped Tactical Third-Person traversal (`V`), automatically returning to First-Person when aiming down sights.
 - Verified unit and real `PhysicsServer3D` integration suites (`exit 0`) and standalone Windows smoke boot.
+
+### Subphase 1.4 — World Interaction, Leaning, Climbing & Vaulting (2026-12-08)
+- Added collision-safe cover leaning (`Q/E`), physics-probed barrier vaulting & ledge mantling (`Space`), vertical `ClimbableVolume` climbing, and `2.6 m` `InteractionScanner` world prompts (`F` / Touch `USE`).
+- Verified 40/40 automated unit & real `PhysicsServer3D` integration checks (`exit 0`, zero errors) and standalone Windows smoke boot.

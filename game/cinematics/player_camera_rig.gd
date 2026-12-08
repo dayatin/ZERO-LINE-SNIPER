@@ -8,6 +8,8 @@ extends Node3D
 const PITCH_MIN_RAD := deg_to_rad(-82.0)
 const PITCH_MAX_RAD := deg_to_rad(85.0)
 const TP_LOCAL_OFFSET := Vector3(0.45, 0.18, 2.35)
+const MAX_LEAN_OFFSET_M := 0.38
+const MAX_LEAN_ROLL_RAD := deg_to_rad(10.0)
 
 @export var base_fov: float = 70.0
 @export var ads_fov: float = 42.0
@@ -17,12 +19,14 @@ var yaw: float = 0.0
 var pitch: float = 0.0
 var third_person_requested: bool = false
 var is_first_person_active: bool = true
+var current_lean_amount: float = 0.0
 
 var fp_pivot: Node3D
 var camera: Camera3D
 var _bob_time: float = 0.0
 var _sway_time: float = 0.0
 var _tp_blend: float = 0.0
+var _lean_smooth: float = 0.0
 
 
 func _ready() -> void:
@@ -79,16 +83,41 @@ func resolve_anti_clip_position(eye_world_pos: Vector3, desired_world_pos: Vecto
 	return hit_pos + normal * 0.14 + back_dir * 0.10
 
 
+func compute_safe_lean_offset(center_eye_world: Vector3, desired_lean: float, exclude_rids: Array[RID] = []) -> Vector3:
+	if absf(desired_lean) < 0.001:
+		return Vector3.ZERO
+	var right_dir: Vector3 = Basis(Vector3.UP, yaw).x.normalized()
+	var full_offset: Vector3 = right_dir * (desired_lean * MAX_LEAN_OFFSET_M)
+	if not is_inside_tree():
+		return full_offset
+	var world_3d := get_world_3d()
+	if world_3d == null or world_3d.direct_space_state == null:
+		return full_offset
+	var query := PhysicsRayQueryParameters3D.create(
+		center_eye_world,
+		center_eye_world + full_offset + right_dir * signf(desired_lean) * 0.18
+	)
+	query.exclude = exclude_rids
+	var hit: Dictionary = world_3d.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return full_offset
+	var hit_dist: float = center_eye_world.distance_to(hit["position"])
+	var safe_mag: float = clampf(hit_dist - 0.18, 0.0, MAX_LEAN_OFFSET_M)
+	return right_dir * (signf(desired_lean) * safe_mag)
+
+
 func update_camera(
 	delta: float,
 	eye_height: float,
 	speed_mps: float,
 	sway_amplitude: float,
 	holding_breath: bool,
-	ads_active: bool
+	ads_active: bool,
+	lean_input: float = 0.0
 ) -> void:
 	_ensure_nodes()
 	fp_pivot.position.y = lerpf(fp_pivot.position.y, eye_height, clampf(delta * 10.0, 0.0, 1.0))
+	_lean_smooth = move_toward(_lean_smooth, clampf(lean_input, -1.0, 1.0), delta * 7.5)
 
 	_sway_time += delta
 	var sway_scale: float = 0.0 if not camera_shake_enabled else (0.25 if holding_breath else 1.0)
@@ -105,20 +134,25 @@ func update_camera(
 	is_first_person_active = not want_tp
 	_tp_blend = move_toward(_tp_blend, 1.0 if want_tp else 0.0, delta * 7.0)
 
-	var eye_world: Vector3 = (fp_pivot.global_position if is_inside_tree() else fp_pivot.position) + Vector3(0.0, bob_y, 0.0)
+	var exclude: Array[RID] = []
+	if get_parent() is CollisionObject3D:
+		exclude.append((get_parent() as CollisionObject3D).get_rid())
+
+	var base_eye_world: Vector3 = (fp_pivot.global_position if is_inside_tree() else fp_pivot.position) + Vector3(0.0, bob_y, 0.0)
+	var lean_vec: Vector3 = compute_safe_lean_offset(base_eye_world, _lean_smooth, exclude)
+	current_lean_amount = clampf(lean_vec.length() / MAX_LEAN_OFFSET_M, 0.0, 1.0) * signf(_lean_smooth)
+	var eye_world: Vector3 = base_eye_world + lean_vec
+
 	var final_world: Vector3 = eye_world
 	if _tp_blend > 0.001:
 		var desired_tp: Vector3 = compute_tp_desired_position(eye_world)
-		var exclude: Array[RID] = []
-		if get_parent() is CollisionObject3D:
-			exclude.append((get_parent() as CollisionObject3D).get_rid())
 		var safe_tp: Vector3 = resolve_anti_clip_position(eye_world, desired_tp, exclude)
 		final_world = eye_world.lerp(safe_tp, _tp_blend)
 
 	var target_rot := Vector3(
 		clampf(pitch + sway_y, PITCH_MIN_RAD, PITCH_MAX_RAD),
 		yaw + sway_x,
-		0.0
+		-current_lean_amount * MAX_LEAN_ROLL_RAD
 	)
 	if is_inside_tree():
 		camera.global_position = final_world

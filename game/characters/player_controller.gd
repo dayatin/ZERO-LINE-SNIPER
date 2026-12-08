@@ -11,6 +11,14 @@ enum Stance {
 	PRONE = 2,
 }
 
+enum TraversalState {
+	NONE = 0,
+	VAULTING = 1,
+	MANTLING = 2,
+	CLIMBING = 3,
+}
+
+const TRAVERSAL_NAMES := ["None", "Vaulting", "Mantling", "Climbing"]
 const STANCE_NAMES := ["Standing", "Crouching", "Prone"]
 const CAPSULE_RADIUS := 0.34
 const STANCE_HEIGHTS := {
@@ -55,11 +63,23 @@ var is_sprinting: bool = false
 var is_holding_breath: bool = false
 var is_walking_slow: bool = false
 var breath_exhausted: bool = false
+var traversal_state: TraversalState = TraversalState.NONE
+var active_climb_volume: ClimbableVolume = null
+var current_lean_input: float = 0.0
+
+var traversal_probe: TraversalProbe = TraversalProbe.new()
+var interaction_scanner: InteractionScanner = InteractionScanner.new()
 
 var _collider: CollisionShape3D
 var _capsule: CapsuleShape3D
 var _camera_rig: PlayerCameraRig
 var _input_adapter: InputAdapter
+
+var _trav_start: Vector3 = Vector3.ZERO
+var _trav_apex: Vector3 = Vector3.ZERO
+var _trav_target: Vector3 = Vector3.ZERO
+var _trav_duration: float = 0.45
+var _trav_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -178,11 +198,30 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 	if _camera_rig != null:
 		_camera_rig.apply_aim_delta(aim_delta)
 
+	var ads_active: bool = input.is_action_active(&"ads")
+	current_lean_input = 0.0
+	if traversal_state == TraversalState.NONE and stance != Stance.PRONE:
+		var lean_r: float = 1.0 if input.is_action_active(&"lean_right") else 0.0
+		var lean_l: float = 1.0 if input.is_action_active(&"lean_left") else 0.0
+		current_lean_input = lean_r - lean_l
+
+	# Update eye-ray world interaction scanner & handle interact trigger
+	_update_interaction(input)
+
+	# Active Vault / Mantle curve interpolation
+	if traversal_state == TraversalState.VAULTING or traversal_state == TraversalState.MANTLING:
+		_step_vault_or_mantle(delta, ads_active)
+		return
+
+	# Active Ladder / Anchor Climbing
+	if traversal_state == TraversalState.CLIMBING:
+		_step_climbing(delta, input, ads_active)
+		return
+
 	_resolve_desired_stance(input)
 
 	var move_2d: Vector2 = input.get_move_vector()
 	var is_moving: bool = move_2d.length() > 0.05
-	var ads_active: bool = input.is_action_active(&"ads")
 	var sprint_pressed: bool = input.is_action_active(&"sprint")
 
 	is_sprinting = sprint_pressed and is_moving and not ads_active and stance != Stance.PRONE and stamina > 4.0
@@ -246,9 +285,13 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 	velocity.x = move_toward(velocity.x, target_vel_xz.x, accel * maxf(max_speed, 2.0) * delta)
 	velocity.z = move_toward(velocity.z, target_vel_xz.z, accel * maxf(max_speed, 2.0) * delta)
 
+	var jump_pressed: bool = input.consume_just_pressed(&"jump_vault")
+	if jump_pressed and _try_start_vault_or_mantle():
+		return
+
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	elif input.consume_just_pressed(&"jump_vault") and stance == Stance.STANDING:
+	elif jump_pressed and stance == Stance.STANDING:
 		velocity.y = JUMP_VELOCITY
 
 	move_and_slide()
@@ -269,7 +312,109 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 		noise_radius_m = 14.0
 
 	if _camera_rig != null:
-		_camera_rig.update_camera(delta, get_eye_height(), current_speed_mps, get_sway_amplitude(), is_holding_breath, ads_active)
+		_camera_rig.update_camera(delta, get_eye_height(), current_speed_mps, get_sway_amplitude(), is_holding_breath, ads_active, current_lean_input)
+
+
+func _update_interaction(input: InputAdapter) -> void:
+	if not is_inside_tree() or get_world_3d() == null or _camera_rig == null:
+		return
+	var space_state := get_world_3d().direct_space_state
+	var eye_origin: Vector3 = global_position + Vector3(0.0, get_eye_height(), 0.0)
+	var look_dir: Vector3 = (Basis.from_euler(Vector3(_camera_rig.pitch, _camera_rig.yaw, 0.0)) * Vector3.FORWARD).normalized()
+	interaction_scanner.scan(space_state, eye_origin, look_dir, self, [get_rid()])
+	if input.consume_just_pressed(&"interact"):
+		interaction_scanner.trigger_current(self)
+
+
+func _try_start_vault_or_mantle() -> bool:
+	if not is_inside_tree() or get_world_3d() == null or stance == Stance.PRONE:
+		return false
+	var yaw_rad: float = _camera_rig.yaw if _camera_rig != null else rotation.y
+	var fwd: Vector3 = (Basis(Vector3.UP, yaw_rad) * Vector3.FORWARD).normalized()
+	var probe: Dictionary = traversal_probe.detect_traversal(
+		get_world_3d().direct_space_state,
+		global_position,
+		fwd,
+		[get_rid()]
+	)
+	var act: int = int(probe.get("type", TraversalProbe.ActionType.NONE))
+	if act == TraversalProbe.ActionType.NONE:
+		return false
+	var cost: float = float(probe.get("stamina_cost", 12.0))
+	if stamina < cost:
+		return false
+	stamina = maxf(stamina - cost, 0.0)
+	_trav_start = global_position
+	_trav_apex = probe["apex"]
+	_trav_target = probe["target"]
+	_trav_duration = float(probe["duration_s"])
+	_trav_elapsed = 0.0
+	velocity = Vector3.ZERO
+	traversal_state = TraversalState.VAULTING if act == TraversalProbe.ActionType.VAULT else TraversalState.MANTLING
+	if EventBus != null:
+		EventBus.traversal_state_changed.emit(TRAVERSAL_NAMES[int(traversal_state)])
+	return true
+
+
+func _step_vault_or_mantle(delta: float, ads_active: bool) -> void:
+	_trav_elapsed += delta
+	var t: float = clampf(_trav_elapsed / maxf(_trav_duration, 0.05), 0.0, 1.0)
+	# Quadratic Bezier interpolation through apex for smooth arc over barriers/ledges
+	var a: Vector3 = _trav_start.lerp(_trav_apex, t)
+	var b: Vector3 = _trav_apex.lerp(_trav_target, t)
+	global_position = a.lerp(b, t)
+	current_speed_mps = (_trav_target - _trav_start).length() / maxf(_trav_duration, 0.05)
+	noise_radius_m = 10.0
+	if _camera_rig != null:
+		_camera_rig.update_camera(delta, get_eye_height(), 0.0, get_sway_amplitude(), false, ads_active, 0.0)
+	if t >= 1.0:
+		traversal_state = TraversalState.NONE
+		if EventBus != null:
+			EventBus.traversal_state_changed.emit("None")
+
+
+func enter_climb_volume(vol: ClimbableVolume) -> void:
+	if vol == null:
+		return
+	active_climb_volume = vol
+	request_stance(Stance.STANDING)
+	traversal_state = TraversalState.CLIMBING
+	velocity = Vector3.ZERO
+	if EventBus != null:
+		EventBus.traversal_state_changed.emit("Climbing")
+
+
+func exit_climb_volume() -> void:
+	active_climb_volume = null
+	if traversal_state == TraversalState.CLIMBING:
+		traversal_state = TraversalState.NONE
+		if EventBus != null:
+			EventBus.traversal_state_changed.emit("None")
+
+
+func _step_climbing(delta: float, input: InputAdapter, ads_active: bool) -> void:
+	if active_climb_volume == null:
+		exit_climb_volume()
+		return
+	var move_2d: Vector2 = input.get_move_vector()
+	var climb_dir: float = -move_2d.y # Forward (W) -> +1 up, Backward (S) -> -1 down
+	var spd: float = active_climb_volume.climb_speed_mps
+	velocity = Vector3(0.0, climb_dir * spd, 0.0)
+	global_position.y += velocity.y * delta
+	current_speed_mps = absf(velocity.y)
+	noise_radius_m = 4.5 if current_speed_mps > 0.1 else 0.4
+
+	if input.consume_just_pressed(&"jump_vault"):
+		exit_climb_volume()
+	elif global_position.y >= active_climb_volume.get_world_top_y():
+		global_position = active_climb_volume.get_top_dismount_position()
+		exit_climb_volume()
+	elif global_position.y <= active_climb_volume.get_world_bottom_y() and climb_dir < -0.1:
+		global_position.y = active_climb_volume.get_world_bottom_y()
+		exit_climb_volume()
+
+	if _camera_rig != null:
+		_camera_rig.update_camera(delta, get_eye_height(), 0.0, get_sway_amplitude(), false, ads_active, 0.0)
 
 
 func _physics_process(delta: float) -> void:
