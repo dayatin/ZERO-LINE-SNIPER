@@ -69,6 +69,7 @@ REQUIRED_DIRS = [
 REQUIRED_DOCS = [
     "README.md",
     "LICENSE",
+    "AGENTS.md",
     "SUBPHASE_TRACKER.md",
     "TODO.md",
     "CHANGELOG.md",
@@ -86,6 +87,46 @@ REQUIRED_DOCS = [
     "docs/DECISIONS.md",
     "docs/RISKS.md",
     "docs/RELEASE_NOTES.md",
+]
+
+REQUIRED_AGENT_RULES = [
+    "AGENTS.md",
+    ".agent/rules/engineering-standards.md",
+    ".agent/rules/asset-pipeline-qa.md",
+    ".agent/rules/cross-platform-governance.md",
+    ".agent/rules/subphase-gate-protocol.md",
+]
+
+REQUIRED_SPECIALIST_AGENTS = [
+    "ROSTER.md",
+    "chief-orchestrator.md",
+    "gameplay-engine-engineer.md",
+    "graphics-rendering-engineer.md",
+    "character-artist-3d.md",
+    "environment-artist.md",
+    "material-texture-artist.md",
+    "rigging-animation-specialist.md",
+    "cinematic-camera-director.md",
+    "npc-ai-simulation-engineer.md",
+    "ui-ux-designer.md",
+    "audio-vfx-specialist.md",
+    "technical-artist-pipeline.md",
+    "build-release-engineer.md",
+    "qa-performance-engineer.md",
+    "security-licensing-engineer.md",
+    "documentation-agent.md",
+]
+
+REQUIRED_SKILLS = [
+    "subphase-execution",
+    "blender-asset-pipeline",
+    "godot-test-and-benchmark",
+    "multiplatform-export-qa",
+]
+
+REQUIRED_WORKFLOWS = [
+    ".agent/workflows/TASK_CONTRACT_TEMPLATE.md",
+    ".agent/workflows/PARALLEL_DELEGATION_PROTOCOL.md",
 ]
 
 FORBIDDEN_SECRET_SUFFIXES = (
@@ -136,6 +177,33 @@ def main() -> int:
         except json.JSONDecodeError as exc:
             errors.append(f"Invalid JSON in assets/PROVENANCE.json: {exc}")
 
+    # 3b. Validate Antigravity native customizations (.agent/ & AGENTS.md)
+    for rel in REQUIRED_AGENT_RULES:
+        p = ROOT / rel
+        if not p.is_file() or p.stat().st_size == 0:
+            errors.append(f"Missing or empty rule file: {rel}")
+        elif p.stat().st_size > 24000:
+            errors.append(f"Rule file exceeds 24 KB Antigravity cap: {rel} ({p.stat().st_size} bytes)")
+
+    for fname in REQUIRED_SPECIALIST_AGENTS:
+        p = ROOT / ".agent/agents" / fname
+        if not p.is_file() or p.stat().st_size == 0:
+            errors.append(f"Missing or empty specialist agent file: .agent/agents/{fname}")
+
+    for skill in REQUIRED_SKILLS:
+        p = ROOT / ".agent/skills" / skill / "SKILL.md"
+        if not p.is_file() or p.stat().st_size == 0:
+            errors.append(f"Missing or empty skill: .agent/skills/{skill}/SKILL.md")
+            continue
+        txt = p.read_text(encoding="utf-8")
+        if not txt.startswith("---\n") or f"name: {skill}" not in txt or "description:" not in txt:
+            errors.append(f"Invalid YAML frontmatter in skill: .agent/skills/{skill}/SKILL.md")
+
+    for rel in REQUIRED_WORKFLOWS:
+        p = ROOT / rel
+        if not p.is_file() or p.stat().st_size == 0:
+            errors.append(f"Missing or empty workflow file: {rel}")
+
     # 4. Verify Git hygiene (no secrets or large binaries staged/tracked)
     if (ROOT / ".git").exists():
         res = subprocess.run(
@@ -170,7 +238,9 @@ def main() -> int:
 
     print(
         f"REPO VALIDATION PASSED: {len(REQUIRED_DIRS)} directories, "
-        f"{len(REQUIRED_DOCS)} documents, PROVENANCE.json, and Git hygiene verified."
+        f"{len(REQUIRED_DOCS)} documents, {len(REQUIRED_AGENT_RULES)} rules, "
+        f"{len(REQUIRED_SPECIALIST_AGENTS) - 1} specialist agents, {len(REQUIRED_SKILLS)} skills, "
+        f"PROVENANCE.json, and Git hygiene verified."
     )
     return 0
 

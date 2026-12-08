@@ -48,3 +48,8 @@
 
 ## [2026-12-08] Subphase 0.4 Completion Update
 - **COMPLETED** `TODO-005`: Initialized Git repository on `main` with `.gitignore`, `.gitattributes`, `.editorconfig`, `LICENSE`, `README.md`, 47 canonical directories, `assets/PROVENANCE.json`, `tools/validate_repo.py`, and remaining 6 mandatory docs (`CODEBASE_GUIDE.md`, `USER_GUIDE.md`, `TEST_STRATEGY.md`, `PERFORMANCE.md`, `SECURITY.md`, `RELEASE_NOTES.md`). `python tools/validate_repo.py` passed (`exit 0`) and clean baseline commit recorded on `main`. Awaiting user approval to proceed to Subphase 0.5.
+
+---
+
+## [2026-12-08] Subphase 0.5 Completion Update
+- **COMPLETED** `TODO-006`: Configured native Antigravity workspace customizations (`AGENTS.md`, 4 `.agent/rules/*.md` files under the 24 KB cap, all 16 specialist agent profiles + `ROSTER.md` under `.agent/agents/`, 4 native `.agent/skills/*/SKILL.md` packages with YAML frontmatter, and 2 workflow contracts under `.agent/workflows/`). Extended `tools/validate_repo.py` and verified all checks pass (`exit 0`) with clean commit on `main`. Awaiting user approval to proceed to Subphase 0.6.

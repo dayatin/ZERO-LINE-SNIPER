@@ -46,3 +46,14 @@
 ### Validated
 - `python tools/validate_repo.py` passed (`exit 0`: 47 directories, 19 documents, valid `PROVENANCE.json`, zero tracked secrets or binaries `> 10 MB`).
 - Created clean initial Git baseline commit on `main`.
+
+## [Stage 0 — Subphase 0.5] — 2026-12-08
+### Added
+- Created root `AGENTS.md` constitution and 4 modular workspace rules under `.agent/rules/` (`engineering-standards.md`, `asset-pipeline-qa.md`, `cross-platform-governance.md`, `subphase-gate-protocol.md`).
+- Created all 16 specialist agent definitions and ownership matrix (`.agent/agents/ROSTER.md`) preventing parallel write-path collisions.
+- Created 4 native Antigravity skill runbooks (`.agent/skills/{subphase-execution,blender-asset-pipeline,godot-test-and-benchmark,multiplatform-export-qa}/SKILL.md`).
+- Created `.agent/workflows/TASK_CONTRACT_TEMPLATE.md` and `.agent/workflows/PARALLEL_DELEGATION_PROTOCOL.md`.
+- Extended `tools/validate_repo.py` to validate rule size caps (`< 24 KB`), all 16 specialist definitions, skill YAML frontmatter, and workflow contracts.
+### Validated
+- `python tools/validate_repo.py` passed (`exit 0`: 47 dirs, 20 docs, 5 rules, 16 specialist agents, 4 skills, `PROVENANCE.json`, Git hygiene).
+- Committed cleanly on `main`.
