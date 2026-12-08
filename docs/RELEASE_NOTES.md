@@ -54,3 +54,8 @@
 - Added data-driven JSON schemas for `MR-762 Talon`, `S-90 Whisper`, `P-9C Kestrel`, and 4 ammunition types (`7.62 Match`, `7.62 AP`, `7.62 Subsonic`, `9mm Subsonic`).
 - Implemented `WeaponController` with `+1` tactical vs. dry reloads, bolt cycling, weapon slot switching (`Tab`), ammo cycling (`T`), bipod/cover bracing stability (`G` / cover rest), recoil kick + recovery, and barrel wall obstruction checks.
 - Verified 53/53 unit & `PhysicsServer3D` integration tests (`exit 0`) and standalone Windows smoke boot.
+
+### Subphase 2.2 — Optics, Scopes (FFP/SFP), Zeroing & Aiming Systems (2026-12-08)
+- Added data-driven FFP/SFP MIL/MOA optics (`Vortex-M 4-16x50`, `Strider 1-8x24`, `Meridian-LR 6-24x56`, `Backup Iron Sights`), turret zeroing (`100–1000 m`), `0.1 MIL` / `0.25 MOA` windage clicks, eye-box parallax, and scope glint calculation.
+- Added `scope_lens.gdshader` + `ScopeOverlay` with hardware-scaled `FOV+Shader` and `PiP` scope modes.
+- Verified 60/60 automated unit & integration tests (`exit 0`) and standalone Windows smoke boot.

@@ -1,4 +1,4 @@
-﻿# Zero Line — Stage 1 Integrated QA, Profiling & Five-Platform Validation Gate
+# Zero Line — Stage 1 Integrated QA, Profiling & Five-Platform Validation Gate
 $ErrorActionPreference = "Stop"
 Set-Location "h:\sniper"
 

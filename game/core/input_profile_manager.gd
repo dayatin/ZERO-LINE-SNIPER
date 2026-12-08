@@ -29,6 +29,9 @@ const DEFAULT_KEYS := {
 	"switch_weapon": KEY_TAB,
 	"cycle_ammo": KEY_T,
 	"toggle_bipod": KEY_G,
+	"toggle_reticle_illum": KEY_N,
+	"windage_left": KEY_BRACKETLEFT,
+	"windage_right": KEY_BRACKETRIGHT,
 }
 
 const DEFAULT_MOUSE_BUTTONS := {

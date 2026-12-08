@@ -5,15 +5,29 @@ extends RefCounted
 
 const AMMO_DIR := "res://data/ammunition"
 const WEAPON_DIR := "res://data/weapons"
+const OPTIC_DIR := "res://data/optics"
 
 var ammos: Dictionary = {}
 var weapons: Dictionary = {}
+var optics: Dictionary = {}
 
 
 func load_all() -> Dictionary:
 	ammos.clear()
 	weapons.clear()
+	optics.clear()
 	var errors: Array[String] = []
+
+	for path: String in _list_json_files(OPTIC_DIR):
+		var parsed: Dictionary = _read_json_dict(path)
+		if parsed.is_empty():
+			errors.append("Invalid optic JSON: " + path)
+			continue
+		var o := OpticSpec.from_dict(parsed)
+		if o.id.is_empty() or o.min_magnification <= 0.0:
+			errors.append("Invalid OpticSpec fields in: " + path)
+			continue
+		optics[o.id] = o
 
 	for path: String in _list_json_files(AMMO_DIR):
 		var parsed: Dictionary = _read_json_dict(path)
@@ -40,7 +54,7 @@ func load_all() -> Dictionary:
 			continue
 		weapons[w.id] = w
 
-	return {"ok": errors.is_empty(), "weapons": weapons.size(), "ammos": ammos.size(), "errors": errors}
+	return {"ok": errors.is_empty(), "weapons": weapons.size(), "ammos": ammos.size(), "optics": optics.size(), "errors": errors}
 
 
 func get_weapon(weapon_id: String) -> WeaponSpec:
@@ -49,6 +63,10 @@ func get_weapon(weapon_id: String) -> WeaponSpec:
 
 func get_ammo(ammo_id: String) -> AmmoSpec:
 	return ammos.get(ammo_id, null) as AmmoSpec
+
+
+func get_optic(optic_id: String) -> OpticSpec:
+	return optics.get(optic_id, null) as OpticSpec
 
 
 func _list_json_files(dir_path: String) -> Array[String]:

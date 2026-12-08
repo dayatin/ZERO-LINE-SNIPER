@@ -31,6 +31,7 @@ class WeaponSlotInstance extends RefCounted:
 		reserve_rounds = w_spec.default_reserve_rounds
 
 var database: WeaponDatabase
+var optic_controller: OpticController = OpticController.new()
 var slots: Array[WeaponSlotInstance] = []
 var active_slot_idx: int = 0
 var state: State = State.READY
@@ -64,6 +65,7 @@ func equip_loadout(weapon_ids: Array[String]) -> void:
 	is_braced = false
 	bipod_deployed = false
 	is_barrel_obstructed = false
+	_sync_optic_to_active_slot()
 	_emit_ammo_signal()
 	_emit_state_signal()
 
@@ -209,9 +211,19 @@ func switch_slot(target_idx: int = -1) -> bool:
 	state_timer_s = slot.spec.equip_time_s
 	bipod_deployed = false
 	is_braced = false
+	_sync_optic_to_active_slot()
 	_emit_ammo_signal()
 	_emit_state_signal()
 	return true
+
+
+func _sync_optic_to_active_slot() -> void:
+	var slot: WeaponSlotInstance = get_active_slot()
+	if slot == null or database == null:
+		return
+	var opt: OpticSpec = database.get_optic(slot.spec.default_optic_id)
+	if opt != null:
+		optic_controller.equip_optic(opt)
 
 
 func cycle_ammo_type() -> bool:

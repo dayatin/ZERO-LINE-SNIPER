@@ -13,6 +13,7 @@ var prewarmer: ShaderPrewarmer = ShaderPrewarmer.new()
 var _status_label: Label
 var _prompt_label: Label
 var _touch_overlay: TouchControlsOverlay
+var _scope_overlay: ScopeOverlay
 var _touch_preview_forced: bool = false
 var _player: PlayerController
 var _proving_ground: ProvingGroundLevel
@@ -68,6 +69,8 @@ func _bootstrap_services() -> void:
 		EventBus.input_device_changed.connect(_on_input_device_changed)
 	if not EventBus.interaction_prompt_changed.is_connected(_on_interaction_prompt_changed):
 		EventBus.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
+	if not EventBus.quality_tier_changed.is_connected(_on_quality_tier_changed):
+		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 
 	var pg_scene: PackedScene = load("res://scenes/proving_ground.tscn")
 	_proving_ground = pg_scene.instantiate() as ProvingGroundLevel
@@ -109,6 +112,10 @@ func _build_bootstrap_overlay() -> void:
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.visible = false
 	canvas.add_child(_prompt_label)
+
+	_scope_overlay = ScopeOverlay.new()
+	_scope_overlay.configure_pip_mode(platform.quality.pip_scope_enabled, self)
+	canvas.add_child(_scope_overlay)
 
 	_touch_overlay = TouchControlsOverlay.new()
 	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
@@ -194,6 +201,13 @@ func _on_interaction_prompt_changed(is_visible: bool, prompt_text: String) -> vo
 		_prompt_label.text = "[F / USE] " + prompt_text if is_visible else ""
 
 
+func _on_quality_tier_changed(_new_tier: int, _tier_name: String, _render_scale: float) -> void:
+	if _scope_overlay != null and platform != null:
+		_scope_overlay.configure_pip_mode(platform.quality.pip_scope_enabled, self)
+		if _player != null and _player._camera_rig != null:
+			_player._camera_rig.pip_scope_active = _scope_overlay.pip_mode_enabled
+
+
 func _process(delta: float) -> void:
 	if platform == null:
 		return
@@ -203,6 +217,15 @@ func _process(delta: float) -> void:
 	if platform.quality.evaluate_hysteresis(delta, telemetry.get_p95_frame_ms(), get_viewport()):
 		var t_idx: int = int(platform.quality.current_tier)
 		EventBus.quality_tier_changed.emit(t_idx, QualityAdapter.TIER_NAMES[t_idx], platform.quality.render_scale)
+
+	if _scope_overlay != null and _player != null and _player._camera_rig != null:
+		_scope_overlay.update_overlay(
+			platform.input.is_action_active(&"ads"),
+			_player.weapon_controller.optic_controller,
+			_player.weapon_controller,
+			_player._camera_rig.camera,
+			_player._camera_rig.base_fov
+		)
 
 	_telemetry_accum += delta
 	if _telemetry_accum >= 0.25:

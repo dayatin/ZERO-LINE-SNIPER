@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "iron_sights",
+  "display_name": "Backup Iron Sights",
+  "focal_plane": "SFP",
+  "reticle_unit": "MIL",
+  "min_magnification": 1.0,
+  "max_magnification": 1.0,
+  "zoom_steps": [1.0],
+  "reference_magnification": 1.0,
+  "click_value": 0.5,
+  "max_elevation_clicks": 20,
+  "max_windage_clicks": 20,
+  "glint_factor": 0.0,
+  "supports_illumination": false,
+  "eye_relief_tolerance": 1.0
+}

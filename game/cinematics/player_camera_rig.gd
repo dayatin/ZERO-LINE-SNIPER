@@ -19,6 +19,7 @@ var yaw: float = 0.0
 var pitch: float = 0.0
 var third_person_requested: bool = false
 var is_first_person_active: bool = true
+var pip_scope_active: bool = false
 var current_lean_amount: float = 0.0
 
 var fp_pivot: Node3D
@@ -161,5 +162,5 @@ func update_camera(
 	else:
 		camera.position = final_world
 		camera.rotation = target_rot
-	var target_fov: float = ads_fov if ads_active else base_fov
+	var target_fov: float = ads_fov if (ads_active and not pip_scope_active) else base_fov
 	camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 12.0, 0.0, 1.0))

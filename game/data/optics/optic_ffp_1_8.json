@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "optic_ffp_1_8",
+  "display_name": "Strider 1-8x24 LPVO",
+  "focal_plane": "FFP",
+  "reticle_unit": "MIL",
+  "min_magnification": 1.0,
+  "max_magnification": 8.0,
+  "zoom_steps": [1.0, 2.5, 5.0, 8.0],
+  "reference_magnification": 8.0,
+  "click_value": 0.1,
+  "max_elevation_clicks": 110,
+  "max_windage_clicks": 50,
+  "glint_factor": 0.45,
+  "supports_illumination": true,
+  "eye_relief_tolerance": 0.92
+}

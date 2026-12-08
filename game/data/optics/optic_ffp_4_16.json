@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "optic_ffp_4_16",
+  "display_name": "Vortex-M 4-16x50 FFP",
+  "focal_plane": "FFP",
+  "reticle_unit": "MIL",
+  "min_magnification": 4.0,
+  "max_magnification": 16.0,
+  "zoom_steps": [4.0, 8.0, 12.0, 16.0],
+  "reference_magnification": 16.0,
+  "click_value": 0.1,
+  "max_elevation_clicks": 140,
+  "max_windage_clicks": 60,
+  "glint_factor": 0.85,
+  "supports_illumination": true,
+  "eye_relief_tolerance": 0.80
+}

@@ -160,3 +160,14 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=53 Failed=0` (`exit 0`, zero errors).
 - Exported standalone `ZeroLine.exe` (`data/*.json` verified packed inside `.pck`) and passed `--smoke-boot` (`exit 0`).
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 2 — Subphase 2.2] — 2026-12-08
+### Added
+- Created versioned optic JSON definitions under `game/data/optics/` (`optic_ffp_4_16`, `optic_ffp_1_8`, `optic_sfp_6_24`, `iron_sights`) and extended `WeaponDatabase`.
+- Implemented `OpticSpec` and `OpticController` (`game/weapons/`) modeling FFP vs. SFP angular reticle scaling, cartridge-aware elevation zeroing (`100–1000 m`), `0.1 MIL` / `0.25 MOA` windage clicks, eye-box parallax shadow, zoom-compensated aim sensitivity, and sun glint intensity.
+- Created `game/world/shaders/scope_lens.gdshader` and `ScopeOverlay` (`game/ui/scope_overlay.gd`) supporting both `FOV + Lens Shader` (`Medium`/`Low`/`Mobile-Battery`) and `SubViewport` PiP (`Ultra`/`High` tiers), integrated across `PlayerController`, `PlayerCameraRig`, `InputProfileManager`, `EventBus`, and `AppRoot`.
+- Added `tests/unit/test_optics_and_zeroing.gd` and `tests/integration/test_optic_aiming_flow.gd`.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=60 Failed=0` (`exit 0`, zero errors) — unit tests caught and resolved an analytic time-of-flight drag denominator clamp bug in `OpticController.compute_zero_pitch_rad()`.
+- Exported standalone `ZeroLine.exe` (`data/optics/*.json` + `scope_lens.gdshader` packed cleanly) and passed `--smoke-boot` (`exit 0`).
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

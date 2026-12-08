@@ -200,10 +200,11 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 		_camera_rig.third_person_requested = not _camera_rig.third_person_requested
 
 	var aim_delta: Vector2 = input.consume_aim_delta(delta)
-	if _camera_rig != null:
-		_camera_rig.apply_aim_delta(aim_delta)
-
 	var ads_active: bool = input.is_action_active(&"ads")
+	if _camera_rig != null:
+		var zoom_sens: float = weapon_controller.optic_controller.get_aim_sensitivity_scale() if ads_active else 1.0
+		_camera_rig.apply_aim_delta(aim_delta * zoom_sens)
+
 	current_lean_input = 0.0
 	if traversal_state == TraversalState.NONE and stance != Stance.PRONE:
 		var lean_r: float = 1.0 if input.is_action_active(&"lean_right") else 0.0
@@ -334,8 +335,10 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 		)
 
 
-func _update_weapon_handling(delta: float, input: InputAdapter, _ads_active: bool) -> void:
+func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool) -> void:
 	weapon_controller.step(delta)
+	if weapon_controller.optic_controller != null:
+		weapon_controller.optic_controller.update_eye_box(delta, current_speed_mps, weapon_controller.recoil_offset_rad.length())
 	if traversal_state != TraversalState.NONE:
 		return
 
@@ -349,6 +352,25 @@ func _update_weapon_handling(delta: float, input: InputAdapter, _ads_active: boo
 			int(stance),
 			[get_rid()]
 		)
+
+	var opt: OpticController = weapon_controller.optic_controller
+	if opt != null:
+		if input.consume_just_pressed(&"zoom_in"):
+			opt.cycle_zoom(1)
+		if input.consume_just_pressed(&"zoom_out"):
+			opt.cycle_zoom(-1)
+		if input.consume_just_pressed(&"zero_up"):
+			opt.cycle_zero_distance(1)
+		if input.consume_just_pressed(&"zero_down"):
+			opt.cycle_zero_distance(-1)
+		if input.consume_just_pressed(&"windage_right"):
+			opt.adjust_windage_clicks(1)
+		if input.consume_just_pressed(&"windage_left"):
+			opt.adjust_windage_clicks(-1)
+		if input.consume_just_pressed(&"toggle_reticle_illum"):
+			opt.toggle_illumination()
+		if _camera_rig != null:
+			_camera_rig.ads_fov = opt.compute_optical_fov_deg(_camera_rig.base_fov)
 
 	if input.consume_just_pressed(&"switch_weapon"):
 		weapon_controller.switch_slot()
@@ -366,6 +388,7 @@ func _update_weapon_handling(delta: float, input: InputAdapter, _ads_active: boo
 				var plat := ServiceRegistry.get_service(&"platform") as PlatformAdapterBase
 				if plat != null:
 					plat.haptics.trigger_shot_impulse(0.70, 85)
+	var _unused_ads := ads_active
 
 
 func _update_interaction(input: InputAdapter) -> void:

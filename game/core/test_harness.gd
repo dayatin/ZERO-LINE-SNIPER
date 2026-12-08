@@ -12,12 +12,14 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/unit/test_locomotion_and_camera.gd"),
 		repo_root.path_join("tests/unit/test_traversal_and_interact.gd"),
 		repo_root.path_join("tests/unit/test_weapon_architecture.gd"),
+		repo_root.path_join("tests/unit/test_optics_and_zeroing.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
 		repo_root.path_join("tests/integration/test_input_persistence.gd"),
 		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
 		repo_root.path_join("tests/integration/test_world_interaction_sim.gd"),
 		repo_root.path_join("tests/integration/test_proving_ground_level.gd"),
 		repo_root.path_join("tests/integration/test_weapon_handling_sim.gd"),
+		repo_root.path_join("tests/integration/test_optic_aiming_flow.gd"),
 		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 	]
 
