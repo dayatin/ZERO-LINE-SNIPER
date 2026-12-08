@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_alpine_snow",
+  "title": "Packed Sub-Arctic & Alpine Snow",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_alpine_snow.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    512,
+    512
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_alpine_snow\\mat_alpine_snow_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_alpine_snow\\mat_alpine_snow_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_alpine_snow\\mat_alpine_snow_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 212,
+    "albedo_srgb_max": 235,
+    "ao_min": 0.69,
+    "ao_max": 1.0,
+    "roughness_min": 0.447,
+    "roughness_max": 0.647,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.98,
+    "normal_z_mean": 0.998
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

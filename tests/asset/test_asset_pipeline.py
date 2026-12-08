@@ -46,7 +46,14 @@ def verify_glb_header(path: Path) -> str | None:
     return None
 
 
-def verify_godot_import(godot_exe: Path, glb_paths: list[Path]) -> list[str]:
+def verify_png_header(path: Path) -> str | None:
+    data = path.read_bytes()
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        return f"Invalid PNG header in {path}"
+    return None
+
+
+def verify_godot_import(godot_exe: Path, asset_paths: list[Path]) -> list[str]:
     errors: list[str] = []
     with tempfile.TemporaryDirectory(prefix="zeroline_glb_import_") as tmp:
         tmp_dir = Path(tmp)
@@ -54,8 +61,8 @@ def verify_godot_import(godot_exe: Path, glb_paths: list[Path]) -> list[str]:
             'config_version=5\n\n[application]\nconfig/name="AssetImportCheck"\n',
             encoding="utf-8",
         )
-        for glb in glb_paths:
-            shutil.copy2(glb, tmp_dir / glb.name)
+        for asset in asset_paths:
+            shutil.copy2(asset, tmp_dir / asset.name)
 
         res = subprocess.run(
             [str(godot_exe), "--headless", "--import", "--path", str(tmp_dir)],
@@ -66,9 +73,9 @@ def verify_godot_import(godot_exe: Path, glb_paths: list[Path]) -> list[str]:
         combined = (res.stdout or "") + "\n" + (res.stderr or "")
         if res.returncode != 0:
             errors.append(f"Godot headless --import failed (rc={res.returncode}): {combined[-400:]}")
-        for glb in glb_paths:
-            if not (tmp_dir / f"{glb.name}.import").is_file():
-                errors.append(f"Godot did not generate .import metadata for {glb.name}")
+        for asset in asset_paths:
+            if not (tmp_dir / f"{asset.name}.import").is_file():
+                errors.append(f"Godot did not generate .import metadata for {asset.name}")
     return errors
 
 
@@ -88,6 +95,7 @@ def main() -> int:
 
     registered_paths: set[str] = set()
     glb_files: list[Path] = []
+    png_files: list[Path] = []
 
     for entry in entries:
         rel_asset = entry.get("asset_path", "")
@@ -101,6 +109,12 @@ def main() -> int:
                 errors.append(hdr_err)
             else:
                 glb_files.append(asset_full)
+        elif asset_full.suffix.lower() == ".png":
+            png_err = verify_png_header(asset_full)
+            if png_err:
+                errors.append(png_err)
+            else:
+                png_files.append(asset_full)
 
         src = entry.get("source_file", "")
         if not src or not (ROOT / src).is_file():
@@ -130,13 +144,14 @@ def main() -> int:
             if rel not in registered_paths:
                 errors.append(f"Unregistered asset file in assets/: {rel}")
 
-    # Verify Godot 4.7.2-stable headless import of all .glb files
+    # Verify Godot 4.7.2-stable headless import of all .glb & .png assets
     godot_exe = find_godot_executable()
-    if glb_files:
+    import_targets = glb_files + png_files
+    if import_targets:
         if godot_exe:
-            errors.extend(verify_godot_import(godot_exe, glb_files))
+            errors.extend(verify_godot_import(godot_exe, import_targets))
         else:
-            errors.append("Godot executable not found to verify .glb import")
+            errors.append("Godot executable not found to verify .glb/.png import")
 
     if errors:
         print("ASSET PIPELINE TEST FAILED:")
@@ -146,7 +161,7 @@ def main() -> int:
 
     print(
         f"ASSET PIPELINE TEST PASSED: {len(entries)} registered asset(s), "
-        f"{len(glb_files)} glTF 2.0 .glb file(s) verified with Godot 4.7.2-stable import."
+        f"{len(glb_files)} glTF 2.0 .glb and {len(png_files)} PNG PBR texture(s) verified with Godot 4.7.2-stable import."
     )
     return 0
 

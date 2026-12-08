@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "channel_packing": "ORM (R=AO, G=Roughness, B=Metallic)",
+  "normal_convention": "OpenGL (+Y up, tangent space)",
+  "albedo_srgb_bounds": [30, 235],
+  "biome_layers": {
+    "boreal_alpine": {
+      "ground": "mat_boreal_soil",
+      "rock": "mat_granite_rock",
+      "peak": "mat_alpine_snow"
+    },
+    "arid_canyon": {
+      "ground": "mat_arid_sandstone",
+      "rock": "mat_granite_rock",
+      "peak": "mat_arid_sandstone"
+    },
+    "subarctic_snow": {
+      "ground": "mat_alpine_snow",
+      "rock": "mat_granite_rock",
+      "peak": "mat_alpine_snow"
+    }
+  },
+  "materials": {
+    "mat_boreal_soil": {
+      "title": "Boreal Alpine Pine Duff & Soil",
+      "albedo_path": "res://assets/textures/materials/mat_boreal_soil/mat_boreal_soil_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_boreal_soil/mat_boreal_soil_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_boreal_soil/mat_boreal_soil_normal.png",
+      "uv_scale": 0.25,
+      "metallic": 0.0,
+      "roughness_range": [0.78, 0.95],
+      "ballistic_material": "soil"
+    },
+    "mat_granite_rock": {
+      "title": "Alpine Slate Granite Cliff",
+      "albedo_path": "res://assets/textures/materials/mat_granite_rock/mat_granite_rock_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_granite_rock/mat_granite_rock_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_granite_rock/mat_granite_rock_normal.png",
+      "uv_scale": 0.20,
+      "metallic": 0.0,
+      "roughness_range": [0.70, 0.94],
+      "ballistic_material": "concrete"
+    },
+    "mat_arid_sandstone": {
+      "title": "Arid Stratified Canyon Sandstone",
+      "albedo_path": "res://assets/textures/materials/mat_arid_sandstone/mat_arid_sandstone_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_arid_sandstone/mat_arid_sandstone_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_arid_sandstone/mat_arid_sandstone_normal.png",
+      "uv_scale": 0.22,
+      "metallic": 0.0,
+      "roughness_range": [0.74, 0.94],
+      "ballistic_material": "concrete"
+    },
+    "mat_alpine_snow": {
+      "title": "Packed Sub-Arctic & Alpine Snow",
+      "albedo_path": "res://assets/textures/materials/mat_alpine_snow/mat_alpine_snow_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_alpine_snow/mat_alpine_snow_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_alpine_snow/mat_alpine_snow_normal.png",
+      "uv_scale": 0.24,
+      "metallic": 0.0,
+      "roughness_range": [0.42, 0.70],
+      "ballistic_material": "snow"
+    },
+    "mat_cast_concrete": {
+      "title": "Weathered Bunker Cast Concrete",
+      "albedo_path": "res://assets/textures/materials/mat_cast_concrete/mat_cast_concrete_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_cast_concrete/mat_cast_concrete_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_cast_concrete/mat_cast_concrete_normal.png",
+      "uv_scale": 0.50,
+      "metallic": 0.0,
+      "roughness_range": [0.72, 0.94],
+      "ballistic_material": "concrete"
+    },
+    "mat_brushed_gunmetal": {
+      "title": "Parkerized Brushed Gunmetal Steel",
+      "albedo_path": "res://assets/textures/materials/mat_brushed_gunmetal/mat_brushed_gunmetal_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_brushed_gunmetal/mat_brushed_gunmetal_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_brushed_gunmetal/mat_brushed_gunmetal_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.84,
+      "roughness_range": [0.22, 0.46],
+      "ballistic_material": "ar500_steel"
+    }
+  }
+}

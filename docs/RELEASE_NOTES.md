@@ -119,3 +119,7 @@
 ### Subphase 4.2 — Production Environments (Core Biomes, Interiors & Props) (2026-12-08)
 - Produced three Visual-QA-approved Blender `4.5.10 LTS` environment/prop kits (`env_field_outpost_v1` enterable tactical bunker, `env_radar_dish_v1` objective transceiver, `prop_pine_tree_v1` boreal conifer), bringing `assets/PROVENANCE.json` to `15/15` verified production assets.
 - Built `BorealOutpostLevel` (`game/scenes/boreal_outpost.tscn`) assembling a `256m x 256m` Boreal Alpine valley with altitude/temperature ballistics, open bunker doorway navigation, shatterable glass window shooting lines onto the radar objective, and patrolling skeletal enemy riflemen (`120/120` tests passing).
+
+### Subphase 4.3 — PBR Material Library (2026-12-08)
+- Authored 6 ACES-calibrated seamless PBR materials in Blender `4.5.10 LTS` (`mat_boreal_soil`, `mat_granite_rock`, `mat_arid_sandstone`, `mat_alpine_snow`, `mat_cast_concrete`, `mat_brushed_gunmetal`) with ORM channel packing (`R=AO, G=Roughness, B=Metallic`) and OpenGL `+Y` normal maps (`33/33` registered assets).
+- Implemented `PbrMaterialLibrary` and upgraded `terrain_biome_splat.gdshader` to blend world-tiled PBR Albedo, ORM, and tangent Normal maps across all biomes (`125/125` tests passing).

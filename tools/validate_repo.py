@@ -157,6 +157,7 @@ REQUIRED_WORKFLOWS = [
     "tools/blender/build_field_outpost_asset.py",
     "tools/blender/build_radar_dish_asset.py",
     "tools/blender/build_pine_tree_asset.py",
+    "tools/blender/build_pbr_material_library.py",
     "tests/asset/test_asset_pipeline.py",
 ]
 

@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_cast_concrete",
+  "title": "Weathered Bunker Cast Concrete",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_cast_concrete.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    512,
+    512
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_cast_concrete\\mat_cast_concrete_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_cast_concrete\\mat_cast_concrete_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_cast_concrete\\mat_cast_concrete_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 154,
+    "albedo_srgb_max": 195,
+    "ao_min": 0.69,
+    "ao_max": 1.0,
+    "roughness_min": 0.749,
+    "roughness_max": 0.894,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.941,
+    "normal_z_mean": 0.988
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

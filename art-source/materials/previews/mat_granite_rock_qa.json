@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_granite_rock",
+  "title": "Alpine Slate Granite Cliff",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_granite_rock.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    512,
+    512
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_granite_rock\\mat_granite_rock_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_granite_rock\\mat_granite_rock_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_granite_rock\\mat_granite_rock_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 131,
+    "albedo_srgb_max": 186,
+    "ao_min": 0.675,
+    "ao_max": 1.0,
+    "roughness_min": 0.737,
+    "roughness_max": 0.898,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.882,
+    "normal_z_mean": 0.984
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

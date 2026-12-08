@@ -1,0 +1,173 @@
+class_name PbrMaterialLibrary
+extends RefCounted
+
+## ACES-Calibrated ORM-Packed PBR Material Library Loader & Validator (Stage 4.3).
+## Loads tileable Albedo / ORM (R=AO, G=Roughness, B=Metallic) / OpenGL Normal maps
+## baked from editable Blender 4.5.10 LTS node graphs under art-source/materials/.
+
+const LIBRARY_PATH := "res://data/materials/pbr_library.json"
+
+var materials_data: Dictionary = {}
+var biome_layers: Dictionary = {}
+var _cached_materials: Dictionary = {}
+
+
+func _init() -> void:
+	load_library()
+
+
+func load_library() -> bool:
+	materials_data.clear()
+	biome_layers.clear()
+	_cached_materials.clear()
+	if not FileAccess.file_exists(LIBRARY_PATH):
+		return false
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(LIBRARY_PATH)) != OK or typeof(parser.data) != TYPE_DICTIONARY:
+		return false
+	var root: Dictionary = parser.data as Dictionary
+	var raw_mats: Variant = root.get("materials", null)
+	var raw_biomes: Variant = root.get("biome_layers", null)
+	if typeof(raw_mats) == TYPE_DICTIONARY:
+		materials_data = (raw_mats as Dictionary).duplicate(true)
+	if typeof(raw_biomes) == TYPE_DICTIONARY:
+		biome_layers = (raw_biomes as Dictionary).duplicate(true)
+	return not materials_data.is_empty()
+
+
+func list_material_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for k: Variant in materials_data.keys():
+		ids.append(str(k))
+	ids.sort()
+	return ids
+
+
+func get_spec(mat_id: String) -> Dictionary:
+	return (materials_data.get(mat_id, {}) as Dictionary).duplicate(true)
+
+
+func get_biome_layer_ids(biome_id: String) -> Dictionary:
+	if biome_layers.has(biome_id):
+		return (biome_layers[biome_id] as Dictionary).duplicate(true)
+	return {
+		"ground": "mat_boreal_soil",
+		"rock": "mat_granite_rock",
+		"peak": "mat_alpine_snow",
+	}
+
+
+func load_texture(path: String) -> Texture2D:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return ResourceLoader.load(path) as Texture2D
+
+
+func get_standard_material(mat_id: String) -> StandardMaterial3D:
+	if _cached_materials.has(mat_id):
+		return _cached_materials[mat_id] as StandardMaterial3D
+	var spec: Dictionary = get_spec(mat_id)
+	if spec.is_empty():
+		return null
+
+	var mat := StandardMaterial3D.new()
+	mat.resource_name = mat_id
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var uv_s: float = float(spec.get("uv_scale", 1.0))
+	mat.uv1_scale = Vector3(uv_s, uv_s, 1.0)
+	mat.metallic = float(spec.get("metallic", 0.0))
+
+	var alb_tex: Texture2D = load_texture(str(spec.get("albedo_path", "")))
+	if alb_tex != null:
+		mat.albedo_texture = alb_tex
+
+	var orm_tex: Texture2D = load_texture(str(spec.get("orm_path", "")))
+	if orm_tex != null:
+		mat.ao_enabled = true
+		mat.ao_texture = orm_tex
+		mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		mat.roughness_texture = orm_tex
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		mat.metallic_texture = orm_tex
+		mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		mat.roughness = 1.0
+
+	var nrm_tex: Texture2D = load_texture(str(spec.get("normal_path", "")))
+	if nrm_tex != null:
+		mat.normal_enabled = true
+		mat.normal_texture = nrm_tex
+		mat.normal_scale = 1.0
+
+	_cached_materials[mat_id] = mat
+	return mat
+
+
+func apply_to_terrain_shader(shader_mat: ShaderMaterial, biome_id: String) -> bool:
+	if shader_mat == null:
+		return false
+	var layers: Dictionary = get_biome_layer_ids(biome_id)
+	var all_bound: bool = true
+	for slot: String in ["ground", "rock", "peak"]:
+		var mat_id: String = str(layers.get(slot, ""))
+		var spec: Dictionary = get_spec(mat_id)
+		var alb: Texture2D = load_texture(str(spec.get("albedo_path", "")))
+		var orm: Texture2D = load_texture(str(spec.get("orm_path", "")))
+		var nrm: Texture2D = load_texture(str(spec.get("normal_path", "")))
+		if alb == null or orm == null or nrm == null:
+			all_bound = false
+			continue
+		shader_mat.set_shader_parameter("tex_%s_albedo" % slot, alb)
+		shader_mat.set_shader_parameter("tex_%s_orm" % slot, orm)
+		shader_mat.set_shader_parameter("tex_%s_normal" % slot, nrm)
+	shader_mat.set_shader_parameter("use_pbr_textures", 1.0 if all_bound else 0.0)
+	return all_bound
+
+
+static func inspect_albedo_srgb_bounds(img: Image, stride: int = 4) -> Dictionary:
+	if img == null or img.is_empty():
+		return {"valid": false, "min_u8": 0, "max_u8": 255}
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var min_u8: int = 255
+	var max_u8: int = 0
+	var step: int = maxi(stride, 1)
+	for y: int in range(0, h, step):
+		for x: int in range(0, w, step):
+			var c: Color = img.get_pixel(x, y)
+			for ch: float in [c.r, c.g, c.b]:
+				var u8: int = int(round(clampf(ch, 0.0, 1.0) * 255.0))
+				min_u8 = mini(min_u8, u8)
+				max_u8 = maxi(max_u8, u8)
+	return {
+		"valid": min_u8 >= 28 and max_u8 <= 236,
+		"min_u8": min_u8,
+		"max_u8": max_u8,
+	}
+
+
+static func inspect_orm_channels(img: Image, stride: int = 4) -> Dictionary:
+	if img == null or img.is_empty():
+		return {"valid": false, "ao_min": 0.0, "rough_min": 0.0, "rough_max": 1.0, "metal_mean": 0.0}
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var ao_min: float = 1.0
+	var r_min: float = 1.0
+	var r_max: float = 0.0
+	var m_sum: float = 0.0
+	var cnt: int = 0
+	var step: int = maxi(stride, 1)
+	for y: int in range(0, h, step):
+		for x: int in range(0, w, step):
+			var c: Color = img.get_pixel(x, y)
+			ao_min = minf(ao_min, c.r)
+			r_min = minf(r_min, c.g)
+			r_max = maxf(r_max, c.g)
+			m_sum += c.b
+			cnt += 1
+	return {
+		"valid": cnt > 0 and r_min >= 0.05 and r_max <= 1.0,
+		"ao_min": snappedf(ao_min, 0.001),
+		"rough_min": snappedf(r_min, 0.001),
+		"rough_max": snappedf(r_max, 0.001),
+		"metal_mean": snappedf(m_sum / float(maxi(cnt, 1)), 0.001),
+	}

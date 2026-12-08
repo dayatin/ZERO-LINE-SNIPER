@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_brushed_gunmetal",
+  "title": "Parkerized Brushed Gunmetal Steel",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_brushed_gunmetal.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    512,
+    512
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_brushed_gunmetal\\mat_brushed_gunmetal_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_brushed_gunmetal\\mat_brushed_gunmetal_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_brushed_gunmetal\\mat_brushed_gunmetal_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 110,
+    "albedo_srgb_max": 163,
+    "ao_min": 0.694,
+    "ao_max": 1.0,
+    "roughness_min": 0.247,
+    "roughness_max": 0.412,
+    "metallic_mean": 0.839,
+    "normal_z_min": 0.984,
+    "normal_z_mean": 0.998
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

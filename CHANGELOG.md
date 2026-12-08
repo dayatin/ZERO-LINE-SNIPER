@@ -308,3 +308,15 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=120 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`15/15` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 4 — Subphase 4.3] — 2026-12-08
+### Added
+- Created Blender `4.5.10 LTS` PBR material generator & baker `tools/blender/build_pbr_material_library.py` producing 6 editable seamless procedural shader `.blend` sources (`art-source/materials/mat_{boreal_soil,granite_rock,arid_sandstone,alpine_snow,cast_concrete,brushed_gunmetal}.blend`), Cycles shader-ball previews, QA reports, and 18 `512x512` tileable PNG maps (`_albedo.png`, `_orm.png`, `_normal.png`) under `assets/textures/materials/`.
+- Registered all 18 PBR texture maps in `assets/PROVENANCE.json` (`33/33` registered assets) & `tools/validate_repo.py`; upgraded `tests/asset/test_asset_pipeline.py` to verify PNG headers and headless Godot `.png` `.import` metadata generation.
+- Implemented `PbrMaterialLibrary` (`game/world/pbr_material_library.gd`, `game/data/materials/pbr_library.json`) with calibrated ORM channel routing (`R=AO, G=Roughness, B=Metallic`), `StandardMaterial3D` caching, and static pixel-calibration validators.
+- Upgraded `game/world/shaders/terrain_biome_splat.gdshader` and `TerrainChunkBuilder` (`game/world/terrain_chunk_builder.gd`) to bind all 9 biome layer textures (`ground`/`rock`/`peak` × `albedo`/`orm`/`normal`) automatically per biome.
+- Added `tests/unit/test_pbr_material_library.gd` and `tests/integration/test_pbr_terrain_and_materials.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=125 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- `python tests/asset/test_asset_pipeline.py`: `ASSET PIPELINE TEST PASSED: 33 registered asset(s), 15 glTF 2.0 .glb and 18 PNG PBR texture(s) verified with Godot 4.7.2-stable import.`
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
