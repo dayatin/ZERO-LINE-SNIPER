@@ -13,6 +13,7 @@ var quality: QualityAdapter = QualityAdapter.new()
 var storage: StorageAdapter = StorageAdapter.new()
 var lifecycle: LifecycleAdapter = LifecycleAdapter.new()
 var haptics: HapticsAdapter = HapticsAdapter.new()
+var input: InputAdapter = InputAdapter.new()
 
 
 func get_safe_area_insets() -> Rect2i:

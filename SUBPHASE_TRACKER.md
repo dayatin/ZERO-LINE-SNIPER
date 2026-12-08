@@ -24,8 +24,8 @@
 
 | Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **1.1** | Engine Project Bootstrap & Platform Abstraction Layer | Stage 0 | `Completed` | 70 min | ~5 min | 30k–45k (cap 65k) | ~21k (est.) | Awaiting User Approval |
-| **1.2** | Multi-Platform Input & Control Mapping (KB+M, Gamepad, Touch/Gyro) | 1.1 | `Pending` | — | — | — | — | Locked |
+| **1.1** | Engine Project Bootstrap & Platform Abstraction Layer | Stage 0 | `Completed` | 70 min | ~5 min | 30k–45k (cap 65k) | ~21k (est.) | Approved |
+| **1.2** | Multi-Platform Input & Control Mapping (KB+M, Gamepad, Touch/Gyro) | 1.1 | `Completed` | 65 min | ~4 min | 26k–38k (cap 55k) | ~20k (est.) | Awaiting User Approval |
 | **1.3** | Character Controller, Camera System & Core Locomotion | 1.2 | `Pending` | — | — | — | — | Locked |
 | **1.4** | World Interaction, Stances, Cover/Leaning & Climbing/Vaulting | 1.3 | `Pending` | — | — | — | — | Locked |
 | **1.5** | Initial Playable Proving Ground Level (Production Assets) | 1.4, 0.7 | `Pending` | — | — | — | — | Locked |

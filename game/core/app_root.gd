@@ -5,11 +5,14 @@ extends Node3D
 ## lifecycle events, and CLI test/smoke modes.
 
 var platform: PlatformAdapterBase
+var input_profiles: InputProfileManager = InputProfileManager.new()
 var pool_manager: PoolManager = PoolManager.new()
 var telemetry: PerfTelemetry = PerfTelemetry.new()
 var prewarmer: ShaderPrewarmer = ShaderPrewarmer.new()
 
 var _status_label: Label
+var _touch_overlay: TouchControlsOverlay
+var _touch_preview_forced: bool = false
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
@@ -41,8 +44,14 @@ func _bootstrap_services() -> void:
 	var profile: Dictionary = platform.quality.apply_tier(rec_tier, get_viewport(), false)
 
 	ServiceRegistry.register_service(&"platform", platform)
+	ServiceRegistry.register_service(&"input_adapter", platform.input)
+	ServiceRegistry.register_service(&"input_profiles", input_profiles)
 	ServiceRegistry.register_service(&"pool_manager", pool_manager)
 	ServiceRegistry.register_service(&"telemetry", telemetry)
+
+	input_profiles.load_profile(platform.storage, platform.input)
+	if not EventBus.input_device_changed.is_connected(_on_input_device_changed):
+		EventBus.input_device_changed.connect(_on_input_device_changed)
 
 	var base_mat := StandardMaterial3D.new()
 	base_mat.albedo_color = Color(0.28, 0.31, 0.27)
@@ -64,6 +73,13 @@ func _build_bootstrap_overlay() -> void:
 	_status_label = Label.new()
 	_status_label.add_theme_font_size_override("font_size", 15)
 	panel.add_child(_status_label)
+
+	_touch_overlay = TouchControlsOverlay.new()
+	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
+	var vp_size: Vector2 = Vector2(1280, 720) if DisplayServer.get_name() == "headless" else get_viewport().get_visible_rect().size
+	_touch_overlay.configure(platform.input, platform.get_safe_area_insets(), vp_size)
+	canvas.add_child(_touch_overlay)
+
 	_refresh_overlay()
 
 
@@ -73,28 +89,51 @@ func _refresh_overlay() -> void:
 	var snap: Dictionary = telemetry.get_snapshot()
 	var gpu_name: String = "Headless" if DisplayServer.get_name() == "headless" else RenderingServer.get_video_adapter_name()
 	var tier_name: String = QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)]
+	var mv: Vector2 = platform.input.get_move_vector()
 	_status_label.text = (
-		"ZERO LINE — Stage 1.1 Bootstrap (%s / %s)\n"
-		+ "GPU: %s | Quality Tier: %s (Scale %.2f, PiP: %s)\n"
-		+ "FPS: %.1f | Avg: %.2f ms | p95: %.2f ms | RAM: %.1f MB | Lifecycle: %s"
+		"ZERO LINE — Stage 1.2 Bootstrap (%s / %s)\n"
+		+ "GPU: %s | Tier: %s (Scale %.2f) | FPS: %.1f (p95: %.2f ms) | RAM: %.1f MB\n"
+		+ "Input: %s (%s) | Move: (%.2f, %.2f) | ADS: %s | Crouch: %s | Prone: %s | F9 Touch HUD"
 	) % [
 		platform.platform_id.to_upper(),
 		platform.display_form_factor,
 		gpu_name,
 		tier_name,
 		platform.quality.render_scale,
-		str(platform.quality.pip_scope_enabled),
 		snap["avg_fps"],
-		snap["avg_frame_ms"],
 		snap["p95_frame_ms"],
 		snap["static_ram_mb"],
-		str(platform.lifecycle.current_state),
+		InputAdapter.DEVICE_NAMES[int(platform.input.active_device)],
+		platform.input.active_glyph_family,
+		mv.x,
+		mv.y,
+		str(platform.input.is_action_active(&"ads")),
+		str(platform.input.is_action_active(&"crouch")),
+		str(platform.input.is_action_active(&"prone")),
 	]
+
+
+func _input(event: InputEvent) -> void:
+	if platform == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F9:
+		_touch_preview_forced = not _touch_preview_forced
+		if _touch_overlay != null:
+			_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
+	platform.input.process_input_event(event)
+
+
+func _on_input_device_changed(_dev_name: String, _glyph: String) -> void:
+	if _touch_overlay != null and platform != null:
+		_touch_overlay.visible = platform.supports_touch or _touch_preview_forced or platform.input.active_device == InputAdapter.DeviceType.TOUCH
+	_refresh_overlay()
 
 
 func _process(delta: float) -> void:
 	if platform == null:
 		return
+	if platform.supports_gyro and platform.input.gyro_enabled:
+		platform.input.feed_gyro_sample(Input.get_gyroscope(), delta)
 	telemetry.record_frame(delta)
 	if platform.quality.evaluate_hysteresis(delta, telemetry.get_p95_frame_ms(), get_viewport()):
 		var t_idx: int = int(platform.quality.current_tier)

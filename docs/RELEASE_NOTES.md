@@ -23,3 +23,8 @@
 - Bootstrapped the production Godot `4.7.2-stable` project under `game/` with 5-platform export presets (`Windows`, `Linux`, `macOS`, `Android`, `iOS`).
 - Implemented shared core services (`EventBus`, `ServiceRegistry`, `PoolManager`, `PerfTelemetry`, `ShaderPrewarmer`) and platform adapters (`QualityAdapter` with Intel Arc `Medium` baseline & hysteresis, `StorageAdapter` with SHA-256 atomic save & `.bak` corruption recovery, `LifecycleAdapter`, `HapticsAdapter`).
 - Verified 16/16 automated unit & integration checks and standalone Windows `ZeroLine.exe --smoke-boot`.
+
+### Subphase 1.2 — Multi-Platform Input & Control Mapping (2026-12-08)
+- Added unified `InputAdapter` supporting KB+M, Gamepad (radial deadzone + curve + glyph auto-detection), Mobile/Tablet Touch + Pinch-to-Zoom, and optional ADS Gyroscope.
+- Added runtime key/button remapping with atomic SHA-256 profile persistence (`InputProfileManager`) and Hold/Toggle accessibility modes for ADS, Crouch, Prone, and Hold Breath.
+- Verified 25/25 automated unit & integration tests across Stage 1.1 and 1.2.

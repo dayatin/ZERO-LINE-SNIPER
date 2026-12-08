@@ -93,3 +93,14 @@
 - Windowed Intel Arc 130T GPU smoke boot (`-- --smoke-boot`): `exit 0` (Vulkan 1.4.325 Forward+, auto-selected `Medium` balanced tier).
 - Exported standalone `ZeroLine.exe` (`Windows Desktop`) and verified `-- --smoke-boot` (`exit 0`), packaged with `SHA256SUMS.txt` and `build-metadata.json`.
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 1 — Subphase 1.2] — 2026-12-08
+### Added
+- Implemented `InputAdapter` (`game/platform/contracts/input_adapter.gd`) with canonical tactical actions, automatic active-device & glyph-family switching (`kb_mouse`, `xbox`, `playstation`, `switch`, `touch`), radial gamepad deadzone + response curve, ADS sensitivity scaling, Hold vs. Toggle accessibility modes, touch/pinch gestures, and ADS-gated gyroscope sampling.
+- Implemented `InputProfileManager` (`game/core/input_profile_manager.gd`) for programmatic `InputMap` defaults, conflict-free runtime rebinding, and atomic persistence via `StorageAdapter`.
+- Implemented `TouchControlsOverlay` (`game/ui/touch_controls_overlay.gd`) with safe-area inset compliance, left virtual thumbstick, right touch-aim pad, two-finger pinch-to-zoom, and thumb-zone action buttons (`F9` desktop toggle in `AppRoot`).
+- Added `tests/unit/test_input_adapter.gd` and `tests/integration/test_input_persistence.gd`; excluded `build/*` from `game/export_presets.cfg` packing.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=25 Failed=0` (`exit 0`, zero script errors).
+- Windowed Intel Arc 130T GPU smoke boot and standalone `ZeroLine.exe -- --smoke-boot`: `exit 0`.
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

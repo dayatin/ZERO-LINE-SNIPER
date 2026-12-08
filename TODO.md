@@ -68,3 +68,8 @@
 
 ## [2026-12-08] Subphase 1.1 Completion Update
 - **PROGRESS** `TODO-009` (Subphase 1.1 **COMPLETED**): Bootstrapped production Godot `4.7.2-stable` project under `game/` (`project.godot`, `export_presets.cfg`, `scenes/main.tscn`) with typed core services (`EventBus`, `ServiceRegistry`, `PoolManager`, `PerfTelemetry`, `ShaderPrewarmer`, `AppRoot`, `TestHarness`) and the Five-Platform Abstraction Layer (`game/platform/contracts/` + `windows`, `linux`, `macos`, `android`, `ios` adapters + `PlatformFactory`). Updated `build-multiplatform.yml` default `project_path` to `game`. Headless unit & integration suites (`tests/unit/test_core_and_platform.gd`, `tests/integration/test_bootstrap_flow.gd`) passed (`Passed=16 Failed=0`, zero errors), standalone `ZeroLine.exe -- --smoke-boot` passed (`exit 0`), and `validate_repo.py` + `audit_security_licenses.py` passed. Awaiting user approval to proceed to Subphase 1.2.
+
+---
+
+## [2026-12-08] Subphase 1.2 Completion Update
+- **PROGRESS** `TODO-009` (Subphase 1.2 **COMPLETED**): Implemented unified `InputAdapter` (`game/platform/contracts/input_adapter.gd`), `InputProfileManager` (`game/core/input_profile_manager.gd`), and `TouchControlsOverlay` (`game/ui/touch_controls_overlay.gd`), wired into `PlatformAdapterBase`, `EventBus`, and `AppRoot` (`F9` desktop touch preview toggle). Added unit/integration suites (`tests/unit/test_input_adapter.gd`, `tests/integration/test_input_persistence.gd`). Headless Godot test run passed (`Passed=25 Failed=0`, zero errors), standalone Windows export + `--smoke-boot` passed (`exit 0`), and `validate_repo.py` + `audit_security_licenses.py` passed. Awaiting user approval to proceed to Subphase 1.3.

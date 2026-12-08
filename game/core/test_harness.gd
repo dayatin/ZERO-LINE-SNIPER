@@ -8,7 +8,9 @@ func run_all() -> int:
 	var repo_root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 	var suite_paths: Array[String] = [
 		repo_root.path_join("tests/unit/test_core_and_platform.gd"),
+		repo_root.path_join("tests/unit/test_input_adapter.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
+		repo_root.path_join("tests/integration/test_input_persistence.gd"),
 	]
 
 	var total_passed: int = 0
