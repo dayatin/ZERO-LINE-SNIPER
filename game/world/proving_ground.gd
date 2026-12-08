@@ -24,6 +24,7 @@ var impact_vfx_manager: ImpactVfxManager
 var acoustic_controller: AcousticBallisticsController
 var atmosphere_controller: AtmosphereController = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
+var horizon_vista: HorizonVistaRing = null
 
 
 func _ready() -> void:
@@ -94,6 +95,15 @@ func _build_atmosphere_and_sun() -> void:
 	for p_mat: Material in atmosphere_controller.collect_materials():
 		if not warmup_materials.has(p_mat):
 			warmup_materials.append(p_mat)
+
+	horizon_vista = HorizonVistaRing.new()
+	horizon_vista.name = "RangeHorizonVista"
+	horizon_vista.inner_radius_m = 560.0
+	horizon_vista.outer_radius_m = 3400.0
+	horizon_vista.base_elevation_m = -16.0
+	horizon_vista.max_ridge_height_m = 420.0
+	horizon_vista.snowline_m = 210.0
+	add_child(horizon_vista)
 
 
 func _build_range_terrain() -> void:

@@ -682,3 +682,14 @@
 - Visually inspected `tests/visual_baseline/subphase_12_3/` Intel Arc `130T` Vulkan screenshots (`Forward+` `171` draw calls, `Forward Mobile` `60` draw calls) after refining depth absorption & Fresnel contrast.
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=280 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
 - `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, and `test_asset_pipeline.py` passed (`exit 0`).
+
+
+
+## [Stage 13 — Subphase 13.1] — 2026-12-08 (Multi-Kilometer World Partitioning & Horizon Vista Ring)
+### Added
+- Created `HorizonVistaRing` (`game/world/horizon_vista_ring.gd`) generating continuous multi-kilometer stratified distant mountain massifs (`inner_radius_m`, `outer_radius_m`, `max_ridge_height_m`, `snowline_m`, vertex-colored elevation bands, `configure_for_biome()`) encircling both `BorealOutpostLevel` (`BorealHorizonVista`, `game/world/boreal_outpost_level.gd`) and `ProvingGroundLevel` (`RangeHorizonVista`, `game/world/proving_ground.gd`), closing `DEFECT-003`.
+- Extended `PlayerCameraRig` (`game/cinematics/player_camera_rig.gd`, `camera.far = 7500.0`, `near = 0.06`) for multi-kilometer horizon visibility and extended `TerrainChunkBuilder` (`game/world/terrain_chunk_builder.gd`) with `world_offset_xz` + `enable_collider` to stitch `8` surrounding `256 m` perimeter chunks seamlessly around `BorealOutpostLevel`.
+- Added 3 ecological biome specs (`temperate_forest.json`, `coastal_wetland.json`, `mountain_pass.json` -> `6` total biomes) in `game/data/biomes/` mapped to `game/data/materials/pbr_library.json` (`mat_forest_moss`, `mat_wet_mud`, `mat_granite_rock`, `mat_boreal_soil`, `mat_alpine_snow`) and registered `tests/unit/test_world_partition_and_horizons.gd` in `TestHarness` (`game/core/test_harness.gd`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=283 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings).
+- Captured & visually inspected Intel Arc `130T` Vulkan screenshots under `tests/visual_baseline/subphase_13_1/` (`BorealOutpost` `187` draw calls `forward_plus` / `69` draw calls `mobile` tag; `ProvingGround` `80` / `34` draw calls), plus tracker, repo, security, provenance, and asset checks (`exit 0`).

@@ -49,8 +49,8 @@ func _ensure_nodes() -> void:
 			camera.name = "Camera3D"
 			add_child(camera)
 		camera.fov = base_fov
-		camera.near = 0.05
-		camera.far = 1800.0
+		camera.near = 0.06
+		camera.far = 7500.0
 		camera.current = true
 
 

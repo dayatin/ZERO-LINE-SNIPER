@@ -277,3 +277,9 @@
 
 ### Subphase 12.3 — Rivers, Lakes, Wet Shorelines & Dynamic Water Shader System (2026-12-08)
 - **Stage 12 Complete:** Delivered `realistic_water.gdshader` (Beer-Lambert depth fade, wind-driven wave normals, Schlick Fresnel reflections, shoreline foam), `WaterBodyController`, carved `BorealOutpostLevel` alpine tarn (`(-15, -24)`), and `ImpactVfxManager` `"water_splash"` feedback (`280/280` tests passing, `60` mobile draw calls).
+
+
+
+
+### Subphase 13.1 — Multi-Kilometer World Partitioning, Watersheds, Distant Horizons & Biomes (2026-12-08)
+- Added multi-kilometer `HorizonVistaRing` snow-capped mountain massifs around `BorealOutpostLevel` and `ProvingGroundLevel`, raised `PlayerCameraRig.camera.far` to `7,500 m`, stitched `8` surrounding `256 m` perimeter terrain chunks cleanly via continuous `world_offset_xz` sampling, expanded biome coverage to `6` ecological JSON specs (`temperate_forest`, `coastal_wetland`, `mountain_pass`), closed remaining `DEFECT-003`, visually verified Intel Arc `130T` captures (`69` mobile draw calls on `BorealOutpostLevel`), and passed `283/283` tests cleanly twice consecutively.

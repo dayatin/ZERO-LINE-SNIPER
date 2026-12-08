@@ -18,6 +18,21 @@
       "ground": "mat_alpine_snow",
       "rock": "mat_granite_rock",
       "peak": "mat_alpine_snow"
+    },
+    "temperate_forest": {
+      "ground": "mat_forest_moss",
+      "rock": "mat_granite_rock",
+      "peak": "mat_boreal_soil"
+    },
+    "coastal_wetland": {
+      "ground": "mat_wet_mud",
+      "rock": "mat_arid_sandstone",
+      "peak": "mat_forest_moss"
+    },
+    "mountain_pass": {
+      "ground": "mat_boreal_soil",
+      "rock": "mat_granite_rock",
+      "peak": "mat_alpine_snow"
     }
   },
   "materials": {

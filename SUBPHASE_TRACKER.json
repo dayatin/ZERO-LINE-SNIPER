@@ -180,7 +180,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": ["Relocated alpine tarn basin to (-15, -24) clear of patrol nav lanes; tuned depth/Fresnel contrast after first visual pass"],
-      "approval": "NEEDS_REVIEW"
+      "approval": "APPROVED"
     },
     {
       "id": "13.1",
@@ -191,14 +191,30 @@
       "objective": "Expand playable world scale to multi-kilometer connected landscapes with distant mountain horizon ring, carved river valleys/watersheds, and ecological biome blending (alpine, forest, wetland, arid, coastal, snowfield).",
       "dependencies": ["12.3"],
       "agents": ["environment-artist", "gameplay-engine-engineer", "graphics-rendering-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.90, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {},
-      "deliverables": ["game/world/terrain_chunk_builder.gd", "game/world/horizon_vista_ring.gd", "game/data/biomes/"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.75, "elapsed_hours": 0.55, "tokens_est": 34000},
+      "deliverables": [
+        "game/cinematics/player_camera_rig.gd",
+        "game/world/horizon_vista_ring.gd",
+        "game/world/terrain_chunk_builder.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/proving_ground.gd",
+        "game/data/biomes/temperate_forest.json",
+        "game/data/biomes/coastal_wetland.json",
+        "game/data/biomes/mountain_pass.json",
+        "game/data/materials/pbr_library.json",
+        "tests/unit/test_world_partition_and_horizons.gd",
+        "tests/visual_baseline/subphase_13_1/"
+      ],
+      "evidence": [
+        "Passed=283 Failed=0 twice consecutively (zero script errors/warnings)",
+        "Intel Arc 130T Vulkan screenshots visually inspected: BorealOutpost Forward+ (187 draw calls) & mobile tag (69 draw calls <= 250 cap), ProvingGround Forward+ (80 draw calls) & mobile tag (34 draw calls)",
+        "Adjacent 256m perimeter terrain chunks seam continuity <= 0.05m and PlayerCameraRig camera.far=7500.0 verified"
+      ],
       "risks": ["RISK-002", "RISK-004"],
-      "defects": ["DEFECT-003"],
-      "approval": "PENDING"
+      "defects": ["Closed DEFECT-003 (distant snow-capped HorizonVistaRing encircling both levels alongside 12.2 volumetric clouds/sky)"],
+      "approval": "NEEDS_REVIEW"
     },
     {
       "id": "13.2",
@@ -209,7 +225,7 @@
       "objective": "Replace blocky cliffs/boulders (DEFECT-004) with Blender-sculpted, decimated LOD0-LOD3 layered strata cliffs, mossy outcrops, talus scree, and traversable rock cave entrances.",
       "dependencies": ["13.1"],
       "agents": ["environment-artist", "technical-artist-pipeline", "material-texture-artist"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.95, "tokens_best": 36000, "tokens_cap": 54000},
       "actuals": {},
       "deliverables": ["tools/blender/build_cliff_modular_asset.py", "tools/blender/build_boulder_cluster_asset.py", "tools/blender/build_cave_overhang_asset.py"],

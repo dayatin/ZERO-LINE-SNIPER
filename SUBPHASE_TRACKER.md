@@ -154,9 +154,9 @@
 | **11** | 11A | **11.1** | Enhancement Baseline Capture, Machine-Readable Governance & Art/World Specs | 10.5 | `COMPLETED` | `1.10 h` | `~0.85 h` | `40k` | Approved |
 | **12** | 12A | **12.1** | Expanded High-Resolution PBR Material Library & Surface Weathering | 11.1 | `COMPLETED` | `2.20 h` | `~1.45 h` | `52k` | Approved |
 | **12** | 12B | **12.2** | Physical Sun/Sky, Volumetric Clouds, Aerial Fog, GI Transitions & HUD Fix | 12.1 | `COMPLETED` | `2.00 h` | `~1.55 h` | `48k` | Approved |
-| **12** | 12C | **12.3** | Rivers, Lakes, Wet Shorelines & Dynamic Water Shader System | 12.2 | `COMPLETED` | `1.80 h` | `~1.40 h` | `44k` | `NEEDS_REVIEW` |
-| **13** | 13A | **13.1** | Multi-Kilometer World Partitioning, Watersheds, Distant Horizons & Biomes | 12.3 | `PLANNED` | `2.40 h` | Pending | `54k` | Locked |
-| **13** | 13B | **13.2** | Blender-Sculpted Cliffs, Rock Outcrops, Scree, Riverbanks & Walkable Caves | 13.1 | `NOT_STARTED` | `2.40 h` | Pending | `54k` | Locked |
+| **12** | 12C | **12.3** | Rivers, Lakes, Wet Shorelines & Dynamic Water Shader System | 12.2 | `COMPLETED` | `1.80 h` | `~1.40 h` | `44k` | Approved |
+| **13** | 13A | **13.1** | Multi-Kilometer World Partitioning, Watersheds, Distant Horizons & Biomes | 12.3 | `Completed` | `2.40 h` | `~1.75 h` | `54k` | Needs Review |
+| **13** | 13B | **13.2** | Blender-Sculpted Cliffs, Rock Outcrops, Scree, Riverbanks & Walkable Caves | 13.1 | `Planned` | `2.40 h` | Pending | `54k` | Pending |
 | **13** | 13C | **13.3** | Triplanar Macro-Variation Terrain Shader, Async Streaming & HLOD Impostors | 13.2 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
 | **14** | 14A | **14.1** | Realistic Blender Tree Species (Pine, Birch, Oak, Fallen Logs) & Wind | 13.3 | `NOT_STARTED` | `2.60 h` | Pending | `56k` | Locked |
 | **14** | 14B | **14.2** | Realistic Grasses, Ferns, Bushes, Wildflowers, Moss & Ground Scatter | 14.1 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |

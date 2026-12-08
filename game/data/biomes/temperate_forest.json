@@ -1,0 +1,17 @@
+{
+  "id": "temperate_forest",
+  "display_name": "Temperate Mossy Woodland",
+  "altitude_m": 420.0,
+  "temperature_c": 14.0,
+  "humidity_pct": 68.0,
+  "base_wind_mps": [2.6, 0.0, -0.9],
+  "height_scale_m": 15.0,
+  "peak_elevation_m": 22.0,
+  "cliff_slope_threshold": 0.70,
+  "color_ground": [0.15, 0.24, 0.13, 1.0],
+  "color_rock": [0.24, 0.25, 0.24, 1.0],
+  "color_peak": [0.20, 0.29, 0.17, 1.0],
+  "roughness_ground": 0.90,
+  "roughness_rock": 0.85,
+  "ballistic_material": "soil"
+}

@@ -52,6 +52,8 @@ var sun_light: DirectionalLight3D = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 var outpost_interior_zone: InteriorExposureZone = null
 var water_body_controller: WaterBodyController = null
+var horizon_vista: HorizonVistaRing = null
+var perimeter_chunks: Array[TerrainChunkBuilder] = []
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
@@ -94,6 +96,37 @@ func _build_terrain() -> void:
 			warmup_materials.append(wmat)
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"water_body", water_body_controller)
+
+	# Stage 13.1: Seamless 3x3 surrounding perimeter foothills & panoramic distant mountain massif
+	var tile_offsets := [
+		Vector2(-256.0, 0.0), Vector2(256.0, 0.0),
+		Vector2(0.0, -256.0), Vector2(0.0, 256.0),
+		Vector2(-256.0, -256.0), Vector2(256.0, -256.0),
+		Vector2(-256.0, 256.0), Vector2(256.0, 256.0),
+	]
+	for off_xz: Vector2 in tile_offsets:
+		var perim := TerrainChunkBuilder.new()
+		perim.name = "PerimeterTerrain_%d_%d" % [int(off_xz.x), int(off_xz.y)]
+		perim.biome_id = "boreal_alpine"
+		perim.chunk_size_m = 256.0
+		perim.grid_resolution = 33
+		perim.noise_seed = 20264201
+		perim.world_offset_xz = off_xz
+		perim.enable_collider = false
+		perim.position = Vector3(off_xz.x, 0.0, off_xz.y)
+		perim.build_chunk(biome_spec)
+		add_child(perim)
+		perimeter_chunks.append(perim)
+
+	horizon_vista = HorizonVistaRing.new()
+	horizon_vista.name = "BorealHorizonVista"
+	horizon_vista.inner_radius_m = 360.0
+	horizon_vista.outer_radius_m = 3200.0
+	horizon_vista.base_elevation_m = -12.0
+	horizon_vista.max_ridge_height_m = 440.0
+	horizon_vista.snowline_m = 205.0
+	add_child(horizon_vista)
+	horizon_vista.configure_for_biome(biome_spec)
 
 
 func _setup_ballistics_and_wind() -> void:

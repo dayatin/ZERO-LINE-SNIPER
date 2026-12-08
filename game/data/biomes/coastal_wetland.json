@@ -1,0 +1,17 @@
+{
+  "id": "coastal_wetland",
+  "display_name": "Misty Coastal Wetland & Estuary",
+  "altitude_m": 12.0,
+  "temperature_c": 11.0,
+  "humidity_pct": 84.0,
+  "base_wind_mps": [5.2, 0.0, -1.8],
+  "height_scale_m": 9.0,
+  "peak_elevation_m": 16.0,
+  "cliff_slope_threshold": 0.68,
+  "color_ground": [0.17, 0.19, 0.14, 1.0],
+  "color_rock": [0.30, 0.28, 0.24, 1.0],
+  "color_peak": [0.22, 0.26, 0.19, 1.0],
+  "roughness_ground": 0.58,
+  "roughness_rock": 0.82,
+  "ballistic_material": "soil"
+}

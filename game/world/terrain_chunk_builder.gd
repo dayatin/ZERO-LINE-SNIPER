@@ -11,6 +11,8 @@ extends Node3D
 @export var grid_resolution: int = 65 # vertices per axis (must be >= 3)
 @export var noise_seed: int = 20261208
 @export var noise_frequency: float = 0.014
+@export var world_offset_xz: Vector2 = Vector2.ZERO
+@export var enable_collider: bool = true
 
 var biome_spec: TerrainBiomeSpec = null
 var height_data: PackedFloat32Array = PackedFloat32Array()
@@ -64,8 +66,8 @@ func build_chunk(p_biome: TerrainBiomeSpec = null) -> void:
 	height_data.resize(res * res)
 	for gz: int in range(res):
 		for gx: int in range(res):
-			var wx: float = -half_m + float(gx) * cell_m
-			var wz: float = -half_m + float(gz) * cell_m
+			var wx: float = world_offset_xz.x - half_m + float(gx) * cell_m
+			var wz: float = world_offset_xz.y - half_m + float(gz) * cell_m
 			var n01: float = clampf((noise.get_noise_2d(wx, wz) + 1.0) * 0.5, 0.0, 1.0)
 			# Subtle ridge emphasis for natural sniper overlooks & valley troughs
 			var h: float = pow(n01, 1.35) * biome_spec.height_scale_m
@@ -102,7 +104,8 @@ func build_chunk(p_biome: TerrainBiomeSpec = null) -> void:
 					height_data[idx] = lerpf(height_data[idx], floor_y, w)
 
 	_build_visual_mesh(res, cell_m, half_m)
-	_build_physics_heightmap(res, cell_m)
+	if enable_collider:
+		_build_physics_heightmap(res, cell_m)
 	_built = true
 
 

@@ -1,0 +1,17 @@
+{
+  "id": "mountain_pass",
+  "display_name": "High Altitude Alpine Pass",
+  "altitude_m": 2450.0,
+  "temperature_c": -1.5,
+  "humidity_pct": 46.0,
+  "base_wind_mps": [6.4, 0.0, -2.2],
+  "height_scale_m": 28.0,
+  "peak_elevation_m": 14.0,
+  "cliff_slope_threshold": 0.76,
+  "color_ground": [0.20, 0.22, 0.21, 1.0],
+  "color_rock": [0.28, 0.29, 0.31, 1.0],
+  "color_peak": [0.78, 0.82, 0.86, 1.0],
+  "roughness_ground": 0.86,
+  "roughness_rock": 0.80,
+  "ballistic_material": "concrete"
+}
