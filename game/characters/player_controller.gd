@@ -394,7 +394,14 @@ func _update_viewmodel_rig(delta: float, ads_active: bool) -> void:
 		if slot != null and slot.spec != null:
 			var stowed: String = "mr762_talon" if slot.spec.id == "p9c_kestrel" else "p9c_kestrel"
 			character_rig.set_equipped_weapon(slot.spec.id, stowed)
-		character_rig.apply_stance_pose(int(stance), _camera_rig.pitch)
+		character_rig.update_locomotion(
+			delta,
+			int(stance),
+			current_speed_mps,
+			ads_active,
+			traversal_state != TraversalState.NONE,
+			_camera_rig.pitch
+		)
 
 
 func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool) -> void:

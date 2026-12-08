@@ -24,6 +24,7 @@ var weapon_hand_attach: BoneAttachment3D = null
 var back_sling_attach: BoneAttachment3D = null
 var head_hit_zone: HitZoneTarget = null
 var chest_hit_zone: HitZoneTarget = null
+var locomotion_anim: LocomotionAnimController = null
 
 var active_weapon_id: String = ""
 var first_person_hidden: bool = false
@@ -66,6 +67,10 @@ func ensure_loaded() -> void:
 		_setup_bone_attachments()
 		if enable_hit_zones:
 			_setup_hit_zones()
+		locomotion_anim = LocomotionAnimController.new()
+		locomotion_anim.name = "LocomotionAnimController"
+		add_child(locomotion_anim)
+		locomotion_anim.setup(_character_root, skeleton)
 
 	set_lod_distance(0.0)
 	_apply_visibility()
@@ -199,6 +204,22 @@ func _apply_visibility() -> void:
 		lod1_mesh.visible = (current_lod == 1)
 	if lod2_mesh != null:
 		lod2_mesh.visible = (current_lod == 2)
+
+
+func update_locomotion(
+	delta: float,
+	stance_id: int,
+	speed_mps: float,
+	ads_active: bool = false,
+	traversal_active: bool = false,
+	aim_pitch_rad: float = 0.0
+) -> void:
+	ensure_loaded()
+	if locomotion_anim != null:
+		locomotion_anim.update_locomotion(delta, stance_id, speed_mps, ads_active, traversal_active)
+	if skeleton != null and absf(aim_pitch_rad) > 0.005:
+		var pitch_deg: float = clampf(rad_to_deg(aim_pitch_rad), -45.0, 45.0)
+		_rotate_bone_deg("UpperChest", Vector3(pitch_deg * 0.35, 0.0, 0.0))
 
 
 func apply_stance_pose(stance_id: int, aim_pitch_rad: float = 0.0) -> void:

@@ -258,3 +258,13 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=99 Failed=0` (`exit 0`, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`character_visual_rig.gdc` verified packed), `test_asset_pipeline.py` (`9/9` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 3 — Subphase 3.4] — 2026-12-08
+### Added
+- Created `tools/blender/build_humanoid_locomotion_anims.py` producing `art-source/characters/chr_humanoid_anims_v1.blend` and `assets/characters/chr_humanoid_anims_v1.glb` with 8 cyclic NLA tracks (`Idle_Standing`, `Walk_Fwd`, `Sprint_Fwd`, `Crouch_Idle`, `Crouch_Walk`, `Prone_Idle`, `Prone_Crawl`, `Aim_Rifle_Idle`); registered in `assets/PROVENANCE.json` (`10/10` assets) and `tools/validate_repo.py`.
+- Implemented `LocomotionAnimController` (`game/characters/locomotion_anim_controller.gd`) rebinding NLA animation tracks dynamically onto character `Skeleton3D` instances and driving an `AnimationNodeStateMachine` + `AnimationNodeBlendSpace1D` speed/stance state graph (`StandingLocomotion`, `CrouchLocomotion`, `ProneLocomotion`, `AimRifle`, `VaultClimb`).
+- Integrated `LocomotionAnimController` into `CharacterVisualRig` (`game/characters/character_visual_rig.gd`) and `PlayerController` (`game/characters/player_controller.gd`).
+- Added `tests/integration/test_locomotion_state_machine.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=103 Failed=0` (`exit 0`, zero errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot` (`chr_humanoid_anims_v1.glb` & `locomotion_anim_controller.gdc` verified packed), `test_asset_pipeline.py` (`10/10` assets), `validate_repo.py`, and `audit_security_licenses.py` all passed (`exit 0`).

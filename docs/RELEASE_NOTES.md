@@ -97,3 +97,7 @@
 ### Subphase 3.3 — Skeletons, Rigging, Skin Weights & Deformation QA (2026-12-08)
 - Added smooth multi-bone joint blending across articulation seams and headless Blender ROM QA (`validate_rig_rom.py`) proving zero polygon spikes/collapses across `T_POSE`, `CROUCH_AIM`, `PRONE_AIM`, and `VAULT_STRIDE`.
 - Implemented runtime `CharacterVisualRig` with `BoneAttachment3D` rifle/pistol equipping, back sling mounts, bone-linked `HitZoneTarget` hitboxes, LOD switching, and 3rd-person toggle on `PlayerController` (`99/99` tests passing).
+
+### Subphase 3.4 — Locomotion Animation Suite, State Machines & Motion Blending (2026-12-08)
+- Produced 8 cyclic Blender `4.5.10 LTS` locomotion & stance NLA animations in `chr_humanoid_anims_v1.glb` (`10/10` verified assets) and built Godot `AnimationTree` (`AnimationNodeStateMachine` + `BlendSpace1D`) locomotion blending inside `LocomotionAnimController` & `CharacterVisualRig`.
+- Verified `103/103` automated tests (`exit 0`, zero warnings/leaks), Intel Arc `130T` GPU smoke boot, and standalone Windows export smoke boot.

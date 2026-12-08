@@ -136,6 +136,20 @@
       "author": "Zero Line Character Artist / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved (re-rendered & verified patrol helmet fit & rucksack silhouette)"
+    },
+    {
+      "id": "chr_humanoid_anims_v1",
+      "category": "characters",
+      "asset_path": "assets/characters/chr_humanoid_anims_v1.glb",
+      "source_file": "art-source/characters/chr_humanoid_anims_v1.blend",
+      "generator_script": "tools/blender/build_humanoid_locomotion_anims.py",
+      "preview_render": "art-source/characters/previews/chr_humanoid_anims_v1_preview.png",
+      "qa_report": "art-source/characters/previews/chr_humanoid_anims_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, 8 cyclic NLA tracks for 27-bone SkeletonProfileHumanoid)",
+      "author": "Zero Line Rigging & Animation / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (8 cyclic locomotion NLA actions validated on 27-bone rig)"
     }
   ]
 }

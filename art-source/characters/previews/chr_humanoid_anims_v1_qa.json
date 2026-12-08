@@ -1,0 +1,33 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_humanoid_anims_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 1,
+  "materials_checked": [
+    "MAT_AnimRef_Boots",
+    "MAT_AnimRef_Suit",
+    "MAT_AnimRef_Vest",
+    "MAT_AnimRef_Visor"
+  ],
+  "triangles": {
+    "LOD0": 836,
+    "LOD1": 0,
+    "LOD2": 0,
+    "COLLISION": 0,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 40000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [
+    "No dedicated collision mesh (*_COL) found"
+  ],
+  "rig_qa": {
+    "armature": "ARMATURE_HumanoidRef",
+    "bones_total": 27,
+    "missing_bones": [],
+    "skinned_meshes": 1,
+    "max_vertex_influences": 2,
+    "unskinned_vertices": 0,
+    "unnormalized_vertices": 0
+  }
+}
