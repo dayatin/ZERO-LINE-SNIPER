@@ -69,3 +69,14 @@
 - `python tools/validate_repo.py` (`exit 0`) and `python tools/audit_security_licenses.py` (`exit 0`, 110 files scanned, 0 secrets; negative test verified secret pattern detection).
 - Executed `scripts/package_artifact.py` locally against Windows POC release build (`ZeroLinePOC.exe` + `.pck`), generating verified `SHA256SUMS.txt` and `build-metadata.json`.
 - Committed cleanly on `main`.
+
+## [Stage 0 — Subphase 0.7] — 2026-12-08
+### Added
+- Installed and verified **Blender `4.5.10 LTS`** portable on the Windows 11 / 16 GB RAM / Intel Arc 130T workstation.
+- Created headless Blender Python (`bpy`) automation & QA suite: `tools/blender/validate_asset.py`, `tools/blender/render_preview.py`, `tools/blender/export_glb.py`, and `tools/blender/build_range_target_prop.py`.
+- Authored Stage 0.7 end-to-end 10-step proof asset `prop_steel_target_v1` (`art-source/props/prop_steel_target_v1.blend`, studio preview render `prop_steel_target_v1_preview.png`, QA report `prop_steel_target_v1_qa.json`, exported `assets/props/prop_steel_target_v1.glb`, registered in `assets/PROVENANCE.json`).
+- Created `tests/asset/test_asset_pipeline.py` (provenance + glTF 2.0 header + Godot `4.7.2-stable` headless import verification) and `scripts/validate_stage0.ps1` (unified Stage 0 sign-off runner).
+### Validated
+- Visual QA preview inspection caught and corrected a plate-pivot detachment and occluded center scoring ring before final export (`LOD0: 724 tris`, `LOD1: 316 tris`, `LOD2: 72 tris`, `COL: 12 tris`, 0 QA errors/warnings, Cycles CPU preview in `3.35 s` / `97 MB` peak RAM).
+- `scripts/validate_stage0.ps1` passed all 4 suites (`exit 0`): repo structure/docs/agents, security/secrets/licenses, 3D asset pipeline + Godot `.glb` import, and Godot headless ballistics unit tests.
+- Committed cleanly on `main`. **Stage 0 — Foundation complete (awaiting final user sign-off).**

@@ -132,7 +132,12 @@ REQUIRED_WORKFLOWS = [
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/CODEOWNERS",
     "scripts/package_artifact.py",
+    "scripts/validate_stage0.ps1",
     "tools/audit_security_licenses.py",
+    "tools/blender/validate_asset.py",
+    "tools/blender/render_preview.py",
+    "tools/blender/export_glb.py",
+    "tests/asset/test_asset_pipeline.py",
 ]
 
 FORBIDDEN_SECRET_SUFFIXES = (

@@ -1,0 +1,23 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_steel_target_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 6,
+  "materials_checked": [
+    "MAT_AR500_PaintedSteel",
+    "MAT_AR500_WornSteel",
+    "MAT_Frame_PowderCoat",
+    "MAT_Hardware_ZincSteel",
+    "MAT_Rubber_Hanger"
+  ],
+  "triangles": {
+    "LOD0": 724,
+    "LOD1": 316,
+    "LOD2": 72,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

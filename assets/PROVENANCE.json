@@ -10,5 +10,20 @@
     "Apache-2.0",
     "SIL-OFL-1.1"
   ],
-  "assets": []
+  "assets": [
+    {
+      "id": "prop_steel_target_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_steel_target_v1.glb",
+      "source_file": "art-source/props/prop_steel_target_v1.blend",
+      "generator_script": "tools/blender/build_range_target_prop.py",
+      "preview_render": "art-source/props/previews/prop_steel_target_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_steel_target_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Technical Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (re-rendered & verified after fixing shoulder pivot alignment and center scoring ring)"
+    }
+  ]
 }

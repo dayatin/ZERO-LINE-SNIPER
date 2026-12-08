@@ -8,6 +8,9 @@ description: >-
 
 # Blender-First 3D Asset Production Runbook
 
+## Local Tool Path (Windows Workstation)
+- Blender 4.5.10 LTS: `$env:LOCALAPPDATA\Programs\Blender\blender-4.5.10-windows-x64\blender.exe`
+
 ## Mandatory 10-Step Loop
 1. Confirm art direction, metric scale (`1 unit = 1 m`), and LOD0–LOD3 triangle/texture caps in `docs/ART_BIBLE.md`.
 2. Author editable source files in `art-source/<category>/` (`.blend`, `.kra`, `.ptex`, `.arm`) using Blender Python (`bpy`) scripts where automatable.

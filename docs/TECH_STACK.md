@@ -27,7 +27,7 @@ All authoring tools produce project-owned editable source files in `art-source/`
 
 | Domain | Primary Tool | License | Automation / Integration Method | Installation Stage |
 | --- | --- | --- | --- | --- |
-| **3D Modeling, Sculpting, UVs, Rigging, Animation, Preview Renders** | **Blender** (4.2 LTS or latest 4.x/5.x stable) | GPLv3 (tool only; outputs unrestricted) | Headless CLI (`blender -b -P script.py`), Blender Python API (`bpy`), glTF 2.0 exporter | **Subphase 0.7** |
+| **3D Modeling, Sculpting, UVs, Rigging, Animation, Preview Renders** | **Blender** (`4.5.10 LTS` portable) | GPLv3 (tool only; outputs unrestricted) | Headless CLI (`blender -b -P script.py`), Blender Python API (`bpy`), glTF 2.0 exporter | **Installed & Verified (0.7)** |
 | **Concept Art & 2D Textures / UI Painting** | **Krita** | GPLv3 (tool only) | Editable `.kra` sources in `art-source/`, exported PNG/TGA textures | Subphase 0.7 / Stage 1+ |
 | **Procedural PBR Materials** | **Material Maker** | MIT | Editable `.ptex` graphs in `art-source/`, exported PBR maps (Albedo, Normal, ORM) | Stage 1+ / Stage 4 |
 | **3D Texture Painting** | **ArmorPaint** | Zlib / Open-source build | Editable `.arm` projects + PBR map export | Stage 2+ / Stage 3 |

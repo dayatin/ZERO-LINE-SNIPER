@@ -58,3 +58,8 @@
 
 ## [2026-12-08] Subphase 0.6 Completion Update
 - **COMPLETED** `TODO-007`: Authored GitHub Actions CI (`.github/workflows/ci.yml`), manually selectable 5-platform `workflow_dispatch` build matrix (`.github/workflows/build-multiplatform.yml` for Windows, Linux, macOS, Android, iOS with independent standalone artifacts and `unsigned-validation` vs. `signed-release` tagging), PR template & `CODEOWNERS`, `scripts/package_artifact.py`, and `tools/audit_security_licenses.py`. Local repo validation, security/license audit (incl. negative secret test), and Windows artifact packaging (`SHA256SUMS.txt` + `build-metadata.json`) all passed (`exit 0`). Committed cleanly on `main`; ready to push once a GitHub remote is attached. Awaiting user approval to proceed to Subphase 0.7.
+
+---
+
+## [2026-12-08] Subphase 0.7 Completion Update (Stage 0 Foundation Complete)
+- **COMPLETED** `TODO-008`: Installed Blender `4.5.10 LTS` portable; built headless Blender Python (`bpy`) pipeline tools (`tools/blender/{validate_asset,render_preview,export_glb,build_range_target_prop}.py`), asset pipeline test suite (`tests/asset/test_asset_pipeline.py`), and unified Stage 0 gate (`scripts/validate_stage0.ps1`). Proved all 10 steps on original tactical prop `prop_steel_target_v1` (Visual QA caught and fixed shoulder-pivot detachment & recessed scoring ring), exported `.glb`, registered in `assets/PROVENANCE.json`, verified clean Godot `4.7.2-stable` import, and passed all 4 Stage 0 gate suites (`exit 0`). Awaiting user approval to close Stage 0 and plan Stage 1, Subphase 1.1.
