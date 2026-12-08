@@ -351,3 +351,12 @@
 - `scripts/validate_stage4.ps1` passed all 6 Stage 4 QA gates (`exit 0`): `Passed=142 Failed=0` (zero warnings, zero errors, zero ObjectDB/RID leaks), `test_asset_pipeline.py` (`35/35` registered assets), `validate_repo.py`, and `audit_security_licenses.py`.
 - Intel Arc `130T` GPU benchmarks (`tests/performance/stage4_benchmark_*.json`): uncapped `--no-vsync` `Forward+` achieved **`474.7 FPS`** (`2.11 ms` avg, `3.03 ms` p99, `80.2 MB` peak RAM, `186` draw calls) on `Medium` tier; VSync `Forward+` (`31.5 FPS`, `84.3 MB` peak RAM); `Forward Mobile` (`31.8 FPS`, `53` draw calls, `77.3 MB` peak RAM); standalone `ZeroLine.exe` (`31.9 FPS`, `192` draw calls).
 - Verified 5-platform exports (`dist/stage4/{windows,linux,macos,android,ios}`) + `SHA256SUMS.txt` + `build-metadata.json`.
+
+## [Stage 5 — Subphase 5.1] — 2026-12-08
+### Added
+- Implemented `TacticalNavManager` (`game/ai/tactical_nav_manager.gd`) baking synchronized `NavigationMesh` colliders via `NavigationServer3D` (`cell_size = 0.25 m`, `cell_height = 0.25 m`, `agent_radius = 0.25 m`) for seamless outdoor-to-bunker doorway navigation and `NavigationObstacle3D` dynamic steering avoidance.
+- Implemented `TacticalCoverGraph` (`game/ai/tactical_cover_graph.gd`) providing threat-relative shelter evaluation, `PhysicsServer3D` crouch-eye occlusion checks, flank invalidation, and exclusive NPC reservation locks.
+- Integrated `TacticalNavManager` and `TacticalCoverGraph` into `BorealOutpostLevel` (`game/world/boreal_outpost_level.gd`, `ServiceRegistry`), and added `tests/unit/test_tactical_cover_graph.gd` + `tests/integration/test_navigation_and_cover_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=148 Failed=0` (`exit 0`, zero warnings, zero errors, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).

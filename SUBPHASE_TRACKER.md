@@ -69,15 +69,15 @@
 | **4.3** | PBR Material Library (Material Maker / ArmorPaint / Blender) | 4.1 | `Completed` | 90 min | ~7 min | 30k–44k (cap 62k) | ~26k (est.) | Approved |
 | **4.4** | Dynamic Weather, Day/Night Cycle & Atmospheric Lighting | 4.2, 4.3 | `Completed` | 80 min | ~6 min | 26k–38k (cap 56k) | ~24k (est.) | Approved |
 | **4.5** | Interactive Vegetation, Footprints, Wildlife & Persistent Details | 4.4 | `Completed` | 90 min | ~8 min | 30k–45k (cap 64k) | ~29k (est.) | Approved |
-| **4.6** | World Streaming, HLODs, Adaptive Quality & Stage 4 Optimization | 4.5 | `Completed` | 85 min | ~9 min | 28k–42k (cap 60k) | ~29k (est.) | Pending User Approval |
+| **4.6** | World Streaming, HLODs, Adaptive Quality & Stage 4 Optimization | 4.5 | `Completed` | 85 min | ~9 min | 28k–42k (cap 60k) | ~29k (est.) | Approved |
 
 ---
 
 ## Stage 5 — NPC AI & World Simulation
 
-| Subphase | Name | Dependencies | Status | Approval Gate |
-| --- | --- | --- | --- | --- |
-| **5.1** | Navigation Mesh, Dynamic Obstacles & Tactical Cover Graphs | Stage 4 | `Pending` | Locked |
+| Subphase | Name | Dependencies | Status | Est. Effort | Actual Effort | Est. Tokens | Actual Tokens | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **5.1** | Navigation Mesh, Dynamic Obstacles & Tactical Cover Graphs | Stage 4 | `Completed` | 85 min | ~7 min | 26k–38k (cap 56k) | ~25k (est.) | Pending User Approval |
 | **5.2** | Multi-Modal Perception (Vision, Camouflage, Acoustics, Mirage/Glint) | 5.1 | `Pending` | Locked |
 | **5.3** | Cognitive State Machine, Suspicion, Investigation & Memory | 5.2 | `Pending` | Locked |
 | **5.4** | Patrols, Squad Coordination, Flanking & Counter-Sniper AI | 5.3 | `Pending` | Locked |

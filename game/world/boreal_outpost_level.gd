@@ -44,6 +44,8 @@ var foliage_field: FoliageField = null
 var forensic_traces: ForensicTraceManager = null
 var wildlife_flocks: WildlifeFlockController = null
 var streaming_controller: WorldLodAndStreamingController = null
+var nav_manager: TacticalNavManager = null
+var cover_graph: TacticalCoverGraph = null
 var world_environment: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 
@@ -57,6 +59,7 @@ func _ready() -> void:
 	_setup_ballistics_and_wind()
 	_build_atmosphere_and_sun()
 	_spawn_production_kits()
+	_setup_ai_navigation_and_cover()
 	_setup_living_details()
 	_spawn_enemy_patrol()
 
@@ -449,6 +452,34 @@ func _setup_living_details() -> void:
 			warmup_materials.append(hm)
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"world_lod_and_streaming", streaming_controller)
+
+
+func _setup_ai_navigation_and_cover() -> void:
+	nav_manager = TacticalNavManager.new()
+	nav_manager.name = "TacticalNavManager"
+	add_child(nav_manager)
+	nav_manager.bake_from_world_root(self, AABB(Vector3(-85.0, -8.0, -125.0), Vector3(170.0, 42.0, 145.0)))
+
+	cover_graph = TacticalCoverGraph.new()
+	cover_graph.name = "TacticalCoverGraph"
+	add_child(cover_graph)
+
+	for b: Node3D in placed_boulders:
+		cover_graph.add_perimeter_cover_for_object(b.position + Vector3(0.0, 0.16, 0.0), 1.35, TacticalCoverGraph.CoverHeight.HALF_CROUCH, b.name, 0.9)
+	for c: Node3D in placed_cliffs:
+		cover_graph.add_perimeter_cover_for_object(c.position + Vector3(0.0, 0.45, 0.0), 2.8, TacticalCoverGraph.CoverHeight.FULL_WALL, c.name, 1.0)
+	if radar_dish_node != null:
+		cover_graph.add_perimeter_cover_for_object(radar_dish_node.position, 1.2, TacticalCoverGraph.CoverHeight.FULL_WALL, radar_dish_node.name, 0.9)
+	if field_outpost != null:
+		var outpost_center: Vector3 = field_outpost.position + Vector3(0.0, 0.16, 0.0)
+		cover_graph.add_cover_node(outpost_center + Vector3(-3.8, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), TacticalCoverGraph.CoverHeight.FULL_WALL, "OutpostWall_W")
+		cover_graph.add_cover_node(outpost_center + Vector3(3.8, 0.0, 0.0), Vector3(-1.0, 0.0, 0.0), TacticalCoverGraph.CoverHeight.FULL_WALL, "OutpostWall_E")
+		cover_graph.add_cover_node(outpost_center + Vector3(0.0, 0.0, -1.6), Vector3(0.0, 0.0, -1.0), TacticalCoverGraph.CoverHeight.HALF_CROUCH, "OutpostInteriorNorthSill")
+		cover_graph.add_cover_node(outpost_center + Vector3(-1.8, 0.0, 3.2), Vector3(0.0, 0.0, -1.0), TacticalCoverGraph.CoverHeight.FULL_WALL, "OutpostSouthWall_W")
+
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"tactical_nav_manager", nav_manager)
+		ServiceRegistry.register_service(&"tactical_cover_graph", cover_graph)
 
 
 func get_player_spawn_transform() -> Transform3D:

@@ -132,3 +132,10 @@
 
 ### Subphase 4.6 — World Streaming, HLODs, Adaptive Quality & Stage 4 Optimization (2026-12-08)
 - **Stage 4 Complete:** Added `WorldLodAndStreamingController` (`LOD0`/`LOD1`/`LOD2` distance switching, hysteresis sector streaming, single-draw HLOD cluster batching) and tier-driven foliage/precipitation/shadow scaling inside `BorealOutpostLevel`. Passed `142/142` tests, `35/35` asset checks, Intel Arc `130T` `Forward+` uncapped (**`474.7 FPS`**, `2.11 ms` avg, `80.2 MB` peak RAM) and `Forward Mobile` (`53` draw calls) profiling, and 5-platform standalone exports (`dist/stage4/`).
+
+---
+
+## Stage 5 — NPC AI & World Simulation (In Progress)
+
+### Subphase 5.1 — Navigation Mesh, Dynamic Obstacles & Tactical Cover Graphs (2026-12-08)
+- Added `TacticalNavManager` (`NavigationServer3D` collider navmesh baking enabling open-doorway bunker navigation + `NavigationObstacle3D` dynamic avoidance) and `TacticalCoverGraph` (flank-aware shelter scoring, `PhysicsServer3D` occlusion verification, and squad reservation locking) inside `BorealOutpostLevel` (`148/148` tests passing).
