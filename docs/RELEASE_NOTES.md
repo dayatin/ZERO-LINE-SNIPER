@@ -161,3 +161,6 @@
 
 ### Subphase 6.1 — Data-Driven Mission Framework, Objectives & Dynamic Outcomes (2026-12-08)
 - Added `schema_version: 1` mission specs (`MissionSpec`, `ObjectiveSpec`, `MissionDatabase`), `MissionManager` (primary/secondary/bonus objective graphs, `EXFIL_READY` non-soft-lock progression, Ghost rating, regional consequence flags), and `op_frostline_relay.json` running inside live `BorealOutpostLevel` (`181/181` tests passing).
+
+### Subphase 6.2 — Narrative Architecture, Briefings, Dialogue & Recon Planning (2026-12-08)
+- Added `BriefingSpec` (insertion windows, recon POIs, regional persistence notes), priority-queued `DialogueController` hooked to `EventBus` radio events, and `ReconPlanner` applying validated weapon/ammo/optic loadouts & infiltration weather cleanly onto live missions (`185/185` tests passing).

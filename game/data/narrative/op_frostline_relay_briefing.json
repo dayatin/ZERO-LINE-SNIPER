@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "briefing_op_frostline_relay",
+  "mission_id": "op_frostline_relay",
+  "operation_codename": "OP FROSTLINE RELAY",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Vanguard Directorate signals detachment holds the Meridian Boreal Outpost and its northern artillery relay dish. Infiltrate the ridge, sever telemetry at the radar array, pull encrypted logs from the outpost desk, and extract cleanly to the West Ridge.",
+  "weather_advisory": "Heavy katabatic mist reducing mid-valley contrast; variable gusts funneling east across the Alpine Gap at 70m.",
+  "ballistic_advisory": "Elevation ~1,850m thin air drops 7.62mm drag by ~6%. Subsonic rounds mask sonic cracks inside 250m but require aggressive holdover past the 95m radar pad.",
+  "insertion_windows": [
+    {
+      "id": "dawn_mist",
+      "label": "06:15 Dawn Low-Light Infil",
+      "weather_id": "overcast_mist",
+      "time_of_day_hours": 6.25,
+      "visibility_note": "Muted optic glint; guards still on night_watch perimeter tempo."
+    },
+    {
+      "id": "overcast_day",
+      "label": "16:30 Late Afternoon Overcast",
+      "weather_id": "overcast_mist",
+      "time_of_day_hours": 16.5,
+      "visibility_note": "Standard patrol rotation; clear sightlines to Radar Ridge."
+    },
+    {
+      "id": "blizzard_cover",
+      "label": "21:30 Alpine Storm Cover",
+      "weather_id": "alpine_blizzard",
+      "time_of_day_hours": 21.5,
+      "visibility_note": "High storm acoustic masking; foot tracks decay 4x faster and patrols pull toward shelter."
+    }
+  ],
+  "recon_pois": [
+    {
+      "id": "poi_infil_south",
+      "label": "South Overlook Insertion",
+      "world_pos": [0.0, 0.0, 0.0],
+      "distance_m": 0.0,
+      "threat_level": "SAFE",
+      "notes": "Prone pine-line sightline looking north at 45m Field Outpost window."
+    },
+    {
+      "id": "poi_field_outpost",
+      "label": "Boreal Field Outpost",
+      "world_pos": [0.0, 0.0, -45.0],
+      "distance_m": 45.0,
+      "threat_level": "HIGH",
+      "notes": "Concrete bunker with glass window, interior telemetry terminal, and roaming rifleman patrol."
+    },
+    {
+      "id": "poi_radar_dish",
+      "label": "Vanguard Telemetry Radar",
+      "world_pos": [0.0, 0.0, -95.0],
+      "distance_m": 95.0,
+      "threat_level": "HIGH",
+      "notes": "8mm armored housing; AP round or sabotage console neutralizes dish array."
+    },
+    {
+      "id": "poi_exfil_west",
+      "label": "West Ridge Exfiltration",
+      "world_pos": [-18.0, 0.0, -8.0],
+      "distance_m": 19.7,
+      "threat_level": "LOW",
+      "notes": "Low-profile timber extraction lane; unlocks after radar & comms objectives."
+    }
+  ],
+  "conditional_intels": [
+    {
+      "requires_flag": "supply_convoy_cut",
+      "unlocked_note": "Prior supply ambush reduced Vanguard generator fuel; outer sentry lamps flicker during night windows."
+    },
+    {
+      "requires_flag": "vanguard_officer_down",
+      "unlocked_note": "Reserve detachment commander assumes command with tighter radio discipline."
+    }
+  ]
+}

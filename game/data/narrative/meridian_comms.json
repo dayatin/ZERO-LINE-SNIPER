@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "meridian_comms",
+  "cues": [
+    {
+      "id": "mission_start_frostline",
+      "trigger": "mission_state:ACTIVE",
+      "speaker": "Overwatch-One",
+      "text": "Zero-One, you are dark on the south ridge. Disable that relay dish and pull the outpost logs. Stay ghost if you can.",
+      "priority": 10,
+      "duration_s": 4.2,
+      "one_shot": true,
+      "radio_filtered": true
+    },
+    {
+      "id": "radar_sabotaged",
+      "trigger": "objective_done:sabotage_radar",
+      "speaker": "Overwatch-One",
+      "text": "Confirmed kill on Vanguard radar telemetry. Regional relay band just dropped off our scopes.",
+      "priority": 20,
+      "duration_s": 3.5,
+      "one_shot": true,
+      "radio_filtered": true
+    },
+    {
+      "id": "comms_extracted",
+      "trigger": "objective_done:download_telemetry",
+      "speaker": "Zero-One",
+      "text": "Telemetry cipher package is on my drive. Moving toward the next sector.",
+      "priority": 18,
+      "duration_s": 3.0,
+      "one_shot": true,
+      "radio_filtered": false
+    },
+    {
+      "id": "combat_compromised",
+      "trigger": "ai_state:Combat",
+      "speaker": "Overwatch-One",
+      "text": "Warning, Zero-One: Vanguard patrols have hard contact on your nest! Break LOS or pop their radio operator.",
+      "priority": 40,
+      "duration_s": 3.8,
+      "one_shot": true,
+      "radio_filtered": true
+    },
+    {
+      "id": "exfil_unlocked",
+      "trigger": "mission_state:EXFIL_READY",
+      "speaker": "Overwatch-One",
+      "text": "All primary tasking green. Move to the West Ridge extraction corridor now.",
+      "priority": 30,
+      "duration_s": 3.4,
+      "one_shot": true,
+      "radio_filtered": true
+    },
+    {
+      "id": "exfil_complete",
+      "trigger": "mission_state:COMPLETED",
+      "speaker": "Zero-One",
+      "text": "Clear of the Boreal corridor. Switching to encrypted debrief channel.",
+      "priority": 35,
+      "duration_s": 3.2,
+      "one_shot": true,
+      "radio_filtered": true
+    }
+  ]
+}

@@ -416,3 +416,11 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=181 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
+
+## [Stage 6 — Subphase 6.2] — 2026-12-08
+### Added
+- Implemented `BriefingSpec` (`game/narrative/briefing_spec.gd`), priority-queued `DialogueController` (`game/narrative/dialogue_controller.gd`), and `ReconPlanner` (`game/narrative/recon_planner.gd`) with `WeaponDatabase` loadout validation, Ghost vs. Subsonic blizzard advisories, POI pinning, regional intel resolution, and live `MissionManager`/`AtmosphereController`/`PlayerController` binding.
+- Authored `game/data/narrative/op_frostline_relay_briefing.json` and `game/data/narrative/meridian_comms.json`, extended `EventBus` (`briefing_loaded`, `dialogue_line_started`, `dialogue_line_finished`, `recon_plan_confirmed`), and added `tests/unit/test_narrative_and_recon_planning.gd` + `tests/integration/test_briefing_dialogue_recon_sim.gd` (registered in `TestHarness`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=185 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
+- Windowed Intel Arc `130T` GPU `-- --smoke-boot`, standalone `ZeroLine.exe -- --smoke-boot`, `python tests/asset/test_asset_pipeline.py` (`35/35` assets), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` all passed (`exit 0`).
