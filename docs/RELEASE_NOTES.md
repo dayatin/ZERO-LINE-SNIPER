@@ -37,3 +37,8 @@
 ### Subphase 1.4 — World Interaction, Leaning, Climbing & Vaulting (2026-12-08)
 - Added collision-safe cover leaning (`Q/E`), physics-probed barrier vaulting & ledge mantling (`Space`), vertical `ClimbableVolume` climbing, and `2.6 m` `InteractionScanner` world prompts (`F` / Touch `USE`).
 - Verified 40/40 automated unit & real `PhysicsServer3D` integration checks (`exit 0`, zero errors) and standalone Windows smoke boot.
+
+### Subphase 1.5 — Initial Playable Proving Ground Level (2026-12-08)
+- Added 3 new Visual-QA-approved Blender production assets (`env_watchtower_v1`, `prop_concrete_barrier_v1`, `prop_range_bench_v1`) alongside `prop_steel_target_v1` in `game/scenes/proving_ground.tscn`.
+- Added climbable sniper watchtower, vaultable concrete cover barriers, shooting bench with interactive range floodlights, and staged `100–500 m` steel targets.
+- Verified 4/4 `.glb` asset pipeline checks, 43/43 unit & integration tests, and standalone Windows smoke boot.

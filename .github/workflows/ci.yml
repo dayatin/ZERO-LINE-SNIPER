@@ -51,6 +51,7 @@ jobs:
         run: |
           GODOT="$HOME/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           if [ -f "game/project.godot" ]; then
+            python3 scripts/sync_assets_to_game.py
             TARGET_PROJ="game"
           else
             TARGET_PROJ="poc/godot4-sniper-slice"

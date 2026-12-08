@@ -10,6 +10,21 @@ extends Area3D
 @export var top_dismount_forward_offset: float = 0.65
 
 
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body.has_method("set_nearby_climb_volume"):
+		body.call("set_nearby_climb_volume", self)
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body.has_method("clear_nearby_climb_volume"):
+		body.call("clear_nearby_climb_volume", self)
+
+
 func _pos() -> Vector3:
 	return global_position if is_inside_tree() else position
 

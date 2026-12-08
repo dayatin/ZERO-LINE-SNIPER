@@ -127,3 +127,16 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=40 Failed=0` (`exit 0`, zero errors).
 - Windowed Intel Arc 130T GPU smoke boot and standalone `ZeroLine.exe --smoke-boot`: `exit 0`.
 - `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+## [Stage 1 — Subphase 1.5] — 2026-12-08
+### Added
+- Authored 3 new editable Blender `4.5.10 LTS` production assets via `tools/blender/build_{watchtower_asset,concrete_barrier_prop,range_bench_prop}.py`, exported `.glb`s (`env_watchtower_v1.glb`, `prop_concrete_barrier_v1.glb`, `prop_range_bench_v1.glb`), rendered previews, passed automated QA, and registered in `assets/PROVENANCE.json`.
+- Created `scripts/sync_assets_to_game.py` (syncing canonical `assets/` into `.gitignore`d `game/assets/` across local & CI builds) and wired into `.github/workflows/{ci,build-multiplatform}.yml`.
+- Built `game/scenes/proving_ground.tscn`, `game/world/proving_ground.gd`, and `game/world/glb_collider_helper.gd` integrating all 4 production Blender `.glb` assets, watchtower `ClimbableVolume`, `Interactable` Range Floodlight Switch (`SpotLight3D` target illumination), concrete barriers, and `100 m / 200 m / 300 m / 500 m` AR500 targets, mounted in `AppRoot`.
+- Added `tests/integration/test_proving_ground_level.gd` and extended `tools/validate_repo.py`.
+### Validated
+- Visual QA preview inspection caught and fixed a coplanar corner rim overlap on `env_watchtower_v1` (`LOD0: 924 tris`).
+- `python tests/asset/test_asset_pipeline.py` passed (`4` registered assets, `4` glTF 2.0 `.glb` files verified with Godot `4.7.2-stable` import).
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=43 Failed=0` (`exit 0`, zero errors).
+- Windowed Intel Arc 130T GPU smoke boot and standalone `ZeroLine.exe --smoke-boot`: `exit 0`.
+- `python tools/validate_repo.py` and `python tools/audit_security_licenses.py` passed (`exit 0`).

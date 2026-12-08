@@ -1,0 +1,207 @@
+class_name ProvingGroundLevel
+extends Node3D
+
+## Stage 1.5 Initial Playable Proving Ground Level.
+## Uses Visual-QA-approved Blender .glb production assets:
+##  - env_watchtower_v1.glb (climbable observation tower)
+##  - prop_concrete_barrier_v1.glb (vaultable cover barriers)
+##  - prop_range_bench_v1.glb (shooting bench + interactive range floodlight console)
+##  - prop_steel_target_v1.glb (distance-staged AR500 steel targets at 100-500m)
+
+const WATCHTOWER_SCENE_PATH := "res://assets/environments/env_watchtower_v1.glb"
+const BARRIER_SCENE_PATH := "res://assets/props/prop_concrete_barrier_v1.glb"
+const BENCH_SCENE_PATH := "res://assets/props/prop_range_bench_v1.glb"
+const TARGET_SCENE_PATH := "res://assets/props/prop_steel_target_v1.glb"
+
+var warmup_materials: Array[Material] = []
+var watchtower_climb_volume: ClimbableVolume
+var floodlight_switch: Interactable
+var range_floodlights: Array[SpotLight3D] = []
+var placed_barriers: Array[Node3D] = []
+var placed_targets: Array[Node3D] = []
+
+
+func _ready() -> void:
+	_build_atmosphere_and_sun()
+	_build_range_terrain()
+	_spawn_production_assets()
+
+
+func _build_atmosphere_and_sun() -> void:
+	var world_env := WorldEnvironment.new()
+	world_env.name = "ProvingGroundEnvironment"
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.18, 0.33, 0.55)
+	sky_mat.sky_horizon_color = Color(0.62, 0.70, 0.78)
+	sky_mat.ground_bottom_color = Color(0.16, 0.18, 0.14)
+	sky.sky_material = sky_mat
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.fog_enabled = true
+	env.fog_density = 0.00055
+	env.fog_light_color = Color(0.66, 0.73, 0.80)
+	world_env.environment = env
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "RangeSun"
+	sun.rotation_degrees = Vector3(-34.0, 26.0, 0.0)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 450.0
+	add_child(sun)
+
+
+func _build_range_terrain() -> void:
+	# Main 700 m x 180 m terrain floor
+	var ground := StaticBody3D.new()
+	ground.name = "RangeTerrain"
+	var g_col := CollisionShape3D.new()
+	var g_box := BoxShape3D.new()
+	g_box.size = Vector3(180.0, 1.0, 700.0)
+	g_col.shape = g_box
+	g_col.position = Vector3(0.0, -0.5, -280.0)
+	ground.add_child(g_col)
+
+	var g_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(180.0, 700.0)
+	plane.subdivide_width = 18
+	plane.subdivide_depth = 48
+	g_mesh.mesh = plane
+	g_mesh.position = Vector3(0.0, 0.0, -280.0)
+	var ground_mat := StandardMaterial3D.new()
+	ground_mat.albedo_color = Color(0.22, 0.25, 0.19)
+	ground_mat.roughness = 0.92
+	g_mesh.material_override = ground_mat
+	warmup_materials.append(ground_mat)
+	ground.add_child(g_mesh)
+
+	# Concrete shooting firing pad at player spawn (0, 0, 0)
+	var pad_mesh := MeshInstance3D.new()
+	var pad_box := BoxMesh.new()
+	pad_box.size = Vector3(14.0, 0.06, 10.0)
+	pad_mesh.mesh = pad_box
+	pad_mesh.position = Vector3(0.0, 0.01, -2.0)
+	var pad_mat := StandardMaterial3D.new()
+	pad_mat.albedo_color = Color(0.36, 0.36, 0.35)
+	pad_mat.roughness = 0.88
+	pad_mesh.material_override = pad_mat
+	warmup_materials.append(pad_mat)
+	ground.add_child(pad_mesh)
+
+	# Raised earthen backstop berm behind 500 m targets
+	var berm_col := CollisionShape3D.new()
+	var berm_shape := BoxShape3D.new()
+	berm_shape.size = Vector3(90.0, 6.0, 8.0)
+	berm_col.shape = berm_shape
+	berm_col.position = Vector3(0.0, 3.0, -522.0)
+	ground.add_child(berm_col)
+
+	var berm_mesh := MeshInstance3D.new()
+	var berm_box := BoxMesh.new()
+	berm_box.size = Vector3(90.0, 6.0, 8.0)
+	berm_mesh.mesh = berm_box
+	berm_mesh.position = Vector3(0.0, 3.0, -522.0)
+	var berm_mat := StandardMaterial3D.new()
+	berm_mat.albedo_color = Color(0.28, 0.23, 0.17)
+	berm_mat.roughness = 0.95
+	berm_mesh.material_override = berm_mat
+	warmup_materials.append(berm_mat)
+	ground.add_child(berm_mesh)
+
+	add_child(ground)
+
+
+func _instantiate_glb(path: String, node_name: String, pos: Vector3, rot_y_deg: float = 0.0) -> Node3D:
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		push_error("ProvingGround: Failed to load production asset: " + path)
+		return null
+	var inst: Node3D = scene.instantiate() as Node3D
+	inst.name = node_name
+	inst.position = pos
+	inst.rotation_degrees = Vector3(0.0, rot_y_deg, 0.0)
+	add_child(inst)
+	var mats: Array[Material] = GlbColliderHelper.prepare_asset_instance(inst)
+	for m: Material in mats:
+		if not (m in warmup_materials):
+			warmup_materials.append(m)
+	return inst
+
+
+func _spawn_production_assets() -> void:
+	# 1. Shooting Bench + Interactive Floodlight Console at firing line
+	var bench: Node3D = _instantiate_glb(BENCH_SCENE_PATH, "ShootingBench", Vector3(1.8, 0.0, -3.0), 0.0)
+	if bench != null:
+		floodlight_switch = Interactable.new()
+		floodlight_switch.name = "RangeFloodlightSwitch"
+		floodlight_switch.prompt_label = "Toggle Range Floodlights"
+		floodlight_switch.position = Vector3(0.56, 0.90, 0.12)
+		var sw_area := Area3D.new()
+		var sw_col := CollisionShape3D.new()
+		var sw_box := BoxShape3D.new()
+		sw_box.size = Vector3(0.55, 0.55, 0.55)
+		sw_col.shape = sw_box
+		sw_area.add_child(sw_col)
+		floodlight_switch.add_child(sw_area)
+		floodlight_switch.interacted.connect(_on_floodlights_toggled)
+		bench.add_child(floodlight_switch)
+
+	# 2. Climbable Sniper Observation Watchtower on left flank of firing pad
+	var tower: Node3D = _instantiate_glb(WATCHTOWER_SCENE_PATH, "ObservationWatchtower", Vector3(-6.2, 0.0, -3.5), 0.0)
+	if tower != null:
+		watchtower_climb_volume = ClimbableVolume.new()
+		watchtower_climb_volume.name = "WatchtowerLadderClimb"
+		watchtower_climb_volume.position = Vector3(0.68, 0.0, -1.24)
+		watchtower_climb_volume.top_y_offset = 2.40
+		watchtower_climb_volume.top_dismount_forward_offset = 0.65
+		var climb_col := CollisionShape3D.new()
+		var climb_box := BoxShape3D.new()
+		climb_box.size = Vector3(0.9, 2.5, 0.8)
+		climb_col.shape = climb_box
+		climb_col.position = Vector3(0.0, 1.25, 0.0)
+		watchtower_climb_volume.add_child(climb_col)
+		tower.add_child(watchtower_climb_volume)
+
+	# 3. Vaultable Concrete Cover Barriers downrange for tactical cover & vault drills
+	var barrier_specs := [
+		{"name": "CoverBarrier_NearC", "pos": Vector3(0.0, 0.0, -7.2), "rot": 0.0},
+		{"name": "CoverBarrier_NearL", "pos": Vector3(-3.2, 0.0, -9.8), "rot": 18.0},
+		{"name": "CoverBarrier_MidR", "pos": Vector3(3.4, 0.0, -12.5), "rot": -15.0},
+	]
+	for spec: Dictionary in barrier_specs:
+		var b: Node3D = _instantiate_glb(BARRIER_SCENE_PATH, spec["name"], spec["pos"], spec["rot"])
+		if b != null:
+			placed_barriers.append(b)
+
+	# 4. Distance-staged AR500 Steel Silhouette Targets (100 m, 200 m, 300 m, 500 m)
+	var target_specs := [
+		{"name": "SteelTarget_100m", "pos": Vector3(-4.0, 0.0, -100.0)},
+		{"name": "SteelTarget_200m", "pos": Vector3(3.5, 0.0, -200.0)},
+		{"name": "SteelTarget_300m", "pos": Vector3(0.0, 0.0, -300.0)},
+		{"name": "SteelTarget_500m", "pos": Vector3(6.5, 0.0, -500.0)},
+	]
+	for tspec: Dictionary in target_specs:
+		var t: Node3D = _instantiate_glb(TARGET_SCENE_PATH, tspec["name"], tspec["pos"], 0.0)
+		if t != null:
+			placed_targets.append(t)
+			# Target illumination spotlight controlled by RangeFloodlightSwitch
+			var spot := SpotLight3D.new()
+			spot.name = tspec["name"] + "_Spot"
+			spot.position = tspec["pos"] + Vector3(0.0, 4.2, 4.5)
+			spot.rotation_degrees = Vector3(-42.0, 0.0, 0.0)
+			spot.spot_range = 14.0
+			spot.spot_angle = 32.0
+			spot.light_energy = 0.0 # Toggled ON by RangeFloodlightSwitch
+			spot.light_color = Color(1.0, 0.94, 0.82)
+			add_child(spot)
+			range_floodlights.append(spot)
+
+
+func _on_floodlights_toggled(_actor: Node, new_state: bool) -> void:
+	for spot: SpotLight3D in range_floodlights:
+		spot.light_energy = 5.5 if new_state else 0.0

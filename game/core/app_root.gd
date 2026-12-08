@@ -15,6 +15,7 @@ var _prompt_label: Label
 var _touch_overlay: TouchControlsOverlay
 var _touch_preview_forced: bool = false
 var _player: PlayerController
+var _proving_ground: ProvingGroundLevel
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _smoke_frames: int = 0
@@ -57,45 +58,21 @@ func _bootstrap_services() -> void:
 	if not EventBus.interaction_prompt_changed.is_connected(_on_interaction_prompt_changed):
 		EventBus.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 
-	var base_mat := StandardMaterial3D.new()
-	base_mat.albedo_color = Color(0.28, 0.31, 0.27)
-	base_mat.roughness = 0.6
-	var warm_res: Dictionary = prewarmer.warmup_materials(self, [base_mat])
+	var pg_scene: PackedScene = load("res://scenes/proving_ground.tscn")
+	_proving_ground = pg_scene.instantiate() as ProvingGroundLevel
+	add_child(_proving_ground)
+
+	var warm_mats: Array[Material] = _proving_ground.warmup_materials.duplicate()
+	var warm_res: Dictionary = prewarmer.warmup_materials(self, warm_mats)
 
 	EventBus.quality_tier_changed.emit(int(rec_tier), profile["name"], profile["render_scale"])
 	EventBus.shader_warmup_completed.emit(int(warm_res["compiled"]), float(warm_res["duration_ms"]))
 
 
 func _build_bootstrap_world_and_player() -> void:
-	# Minimal grounded floor + directional light so PlayerController & PlayerCameraRig
-	# can walk, crouch, prone, and test camera anti-clipping cleanly until Stage 1.5 builds the proving ground.
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-40.0, 30.0, 0.0)
-	sun.light_energy = 1.1
-	add_child(sun)
-
-	var floor_body := StaticBody3D.new()
-	floor_body.name = "BootstrapFloor"
-	var floor_col := CollisionShape3D.new()
-	var floor_box := BoxShape3D.new()
-	floor_box.size = Vector3(120.0, 1.0, 120.0)
-	floor_col.shape = floor_box
-	floor_col.position = Vector3(0.0, -0.5, 0.0)
-	floor_body.add_child(floor_col)
-	var floor_mesh := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(120.0, 120.0)
-	floor_mesh.mesh = plane
-	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = Color(0.20, 0.23, 0.19)
-	floor_mat.roughness = 0.90
-	floor_mesh.material_override = floor_mat
-	floor_body.add_child(floor_mesh)
-	add_child(floor_body)
-
 	var player_scene: PackedScene = load("res://scenes/player_rig.tscn")
 	_player = player_scene.instantiate() as PlayerController
-	_player.position = Vector3(0.0, 0.05, 0.0)
+	_player.position = Vector3(0.0, 0.08, 0.0)
 	add_child(_player)
 
 

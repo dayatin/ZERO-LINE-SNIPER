@@ -132,11 +132,15 @@ REQUIRED_WORKFLOWS = [
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/CODEOWNERS",
     "scripts/package_artifact.py",
+    "scripts/sync_assets_to_game.py",
     "scripts/validate_stage0.ps1",
     "tools/audit_security_licenses.py",
     "tools/blender/validate_asset.py",
     "tools/blender/render_preview.py",
     "tools/blender/export_glb.py",
+    "tools/blender/build_watchtower_asset.py",
+    "tools/blender/build_concrete_barrier_prop.py",
+    "tools/blender/build_range_bench_prop.py",
     "tests/asset/test_asset_pipeline.py",
 ]
 

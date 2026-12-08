@@ -9,6 +9,7 @@ build/
 dist/
 poc/*/build/
 game/build/
+game/assets/
 *.exe
 *.pck
 *.x86_64

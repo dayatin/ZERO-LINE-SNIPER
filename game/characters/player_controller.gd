@@ -65,6 +65,7 @@ var is_walking_slow: bool = false
 var breath_exhausted: bool = false
 var traversal_state: TraversalState = TraversalState.NONE
 var active_climb_volume: ClimbableVolume = null
+var nearby_climb_volume: ClimbableVolume = null
 var current_lean_input: float = 0.0
 
 var traversal_probe: TraversalProbe = TraversalProbe.new()
@@ -286,6 +287,9 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 	velocity.z = move_toward(velocity.z, target_vel_xz.z, accel * maxf(max_speed, 2.0) * delta)
 
 	var jump_pressed: bool = input.consume_just_pressed(&"jump_vault")
+	if jump_pressed and nearby_climb_volume != null and traversal_state == TraversalState.NONE:
+		enter_climb_volume(nearby_climb_volume)
+		return
 	if jump_pressed and _try_start_vault_or_mantle():
 		return
 
@@ -371,6 +375,15 @@ func _step_vault_or_mantle(delta: float, ads_active: bool) -> void:
 		traversal_state = TraversalState.NONE
 		if EventBus != null:
 			EventBus.traversal_state_changed.emit("None")
+
+
+func set_nearby_climb_volume(vol: ClimbableVolume) -> void:
+	nearby_climb_volume = vol
+
+
+func clear_nearby_climb_volume(vol: ClimbableVolume) -> void:
+	if nearby_climb_volume == vol:
+		nearby_climb_volume = null
 
 
 func enter_climb_volume(vol: ClimbableVolume) -> void:

@@ -24,6 +24,48 @@
       "author": "Zero Line Technical Artist / Chief Orchestrator",
       "license": "Project-Original",
       "visual_qa_status": "Approved (re-rendered & verified after fixing shoulder pivot alignment and center scoring ring)"
+    },
+    {
+      "id": "env_watchtower_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_watchtower_v1.glb",
+      "source_file": "art-source/environments/env_watchtower_v1.blend",
+      "generator_script": "tools/blender/build_watchtower_asset.py",
+      "preview_render": "art-source/environments/previews/env_watchtower_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_watchtower_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + multi-part _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (re-rendered & verified after removing corner rim coplanar overlap)"
+    },
+    {
+      "id": "prop_concrete_barrier_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_concrete_barrier_v1.glb",
+      "source_file": "art-source/props/prop_concrete_barrier_v1.blend",
+      "generator_script": "tools/blender/build_concrete_barrier_prop.py",
+      "preview_render": "art-source/props/previews/prop_concrete_barrier_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_concrete_barrier_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved"
+    },
+    {
+      "id": "prop_range_bench_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_range_bench_v1.glb",
+      "source_file": "art-source/props/prop_range_bench_v1.blend",
+      "generator_script": "tools/blender/build_range_bench_prop.py",
+      "preview_render": "art-source/props/previews/prop_range_bench_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_range_bench_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved"
     }
   ]
 }

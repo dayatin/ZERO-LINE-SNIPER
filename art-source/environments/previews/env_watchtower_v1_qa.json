@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_watchtower_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 7,
+  "materials_checked": [
+    "MAT_Tower_GalvanizedSteel",
+    "MAT_Tower_SafetySteel",
+    "MAT_Tower_WeatheredTimber"
+  ],
+  "triangles": {
+    "LOD0": 924,
+    "LOD1": 384,
+    "LOD2": 0,
+    "COLLISION": 60,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 12000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

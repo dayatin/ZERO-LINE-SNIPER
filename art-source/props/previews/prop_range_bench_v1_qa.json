@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_range_bench_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 3,
+  "materials_checked": [
+    "MAT_Bench_CanvasBag",
+    "MAT_Bench_Composite",
+    "MAT_Bench_Console",
+    "MAT_Bench_Steel"
+  ],
+  "triangles": {
+    "LOD0": 148,
+    "LOD1": 96,
+    "LOD2": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}
