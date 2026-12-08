@@ -4,8 +4,12 @@ extends RefCounted
 ## Executes unit and integration test suites located under ../tests/{unit,integration}/
 
 
-func run_all(host_node: Node = null) -> int:
-	var repo_root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+func run_all(host_node: Node = null, override_tests_root: String = "") -> int:
+	var repo_root: String = override_tests_root.simplify_path() if not override_tests_root.is_empty() else ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	if not FileAccess.file_exists(repo_root.path_join("tests/unit/test_core_and_platform.gd")):
+		var exe_root: String = OS.get_executable_path().get_base_dir()
+		if FileAccess.file_exists(exe_root.path_join("tests/unit/test_core_and_platform.gd")):
+			repo_root = exe_root
 	var suite_paths: Array[String] = [
 		repo_root.path_join("tests/unit/test_core_and_platform.gd"),
 		repo_root.path_join("tests/unit/test_input_adapter.gd"),
@@ -45,6 +49,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/unit/test_scenario_editor_and_sdk.gd"),
 		repo_root.path_join("tests/unit/test_async_ghost_and_spotter.gd"),
 		repo_root.path_join("tests/unit/test_thermal_and_perf_budgets.gd"),
+		repo_root.path_join("tests/unit/test_five_platform_parity.gd"),
 		repo_root.path_join("tests/integration/test_bootstrap_flow.gd"),
 		repo_root.path_join("tests/integration/test_input_persistence.gd"),
 		repo_root.path_join("tests/integration/test_player_controller_sim.gd"),
@@ -87,6 +92,7 @@ func run_all(host_node: Node = null) -> int:
 		repo_root.path_join("tests/integration/test_firing_range_drills_sim.gd"),
 		repo_root.path_join("tests/integration/test_mod_scenario_playtest_sim.gd"),
 		repo_root.path_join("tests/integration/test_memory_and_budget_compliance_sim.gd"),
+		repo_root.path_join("tests/integration/test_platform_adaptation_sim.gd"),
 		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage2_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage3_e2e.gd"),

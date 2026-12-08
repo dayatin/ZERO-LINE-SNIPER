@@ -501,8 +501,14 @@ func _process(delta: float) -> void:
 	if _smoke_boot:
 		_smoke_frames += 1
 		if _smoke_frames >= 10:
-			print("[SMOKE] Zero Line Stage 1.6 bootstrap verified (%d frames, tier=%s)" % [
+			var caps: Dictionary = platform.get_capabilities()
+			var gpu_name: String = "headless" if DisplayServer.get_name() == "headless" else RenderingServer.get_video_adapter_name()
+			print("[SMOKE] Zero Line Stage 10.2 bootstrap verified (%d frames, os=%s, platform=%s, api=%s, gpu=%s, tier=%s)" % [
 				_smoke_frames,
+				OS.get_name(),
+				caps.get("platform_id", "unknown"),
+				caps.get("graphics_api", "unknown"),
+				gpu_name,
 				QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)],
 			])
 			get_tree().quit(0)
@@ -1021,7 +1027,12 @@ func _notification(what: int) -> void:
 
 
 func _run_test_suites() -> void:
+	var tests_root: String = ""
+	var user_args: PackedStringArray = OS.get_cmdline_user_args()
+	for a: String in user_args:
+		if a.begins_with("--tests-root="):
+			tests_root = a.substr("--tests-root=".length())
 	var runner_script: Script = load("res://core/test_harness.gd")
 	var runner: Object = runner_script.new()
-	var rc: int = await runner.call("run_all", self)
+	var rc: int = await runner.call("run_all", self, tests_root)
 	get_tree().quit(rc)

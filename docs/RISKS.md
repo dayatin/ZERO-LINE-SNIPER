@@ -1,13 +1,13 @@
 # ZERO LINE — Project Risk Register
 
 - **Document ID:** `DOC-RSK-001`
-- **Version:** `0.1.0`
+- **Version:** `0.10.2`
 - **Last Updated:** 2026-12-08
 - **Review Cadence:** Updated at the close of every subphase.
 
 | Risk ID | Category | Risk Description | Likelihood | Impact | Severity | Mitigation Strategy | Trigger / Review Stage | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `RISK-001` | Platform / Engine | Selected engine fails to deliver stable production exports or rendering parity across all 5 platforms (especially macOS Metal & iOS). | Low | Critical | **Medium** | **Mitigated (0.2):** Locked Godot `4.7.2-stable` after validating 5-platform templates (`Windows`, `Linux`, `macOS universal`, `Android`, `iOS` packs) and enabling `ETC2/ASTC`. Remaining risk: runtime parity on macOS/iOS/Android devices (validated in 0.6 CI & Stage 1/10). | Stage 0.6, 1, 10 | Monitoring |
+| `RISK-001` | Platform / Engine | Selected engine fails to deliver stable production exports or rendering parity across all 5 platforms (especially macOS Metal & iOS). | Low | Critical | **Low** | **Mitigated (10.2):** Real standalone runtime passed `264/264` tests + `Forward+`/`Forward Mobile` GPU smoke on Windows 11 (`Intel Arc 130T`) AND real `264/264` tests inside `ZeroLine.x86_64` on Linux WSL2 (`debian:bookworm-slim`); macOS Universal `.zip`, Android `.pck`, and iOS `.pck` exported & contract-tested (`docs/PLATFORM_VALIDATION.md`). Remaining: external physical macOS/Android/iOS hardware pass via CI/device hosts. | Stage 10.2 / 10.5 | Monitoring |
 | `RISK-002` | Hardware / Dev Env | Local workstation (Windows 11, 16 GB RAM, Intel Arc 130T iGPU) hits RAM/VRAM limits or VSync 30 Hz half-refresh snaps during scene builds or rendering. | Medium | High | **Low** | **Mitigated (8.2):** Stage 2 uncapped telemetry on Intel Arc 130T hit `647.8 FPS` (`1.54 ms` avg, `2.41 ms` p99, `61.0 MB` peak RAM, `108` draw calls) on `Medium` tier; Stage 8.2 added the user-facing VSync Enabled/Disabled toggle inside `MainMenuAndPauseController`. | Stage 10 | Mitigated |
 | `RISK-003` | 3D Asset Pipeline | Automated Blender Python asset generation produces anatomical defects, poor topology, clipping, or broken skin weights. | Medium | High | **Low** | **Mitigated (3.6):** Built canonical 27-bone `SkeletonProfileHumanoid` pipeline (`CHARACTER_PIPELINE.md`), automated multi-bone skin-weight validator (`--require-humanoid-rig`, `<=2` influences), headless ROM deformation QA (`validate_rig_rom.py`: stretch `<= 1.058`, `0` invalid verts), ARKit facial morph targets, and runtime Foot IK/collapse tests (`110/110` passing). | Stage 4, 10 | Mitigated |
 | `RISK-004` | Mobile Performance | High-fidelity foliage, shadows, picture-in-picture scopes, and AI simulation exceed mobile thermal/memory budgets on Android/iOS. | High | High | **Medium** | **Partially Mitigated (5.6):** Stage 4/5 added ORM packing, foliage culling, HLOD batching, and `AiLodScheduler` quality-scaled AI throttling (`143` draw calls & `83.5 MB` peak RAM on `Forward Mobile` with 12 live NPCs). Remaining: real mobile device thermal/FPS testing in Stage 10. | Stage 10 | Monitoring |

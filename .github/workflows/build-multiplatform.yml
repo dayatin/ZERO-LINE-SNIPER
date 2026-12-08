@@ -85,13 +85,17 @@ jobs:
           $flag = if ("${{ inputs.configuration }}" -eq "release") { "--export-release" } else { "--export-debug" }
           & $godot --headless --path $proj $flag "Windows Desktop" "$PWD/$outDir/ZeroLine.exe" 2>&1 | Tee-Object -FilePath "$outDir/build.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$PWD/$outDir/ZeroLine.exe" --headless -- --smoke-boot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$PWD/$outDir/ZeroLine.exe" --headless -- --run-tests --tests-root="$PWD"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/package_artifact.py `
             --artifact-dir "$outDir" `
             --platform windows `
             --arch x86_64 `
             --config "${{ inputs.configuration }}" `
             --signing-status unsigned-validation `
-            --validation-status exported-windows-x64
+            --validation-status runtime-headless-tests-passed
 
       - name: Upload Independent Windows Artifact
         uses: actions/upload-artifact@v4
@@ -132,7 +136,8 @@ jobs:
           FLAG=$([ "${{ inputs.configuration }}" = "release" ] && echo "--export-release" || echo "--export-debug")
           "$GODOT" --headless --path "$PROJ" "$FLAG" "Linux" "$OUT_DIR/ZeroLine.x86_64" 2>&1 | tee "$OUT_DIR/build.log"
           chmod +x "$OUT_DIR/ZeroLine.x86_64"
-          "$OUT_DIR/ZeroLine.x86_64" --headless -- --run-tests
+          "$OUT_DIR/ZeroLine.x86_64" --headless -- --smoke-boot
+          "$OUT_DIR/ZeroLine.x86_64" --headless -- --run-tests --tests-root="$PWD"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
             --platform linux \

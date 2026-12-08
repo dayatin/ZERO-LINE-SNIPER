@@ -598,3 +598,16 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=254 Failed=0` across consecutive runs (`exit 0`, zero script errors, zero warnings, zero ObjectDB/RID leaks).
 - Intel Arc `130T` GPU (`--benchmark-stage10`): `Forward+` `--no-vsync` achieved **`450.1 FPS`** (`2.22 ms` avg, `2.78 ms` p95, `3.33 ms` p99, `98.3 MB` peak RAM, `114.2 MB` VRAM, `0.333 ms` avg AI step across 12 agents); `Forward Mobile` held **`146` draw calls** (`78.4 MB` VRAM, `89.6 MB` peak RAM); standalone `ZeroLine.exe` (`32.1 FPS` VSync, `109.5 MB` VRAM, `380` draw calls) ran cleanly.
 - `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` passed (`exit 0`).
+
+
+## [Stage 10 — Subphase 10.2] — 2026-12-08
+### Added / Fixed
+- Extended `PlatformAdapterBase` (`game/platform/contracts/platform_adapter_base.gd`) and all five OS adapters (`windows`, `linux`, `macos`, `android`, `ios`) with `graphics_api`, `preferred_orientation`, `requires_safe_area`, `supports_mouse_capture`, `validate_profile()`, and enriched `--smoke-boot` hardware/API telemetry in `AppRoot` (`game/core/app_root.gd`).
+- Fixed asymmetric landscape right-notch safe-area clamping in `TouchControlsOverlay` (`game/ui/touch_controls_overlay.gd`), added `--tests-root=` standalone binary test execution to `TestHarness` (`game/core/test_harness.gd`), and explicit `window/handheld/orientation=0` + `import_s3tc_bptc=true` in `game/project.godot`.
+- Added `tests/unit/test_five_platform_parity.gd`, `tests/integration/test_platform_adaptation_sim.gd`, `scripts/validate_stage10_2.ps1`, and `docs/PLATFORM_VALIDATION.md` (`DOC-PLT-001`), updated `.github/workflows/build-multiplatform.yml` to run standalone `--smoke-boot` and `-- --run-tests --tests-root="$PWD"` on CI Windows/Linux runners, and updated `docs/RISKS.md` (`RISK-001`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=264 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings/ObjectDB leaks).
+- Windows `x86_64` real device (`Intel Arc 130T`, `ZeroLine.exe`): passed headless + `Forward+` + `Forward Mobile` GUI `Vulkan 1.4.325` `--smoke-boot` and standalone `-- --run-tests --tests-root=h:/sniper` (`Passed=264 Failed=0`).
+- Linux `x86_64` real ELF (`ZeroLine.x86_64` inside `debian:bookworm-slim` on WSL2): `ldd` clean, `-- --smoke-boot` verified (`os=Linux, platform=linux, api=vulkan`), and standalone `-- --run-tests --tests-root=/workspace` passed **`Passed=264 Failed=0`**.
+- Packaged all 5 `dist/stage10_2/{windows,linux,macos,android,ios}` artifacts with `SHA256SUMS.txt` & `build-metadata.json` (`unsigned-validation`; `macOS`, `Android`, `iOS`, and Linux GPU GUI explicitly flagged as external hardware/CI pending in `docs/PLATFORM_VALIDATION.md`).
+- `python tests/asset/test_asset_pipeline.py` (`35/35`), `python tools/validate_repo.py`, and `python tools/audit_security_licenses.py` passed (`exit 0`).

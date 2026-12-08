@@ -242,3 +242,8 @@
 
 ### Subphase 10.1 — Full Performance, Memory, Thermal & Battery Optimization Pass (2026-12-08)
 - Added `ThermalAndPowerGovernor`, `QualityAdapter` mobile/thermal render-scale & shadow optimizations (`SHADOW_QUALITY_HARD` on `Low`/`Mobile-Battery`), `PoolManager.trim_half_all()` memory-pressure trim, and `PerfTelemetry` `p99`/VRAM/ObjectDB instrumentation; verified `254/254` tests passing twice cleanly, **`450.1 FPS`** uncapped (`0.333 ms` avg 12-agent AI step) and **`146` draw calls** (`78.4 MB` VRAM) on `Forward Mobile` (`Intel Arc 130T`).
+
+
+
+### Subphase 10.2 — Five-Platform Real-Device Validation (2026-12-08)
+- Hardened five-platform adapter contracts (`windows`, `linux`, `macos`, `android`, `ios`), asymmetric notch clamping in `TouchControlsOverlay`, and standalone binary test execution (`--tests-root=`), verifying **`264/264`** passing tests inside headless Godot, compiled Windows `ZeroLine.exe` (`Intel Arc 130T` `Forward+`/`Forward Mobile`), and compiled Linux `ZeroLine.x86_64` (WSL2 `debian:bookworm-slim`), alongside `dist/stage10_2/` five-platform artifacts and `docs/PLATFORM_VALIDATION.md` cleanly recording pending external macOS/Android/iOS hardware passes.

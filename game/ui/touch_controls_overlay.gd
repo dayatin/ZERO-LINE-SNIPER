@@ -22,6 +22,7 @@ var _stick_knob: Vector2 = Vector2(120.0, 560.0)
 var _aim_touch_idx: int = -1
 var _buttons_root: Control
 var _safe_margin_px: Vector2 = Vector2(24.0, 24.0)
+var _safe_right_px: float = 24.0
 var _min_touch_px: float = 48.0
 var _last_viewport_size: Vector2 = Vector2(1280.0, 720.0)
 
@@ -45,14 +46,17 @@ func configure(
 	var user_scale: float = adapter.touch_scale if adapter != null else 1.0
 	modulate = Color(1.0, 1.0, 1.0, adapter.touch_opacity if adapter != null else 0.85)
 
-	# Compute safe-area margins so notch/home indicators never clip touch buttons
+	# Compute per-edge safe-area margins so notch/home indicators never clip touch buttons
 	if layout_snapshot.has("safe_margins") and layout_snapshot["safe_margins"] is Dictionary:
 		var m := layout_snapshot["safe_margins"] as Dictionary
 		_safe_margin_px = Vector2(maxf(float(m.get("left", 24)), 24.0) + user_pad, maxf(float(m.get("bottom", 24)), 24.0) + user_pad)
+		_safe_right_px = maxf(float(m.get("right", 24)), 24.0) + user_pad
 	else:
 		var left_pad: float = maxf(float(safe_area.position.x), 24.0) + user_pad
+		var right_pad: float = maxf(viewport_size.x - float(safe_area.end.x), 24.0) + user_pad
 		var bottom_pad: float = maxf(viewport_size.y - float(safe_area.end.y), 24.0) + user_pad
 		_safe_margin_px = Vector2(left_pad, bottom_pad)
+		_safe_right_px = right_pad
 	_min_touch_px = maxf(48.0, float(layout_snapshot.get("min_touch_target_px", 48)) * user_scale)
 
 	_stick_origin = Vector2(_safe_margin_px.x + 96.0, maxf(viewport_size.y - _safe_margin_px.y - 96.0, 200.0))
@@ -70,7 +74,7 @@ func _rebuild_action_buttons(viewport_size: Vector2) -> void:
 	_buttons_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_buttons_root)
 
-	var right_edge: float = viewport_size.x - _safe_margin_px.x
+	var right_edge: float = viewport_size.x - _safe_right_px
 	var bottom_edge: float = viewport_size.y - _safe_margin_px.y
 	var btn_w: float = maxf(88.0, _min_touch_px * 1.75)
 	var btn_h: float = maxf(52.0, _min_touch_px)
@@ -88,8 +92,8 @@ func _rebuild_action_buttons(viewport_size: Vector2) -> void:
 			var raw: Variant = input_adapter.touch_button_offsets[act_key]
 			if raw is Array and (raw as Array).size() >= 2:
 				custom_off = Vector2(float(raw[0]), float(raw[1]))
-		var bx: float = clampf(right_edge - float(col + 1) * btn_w - float(col) * gap + custom_off.x, 12.0, maxf(12.0, viewport_size.x - btn_w - 12.0))
-		var by: float = clampf(bottom_edge - float(row + 1) * btn_h - float(row) * gap + custom_off.y, 12.0, maxf(12.0, viewport_size.y - btn_h - 12.0))
+		var bx: float = clampf(right_edge - float(col + 1) * btn_w - float(col) * gap + custom_off.x, _safe_margin_px.x, maxf(_safe_margin_px.x, right_edge - btn_w))
+		var by: float = clampf(bottom_edge - float(row + 1) * btn_h - float(row) * gap + custom_off.y, 12.0, maxf(12.0, bottom_edge - btn_h))
 		btn.position = Vector2(bx, by)
 		btn.size = Vector2(btn_w, btn_h)
 		var action_name: StringName = spec["action"]
