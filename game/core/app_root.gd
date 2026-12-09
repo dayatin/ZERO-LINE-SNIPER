@@ -267,6 +267,8 @@ func _build_bootstrap_overlay() -> void:
 	ServiceRegistry.register_service(&"binoculars_overlay", _binoculars_overlay)
 	if EventBus != null and not EventBus.target_spotted.is_connected(_on_target_spotted):
 		EventBus.target_spotted.connect(_on_target_spotted)
+	if EventBus != null and not EventBus.player_killed.is_connected(_on_player_killed):
+		EventBus.player_killed.connect(_on_player_killed)
 
 	_touch_overlay = TouchControlsOverlay.new()
 	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
@@ -480,6 +482,12 @@ func sync_mouse_capture_mode(force_release: bool = false) -> void:
 func _on_target_spotted(target_name: String, _world_pos: Vector3, distance_m: float) -> void:
 	if _binoculars_overlay != null:
 		_binoculars_overlay.notify_target_spotted(target_name, distance_m)
+
+
+func _on_player_killed(reason: String) -> void:
+	if _app_mission_mgr != null and _app_mission_mgr.current_state in [MissionManager.MissionState.ACTIVE, MissionManager.MissionState.EXFIL_READY]:
+		_app_mission_mgr.fail_mission(reason)
+	sync_mouse_capture_mode()
 
 
 func _update_responsive_layout() -> void:

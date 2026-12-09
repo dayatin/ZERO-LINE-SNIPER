@@ -34,6 +34,11 @@ var _feedback_panel: PanelContainer
 var _feedback_label: Label
 var _objectives_panel: PanelContainer
 var _objectives_label: Label
+var _compass_wrap: CenterContainer
+var _compass_panel: PanelContainer
+var _compass_draw: Control
+var _stealth_label: Label
+var _damage_vignette: ColorRect
 
 var _cached_sig: String = ""
 var _crosshair_spread_px: float = 10.0
@@ -47,6 +52,14 @@ var _hitmarker_kind: String = ""
 var _feedback_timer_s: float = 0.0
 var _last_feedback_text: String = ""
 var _range_stats_cache: Dictionary = {}
+var _damage_flash_s: float = 0.0
+var _compass_yaw_rad: float = 0.0
+var _compass_player_pos: Vector3 = Vector3.ZERO
+var _compass_markers: Array[Dictionary] = []
+var _ai_max_suspicion: float = 0.0
+var _ai_highest_state: String = "Unaware"
+var _ai_alert_count: int = 0
+var _optic_or_bino_active: bool = false
 
 
 func _ready() -> void:
@@ -72,6 +85,10 @@ func _ready() -> void:
 			EventBus.projectile_missed.connect(_on_projectile_missed)
 		if not EventBus.range_stats_updated.is_connected(_on_range_stats_updated):
 			EventBus.range_stats_updated.connect(_on_range_stats_updated)
+		if not EventBus.ai_awareness_summary.is_connected(_on_ai_awareness_summary):
+			EventBus.ai_awareness_summary.connect(_on_ai_awareness_summary)
+		if not EventBus.player_damaged.is_connected(_on_player_damaged):
+			EventBus.player_damaged.connect(_on_player_damaged)
 
 
 func _exit_tree() -> void:
@@ -94,6 +111,10 @@ func _exit_tree() -> void:
 			EventBus.projectile_missed.disconnect(_on_projectile_missed)
 		if EventBus.range_stats_updated.is_connected(_on_range_stats_updated):
 			EventBus.range_stats_updated.disconnect(_on_range_stats_updated)
+		if EventBus.ai_awareness_summary.is_connected(_on_ai_awareness_summary):
+			EventBus.ai_awareness_summary.disconnect(_on_ai_awareness_summary)
+		if EventBus.player_damaged.is_connected(_on_player_damaged):
+			EventBus.player_damaged.disconnect(_on_player_damaged)
 
 
 func _build_clusters() -> void:
@@ -232,6 +253,44 @@ func _build_clusters() -> void:
 	_objectives_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objectives_panel.add_child(_objectives_label)
 
+	_compass_wrap = CenterContainer.new()
+	_compass_wrap.name = "CompassWrap"
+	_compass_wrap.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_compass_wrap.offset_top = 66.0
+	_compass_wrap.offset_bottom = 104.0
+	_compass_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_compass_wrap)
+
+	_compass_panel = PanelContainer.new()
+	_compass_panel.name = "CompassPanel"
+	_compass_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_wrap.add_child(_compass_panel)
+
+	var c_vb := VBoxContainer.new()
+	c_vb.add_theme_constant_override("separation", 2)
+	c_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_panel.add_child(c_vb)
+
+	_compass_draw = Control.new()
+	_compass_draw.custom_minimum_size = Vector2(360.0, 20.0)
+	_compass_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_draw.draw.connect(_draw_compass_strip)
+	c_vb.add_child(_compass_draw)
+
+	_stealth_label = Label.new()
+	_stealth_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stealth_label.add_theme_font_size_override("font_size", 11)
+	_stealth_label.text = "BRG 000°  |  UNDETECTED"
+	c_vb.add_child(_stealth_label)
+
+	_damage_vignette = ColorRect.new()
+	_damage_vignette.name = "DamageVignette"
+	_damage_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_damage_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_vignette.color = Color(0.75, 0.08, 0.08, 0.0)
+	_damage_vignette.visible = false
+	add_child(_damage_vignette)
+
 
 func toggle_dope_card(force_visible: Variant = null) -> bool:
 	_build_clusters()
@@ -337,11 +396,24 @@ func update_state(
 
 	_weapon_label.text = "%s\n%s\n%s | %s" % [w_title, mag_str, fired_str, state_str]
 	_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, obj_text]
-	_vitals_label.text = "%s | STAM %.0f%% | %.0f BPM\n%.1f FPS (%s)" % [
-		stance_str.to_upper(), stam, bpm, float(snap.get("avg_fps", 0.0)), tier_name
+	var hp_val: float = player.health if player != null else 100.0
+	_vitals_label.text = "HP %.0f | %s | STAM %.0f%% | %.0f BPM\n%.1f FPS (%s)" % [
+		hp_val, stance_str.to_upper(), stam, bpm, float(snap.get("avg_fps", 0.0)), tier_name
 	]
+	if player != null:
+		if hp_val <= 30.0:
+			_vitals_label.add_theme_color_override("font_color", Color(0.98, 0.30, 0.28))
+		elif hp_val <= 60.0:
+			_vitals_label.add_theme_color_override("font_color", Color(0.98, 0.78, 0.24))
+		else:
+			_vitals_label.remove_theme_color_override("font_color")
 	if _hotbar_label != null:
 		_hotbar_label.text = "  ".join(hotbar_parts)
+
+	_compass_yaw_rad = player._camera_rig.yaw if (player != null and player._camera_rig != null) else 0.0
+	_compass_player_pos = player.global_position if player != null else Vector3.ZERO
+	_rebuild_compass_markers(player)
+	_refresh_compass_and_stealth()
 
 	update_crosshair_state(player, empty_or_blocked)
 
@@ -355,7 +427,15 @@ func update_state(
 
 func update_crosshair_state(player: PlayerController, empty_or_blocked: bool = false, modal_open: bool = false) -> void:
 	_build_clusters()
-	var hide_x: bool = is_cutscene_hidden or modal_open or player == null or player.optic_overlay_active or player.binoculars_active
+	_optic_or_bino_active = player != null and (player.optic_overlay_active or player.binoculars_active)
+	var hide_x: bool = is_cutscene_hidden or modal_open or player == null or _optic_or_bino_active
+	if _compass_wrap != null:
+		_compass_wrap.visible = not is_cutscene_hidden and not _optic_or_bino_active
+	if player != null and player._camera_rig != null and not _optic_or_bino_active and not is_cutscene_hidden:
+		_compass_yaw_rad = player._camera_rig.yaw
+		_compass_player_pos = player.global_position
+		if _compass_draw != null:
+			_compass_draw.queue_redraw()
 	_crosshair_visible = not hide_x
 	_crosshair_warning = empty_or_blocked
 	if player != null:
@@ -410,6 +490,11 @@ func get_crosshair_spread_px() -> float:
 
 
 func _process(delta: float) -> void:
+	if _damage_flash_s > 0.0:
+		_damage_flash_s = maxf(0.0, _damage_flash_s - delta)
+		if _damage_vignette != null:
+			_damage_vignette.visible = _damage_flash_s > 0.0
+			_damage_vignette.color = Color(0.75, 0.08, 0.08, clampf(_damage_flash_s / 0.65, 0.0, 1.0) * 0.30)
 	if _hitmarker_timer_s > 0.0:
 		_hitmarker_timer_s = maxf(0.0, _hitmarker_timer_s - delta)
 		if _hitmarker_layer != null:
@@ -512,6 +597,94 @@ func get_shot_feedback_text() -> String:
 	return _last_feedback_text
 
 
+func _rebuild_compass_markers(player: PlayerController) -> void:
+	_compass_markers.clear()
+	if player != null:
+		for st: Dictionary in player.spotted_targets:
+			if st.has("world_pos"):
+				_compass_markers.append({
+					"kind": "ENEMY",
+					"pos": st["world_pos"],
+					"label": str(st.get("target_name", "TAG")),
+				})
+
+
+func _refresh_compass_and_stealth() -> void:
+	if _compass_draw != null:
+		_compass_draw.queue_redraw()
+	if _stealth_label == null:
+		return
+	var bearing: int = posmod(roundi(-rad_to_deg(_compass_yaw_rad)), 360)
+	var st_label: String = "UNDETECTED"
+	var st_col := Color(0.68, 0.90, 0.74)
+	if _ai_highest_state == "Combat" or _ai_alert_count > 0 and _ai_highest_state in ["Combat", "Suppressed"]:
+		st_label = "COMBAT (%d ENGAGED)" % maxi(_ai_alert_count, 1)
+		st_col = Color(0.98, 0.28, 0.24)
+	elif _ai_highest_state in ["AlertedSearching", "Investigating"]:
+		st_label = "ALERT SEARCHING"
+		st_col = Color(0.98, 0.58, 0.22)
+	elif _ai_highest_state == "Curious" or _ai_max_suspicion >= 0.15:
+		st_label = "SUSPICIOUS (%.0f%%)" % clampf(_ai_max_suspicion * 100.0, 0.0, 100.0)
+		st_col = Color(0.98, 0.82, 0.28)
+	_stealth_label.text = "BRG %03d°  |  %s" % [bearing, st_label]
+	_stealth_label.add_theme_color_override("font_color", st_col)
+
+
+func _draw_compass_strip() -> void:
+	if _compass_draw == null:
+		return
+	var w: float = _compass_draw.size.x
+	var h: float = _compass_draw.size.y
+	if w <= 10.0:
+		return
+	var mid_x: float = w * 0.5
+	var center_bearing: float = fposmod(-rad_to_deg(_compass_yaw_rad), 360.0)
+	var px_per_deg: float = w / 120.0
+
+	# Center lubber triangle
+	_compass_draw.draw_line(Vector2(mid_x, 0.0), Vector2(mid_x, 5.0), Color(0.95, 0.92, 0.75, 0.95), 2.0)
+
+	var cardinals := {0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"}
+	for deg: int in range(0, 360, 15):
+		var diff: float = wrapf(float(deg) - center_bearing, -180.0, 180.0)
+		if absf(diff) > 58.0:
+			continue
+		var x: float = mid_x + diff * px_per_deg
+		var is_card: bool = cardinals.has(deg)
+		var tick_top: float = 5.0 if is_card else 10.0
+		var col := Color(0.90, 0.94, 0.92, 0.90) if is_card else Color(0.65, 0.72, 0.70, 0.55)
+		_compass_draw.draw_line(Vector2(x, tick_top), Vector2(x, h - 2.0), col, 1.8 if is_card else 1.0)
+
+	# Draw tagged enemy blips
+	for mk: Dictionary in _compass_markers:
+		var m_pos: Vector3 = mk.get("pos", Vector3.ZERO)
+		var d_xz := Vector2(m_pos.x - _compass_player_pos.x, m_pos.z - _compass_player_pos.z)
+		if d_xz.length_squared() < 0.25:
+			continue
+		var target_brg: float = fposmod(rad_to_deg(atan2(d_xz.x, -d_xz.y)), 360.0)
+		var diff: float = clampf(wrapf(target_brg - center_bearing, -180.0, 180.0), -58.0, 58.0)
+		var bx: float = mid_x + diff * px_per_deg
+		_compass_draw.draw_circle(Vector2(bx, 7.0), 4.0, Color(0.98, 0.30, 0.22, 0.96))
+
+
+func _on_ai_awareness_summary(max_susp: float, highest_st: String, alert_cnt: int) -> void:
+	_ai_max_suspicion = max_susp
+	_ai_highest_state = highest_st
+	_ai_alert_count = alert_cnt
+	_refresh_compass_and_stealth()
+
+
+func _on_player_damaged(_hp: float, _max_hp: float, _dmg: float, _zone: String) -> void:
+	_damage_flash_s = 0.65
+	if _damage_vignette != null:
+		_damage_vignette.visible = true
+		_damage_vignette.color = Color(0.75, 0.08, 0.08, 0.30)
+
+
+func get_stealth_status_text() -> String:
+	return _stealth_label.text if _stealth_label != null else ""
+
+
 func apply_accessibility_settings(prof: AccessibilityProfile) -> void:
 	_build_clusters()
 	if prof == null:
@@ -532,6 +705,8 @@ func set_cutscene_hidden(hidden: bool) -> void:
 	_weapon_panel.visible = not hidden
 	_top_center_panel.visible = not hidden
 	_vitals_panel.visible = not hidden
+	if _compass_wrap != null:
+		_compass_wrap.visible = not hidden and not _optic_or_bino_active
 	if _objectives_panel != null and hidden:
 		_objectives_panel.visible = false
 	if _hotbar_wrap != null:

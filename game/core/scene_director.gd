@@ -23,7 +23,7 @@ func unload_active_level(host: Node) -> void:
 			host.remove_child(active_level_node)
 		active_level_node.queue_free()
 	if ServiceRegistry != null:
-		for key: StringName in [&"projectile_manager", &"impact_vfx_manager", &"acoustic_controller", &"forensic_trace_manager", &"tactical_nav_manager", &"tactical_cover_graph"]:
+		for key: StringName in [&"projectile_manager", &"impact_vfx_manager", &"acoustic_controller", &"forensic_trace_manager", &"tactical_nav_manager", &"tactical_cover_graph", &"squad_coordinator", &"ai_lod_scheduler"]:
 			ServiceRegistry.unregister_service(key)
 	active_level_node = null
 	proving_ground_ref = null
@@ -117,6 +117,7 @@ func switch_level(
 		prewarmer.warmup_materials(host, warm_mats)
 
 	var started_mission: bool = false
+	var spawned_garrison: bool = false
 	if mission_mgr != null:
 		if level_id == "boreal_outpost":
 			var m_id: String = mission_id if not mission_id.is_empty() else "op_frostline_relay"
@@ -124,6 +125,9 @@ func switch_level(
 			var m_db := MissionDatabase.new()
 			m_db.load_all()
 			var m_spec: MissionSpec = m_db.get_mission(m_id)
+			if boreal_outpost_ref != null:
+				boreal_outpost_ref.setup_live_garrison(m_spec, player)
+				spawned_garrison = true
 			if m_spec != null:
 				if not apply_planning_result.is_empty():
 					if apply_planning_result.has("weather_id") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
@@ -149,12 +153,15 @@ func switch_level(
 		"level_id": level_id,
 		"mission_id": active_mission_id,
 		"mission_started": started_mission,
+		"garrison_spawned": spawned_garrison,
 		"transition_count": transition_count,
 	}
 
 
 func _reset_player_for_spawn(player: PlayerController, spawn_xf: Transform3D, yaw_rad: float) -> void:
 	player.velocity = Vector3.ZERO
+	player.reset_vitals_and_health()
+	player.spotted_targets.clear()
 	player.exit_climb_volume()
 	player.traversal_state = PlayerController.TraversalState.NONE
 	player.binoculars_active = false

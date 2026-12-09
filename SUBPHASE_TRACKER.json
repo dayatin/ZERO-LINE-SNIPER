@@ -961,7 +961,7 @@
       "objective": "Wire TacticalNpcAgent, SquadCoordinator, AiLodScheduler, CoverGraph, AcousticPropagator, and ForensicTraceManager into live BorealOutpostLevel with patrols, HVT, counter-sniper return fire, binocular-tagged compass HUD, directional suspicion arc, and player health/KIA checkpoint flow.",
       "dependencies": ["20.1"],
       "agents": ["ai-simulation-engineer", "gameplay-controls-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 1.00,
@@ -969,19 +969,29 @@
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {},
+      "actuals": {"effort_hours": 2.15, "elapsed_hours": 0.78, "tokens_used": 32500},
       "deliverables": [
         "game/world/boreal_outpost_level.gd",
         "game/ai/tactical_npc_agent.gd",
-        "game/ai/squad_coordinator.gd",
         "game/characters/player_controller.gd",
+        "game/core/scene_director.gd",
+        "game/core/event_bus.gd",
+        "game/core/app_root.gd",
+        "game/gameplay/mission_manager.gd",
         "game/ui/tactical_hud_controller.gd",
-        "tests/integration/test_live_ai_combat_loop.gd"
+        "game/core/test_harness.gd",
+        "tests/integration/test_live_ai_combat_loop.gd",
+        "tests/visual_baseline/subphase_20_2/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=572 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
+        "AiLodScheduler average step latency measured at 0.28 ms (<= 1.5 ms budget) across 3 live garrison TacticalNpcAgents + SquadCoordinator",
+        "Intel Arc 130T Vulkan Forward+ --smoke-boot + visual captures inspected under tests/visual_baseline/subphase_20_2/ (Forward Mobile 136 draw calls <= 250 cap)",
+        "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (732 text files, 0 secrets) all exited 0"
+      ],
       "risks": ["RISK-002", "RISK-003"],
-      "defects": ["DEFECT-011"],
-      "approval": "PENDING"
+      "defects": ["DEFECT-011 AI/GARRISON+STEALTH_HUD CLOSED"],
+      "approval": "APPROVED"
     },
     {
       "id": "21.1",

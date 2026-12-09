@@ -70,3 +70,6 @@ signal target_spotted(target_name: String, world_pos: Vector3, distance_m: float
 signal projectile_missed(miss_info: Dictionary)
 signal range_stats_updated(stats: Dictionary)
 signal level_changed(level_id: String, mission_id: String)
+signal player_damaged(health: float, max_health: float, damage: float, zone_name: String)
+signal player_killed(reason: String)
+signal ai_awareness_summary(max_suspicion: float, highest_state: String, alert_count: int)

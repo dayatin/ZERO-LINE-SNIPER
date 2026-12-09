@@ -29,6 +29,9 @@ var tactical_order: String = "PATROL"
 var tactical_goal_pos: Vector3 = Vector3.ZERO
 var has_tactical_goal: bool = false
 var counter_sniper: CounterSniperController = CounterSniperController.new()
+var combat_pm: ProjectileManager = null
+var combat_ammo: AmmoSpec = null
+var is_counter_sniper_role: bool = false
 var squad_coordinator: SquadCoordinator = null
 var forensic_sensor: ForensicDiscoverySensor = ForensicDiscoverySensor.new()
 var forensic_traces: ForensicTraceManager = null
@@ -246,7 +249,16 @@ func step_agent(
 				has_move_target = false
 				move_speed = 0.0
 				if memory.has_known_player_pos:
-					_turn_toward(memory.last_known_player_pos, delta_s * 5.0)
+					_turn_toward(memory.last_known_player_pos, delta_s * 6.0)
+			if is_counter_sniper_role and memory.has_known_player_pos:
+				_turn_toward(memory.last_known_player_pos, delta_s * 6.0)
+			if combat_pm != null and player_node != null and not player_node.is_dead:
+				var can_engage: bool = vision.has_line_of_sight or acoustics.current_bearing_cone_deg <= 18.0 or (is_counter_sniper_role and memory.has_known_player_pos and memory.suspicion >= 0.95)
+				if can_engage and counter_sniper.can_fire():
+					var p_wpos: Vector3 = player_node.global_position if player_node.is_inside_tree() else player_node.position
+					var tgt_chest: Vector3 = p_wpos + Vector3(0.0, maxf(player_node.get_eye_height() * 0.72, 0.25), 0.0)
+					var cone: float = 2.2 if vision.has_line_of_sight else minf(acoustics.current_bearing_cone_deg, 14.0)
+					counter_sniper.attempt_counter_fire(self, tgt_chest, cone, combat_pm, combat_ammo, is_counter_sniper_role)
 		AiCognitiveStateMachine.State.RETREATING:
 			if squad_coordinator != null and squad_coordinator.has_rally_point:
 				set_move_target(squad_coordinator.rally_point)
@@ -319,6 +331,9 @@ func _turn_toward(target_pos: Vector3, max_step: float) -> void:
 
 func _on_state_entered(new_state: AiCognitiveStateMachine.State) -> void:
 	if new_state in [AiCognitiveStateMachine.State.SUPPRESSED, AiCognitiveStateMachine.State.COMBAT]:
+		if new_state == AiCognitiveStateMachine.State.COMBAT and squad_coordinator != null:
+			var t_pos: Vector3 = memory.last_known_player_pos if memory.has_known_player_pos else memory.investigate_target
+			squad_coordinator.broadcast_threat_intel(self, t_pos, 0.90)
 		if cover_graph != null:
 			var threat: Vector3 = memory.last_known_player_pos if memory.has_known_player_pos else memory.investigate_target
 			var sp: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null

@@ -83,6 +83,11 @@ var binocular_zoom_idx: int = 1
 var last_rangefinder_hit: Dictionary = {}
 var spotted_targets: Array[Dictionary] = []
 
+var max_health: float = 100.0
+var health: float = 100.0
+var is_dead: bool = false
+var player_hit_zone: HitZoneTarget = null
+
 var _collider: CollisionShape3D
 var _capsule: CapsuleShape3D
 var _camera_rig: PlayerCameraRig
@@ -108,6 +113,48 @@ func _ready() -> void:
 		ServiceRegistry.register_service(&"weapon_controller", weapon_controller)
 	_ensure_viewmodel_rig()
 	_ensure_character_rig()
+	_ensure_hit_zone()
+
+
+func _ensure_hit_zone() -> void:
+	if player_hit_zone != null:
+		return
+	player_hit_zone = get_node_or_null("PlayerHitZone") as HitZoneTarget
+	if player_hit_zone == null:
+		player_hit_zone = HitZoneTarget.new()
+		player_hit_zone.name = "PlayerHitZone"
+		player_hit_zone.max_health = max_health
+		player_hit_zone.armor_rha_mm = 7.0
+		add_child(player_hit_zone)
+	if not player_hit_zone.damaged.is_connected(_on_player_hit_zone_damaged):
+		player_hit_zone.damaged.connect(_on_player_hit_zone_damaged)
+
+
+func _on_player_hit_zone_damaged(zone_name: String, damage: float, _armor_defeated: bool, _hp_left: float) -> void:
+	apply_damage(damage * 0.28, zone_name)
+
+
+func apply_damage(amount: float, zone_name: String = "TORSO") -> float:
+	if is_dead or amount <= 0.0:
+		return health
+	health = maxf(health - amount, 0.0)
+	if EventBus != null:
+		EventBus.player_damaged.emit(health, max_health, amount, zone_name)
+	if health <= 0.0:
+		is_dead = true
+		if EventBus != null:
+			EventBus.player_killed.emit("kia_" + zone_name.to_lower())
+	return health
+
+
+func reset_vitals_and_health() -> void:
+	health = max_health
+	stamina = 100.0
+	heart_rate_bpm = 62.0
+	is_dead = false
+	if player_hit_zone != null:
+		player_hit_zone.health = player_hit_zone.max_health
+		player_hit_zone.is_eliminated = false
 
 
 func _ensure_character_rig() -> void:
@@ -277,10 +324,16 @@ func sample_laser_rangefinder(max_range_m: float = 2000.0) -> Dictionary:
 	var col_name: String = "Terrain"
 	if col is Node:
 		var node := col as Node
-		for _step: int in range(4):
+		for _step: int in range(5):
 			col_name = node.name
 			var low := col_name.to_lower()
-			if low != "staticbody3d" and low != "collisionbody" and low != "col" and not low.ends_with("_col") and node.get_parent() != null:
+			if node.get_parent() is TacticalNpcAgent:
+				col_name = (node.get_parent() as TacticalNpcAgent).npc_id
+				break
+			if node is TacticalNpcAgent:
+				col_name = (node as TacticalNpcAgent).npc_id
+				break
+			if low != "staticbody3d" and low != "collisionbody" and low != "col" and not low.ends_with("_col") and not low.ends_with("hitzone") and node.get_parent() != null:
 				break
 			if node.get_parent() == null:
 				break
@@ -317,7 +370,7 @@ func spot_current_binocular_target() -> Dictionary:
 
 
 func step_simulation(delta: float, input: InputAdapter) -> void:
-	if input == null:
+	if input == null or is_dead:
 		return
 
 	if input.consume_just_pressed(&"camera_reset") and _camera_rig != null:

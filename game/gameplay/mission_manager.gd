@@ -119,6 +119,13 @@ func abort_mission(reason: String = "player_aborted") -> Dictionary:
 	return _finalize_outcome("ABORTED", reason)
 
 
+func fail_mission(reason: String = "player_kia") -> Dictionary:
+	if current_state in [MissionState.COMPLETED, MissionState.FAILED, MissionState.ABORTED, MissionState.IDLE]:
+		return last_outcome
+	_set_state(MissionState.FAILED)
+	return _finalize_outcome("FAILED", reason)
+
+
 func step_mission(delta_s: float, actor_pos: Vector3, has_actor_pos: bool = true) -> void:
 	if not (current_state in [MissionState.ACTIVE, MissionState.EXFIL_READY]):
 		return

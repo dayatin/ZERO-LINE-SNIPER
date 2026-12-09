@@ -1,0 +1,39 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "boreal_outpost_live_garrison_fp": {
+      "avg_fps": 20.1,
+      "draw_calls": 960.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 5622.0,
+      "png_file": "boreal_outpost_live_garrison_fp.png",
+      "primitives_in_frame": 563491.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "boreal_outpost",
+      "shader_warmup_ms": 40.82,
+      "static_ram_mb": 162.6,
+      "tag": "live_garrison_fp",
+      "video_mem_mb": 824.6
+    },
+    "boreal_outpost_live_garrison_mobile": {
+      "avg_fps": 25.0,
+      "draw_calls": 136,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 5198,
+      "png_file": "boreal_outpost_live_garrison_mobile.png",
+      "primitives_in_frame": 489357,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "boreal_outpost",
+      "shader_warmup_ms": 72.2,
+      "static_ram_mb": 131.5,
+      "tag": "live_garrison_mobile",
+      "video_mem_mb": 499.0
+    }
+  }
+}

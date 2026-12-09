@@ -893,3 +893,15 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=568 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan `--smoke-boot` + 3 visual QA captures under `tests/visual_baseline/subphase_20_1/` (`proving_ground_main_menu.png`, `boreal_outpost_live_op.png`, `boreal_outpost_debrief.png`) inspected cleanly.
 - `validate_enhancement_tracker.py` (`33` subphases Stages `11–24`), `validate_repo.py`, and `audit_security_licenses.py` (`730` text files, `0` secrets) all exited `0`.
+
+
+## [Stage 20 — Subphase 20.2] — 2026-12-09 (Stage 20 Complete — Live Enemy Garrison, Counter-Sniper AI & Stealth/Compass HUD)
+### Added / Updated
+- Wired live squad garrison spawning (`setup_live_garrison`), acoustic gunshot relays, radar disruption (`_on_radar_disrupted`), and `AiLodScheduler` simulation stepping into [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd) and [`scene_director.gd`](file:///h:/sniper/game/core/scene_director.gd).
+- Connected live `COMBAT` squad threat broadcasts and `CounterSniperController` return-fire engagement in [`tactical_npc_agent.gd`](file:///h:/sniper/game/ai/tactical_npc_agent.gd).
+- Added player `PlayerHitZone` armor/health/KIA pipeline (`apply_damage`, `reset_vitals_and_health`, `EventBus.player_damaged`/`player_killed`) in [`player_controller.gd`](file:///h:/sniper/game/characters/player_controller.gd), [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), [`mission_manager.gd`](file:///h:/sniper/game/gameplay/mission_manager.gd) (`fail_mission`), and [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd), plus `TacticalNpcAgent` ID resolution in binocular spotting.
+- Built top compass bar with tagged enemy blips, color-coded stealth awareness readout (`ai_awareness_summary`), `HP` vitals readout, and damage vignette in [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd) (`DEFECT-011` garrison/HUD closed).
+- Added [`test_live_ai_combat_loop.gd`](file:///h:/sniper/tests/integration/test_live_ai_combat_loop.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=572 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings; AI LOD step `0.28 ms <= 1.5 ms`).
+- Intel Arc `130T` Vulkan `--smoke-boot` + `Forward+`/`Forward Mobile` (`136` draw calls `<= 250` cap) visual QA under [`tests/visual_baseline/subphase_20_2/`](file:///h:/sniper/tests/visual_baseline/subphase_20_2/boreal_outpost_live_garrison_fp.png) verified cleanly; `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` (`732` text files, `0` secrets) all exited `0`.

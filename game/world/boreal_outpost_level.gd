@@ -79,11 +79,17 @@ var horizon_vista: HorizonVistaRing = null
 var perimeter_chunks: Array[TerrainChunkBuilder] = []
 var daily_schedule_director: DailyScheduleDirector = null
 var road_traffic_controller: RoadTrafficController = null
+var squad_coordinator: SquadCoordinator = null
+var ai_lod_scheduler: AiLodScheduler = null
+var garrison_agents: Array[TacticalNpcAgent] = []
+var live_player_ref: PlayerController = null
 var exfil_beacon: Node3D = null
 var exfil_beacon_light: OmniLight3D = null
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
+var _awareness_accum_s: float = 0.0
+var _enemy_ammo_cache: AmmoSpec = null
 
 
 func _ready() -> void:
@@ -99,11 +105,16 @@ func _ready() -> void:
 	_build_exfil_beacon()
 	if EventBus != null and not EventBus.mission_state_changed.is_connected(_on_mission_state_changed):
 		EventBus.mission_state_changed.connect(_on_mission_state_changed)
+	if EventBus != null and not EventBus.weapon_fired.is_connected(_on_level_weapon_fired):
+		EventBus.weapon_fired.connect(_on_level_weapon_fired)
 
 
 func _exit_tree() -> void:
-	if EventBus != null and EventBus.mission_state_changed.is_connected(_on_mission_state_changed):
-		EventBus.mission_state_changed.disconnect(_on_mission_state_changed)
+	if EventBus != null:
+		if EventBus.mission_state_changed.is_connected(_on_mission_state_changed):
+			EventBus.mission_state_changed.disconnect(_on_mission_state_changed)
+		if EventBus.weapon_fired.is_connected(_on_level_weapon_fired):
+			EventBus.weapon_fired.disconnect(_on_level_weapon_fired)
 
 
 func _build_terrain() -> void:
@@ -683,6 +694,13 @@ func _physics_process(delta: float) -> void:
 		daily_schedule_director.step_schedules(delta)
 	if road_traffic_controller != null:
 		road_traffic_controller.step_traffic(delta)
+	if ai_lod_scheduler != null and not garrison_agents.is_empty():
+		var viewer_p: Vector3 = live_player_ref.global_position if is_instance_valid(live_player_ref) else Vector3.ZERO
+		ai_lod_scheduler.step_all(delta, viewer_p, live_player_ref, foliage_field)
+		_awareness_accum_s += delta
+		if _awareness_accum_s >= 0.15:
+			_awareness_accum_s = 0.0
+			_emit_awareness_summary()
 	if not is_instance_valid(enemy_rifleman) or terrain_chunk == null:
 		return
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if get_world_3d() != null else null
@@ -1022,3 +1040,111 @@ func set_exfil_beacon_active(active: bool) -> void:
 
 func _on_mission_state_changed(_mission_id: String, _prev_state: String, new_state: String) -> void:
 	set_exfil_beacon_active(new_state == "EXFIL_READY")
+
+
+func setup_live_garrison(mission_spec: MissionSpec = null, player_ref: PlayerController = null) -> void:
+	live_player_ref = player_ref
+	for old_ag: TacticalNpcAgent in garrison_agents:
+		if is_instance_valid(old_ag):
+			if old_ag.get_parent() == self:
+				remove_child(old_ag)
+			old_ag.queue_free()
+	garrison_agents.clear()
+	if is_instance_valid(squad_coordinator):
+		if squad_coordinator.get_parent() == self:
+			remove_child(squad_coordinator)
+		squad_coordinator.queue_free()
+	squad_coordinator = SquadCoordinator.new()
+	squad_coordinator.name = "BorealGarrisonSquad"
+	add_child(squad_coordinator)
+
+	ai_lod_scheduler = AiLodScheduler.new()
+	ai_lod_scheduler.register_squad(squad_coordinator)
+
+	if _enemy_ammo_cache == null:
+		var wdb := WeaponDatabase.new()
+		wdb.load_all()
+		_enemy_ammo_cache = wdb.get_ammo("762_match")
+
+	if radar_hit_zone != null and not radar_hit_zone.eliminated.is_connected(_on_radar_disrupted):
+		radar_hit_zone.eliminated.connect(_on_radar_disrupted)
+
+	var spawns: Array = mission_spec.squad_spawns if (mission_spec != null and not mission_spec.squad_spawns.is_empty()) else [
+		{"npc_id": "outpost_patrol_1", "role": "PATROL", "pos": [-6.5, 0.0, -54.0]},
+		{"npc_id": "outpost_radio_1", "role": "RADIO_OPERATOR", "pos": [6.8, 0.0, -58.0]},
+		{"npc_id": "hvt_commander", "role": "COUNTER_SNIPER", "pos": [3.2, 0.0, -88.0]},
+	]
+	for idx: int in range(spawns.size()):
+		var sp_dict: Dictionary = spawns[idx]
+		var npc_name: String = str(sp_dict.get("npc_id", "garrison_%d" % idx))
+		var role_str: String = str(sp_dict.get("role", "PATROL")).to_upper()
+		var raw_pos: Array = sp_dict.get("pos", [0.0, 0.0, -56.0])
+		var px: float = float(raw_pos[0]) if raw_pos.size() >= 1 else 0.0
+		var pz: float = float(raw_pos[2]) if raw_pos.size() >= 3 else -56.0
+		if absf(px) < 2.2 and pz > -90.0:
+			px = -6.5 if idx == 0 else 4.5
+		var py: float = terrain_chunk.sample_height_at(px, pz) if terrain_chunk != null else 0.0
+
+		var agent := TacticalNpcAgent.new()
+		agent.npc_id = npc_name
+		agent.name = npc_name
+		agent.numeric_id = 100 + idx
+		agent.position = Vector3(px, py, pz)
+		agent.squad_coordinator = squad_coordinator
+		agent.combat_pm = projectile_manager
+		agent.combat_ammo = _enemy_ammo_cache
+		agent.is_counter_sniper_role = (role_str == "COUNTER_SNIPER")
+		agent.bind_world(nav_manager, cover_graph, terrain_chunk, atmosphere_controller, forensic_traces)
+		var wp2 := Vector3(px - 4.0 if px < 0.0 else px + 4.0, terrain_chunk.sample_height_at(px - 4.0 if px < 0.0 else px + 4.0, pz - 4.0) if terrain_chunk != null else 0.0, pz - 4.0)
+		agent.patrol_waypoints = [agent.position, wp2]
+		add_child(agent)
+		if agent.visual_rig != null:
+			agent.visual_rig.apply_appearance_variation(idx % 4, (idx + 1) % 4, Color(0.88, 0.90, 0.94) if role_str == "COUNTER_SNIPER" else Color(0.95, 0.96, 1.0))
+
+		var sq_role := SquadCoordinator.Role.PATROL
+		if role_str == "RADIO_OPERATOR":
+			sq_role = SquadCoordinator.Role.RADIO_OPERATOR
+		elif role_str == "COUNTER_SNIPER":
+			sq_role = SquadCoordinator.Role.COUNTER_SNIPER
+		squad_coordinator.register_member(agent, sq_role, "boreal_garrison")
+		ai_lod_scheduler.register_agent(agent)
+		garrison_agents.append(agent)
+
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"squad_coordinator", squad_coordinator)
+		ServiceRegistry.register_service(&"ai_lod_scheduler", ai_lod_scheduler)
+	_emit_awareness_summary()
+
+
+func _on_radar_disrupted(_t_name: String, _zone: String, _hits: int) -> void:
+	if squad_coordinator != null:
+		squad_coordinator.radio_relay_intact = false
+
+
+func _on_level_weapon_fired(weapon_id: String, ammo_id: String, _shot_count: int) -> void:
+	if garrison_agents.is_empty() or not is_instance_valid(live_player_ref):
+		return
+	var ammo: AmmoSpec = null
+	if live_player_ref.weapon_controller != null and live_player_ref.weapon_controller.database != null:
+		ammo = live_player_ref.weapon_controller.database.get_ammo(ammo_id)
+	var origin: Vector3 = live_player_ref.global_position
+	for ag: TacticalNpcAgent in garrison_agents:
+		if is_instance_valid(ag):
+			ag.receive_acoustic_stimulus(origin, "gunshot", weapon_id, ammo)
+
+
+func _emit_awareness_summary() -> void:
+	var max_susp: float = 0.0
+	var max_state_idx: int = 0
+	var alert_cnt: int = 0
+	for ag: TacticalNpcAgent in garrison_agents:
+		if not is_instance_valid(ag) or (ag.visual_rig != null and ag.visual_rig.damage_reactor.is_dead):
+			continue
+		max_susp = maxf(max_susp, maxf(ag.memory.suspicion, ag.vision.awareness))
+		var st_i: int = int(ag.fsm.current_state)
+		if st_i > max_state_idx:
+			max_state_idx = st_i
+		if st_i >= int(AiCognitiveStateMachine.State.ALERTED_SEARCHING):
+			alert_cnt += 1
+	if EventBus != null:
+		EventBus.ai_awareness_summary.emit(max_susp, AiCognitiveStateMachine.STATE_NAMES[max_state_idx], alert_cnt)
