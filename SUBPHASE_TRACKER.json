@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
   "project": "Zero Line",
-  "program": "Master Enhancement Program (Stages 11-18 extending preserved v1.0.0 Stages 0-10)",
+  "program": "Master Enhancement Programs E (Stages 11-18, v2.0.0) & F (Stages 19-24, v3.0.0) extending preserved v1.0.0 Stages 0-10",
   "baseline_commit": "6bb37e6",
+  "v2_baseline_commit": "e2dcad5",
   "allowed_statuses": [
     "NOT_STARTED",
     "PLANNED",
@@ -55,6 +56,64 @@
       "area": "Code Primitives",
       "description": "Residual BoxMesh/CylinderMesh/QuadMesh/PlaneMesh placeholders remain in forensic_trace_manager.gd, proving_ground.gd, boreal_outpost_level.gd, atmosphere_controller.gd, and foliage_field.gd.",
       "target_subphase": "15.3"
+    }
+  ],
+  "v2_live_audit_defects": [
+    {
+      "id": "DEFECT-007",
+      "severity": "Critical",
+      "area": "Camera & Input",
+      "description": "Input.MOUSE_MODE_CAPTURED is never invoked in game/; mouse motion bleeds into PlayerCameraRig while overlays are open and there is no camera_reset action.",
+      "target_subphase": "19.1"
+    },
+    {
+      "id": "DEFECT-008",
+      "severity": "Critical",
+      "area": "Binoculars & Keybind Conflict",
+      "description": "InputProfileManager binds KEY_B to binoculars which zero scripts read, while app_root.gd hijacks KEY_B for ChallengePanel.",
+      "target_subphase": "19.1"
+    },
+    {
+      "id": "DEFECT-009",
+      "severity": "Critical",
+      "area": "Weapon HUD & Combat Feedback",
+      "description": "HUD omits magazine capacity, rounds fired, total remaining ammo, firing mode, secondary/equipment strip, hipfire crosshair, hit/miss markers, and shot telemetry.",
+      "target_subphase": "19.1"
+    },
+    {
+      "id": "DEFECT-010",
+      "severity": "Critical",
+      "area": "Campaign & Level Flow",
+      "description": "AppRoot boots directly into static ProvingGroundLevel; MainMenu starts hidden and MissionPlanningOverlay cannot deploy into BorealOutpostLevel.",
+      "target_subphase": "20.1"
+    },
+    {
+      "id": "DEFECT-011",
+      "severity": "Critical",
+      "area": "Disconnected Live Subsystems",
+      "description": "TacticalNpcAgent, SquadCoordinator, AiLodScheduler, EnvironmentalAmbienceController, AdaptiveMusicDirector, and BulletFollowCamera only execute inside benchmark methods.",
+      "target_subphase": "20.2"
+    },
+    {
+      "id": "DEFECT-012",
+      "severity": "High",
+      "area": "Horizons & Proving Ground Realism",
+      "description": "HorizonVistaRing renders flat-shaded white polygonal mountain triangles and ProvingGroundLevel sits on a sparse dirt apron.",
+      "target_subphase": "22.1"
+    },
+    {
+      "id": "DEFECT-013",
+      "severity": "High",
+      "area": "Settings, Remapping & Tutorial",
+      "description": "No interactive keybind remapping UI, sensitivity/FOV/audio sliders, or guided sniper tutorial exists in MainMenuAndPauseController.",
+      "target_subphase": "23.2"
+    },
+    {
+      "id": "DEFECT-014",
+      "severity": "Medium",
+      "area": "Multi-Biome Playable Levels",
+      "description": "Only BorealOutpostLevel exists as a playable combat level despite 6 biome configs and 3 operations in game/data/.",
+      "target_subphase": "22.2"
     }
   ],
   "preserved_baseline_stages": {
@@ -761,6 +820,376 @@
       "risks": ["RISK-001", "RISK-005"],
       "defects": [],
       "approval": "APPROVED"
+    },
+    {
+      "id": "19.1",
+      "stage": 19,
+      "phase": "19A - P0 Camera, Binoculars & Tactical HUD",
+      "name": "Mouse Capture, Camera Reset, Binoculars + Laser Rangefinder, Scroll Zoom & Complete Weapon/Ammo HUD",
+      "requirements": ["REQ-CTL-001", "REQ-OPT-001", "REQ-UI-001"],
+      "objective": "Implement deterministic MOUSE_MODE_CAPTURED arbitration, camera_reset action, functional KEY_B Binoculars with 6x-12x scroll zoom and laser rangefinder/spotting (moving ChallengePanel to F7), mouse-wheel optic magnification, and complete weapon/ammo/fire-mode/equipment HUD with dynamic hipfire crosshair.",
+      "dependencies": ["18.2"],
+      "agents": ["gameplay-controls-engineer", "weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
+      "status": "PLANNED",
+      "estimates": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.90,
+        "breakdown_hours": {"implementation": 1.20, "assets": 0.00, "integration": 0.50, "qa_tests": 0.50, "docs": 0.20},
+        "tokens_best": 28000,
+        "tokens_cap": 46000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/core/app_root.gd",
+        "game/core/input_profile_manager.gd",
+        "game/platform/contracts/input_adapter.gd",
+        "game/cinematics/player_camera_rig.gd",
+        "game/weapons/weapon_controller.gd",
+        "game/ui/binoculars_overlay.gd",
+        "game/ui/tactical_hud_controller.gd",
+        "game/core/event_bus.gd",
+        "tests/unit/test_camera_binoculars_and_hud.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001", "RISK-002"],
+      "defects": ["DEFECT-007", "DEFECT-008", "DEFECT-009"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "19.2",
+      "stage": 19,
+      "phase": "19B - P0 Combat Feedback & Live Switching",
+      "name": "Hit/Miss Combat Feedback, Live Weapon/Equipment Switching, Inventory & Target Reactions",
+      "requirements": ["REQ-WPN-001", "REQ-BAL-003", "REQ-UI-002"],
+      "objective": "Deliver color-coded hitmarkers and audio hit-confirm/steel-ping feedback, shot telemetry popups (distance, zone, energy, wind deflection, score), reliable 1/2/3/Tab weapon & ammo/attachment switching, animated reactive Proving Ground steel targets, and humanoid hit-zone reactions.",
+      "dependencies": ["19.1"],
+      "agents": ["weapons-ballistics-engineer", "gameplay-controls-engineer", "audio-sound-designer", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.30,
+        "elapsed_hours": 0.85,
+        "breakdown_hours": {"implementation": 1.10, "assets": 0.00, "integration": 0.50, "qa_tests": 0.50, "docs": 0.20},
+        "tokens_best": 28000,
+        "tokens_cap": 44000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/ui/tactical_hud_controller.gd",
+        "game/weapons/weapon_controller.gd",
+        "game/world/proving_ground.gd",
+        "game/gameplay/hit_zone_target.gd",
+        "game/audio/procedural_audio_bank.gd",
+        "tests/integration/test_combat_feedback_and_switching.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001", "RISK-004"],
+      "defects": ["DEFECT-009"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "20.1",
+      "stage": 20,
+      "phase": "20A - Live Campaign & Mission Flow",
+      "name": "Main Menu Launch Flow, Live Level/Mission Switcher, Briefings, Recon & Extraction Loop",
+      "requirements": ["REQ-MSN-001", "REQ-MSN-002", "REQ-UI-003"],
+      "objective": "Launch live gameplay into interactive MainMenuAndPauseController, implement SceneDirector for leak-free ProvingGround/BorealOutpost switching, wire MissionPlanningOverlay deployment directly to MissionManager, and deliver live objective tracking, physical extraction zone, and S-D MissionDebriefOverlay.",
+      "dependencies": ["19.2"],
+      "agents": ["chief-orchestrator", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.60,
+        "elapsed_hours": 1.00,
+        "breakdown_hours": {"implementation": 1.30, "assets": 0.00, "integration": 0.60, "qa_tests": 0.50, "docs": 0.20},
+        "tokens_best": 30000,
+        "tokens_cap": 48000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/core/scene_director.gd",
+        "game/core/app_root.gd",
+        "game/ui/main_menu_controller.gd",
+        "game/ui/mission_planning_overlay.gd",
+        "game/ui/mission_debrief_overlay.gd",
+        "game/missions/mission_manager.gd",
+        "tests/integration/test_live_campaign_flow.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001", "RISK-003"],
+      "defects": ["DEFECT-010"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "20.2",
+      "stage": 20,
+      "phase": "20B - Live Tactical Enemy AI & Stealth HUD",
+      "name": "Live Tactical Enemy Garrison, Perception/Suspicion HUD, Squad Coordination & Counter-Sniper Combat",
+      "requirements": ["REQ-AI-001", "REQ-AI-002", "REQ-AI-003"],
+      "objective": "Wire TacticalNpcAgent, SquadCoordinator, AiLodScheduler, CoverGraph, AcousticPropagator, and ForensicTraceManager into live BorealOutpostLevel with patrols, HVT, counter-sniper return fire, binocular-tagged compass HUD, directional suspicion arc, and player health/KIA checkpoint flow.",
+      "dependencies": ["20.1"],
+      "agents": ["ai-simulation-engineer", "gameplay-controls-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.60,
+        "elapsed_hours": 1.00,
+        "breakdown_hours": {"implementation": 1.30, "assets": 0.00, "integration": 0.60, "qa_tests": 0.50, "docs": 0.20},
+        "tokens_best": 30000,
+        "tokens_cap": 48000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/world/boreal_outpost_level.gd",
+        "game/ai/tactical_npc_agent.gd",
+        "game/ai/squad_coordinator.gd",
+        "game/characters/player_controller.gd",
+        "game/ui/tactical_hud_controller.gd",
+        "tests/integration/test_live_ai_combat_loop.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-002", "RISK-003"],
+      "defects": ["DEFECT-011"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "21.1",
+      "stage": 21,
+      "phase": "21A - Progression, Achievements & Persistence",
+      "name": "Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief Economy",
+      "requirements": ["REQ-PRG-001", "REQ-PRG-002", "REQ-SAV-001"],
+      "objective": "Wire ProgressionManager and crash-safe SaveManager into live shots, challenges, and MissionDebriefOverlay with XP/rank progression, unlockable gear, 12 verifiable achievements with HUD toasts, personal-best leaderboards, and atomic backup-protected profile persistence.",
+      "dependencies": ["20.2"],
+      "agents": ["gameplay-controls-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.25,
+        "elapsed_hours": 0.85,
+        "breakdown_hours": {"implementation": 1.10, "assets": 0.00, "integration": 0.50, "qa_tests": 0.45, "docs": 0.20},
+        "tokens_best": 26000,
+        "tokens_cap": 44000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/progression/progression_manager.gd",
+        "game/core/save_manager.gd",
+        "game/ui/mission_debrief_overlay.gd",
+        "game/ui/main_menu_controller.gd",
+        "tests/integration/test_live_progression_persistence.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001"],
+      "defects": [],
+      "approval": "PENDING"
+    },
+    {
+      "id": "21.2",
+      "stage": 21,
+      "phase": "21B - Armory Customization & Tactical Contracts",
+      "name": "Interactive Armory Customization, Loadout Workbench, Tactical Contracts & Branching Consequences",
+      "requirements": ["REQ-WPN-002", "REQ-MSN-003", "REQ-PRG-003"],
+      "objective": "Deliver an interactive Armory Workbench with live stat comparisons propagating rifle/optic/suppressor/bipod/ammo choices into WeaponController and WeaponViewmodelRig, plus 3 Difficulty Tiers, replayable Tactical Contracts, and branching regional alert consequences.",
+      "dependencies": ["21.1"],
+      "agents": ["weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.30,
+        "elapsed_hours": 0.90,
+        "breakdown_hours": {"implementation": 1.15, "assets": 0.00, "integration": 0.50, "qa_tests": 0.45, "docs": 0.20},
+        "tokens_best": 26000,
+        "tokens_cap": 44000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/ui/loadout_customization_overlay.gd",
+        "game/weapons/weapon_controller.gd",
+        "game/missions/mission_manager.gd",
+        "game/data/missions/",
+        "tests/integration/test_armory_and_contracts.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001", "RISK-004"],
+      "defects": [],
+      "approval": "PENDING"
+    },
+    {
+      "id": "22.1",
+      "stage": 22,
+      "phase": "22A - Alpine Horizons & Proving Ground Overhaul",
+      "name": "Photorealistic Alpine Mountain Horizons, Terrain/Proving Ground Overhaul & Volumetric Depth",
+      "requirements": ["REQ-ART-002", "REQ-ART-003", "REQ-WLD-001"],
+      "objective": "Replace flat-shaded faceted white HorizonVistaRing triangles with smooth-normal multi-ridge fractal mountains using custom rock/snowline/forest-skirt/aerial-perspective PBR shader, and overhaul ProvingGroundLevel with contoured embankments, wind-reactive range flags, distance markers, and lush foliage framing.",
+      "dependencies": ["21.2"],
+      "agents": ["environment-world-artist", "graphics-rendering-engineer", "technical-artist-pipeline", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.70,
+        "elapsed_hours": 1.00,
+        "breakdown_hours": {"implementation": 1.20, "assets": 0.30, "integration": 0.50, "qa_tests": 0.50, "docs": 0.20},
+        "tokens_best": 30000,
+        "tokens_cap": 48000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/world/horizon_vista_ring.gd",
+        "game/world/shaders/horizon_mountain.gdshader",
+        "game/world/proving_ground.gd",
+        "game/world/atmosphere_controller.gd",
+        "tests/unit/test_horizon_and_range_realism.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-002"],
+      "defects": ["DEFECT-012"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "22.2",
+      "stage": 22,
+      "phase": "22B - Multi-Biome Operations & Living World Audio",
+      "name": "Second Playable Biome Operation (Arid Highland Canyon / Op Glass Watchtower) & Dynamic World Systems",
+      "requirements": ["REQ-WLD-002", "REQ-AUD-001", "REQ-MSN-004"],
+      "objective": "Build playable AridCanyonLevel for op_glass_watchtower with sandstone canyon ridges, crosswind corridors, compound, raptors, and enemy garrison, and wire continuous AtmosphereController day/night/weather plus EnvironmentalAmbienceController and AdaptiveMusicDirector live across all levels.",
+      "dependencies": ["22.1"],
+      "agents": ["environment-world-artist", "ai-simulation-engineer", "audio-sound-designer", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.80,
+        "elapsed_hours": 1.05,
+        "breakdown_hours": {"implementation": 1.30, "assets": 0.20, "integration": 0.60, "qa_tests": 0.50, "docs": 0.20},
+        "tokens_best": 30000,
+        "tokens_cap": 48000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/world/arid_canyon_level.gd",
+        "game/core/scene_director.gd",
+        "game/core/app_root.gd",
+        "game/audio/environmental_ambience_controller.gd",
+        "game/audio/adaptive_music_director.gd",
+        "tests/integration/test_multi_biome_and_dynamic_world.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-002", "RISK-004"],
+      "defects": ["DEFECT-011", "DEFECT-014"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "23.1",
+      "stage": 23,
+      "phase": "23A - Blender Gear/Biome Assets & Live Cinematics",
+      "name": "Blender 3D Binoculars/Rangefinder & Biome Assets + Live Bullet-Cam & Cutscene Integration",
+      "requirements": ["REQ-ART-004", "REQ-CIN-001", "REQ-CIN-002"],
+      "objective": "Author 4 editable Blender 4.5.10 LTS assets (prop_tactical_binoculars_v1, prop_wind_flag_v1, env_arid_watchtower_v1, env_sandstone_cliff_v1) with LODs/QA/PROVENANCE SHA-256, and wire toggleable BulletFollowCamera and skippable CutsceneDirector establishing shots live into gameplay.",
+      "dependencies": ["22.2"],
+      "agents": ["character-weapon-3d-artist", "environment-world-artist", "technical-artist-pipeline", "cinematics-camera-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 3.00,
+        "elapsed_hours": 1.10,
+        "breakdown_hours": {"implementation": 0.70, "assets": 1.20, "integration": 0.50, "qa_tests": 0.40, "docs": 0.20},
+        "tokens_best": 32000,
+        "tokens_cap": 50000
+      },
+      "actuals": {},
+      "deliverables": [
+        "tools/blender/build_tactical_binoculars_asset.py",
+        "tools/blender/build_wind_flag_asset.py",
+        "tools/blender/build_arid_canyon_kit.py",
+        "assets/PROVENANCE.json",
+        "game/cinematics/bullet_follow_camera.gd",
+        "game/cinematics/cutscene_director.gd",
+        "tests/integration/test_live_cinematics_and_assets.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-002", "RISK-004"],
+      "defects": ["DEFECT-011"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "23.2",
+      "stage": 23,
+      "phase": "23B - Settings, Remapping & Guided Tutorial",
+      "name": "Interactive Keybind Remapping UI, Sensitivity/FOV/Audio/Graphics Settings & Guided Sniper Tutorial",
+      "requirements": ["REQ-ACC-001", "REQ-UI-004", "REQ-TUT-001"],
+      "objective": "Build interactive Settings & Controls overlay (conflict-safe keybind remapping persisted via InputProfileManager, sensitivity/FOV/audio/quality/bullet-cam/accessibility controls), implement a 6-stage playable Guided Sniper Tutorial in ProvingGroundLevel, and update docs/USER_GUIDE.md.",
+      "dependencies": ["23.1"],
+      "agents": ["ui-ux-accessibility-engineer", "gameplay-controls-engineer", "documentation-agent", "qa-performance-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.90,
+        "breakdown_hours": {"implementation": 1.20, "assets": 0.00, "integration": 0.50, "qa_tests": 0.45, "docs": 0.25},
+        "tokens_best": 28000,
+        "tokens_cap": 46000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/ui/settings_controls_overlay.gd",
+        "game/ui/main_menu_controller.gd",
+        "game/missions/sniper_tutorial_controller.gd",
+        "docs/USER_GUIDE.md",
+        "tests/integration/test_settings_remapping_and_tutorial.gd"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001"],
+      "defects": ["DEFECT-013"],
+      "approval": "PENDING"
+    },
+    {
+      "id": "24.1",
+      "stage": 24,
+      "phase": "24A - Sustained Profiling, E2E Regression & Visual QA",
+      "name": "Sustained Intel Arc 130T Profiling, Automated E2E Gameplay Regression Suite & Macro-to-Minute Visual QA",
+      "requirements": ["REQ-PRF-001", "REQ-PRF-002", "REQ-QA-001"],
+      "objective": "Add full v3.0.0 E2E gameplay regression suite (650+ tests), capture and inspect after_v3_0_0 Vulkan Forward+ & Forward Mobile visual QA views against v2.0.0 screenshots, and run sustained 60s Intel Arc 130T performance/RAM/VRAM soak benchmarks across all 3 playable levels.",
+      "dependencies": ["23.2"],
+      "agents": ["qa-performance-engineer", "technical-artist-pipeline", "graphics-rendering-engineer"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.30,
+        "elapsed_hours": 0.90,
+        "breakdown_hours": {"implementation": 0.70, "assets": 0.00, "integration": 0.40, "qa_tests": 0.90, "docs": 0.30},
+        "tokens_best": 28000,
+        "tokens_cap": 46000
+      },
+      "actuals": {},
+      "deliverables": [
+        "tests/gameplay/test_v3_complete_game_e2e.gd",
+        "tests/visual_baseline/after_v3_0_0/",
+        "docs/PERFORMANCE.md"
+      ],
+      "evidence": [],
+      "risks": ["RISK-002"],
+      "defects": [],
+      "approval": "PENDING"
+    },
+    {
+      "id": "24.2",
+      "stage": 24,
+      "phase": "24B - v3.0.0 Five-Platform Release & Final Acceptance",
+      "name": "Five-Platform v3.0.0 Release Pipeline, Provenance/Security Audit & Final Production Acceptance",
+      "requirements": ["REQ-XPL-001", "REQ-GOV-005", "REQ-PRF-005"],
+      "objective": "Execute release_pipeline.ps1 -ReleaseVersion 3.0.0 across all 5 platforms, validate standalone Windows EXE and Linux WSL2 ELF execution, pass all 5 Python governance/security/provenance/asset/tracker audits, and publish v3.0.0 FINAL_ACCEPTANCE.md & RELEASE_NOTES.md.",
+      "dependencies": ["24.1"],
+      "agents": ["build-release-engineer", "security-licensing-engineer", "chief-orchestrator", "documentation-agent"],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 1.90,
+        "elapsed_hours": 0.75,
+        "breakdown_hours": {"implementation": 0.40, "assets": 0.00, "integration": 0.40, "qa_tests": 0.70, "docs": 0.40},
+        "tokens_best": 26000,
+        "tokens_cap": 42000
+      },
+      "actuals": {},
+      "deliverables": [
+        "dist/release-v3.0.0/",
+        "docs/FINAL_ACCEPTANCE.md",
+        "docs/PLATFORM_VALIDATION.md",
+        "docs/RELEASE_NOTES.md",
+        "SUBPHASE_TRACKER.json",
+        "SUBPHASE_TRACKER.md"
+      ],
+      "evidence": [],
+      "risks": ["RISK-001", "RISK-005"],
+      "defects": [],
+      "approval": "PENDING"
     }
   ]
 }

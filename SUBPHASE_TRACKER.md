@@ -172,3 +172,25 @@
 | **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `Completed` | `2.00 h` | `~1.65 h` | `27.5k` | Approved |
 | **18** | 18A | **18.1** | Macro-to-Minute Before/After Visual QA & Intel Arc `130T` / Mobile Profiling | 17.3 | `Completed` | `2.00 h` | `~1.70 h` | `28.5k` | Approved |
 | **18** | 18B | **18.2** | Five-Platform Export, Provenance/Security Audit & Final Release Acceptance | 18.1 | `Completed` | `1.80 h` | `~1.65 h` | `27k` | Approved |
+
+
+---
+
+## Program F — Complete Game Enhancement Program (Stages 19–24, `v3.0.0`, Synced with `SUBPHASE_TRACKER.json`)
+
+> **Policy:** Stages 0–18 (`v2.0.0`, `e2dcad5`, `555/555` tests, `91/91` SHA-256 assets) remain 100% preserved. Full technical specs, audit scores (`52 / 100` baseline), tasks, deliverables, and acceptance criteria live in [`docs/ENHANCEMENT_PROGRAM_V3.md`](docs/ENHANCEMENT_PROGRAM_V3.md).
+
+| Stage | Phase | Subphase | Name | Dependencies | Status | Est. Effort (Agg / Elap) | Actual Effort | Token Best / Cap | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **19** | 19A | **19.1** | Mouse Capture, Camera Reset, Binoculars + Laser Rangefinder, Scroll Zoom & Complete Weapon/Ammo HUD | 18.2 | `PLANNED` | `2.40 h / 0.90 h` | — | `28k / 46k` | Pending |
+| **19** | 19B | **19.2** | Hit/Miss Combat Feedback, Live Weapon/Equipment Switching, Inventory & Target Reactions | 19.1 | `NOT_STARTED` | `2.30 h / 0.85 h` | — | `28k / 44k` | Pending |
+| **20** | 20A | **20.1** | Main Menu Launch Flow, Live Level/Mission Switcher, Briefings, Recon & Extraction Loop | 19.2 | `NOT_STARTED` | `2.60 h / 1.00 h` | — | `30k / 48k` | Pending |
+| **20** | 20B | **20.2** | Live Tactical Enemy Garrison, Perception/Suspicion HUD, Squad Coordination & Counter-Sniper Combat | 20.1 | `NOT_STARTED` | `2.60 h / 1.00 h` | — | `30k / 48k` | Pending |
+| **21** | 21A | **21.1** | Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief Economy | 20.2 | `NOT_STARTED` | `2.25 h / 0.85 h` | — | `26k / 44k` | Pending |
+| **21** | 21B | **21.2** | Interactive Armory Customization, Loadout Workbench, Tactical Contracts & Branching Consequences | 21.1 | `NOT_STARTED` | `2.30 h / 0.90 h` | — | `26k / 44k` | Pending |
+| **22** | 22A | **22.1** | Photorealistic Alpine Mountain Horizons, Terrain/Proving Ground Overhaul & Volumetric Depth | 21.2 | `NOT_STARTED` | `2.70 h / 1.00 h` | — | `30k / 48k` | Pending |
+| **22** | 22B | **22.2** | Second Playable Biome Operation (`Arid Highland Canyon` / `Op Glass Watchtower`) & Dynamic World Systems | 22.1 | `NOT_STARTED` | `2.80 h / 1.05 h` | — | `30k / 48k` | Pending |
+| **23** | 23A | **23.1** | Blender 3D Binoculars/Rangefinder & Biome Assets + Live Bullet-Cam & Cutscene Integration | 22.2 | `NOT_STARTED` | `3.00 h / 1.10 h` | — | `32k / 50k` | Pending |
+| **23** | 23B | **23.2** | Interactive Keybind Remapping UI, Sensitivity/FOV/Audio/Graphics Settings & Guided Sniper Tutorial | 23.1 | `NOT_STARTED` | `2.40 h / 0.90 h` | — | `28k / 46k` | Pending |
+| **24** | 24A | **24.1** | Sustained Intel Arc `130T` Profiling, Automated E2E Gameplay Regression Suite & Macro-to-Minute Visual QA | 23.2 | `NOT_STARTED` | `2.30 h / 0.90 h` | — | `28k / 46k` | Pending |
+| **24** | 24B | **24.2** | Five-Platform `v3.0.0` Release Pipeline, Provenance/Security Audit & Final Production Acceptance | 24.1 | `NOT_STARTED` | `1.90 h / 0.75 h` | — | `26k / 42k` | Pending |

@@ -99,8 +99,11 @@ def main() -> int:
             print(f"  - {e}")
         return 1
 
+    stages = sorted({int(sp.get("stage", 0)) for sp in subphases if sp.get("stage") is not None})
+    stage_span = f"Stages {stages[0]}-{stages[-1]}" if stages else "Stages N/A"
+
     print(
-        f"ENHANCEMENT TRACKER VALIDATION PASSED: {len(subphases)} enhancement subphases (Stages 11-18), "
+        f"ENHANCEMENT TRACKER VALIDATION PASSED: {len(subphases)} enhancement subphases ({stage_span}), "
         f"valid 8-state enum, DAG clean, and synced with SUBPHASE_TRACKER.md."
     )
     return 0

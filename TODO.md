@@ -442,3 +442,22 @@
 
 
 - **PROGRESS** `TODO-032` (Subphase 18.2 **COMPLETED** — **Stage 18 & All 21 Enhancement Subphases Complete (`v2.0.0`)**): Updated `scripts/release_pipeline.ps1` with `-ReleaseVersion` (`2.0.0` default targeting `dist/release-v2.0.0/` + `validate_enhancement_tracker.py` gate), updated `tests/unit/test_vehicles_props_and_zero_primitives.gd` to fall back to `--tests-root` when executed inside compiled `.pck` standalone binaries, and ran the full 7-step release pipeline cleanly (`exit 0`). Verified `Passed=555 Failed=0` twice consecutively in headless Godot `4.7.2-stable`, passed standalone Windows `ZeroLine.exe` (`Forward+` + `Forward Mobile` GPU smoke & `555/555` headless tests) and standalone Linux `ZeroLine.x86_64` ELF inside `debian:bookworm-slim` WSL2 (`555/555` tests, `exit 0`), bundled `LICENSE` + `THIRD_PARTY_NOTICES.md` + SHA-256 manifests across all 5 platforms (`windows/x86_64`, `linux/x86_64`, `macos/universal`, `android/arm64-v8a`, `ios/arm64`), passed `verify_release_manifest.py` (`5` bundles verified) and all 5 Python governance/security/provenance/asset audits (`91/91` SHA-256 assets / `61,232,678` bytes, `721` tracked text files / `0` secrets), and published updated `docs/FINAL_ACCEPTANCE.md` (`v2.0.0`) & `docs/PLATFORM_VALIDATION.md`. All 21 enhancement subphases (`11.1`–`18.2`) are completed and awaiting final user approval.
+
+
+---
+
+## [2026-12-09] Program F Registration — Complete Game Enhancement Program (`Stages 19–24`, `v3.0.0`)
+- Authored `docs/ENHANCEMENT_PROGRAM_V3.md` (`DOC-ENH-002`) with live `v2.0.0` audit scorecard (`52 / 100` live-game readiness), verified defects `DEFECT-007` through `DEFECT-014`, and synchronized all 12 subphases (`19.1`–`24.2`) in `SUBPHASE_TRACKER.json` and `SUBPHASE_TRACKER.md`:
+  - `TODO-033` [Subphase 19.1 — `PLANNED`] Mouse capture arbitration, `camera_reset`, `KEY_B` Binoculars + laser rangefinder (`F7` Challenge Panel), scroll zoom, and complete weapon/ammo/fire-mode HUD + hipfire crosshair.
+  - `TODO-034` [Subphase 19.2 — `NOT_STARTED`] Hit/miss combat feedback, shot telemetry, live `1/2/3/Tab` weapon & ammo/equipment switching, reactive steel targets & humanoid hit reactions.
+  - `TODO-035` [Subphase 20.1 — `NOT_STARTED`] Main Menu launch flow, `SceneDirector` live level/mission switcher, wired Mission Planning deployment, extraction loop & Mission Debrief overlay.
+  - `TODO-036` [Subphase 20.2 — `NOT_STARTED`] Live `BorealOutpostLevel` enemy garrison (`TacticalNpcAgent`/`SquadCoordinator`/`AiLodScheduler`), compass + tagged enemies, suspicion arc, and player health/KIA loop.
+  - `TODO-037` [Subphase 21.1 — `NOT_STARTED`] Live XP, ranks, 12 achievements, unlockables, personal-best leaderboards & atomic backup-protected `SaveManager` persistence.
+  - `TODO-038` [Subphase 21.2 — `NOT_STARTED`] Interactive Armory Workbench wired to `WeaponController`/`WeaponViewmodelRig`, 3 difficulty tiers, Tactical Contracts & branching regional consequences.
+  - `TODO-039` [Subphase 22.1 — `NOT_STARTED`] Photorealistic smooth-normal alpine `HorizonVistaRing` + `horizon_mountain.gdshader` and `ProvingGroundLevel` terrain, foliage, distance markers & wind-reactive flags overhaul.
+  - `TODO-040` [Subphase 22.2 — `NOT_STARTED`] Second playable biome `AridCanyonLevel` (`op_glass_watchtower`) and live `AtmosphereController` + `EnvironmentalAmbienceController` + `AdaptiveMusicDirector` integration.
+  - `TODO-041` [Subphase 23.1 — `NOT_STARTED`] 4 Blender `4.5.10 LTS` assets (`prop_tactical_binoculars_v1`, `prop_wind_flag_v1`, `env_arid_watchtower_v1`, `env_sandstone_cliff_v1`) + live `BulletFollowCamera` & `CutsceneDirector` integration.
+  - `TODO-042` [Subphase 23.2 — `NOT_STARTED`] Interactive Settings & Keybind Remapping overlay, sensitivity/FOV/audio/accessibility sliders, 6-stage Guided Sniper Tutorial, and updated `docs/USER_GUIDE.md`.
+  - `TODO-043` [Subphase 24.1 — `NOT_STARTED`] Sustained 60s Intel Arc `130T` profiling, `650+` E2E gameplay regression suite, and `after_v3_0_0` side-by-side Visual QA.
+  - `TODO-044` [Subphase 24.2 — `NOT_STARTED`] Five-platform `v3.0.0` release pipeline (`dist/release-v3.0.0/`), Windows + Linux WSL2 standalone validation, provenance/security audits & final acceptance.
+- Awaiting explicit user approval before starting Subphase `19.1`.
