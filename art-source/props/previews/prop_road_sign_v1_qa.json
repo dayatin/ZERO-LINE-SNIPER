@@ -1,0 +1,23 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_road_sign_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Sign_ConcreteFooting",
+    "MAT_Sign_GalvanizedSteel",
+    "MAT_Sign_RouteBlue",
+    "MAT_Sign_WarningAmber"
+  ],
+  "triangles": {
+    "LOD0": 76,
+    "LOD1": 64,
+    "LOD2": 52,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 2000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

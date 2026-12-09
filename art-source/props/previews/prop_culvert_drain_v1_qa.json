@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_culvert_drain_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 3,
+  "materials_checked": [
+    "MAT_Culvert_CastConcrete",
+    "MAT_Culvert_CorrugatedSteel"
+  ],
+  "triangles": {
+    "LOD0": 360,
+    "LOD1": 76,
+    "LOD2": 0,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 2000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

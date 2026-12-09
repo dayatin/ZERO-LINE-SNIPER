@@ -439,7 +439,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": ["Closed architectural half of DEFECT-004 across BorealOutpost & ProvingGround; props/vehicles blockouts remaining targeted in 15.3"],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "15.2",
@@ -450,11 +450,23 @@
       "objective": "Build terrain-conforming road/track spline geometry with cracks/verges, concrete/timber bridges, utility poles with catenary power cables, guardrails, culverts, and regional road signage.",
       "dependencies": ["15.1"],
       "agents": ["environment-artist", "gameplay-engine-engineer", "technical-artist-pipeline"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
-      "actuals": {},
-      "deliverables": ["game/world/road_network_builder.gd", "tools/blender/build_infrastructure_kit.py"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.85, "elapsed_hours": 0.72, "tokens_used": 44000},
+      "deliverables": [
+        "tools/blender/build_infrastructure_kit.py",
+        "game/world/road_network_builder.gd",
+        "game/world/boreal_outpost_level.gd",
+        "tests/unit/test_road_network_and_infrastructure.gd",
+        "assets/PROVENANCE.json",
+        "tests/visual_baseline/subphase_15_2/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validation PASS + Cycles QA previews (env_concrete_bridge_v1, prop_utility_pole_v1, prop_road_sign_v1, prop_culvert_drain_v1)",
+        "84/84 SHA-256 registered assets across assets/PROVENANCE.json & test_asset_pipeline.py",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=513 Failed=0 twice consecutively (exit 0)",
+        "Intel Arc 130T Vulkan visual captures (BorealOutpost Forward+ 371 draw calls / Mobile tag 104 draw calls <= 250 cap; ProvingGround 131 / 41 draw calls)"
+      ],
       "risks": ["RISK-004"],
       "defects": [],
       "approval": "PENDING"
@@ -468,7 +480,7 @@
       "objective": "Author weathered military/civilian vehicles and storytelling props (crates, fuel drums, sandbags, campfires) and eliminate all residual BoxMesh/CylinderMesh/PlaneMesh placeholders (DEFECT-006).",
       "dependencies": ["15.2"],
       "agents": ["environment-artist", "technical-artist-pipeline", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
       "actuals": {},
       "deliverables": ["tools/blender/build_utility_truck_asset.py", "game/world/forensic_trace_manager.gd", "game/world/proving_ground.gd"],

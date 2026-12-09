@@ -315,3 +315,8 @@
 ### Subphase 15.1 — Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors (2026-12-08)
 - Overhauled [`env_field_outpost_v1`](file:///h:/sniper/tools/blender/build_field_outpost_asset.py) and [`env_watchtower_v1`](file:///h:/sniper/tools/blender/build_watchtower_asset.py) and built `env_nordic_cabin_v1` & `env_industrial_substation_v1` via [`build_regional_house_asset.py`](file:///h:/sniper/tools/blender/build_regional_house_asset.py) (`80/80` SHA-256 verified assets mapped onto `1024x1024` PBR sets).
 - Integrated `NordicRangerCabin` (`InteriorExposureZone` + automatic indoor acoustic reverb transition) and `RadarPowerSubstation` into `BorealOutpostLevel` plus textured `ObservationWatchtower` into `ProvingGroundLevel`, passing `486/486` tests consecutively cleanly (`41–91` mobile draw calls `<= 250`).
+
+
+### Subphase 15.2 — Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines, Signs & Drainage (2026-12-09)
+- Authored 4 Blender `4.5.10 LTS` regional infrastructure kits (`env_concrete_bridge_v1`, `prop_utility_pole_v1`, `prop_road_sign_v1`, `prop_culvert_drain_v1`) via [`build_infrastructure_kit.py`](file:///h:/sniper/tools/blender/build_infrastructure_kit.py) (`84/84` SHA-256 verified assets).
+- Implemented `RoadNetworkBuilder` ([`road_network_builder.gd`](file:///h:/sniper/game/world/road_network_builder.gd)) and wired a continuous valley asphalt highway, concrete bridge, dirt tracks to `NordicRangerCabin` & `BorealFieldOutpost`, 6 utility poles with sagging 3-phase catenary power cables to `RadarPowerSubstation`, road signs, and embankment culverts into `BorealOutpostLevel` (`513/513` tests passing twice consecutively, `41–104` mobile draw calls `<= 250`).

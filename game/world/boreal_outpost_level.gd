@@ -32,6 +32,7 @@ var field_outpost: Node3D = null
 var nordic_cabin: Node3D = null
 var industrial_substation: Node3D = null
 var cabin_interior_zone: InteriorExposureZone = null
+var road_network: RoadNetworkBuilder = null
 var outpost_window_glass: StaticBody3D = null
 var outpost_window_mesh: MeshInstance3D = null
 var outpost_window_col: CollisionShape3D = null
@@ -78,6 +79,7 @@ func _ready() -> void:
 	_setup_ballistics_and_wind()
 	_build_atmosphere_and_sun()
 	_spawn_production_kits()
+	_setup_road_and_utility_corridor()
 	_setup_ai_navigation_and_cover()
 	_setup_living_details()
 	_spawn_enemy_patrol()
@@ -618,6 +620,46 @@ func _physics_process(delta: float) -> void:
 	enemy_rifleman.update_locomotion(delta, 0, 1.45, false, false, 0.0, space_state, [])
 
 
+func _setup_road_and_utility_corridor() -> void:
+	road_network = RoadNetworkBuilder.new()
+	road_network.name = "BorealRoadNetwork"
+	add_child(road_network)
+
+	var br_xz := Vector2(-6.8, -24.0)
+	var br_y: float = maxf(terrain_chunk.sample_height_at(-6.8, -19.0), terrain_chunk.sample_height_at(-6.8, -29.0)) + 0.04
+	road_network.place_bridge("ValleySupplyBridge", Vector3(br_xz.x, br_y, br_xz.y), 2.0)
+
+	var main_highway_pts: Array[Vector2] = [
+		Vector2(-15.5, 22.0), Vector2(-7.8, 4.0), Vector2(-6.8, -15.0), Vector2(-6.8, -24.0),
+		Vector2(-6.6, -34.0), Vector2(-7.2, -45.5), Vector2(-12.2, -68.0), Vector2(-13.8, -88.0), Vector2(12.0, -110.0),
+	]
+	road_network.build_road_ribbon("MountainSupplyHighway", main_highway_pts, 4.2, "asphalt", terrain_chunk, br_xz, 5.2, br_y)
+
+	var cabin_spur_pts: Array[Vector2] = [Vector2(-7.6, -46.0), Vector2(-13.5, -49.0), Vector2(-18.8, -50.8)]
+	road_network.build_road_ribbon("CabinDirtTrack", cabin_spur_pts, 2.6, "dirt", terrain_chunk)
+
+	var outpost_spur_pts: Array[Vector2] = [Vector2(-6.8, -42.5), Vector2(-4.2, -42.4), Vector2(-1.8, -42.2)]
+	road_network.build_road_ribbon("OutpostApronTrack", outpost_spur_pts, 2.4, "dirt", terrain_chunk)
+
+	var pole_pts: Array[Vector2] = [
+		Vector2(-12.2, 16.0), Vector2(-11.4, -4.0), Vector2(-11.0, -24.0),
+		Vector2(-11.4, -44.0), Vector2(-15.5, -66.0), Vector2(-14.5, -86.0),
+	]
+	var sub_target: Vector3 = industrial_substation.position if industrial_substation != null else Vector3(SUBSTATION_PAD_XZ.x, br_y, SUBSTATION_PAD_XZ.y)
+	road_network.place_power_line_along_points(pole_pts, terrain_chunk, sub_target)
+
+	road_network.place_road_sign("BridgeCautionSign", Vector2(-4.1, -16.5), 185.0, terrain_chunk)
+	road_network.place_road_sign("OutpostForkSign", Vector2(-4.1, -39.5), 180.0, terrain_chunk)
+	road_network.place_culvert_drain("TarnEmbankmentCulvert", Vector2(-10.4, -17.5), 90.0, terrain_chunk)
+	road_network.place_culvert_drain("NorthHollowCulvert", Vector2(-13.6, -62.0), 82.0, terrain_chunk)
+
+	for rm: Material in road_network.warmup_materials:
+		if not warmup_materials.has(rm):
+			warmup_materials.append(rm)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"road_network", road_network)
+
+
 func _setup_living_details() -> void:
 	foliage_field = FoliageField.new()
 	foliage_field.name = "BorealFoliageField"
@@ -631,6 +673,9 @@ func _setup_living_details() -> void:
 		{"center": CABIN_PAD_XZ, "radius": 6.2},
 		{"center": SUBSTATION_PAD_XZ, "radius": 4.8},
 	]
+	if road_network != null:
+		for rexc: Dictionary in road_network.build_foliage_exclude_pads(3.0):
+			pad_excludes.append(rexc)
 	var water_y: float = (terrain_chunk.sample_height_at(TARN_BASIN_XZ.x, TARN_BASIN_XZ.y) + 1.05) if water_body_controller != null else -999.0
 	foliage_field.populate_on_terrain(terrain_chunk, 960, pad_excludes, 78.0, 4501, water_y, 0.0)
 	var forest_excludes: Array[Dictionary] = pad_excludes.duplicate()

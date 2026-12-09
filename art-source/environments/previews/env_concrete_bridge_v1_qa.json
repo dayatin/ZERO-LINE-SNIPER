@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_concrete_bridge_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 8,
+  "materials_checked": [
+    "MAT_Bridge_CastConcrete",
+    "MAT_Bridge_GalvanizedSteel",
+    "MAT_Bridge_WeatheredAsphalt"
+  ],
+  "triangles": {
+    "LOD0": 300,
+    "LOD1": 132,
+    "LOD2": 72,
+    "LOD3": 0,
+    "COLLISION": 60,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 4000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

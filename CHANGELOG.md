@@ -758,3 +758,14 @@
 ### Validated
 - Inspected all 4 Blender `4.5.10 LTS` Cycles previews (`art-source/environments/previews/`) & `validate_asset.py` `PASS` reports; verified `80/80` assets (`57,079,498` bytes SHA-256) via `audit_provenance_and_deps.py` & `test_asset_pipeline.py`.
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=486 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan captures verified under `tests/visual_baseline/subphase_15_1/` (`BorealOutpost` `322` draw calls `forward_plus` / `91` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `131` / `41` draw calls).
+
+
+
+## [Stage 15 — Subphase 15.2] — 2026-12-09 (Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines, Signs & Drainage)
+### Added / Updated
+- Created [`build_infrastructure_kit.py`](file:///h:/sniper/tools/blender/build_infrastructure_kit.py) generating 4 Blender `4.5.10 LTS` infrastructure kits with multi-LOD chains and `_COL` physics hulls: `env_concrete_bridge_v1.glb` (`LOD0=300` tris concrete span, wing abutments & galvanized steel guardrails), `prop_utility_pole_v1.glb` (`LOD0=336` tris timber pole, crossarm, steel diagonal struts & ceramic pin insulators), `prop_road_sign_v1.glb` (`LOD0=76` tris warning/route signpost), and `prop_culvert_drain_v1.glb` (`LOD0=360` tris concrete headwall & corrugated pipe).
+- Implemented `RoadNetworkBuilder` ([`road_network_builder.gd`](file:///h:/sniper/game/world/road_network_builder.gd)) building smooth Catmull-Rom terrain-conforming asphalt highways and dirt tracks (front-facing `+Y` winding, generated normals, smooth bridge approach ramping, dashed centerline vertex accents, trimesh `StaticBody3D` collision, `build_foliage_exclude_pads()`, and sagging 3-phase catenary power cable mesh).
+- Integrated `MountainSupplyHighway`, `CabinDirtTrack`, `OutpostApronTrack`, `ValleySupplyBridge`, 6 utility poles strung to `RadarPowerSubstation`, 2 regional road signs, and 2 storm culvert drains into [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd), plus foliage exclusion coupling and [`test_road_network_and_infrastructure.gd`](file:///h:/sniper/tests/unit/test_road_network_and_infrastructure.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Inspected Blender `4.5.10 LTS` Cycles studio previews & `validate_asset.py` `PASS` reports; verified `84/84` assets (`57,222,114` bytes SHA-256) via `audit_provenance_and_deps.py` & `test_asset_pipeline.py`.
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=513 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan captures visually inspected and verified under `tests/visual_baseline/subphase_15_2/` (`BorealOutpost` `371` draw calls `forward_plus` / `104` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `131` / `41` draw calls).

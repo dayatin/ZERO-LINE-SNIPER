@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_utility_pole_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Pole_CeramicInsulator",
+    "MAT_Pole_CreosoteTimber",
+    "MAT_Pole_GalvanizedSteel"
+  ],
+  "triangles": {
+    "LOD0": 336,
+    "LOD1": 144,
+    "LOD2": 28,
+    "LOD3": 0,
+    "COLLISION": 20,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 2000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}
