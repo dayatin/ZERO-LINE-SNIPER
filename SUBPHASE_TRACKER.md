@@ -194,3 +194,17 @@
 | **23** | 23B | **23.2** | Interactive Keybind Remapping UI, Sensitivity/FOV/Audio/Graphics Settings & Guided Sniper Tutorial | 23.1 | `COMPLETED` | `2.40 h / 0.90 h` | `~1.95 h / 0.72 h` | `28k / 46k` (`~30.2k`) | Approved |
 | **24** | 24A | **24.1** | Sustained Intel Arc `130T` Profiling, Automated E2E Gameplay Regression Suite & Macro-to-Minute Visual QA | 23.2 | `COMPLETED` | `2.30 h / 0.90 h` | `~1.85 h / 0.75 h` | `28k / 46k` (`~31.0k`) | Approved |
 | **24** | 24B | **24.2** | Five-Platform `v3.0.0` Release Pipeline, Provenance/Security Audit & Final Production Acceptance | 24.1 | `COMPLETED` | `1.90 h / 0.75 h` | `~1.50 h / 0.60 h` | `26k / 42k` (`~25.0k`) | Approved |
+
+
+---
+
+## Program G — Next-Gen `v3.1.0` Enhancement Scope (Stage 25, Synced with `SUBPHASE_TRACKER.json`)
+
+> **Policy:** Stages 0–24 (`v1.0.0`, `v2.0.0`, `v3.0.0` @ `7deb47e`, `600/600` tests, `95/95` SHA-256 assets) remain 100% preserved. Each Stage 25 subphase runs sequentially with strict single-subphase execution and explicit user approval gates.
+
+| Stage | Phase | Subphase | Name | Dependencies | Status | Est. Effort (Agg / Elap) | Actual Effort | Token Best / Cap | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **25** | 25A | **25.1** | Photorealistic Rasterized PBR Bark, Foliage, Coastal & Terrain Texture Maps (`Blender` + Shader Detail) | 24.2 | `PLANNED` | `2.60 h / 0.95 h` | — | `28k / 46k` | Pending |
+| **25** | 25B | **25.2** | Deeper Tactical Gear: Ghillie Concealment, Thermal/NVG Optic Mode, Ballistic Weather Meter & Field Gadgets | 25.1 | `NOT_STARTED` | `2.50 h / 0.95 h` | — | `29k / 48k` | Pending |
+| **25** | 25C | **25.3** | Real-Time Co-Op Spotter Networking (`ENetMultiplayerPeer` LAN/Loopback Peer Session & Live Target/DOPE Sync) | 25.2 | `NOT_STARTED` | `2.60 h / 0.95 h` | — | `30k / 48k` | Pending |
+| **25** | 25D | **25.4** | Third Playable Campaign Biome (`Coastal Fjord Harbor` / `Op Cold Tide`), Blender Maritime Props & `v3.1.0` Validation | 25.3 | `NOT_STARTED` | `3.10 h / 1.15 h` | — | `34k / 52k` | Pending |

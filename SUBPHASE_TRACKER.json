@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Zero Line",
-  "program": "Master Enhancement Programs E (Stages 11-18, v2.0.0) & F (Stages 19-24, v3.0.0) extending preserved v1.0.0 Stages 0-10",
+  "program": "Master Enhancement Programs E (Stages 11-18, v2.0.0), F (Stages 19-24, v3.0.0), & G (Stage 25, v3.1.0) extending preserved v1.0.0 Stages 0-10",
   "baseline_commit": "6bb37e6",
   "v2_baseline_commit": "e2dcad5",
   "allowed_statuses": [
@@ -2074,6 +2074,207 @@
       ],
       "defects": [],
       "approval": "APPROVED"
+    },
+    {
+      "id": "25.1",
+      "stage": 25,
+      "phase": "25A - Photorealistic PBR Bark, Foliage & Terrain Maps",
+      "name": "Photorealistic Rasterized PBR Bark, Foliage, Coastal & Terrain Texture Maps (Blender Bake + Shader Detail)",
+      "requirements": [
+        "REQ-ART-002",
+        "REQ-WLD-002",
+        "REQ-PRF-002"
+      ],
+      "objective": "Generate 1024x1024 deterministic rasterized Albedo, Normal, and ORM (AO/Roughness/Metallic) PBR PNG texture sets for conifer bark, foliage needles, boreal soil, arid sandstone, granite rock, coastal basalt, and dock timber; register in PROVENANCE.json; integrate tri-planar height-blended normal & ORM detail into terrain_biome_splat.gdshader and FoliageField without exceeding Forward Mobile <= 250 draw calls.",
+      "dependencies": [
+        "24.2"
+      ],
+      "agents": [
+        "materials-texture-artist",
+        "environment-world-artist",
+        "graphics-rendering-engineer",
+        "qa-performance-engineer"
+      ],
+      "status": "PLANNED",
+      "estimates": {
+        "effort_hours": 2.60,
+        "elapsed_hours": 0.95,
+        "breakdown_hours": {
+          "implementation": 0.80,
+          "assets": 1.00,
+          "integration": 0.35,
+          "qa_tests": 0.30,
+          "docs": 0.15
+        },
+        "tokens_best": 28000,
+        "tokens_cap": 46000
+      },
+      "actuals": {},
+      "deliverables": [
+        "tools/blender/build_pbr_photoreal_maps.py",
+        "assets/PROVENANCE.json",
+        "game/world/shaders/terrain_biome_splat.gdshader",
+        "game/world/foliage_field.gd",
+        "tests/unit/test_photoreal_pbr_maps.gd"
+      ],
+      "evidence": [],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [],
+      "approval": "PENDING"
+    },
+    {
+      "id": "25.2",
+      "stage": 25,
+      "phase": "25B - Tactical Gear, Thermal Optic, Kestrel & Ghillie",
+      "name": "Deeper Tactical Gear: Ghillie Concealment, Thermal/NVG Optic Mode, Ballistic Weather Meter & Field Gadgets",
+      "requirements": [
+        "REQ-WPN-003",
+        "REQ-GPY-004",
+        "REQ-PRG-002"
+      ],
+      "objective": "Implement TacticalGearController and tactical_gear_catalog.json introducing Ghillie Suit stealth multipliers in VisionPerceptionSensor, handheld/rifle Kestrel atmospheric telemetry in HUD/DOPE, Thermal/NVG clip-on shader filter in ScopeOverlay (hotkey J), and deployable Acoustic Decoy & Laser Tripwire gadgets selectable in Armory and synced with ProgressionManager.",
+      "dependencies": [
+        "25.1"
+      ],
+      "agents": [
+        "weapons-ballistics-engineer",
+        "gameplay-controls-engineer",
+        "ai-tactical-engineer",
+        "qa-performance-engineer"
+      ],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.50,
+        "elapsed_hours": 0.95,
+        "breakdown_hours": {
+          "implementation": 1.25,
+          "assets": 0.00,
+          "integration": 0.55,
+          "qa_tests": 0.45,
+          "docs": 0.25
+        },
+        "tokens_best": 29000,
+        "tokens_cap": 48000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/weapons/tactical_gear_controller.gd",
+        "game/data/gear/tactical_gear_catalog.json",
+        "game/ui/scope_overlay.gd",
+        "game/ai/vision_perception_sensor.gd",
+        "tests/integration/test_tactical_gear_and_thermal.gd"
+      ],
+      "evidence": [],
+      "risks": [
+        "RISK-001"
+      ],
+      "defects": [],
+      "approval": "PENDING"
+    },
+    {
+      "id": "25.3",
+      "stage": 25,
+      "phase": "25C - Co-Op Spotter Networking (ENet)",
+      "name": "Real-Time Co-Op Spotter Networking (ENetMultiplayerPeer LAN/Loopback Peer Session & Live Target/DOPE Sync)",
+      "requirements": [
+        "REQ-NET-001",
+        "REQ-UI-005",
+        "REQ-XPL-002"
+      ],
+      "objective": "Extend SpotterCoopRelay with real ENetMultiplayerPeer/SceneMultiplayer networking (SpotterCoopSession) supporting Host/Join LAN loopback sessions, replicated 3D LRF target pins, synchronized windage/elevation DOPE sharing, compass markers, and Spotter Assist bonuses via MainMenuAndPauseController and AppRoot.",
+      "dependencies": [
+        "25.2"
+      ],
+      "agents": [
+        "networking-services-engineer",
+        "gameplay-controls-engineer",
+        "ui-ux-accessibility-engineer",
+        "qa-performance-engineer"
+      ],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 2.60,
+        "elapsed_hours": 0.95,
+        "breakdown_hours": {
+          "implementation": 1.35,
+          "assets": 0.00,
+          "integration": 0.55,
+          "qa_tests": 0.45,
+          "docs": 0.25
+        },
+        "tokens_best": 30000,
+        "tokens_cap": 48000
+      },
+      "actuals": {},
+      "deliverables": [
+        "game/gameplay/spotter_coop_session.gd",
+        "game/gameplay/spotter_coop_relay.gd",
+        "game/ui/tactical_hud_controller.gd",
+        "game/core/app_root.gd",
+        "tests/integration/test_coop_spotter_networking.gd"
+      ],
+      "evidence": [],
+      "risks": [
+        "RISK-001",
+        "RISK-003"
+      ],
+      "defects": [],
+      "approval": "PENDING"
+    },
+    {
+      "id": "25.4",
+      "stage": 25,
+      "phase": "25D - Third Campaign Biome (Coastal Harbor) & v3.1 QA",
+      "name": "Third Playable Campaign Biome (Coastal Fjord Harbor / Op Cold Tide), Blender Maritime Props & v3.1.0 Validation",
+      "requirements": [
+        "REQ-WLD-003",
+        "REQ-ART-004",
+        "REQ-MSN-004"
+      ],
+      "objective": "Author Blender 4.5.10 LTS maritime harbor assets (env_coastal_pier_v1, env_harbor_lighthouse_v1, prop_shipping_container_v1 registered in PROVENANCE.json); build playable CoastalHarborLevel (coastal_harbor.tscn, op_cold_tide.json) with ocean shoreline/pier geometry, fog/sea-gale wind corridors, harbor radar & fuel sabotage objectives, CutsceneDirector sweep, SceneDirector/Menu routing, Mobile <= 250 draws, and full v3.1.0 regression QA.",
+      "dependencies": [
+        "25.3"
+      ],
+      "agents": [
+        "environment-world-artist",
+        "gameplay-missions-engineer",
+        "graphics-rendering-engineer",
+        "qa-performance-engineer"
+      ],
+      "status": "NOT_STARTED",
+      "estimates": {
+        "effort_hours": 3.10,
+        "elapsed_hours": 1.15,
+        "breakdown_hours": {
+          "implementation": 1.15,
+          "assets": 0.90,
+          "integration": 0.45,
+          "qa_tests": 0.40,
+          "docs": 0.20
+        },
+        "tokens_best": 34000,
+        "tokens_cap": 52000
+      },
+      "actuals": {},
+      "deliverables": [
+        "tools/blender/build_coastal_harbor_kit.py",
+        "game/world/coastal_harbor_level.gd",
+        "game/scenes/coastal_harbor.tscn",
+        "game/data/missions/op_cold_tide.json",
+        "game/data/cinematics/establishing_coastal_harbor.json",
+        "tests/integration/test_coastal_harbor_campaign.gd",
+        "tests/visual_baseline/subphase_25_4/"
+      ],
+      "evidence": [],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [],
+      "approval": "PENDING"
     }
   ]
 }
