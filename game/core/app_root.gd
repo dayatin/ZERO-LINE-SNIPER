@@ -48,6 +48,7 @@ var _player: PlayerController
 var _proving_ground: ProvingGroundLevel
 var _boreal_outpost: BorealOutpostLevel
 var _arid_canyon: AridCanyonLevel
+var _coastal_harbor: CoastalHarborLevel
 var _ambience_ctrl: EnvironmentalAmbienceController = null
 var _music_director: AdaptiveMusicDirector = null
 var _audio_bus_mgr: SpatialAudioBusManager = null
@@ -240,6 +241,14 @@ func _bootstrap_services() -> void:
 		_scene_director.active_level_node = _arid_canyon
 		_scene_director.arid_canyon_ref = _arid_canyon
 		warm_mats = _arid_canyon.warmup_materials.duplicate()
+	elif not _visual_baseline_dir.is_empty() and _visual_baseline_scene == "coastal_harbor":
+		var ch_scene: PackedScene = load("res://scenes/coastal_harbor.tscn")
+		_coastal_harbor = ch_scene.instantiate() as CoastalHarborLevel
+		add_child(_coastal_harbor)
+		_scene_director.active_level_id = "coastal_harbor"
+		_scene_director.active_level_node = _coastal_harbor
+		_scene_director.coastal_harbor_ref = _coastal_harbor
+		warm_mats = _coastal_harbor.warmup_materials.duplicate()
 	else:
 		var pg_scene: PackedScene = load("res://scenes/proving_ground.tscn")
 		_proving_ground = pg_scene.instantiate() as ProvingGroundLevel
@@ -277,6 +286,16 @@ func _build_bootstrap_world_and_player() -> void:
 			_arid_canyon.wildlife_flocks.disturbance_source = _player
 		if _arid_canyon.streaming_controller != null:
 			_arid_canyon.streaming_controller.viewer_node = _player
+	elif _coastal_harbor != null:
+		_player.global_transform = _coastal_harbor.get_player_spawn_transform()
+		if _coastal_harbor.atmosphere_controller != null:
+			_coastal_harbor.atmosphere_controller.precipitation_anchor = _player
+		if _coastal_harbor.foliage_field != null:
+			_coastal_harbor.foliage_field.trample_target = _player
+		if _coastal_harbor.wildlife_flocks != null:
+			_coastal_harbor.wildlife_flocks.disturbance_source = _player
+		if _coastal_harbor.streaming_controller != null:
+			_coastal_harbor.streaming_controller.viewer_node = _player
 	else:
 		_player.position = Vector3(0.0, 0.08, 0.0)
 		if _proving_ground != null and _proving_ground.atmosphere_controller != null:
@@ -573,6 +592,9 @@ func _bind_cutscene_director_to_active_level() -> void:
 	elif _arid_canyon != null:
 		act_vfx = _arid_canyon.impact_vfx_manager
 		act_atmo = _arid_canyon.atmosphere_controller
+	elif _coastal_harbor != null:
+		act_vfx = _coastal_harbor.impact_vfx_manager
+		act_atmo = _coastal_harbor.atmosphere_controller
 	elif _proving_ground != null:
 		act_vfx = _proving_ground.impact_vfx_manager
 		act_atmo = _proving_ground.atmosphere_controller
@@ -620,6 +642,7 @@ func switch_to_proving_ground() -> Dictionary:
 	_proving_ground = _scene_director.proving_ground_ref
 	_boreal_outpost = _scene_director.boreal_outpost_ref
 	_arid_canyon = _scene_director.arid_canyon_ref
+	_coastal_harbor = _scene_director.coastal_harbor_ref
 	_bind_cutscene_director_to_active_level()
 	if _player != null and _player.tactical_gear != null:
 		_player.tactical_gear.current_biome_id = "boreal_alpine"
@@ -650,7 +673,7 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	_cancel_active_cinematics()
 	if _tutorial_ctrl != null and _tutorial_ctrl.tutorial_active:
 		_tutorial_ctrl.cancel_tutorial()
-	var tgt_level: String = "arid_canyon" if mission_id == "op_glass_watchtower" else "boreal_outpost"
+	var tgt_level: String = "coastal_harbor" if mission_id == "op_cold_tide" else ("arid_canyon" if mission_id == "op_glass_watchtower" else "boreal_outpost")
 	var res: Dictionary = _scene_director.switch_level(
 		self,
 		tgt_level,
@@ -669,10 +692,11 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	_proving_ground = _scene_director.proving_ground_ref
 	_boreal_outpost = _scene_director.boreal_outpost_ref
 	_arid_canyon = _scene_director.arid_canyon_ref
+	_coastal_harbor = _scene_director.coastal_harbor_ref
 	_bind_cutscene_director_to_active_level()
-	var active_atmo: AtmosphereController = _boreal_outpost.atmosphere_controller if _boreal_outpost != null else (_arid_canyon.atmosphere_controller if _arid_canyon != null else null)
+	var active_atmo: AtmosphereController = _boreal_outpost.atmosphere_controller if _boreal_outpost != null else (_arid_canyon.atmosphere_controller if _arid_canyon != null else (_coastal_harbor.atmosphere_controller if _coastal_harbor != null else null))
 	if _player != null and _player.tactical_gear != null:
-		_player.tactical_gear.current_biome_id = tgt_level if tgt_level == "arid_canyon" else "boreal_alpine"
+		_player.tactical_gear.current_biome_id = tgt_level if (tgt_level == "arid_canyon" or tgt_level == "coastal_harbor") else "boreal_alpine"
 		_player.tactical_gear.clear_deployed_gadgets()
 		_player.tactical_gear.replenish_gadgets()
 	if _ambience_ctrl != null and active_atmo != null:
@@ -680,7 +704,7 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	if _tactical_hud != null and _app_mission_mgr != null:
 		_tactical_hud.difficulty_assists_enabled = bool(DifficultyProfile.get_spec(_app_mission_mgr.difficulty_tier).get("hud_assists", true))
 	if not is_cli_automated_mode() and _cutscene_director != null:
-		var est_seq: String = "establishing_arid_canyon" if tgt_level == "arid_canyon" else "establishing_boreal_valley"
+		var est_seq: String = "establishing_coastal_harbor" if tgt_level == "coastal_harbor" else ("establishing_arid_canyon" if tgt_level == "arid_canyon" else "establishing_boreal_valley")
 		var w_id: String = active_atmo.current_weather_id if active_atmo != null else ""
 		var tod_h: float = active_atmo.time_of_day_hours if active_atmo != null else -1.0
 		var q_tier: int = int(platform.quality.current_tier) if platform != null else QualityAdapter.Tier.MEDIUM
@@ -693,13 +717,16 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 func _on_planning_deployment_confirmed(plan_res: Dictionary) -> void:
 	var m_id: String = str(plan_res.get("mission_id", "op_frostline_relay"))
 	var need_canyon: bool = (m_id == "op_glass_watchtower")
-	if (need_canyon and _arid_canyon == null) or (not need_canyon and _boreal_outpost == null):
+	var need_coastal: bool = (m_id == "op_cold_tide")
+	if (need_coastal and _coastal_harbor == null) or (need_canyon and _arid_canyon == null) or (not need_canyon and not need_coastal and _boreal_outpost == null):
 		deploy_to_campaign_op(m_id, plan_res)
 	elif _app_mission_mgr != null:
 		var m_sp: MissionSpec = plan_res.get("mission_spec", null) as MissionSpec
 		var diff_t: int = int(plan_res.get("difficulty_tier", DifficultyProfile.Tier.VETERAN))
 		_app_mission_mgr.set_difficulty_tier(diff_t)
-		if _arid_canyon != null:
+		if _coastal_harbor != null:
+			_coastal_harbor.setup_live_garrison(m_sp, _player, diff_t)
+		elif _arid_canyon != null:
 			_arid_canyon.setup_live_garrison(m_sp, _player, diff_t)
 		elif _boreal_outpost != null:
 			_boreal_outpost.setup_live_garrison(m_sp, _player, diff_t)
@@ -947,10 +974,10 @@ func _refresh_overlay() -> void:
 		platform.input.active_glyph_family,
 	]
 	if _tactical_hud != null:
-		var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_proving_ground.projectile_manager if _proving_ground != null else null))
+		var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_coastal_harbor.projectile_manager if _coastal_harbor != null else (_proving_ground.projectile_manager if _proving_ground != null else null)))
 		var act_solver: BallisticsSolver = act_pm.solver if act_pm != null else null
 		var act_wind: WindField3D = act_solver.wind_field if act_solver != null else null
-		var m_line: String = "OP FROSTLINE" if _boreal_outpost != null else ("OP GLASS WATCHTOWER" if _arid_canyon != null else "PROVING GROUND")
+		var m_line: String = "OP FROSTLINE" if _boreal_outpost != null else ("OP GLASS WATCHTOWER" if _arid_canyon != null else ("OP COLD TIDE" if _coastal_harbor != null else "PROVING GROUND"))
 		_tactical_hud.update_state(_player, act_solver, act_wind, snap, tier_name, m_line)
 
 
@@ -1050,6 +1077,8 @@ func _on_quality_tier_changed(new_tier: int, _tier_name: String, _render_scale: 
 		_proving_ground.atmosphere_controller.apply_quality_tier(new_tier)
 	if _arid_canyon != null and _arid_canyon.atmosphere_controller != null:
 		_arid_canyon.atmosphere_controller.apply_quality_tier(new_tier)
+	if _coastal_harbor != null and _coastal_harbor.atmosphere_controller != null:
+		_coastal_harbor.atmosphere_controller.apply_quality_tier(new_tier)
 
 
 func _on_memory_pressure_warning(_level: int) -> void:
@@ -1088,7 +1117,7 @@ func _process(delta: float) -> void:
 	if modal_now != _last_modal_open:
 		sync_mouse_capture_mode()
 
-	var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_proving_ground.projectile_manager if _proving_ground != null else null))
+	var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_coastal_harbor.projectile_manager if _coastal_harbor != null else (_proving_ground.projectile_manager if _proving_ground != null else null)))
 	var act_solver: BallisticsSolver = act_pm.solver if act_pm != null else null
 	var act_wind: WindField3D = act_solver.wind_field if act_solver != null else null
 	if _music_director != null:
@@ -1098,6 +1127,8 @@ func _process(delta: float) -> void:
 			_ambience_ctrl.update_listener_zone(_player.global_position, {"forest": 0.78, "water_pos": Vector3(-19.5, 0.0, -24.5)}, delta)
 		elif _arid_canyon != null:
 			_ambience_ctrl.update_listener_zone(_player.global_position, {"forest": 0.05, "water": 0.0, "ridge": 0.72}, delta)
+		elif _coastal_harbor != null:
+			_ambience_ctrl.update_listener_zone(_player.global_position, {"forest": 0.20, "water_pos": Vector3(0.0, -0.45, -138.0), "water": 0.90}, delta)
 		else:
 			_ambience_ctrl.update_listener_zone(_player.global_position, {"forest": 0.25, "water": 0.0}, delta)
 
@@ -1738,11 +1769,16 @@ func _apply_baseline_view_preset() -> void:
 	var pos := Vector3.ZERO
 	var tgt := Vector3(0.0, 2.0, -30.0)
 	var fov := 54.0
-	if _visual_baseline_view == "vista" and (_boreal_outpost != null or _arid_canyon != null):
-		var cy0: float = _arid_canyon.sample_canyon_height_at(0.0, -48.0) if _arid_canyon != null else 6.0
-		pos = Vector3(-28.0, cy0 + 22.0, 20.0)
-		tgt = Vector3(-4.0, cy0 + 4.0, -48.0)
-		fov = 56.0
+	if _visual_baseline_view == "vista" and (_boreal_outpost != null or _arid_canyon != null or _coastal_harbor != null):
+		if _coastal_harbor != null:
+			pos = Vector3(-34.0, 20.0, -56.0)
+			tgt = Vector3(-2.0, 2.0, -165.0)
+			fov = 56.0
+		else:
+			var cy0: float = _arid_canyon.sample_canyon_height_at(0.0, -48.0) if _arid_canyon != null else 6.0
+			pos = Vector3(-28.0, cy0 + 22.0, 20.0)
+			tgt = Vector3(-4.0, cy0 + 4.0, -48.0)
+			fov = 56.0
 	elif _visual_baseline_view == "character" and _boreal_outpost != null and not _boreal_outpost.placed_civilians.is_empty():
 		var civ: Node3D = _boreal_outpost.placed_civilians[0]
 		var cy: float = civ.global_position.y

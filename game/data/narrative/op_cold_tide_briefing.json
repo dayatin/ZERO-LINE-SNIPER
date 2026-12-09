@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "briefing_op_cold_tide",
+  "mission_id": "op_cold_tide",
+  "operation_codename": "OP COLD TIDE",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Vanguard naval logistics occupy a fortified North Atlantic fjord harbor behind stacked cargo containers, creosote piers, and an elevated lighthouse. Cripple the coastal radar array and pier fuel depot across rolling sea-gale corridors, then extract before QRF boats lock down the inlet.",
+  "weather_advisory": "Heavy coastal fog & sea-gale +6.2 m/s east-southeast across the open pier channel; ideal for Thermal-WH optics and Kestrel wind holds.",
+  "ballistic_advisory": "Dense sea-level humid air accelerates subsonic drop; pair Kestrel air-density DOPE with Match or AP rounds to punch armor & fuel tanks.",
+  "insertion_windows": [
+    {
+      "id": "dawn_coastal_fog",
+      "label": "06:30 Dense Coastal Fog",
+      "weather_id": "dense_fog",
+      "time_of_day_hours": 6.5,
+      "visibility_note": "Heavy sea mist masks prone infiltration; FLIR Thermal-WH (J) cuts through pier haze."
+    },
+    {
+      "id": "midday_gale",
+      "label": "10:15 Squall Crosswind",
+      "weather_id": "overcast_mist",
+      "time_of_day_hours": 10.25,
+      "visibility_note": "Clear long-range sightlines to the 242m Lighthouse sniper with gusty harbor crosswinds."
+    }
+  ],
+  "recon_pois": [
+    {
+      "id": "poi_pier_fuel",
+      "label": "Timber Pierhead Fuel Depot",
+      "world_pos": [4.0, 1.5, -138.0],
+      "distance_m": 138.0,
+      "threat_level": "MEDIUM",
+      "notes": "Creosote pier flanked by shipping containers; rupture pressurized fuel tank."
+    },
+    {
+      "id": "poi_harbor_radar",
+      "label": "Coastal Surveillance Radar Pad",
+      "world_pos": [14.0, 2.0, -172.0],
+      "distance_m": 172.0,
+      "threat_level": "HIGH",
+      "notes": "Guarded by radio operator and harbor commander."
+    },
+    {
+      "id": "poi_lighthouse_242",
+      "label": "Fjord Lighthouse Perch",
+      "world_pos": [-28.0, 3.0, -242.0],
+      "distance_m": 244.0,
+      "threat_level": "CRITICAL",
+      "notes": "Counter-sniper watches pier approach from northwest headland."
+    }
+  ],
+  "conditional_intels": [
+    {
+      "requires_flag": "harbor_radar_down",
+      "unlocked_note": "Prior coastal telemetry disruption reduces early patrol alertness."
+    }
+  ]
+}

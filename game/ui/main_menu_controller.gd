@@ -39,6 +39,7 @@ var sfx_volume_db: float = 0.0
 
 var btn_launch_campaign: Button
 var btn_launch_canyon: Button
+var btn_launch_coastal: Button
 var btn_launch_range: Button
 var btn_launch_tutorial: Button
 var btn_resume: Button
@@ -269,7 +270,7 @@ func _build_menu() -> void:
 	root_vb.add_child(cols)
 
 	var left_col := VBoxContainer.new()
-	left_col.add_theme_constant_override("separation", 7)
+	left_col.add_theme_constant_override("separation", 5)
 	cols.add_child(left_col)
 
 	var right_scroll := ScrollContainer.new()
@@ -289,6 +290,11 @@ func _build_menu() -> void:
 		is_main_menu_mode = false
 		toggle_menu(false)
 		launch_campaign_op_requested.emit("op_glass_watchtower")
+	, 320.0)
+	btn_launch_coastal = _make_btn(left_col, "Deploy: Op Cold Tide (Coastal)", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+		launch_campaign_op_requested.emit("op_cold_tide")
 	, 320.0)
 	btn_launch_range = _make_btn(left_col, "Deploy: Proving Ground Range", func() -> void:
 		is_main_menu_mode = false
@@ -396,7 +402,7 @@ func _build_menu() -> void:
 func _make_btn(parent: Container, label: String, cb: Callable, min_w: float = 320.0) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.custom_minimum_size = Vector2(min_w, 30.0)
+	b.custom_minimum_size = Vector2(min_w, 28.0)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b

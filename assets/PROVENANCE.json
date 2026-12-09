@@ -1706,6 +1706,54 @@
       "visual_qa_status": "Approved (Subphase 25.1 Cycles-baked dock timber normal)",
       "asset_sha256": "a38e34defbdcffa18f61f5df095519a0763205f10d681b21f76445792b02d1bb",
       "size_bytes": 2631826
+    },
+    {
+      "id": "env_coastal_pier_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_coastal_pier_v1.glb",
+      "source_file": "art-source/environments/env_coastal_pier_v1.blend",
+      "generator_script": "tools/blender/build_coastal_harbor_kit.py",
+      "preview_render": "art-source/environments/previews/env_coastal_pier_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_coastal_pier_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 25.4 creosote piling coastal pier with planked 18m deck, curbs & mooring bollards, LOD0=1128 tris)",
+      "asset_sha256": "1a67c7faae2ac823106be307df1e588290ee203f3869d3e18708d362b22eab12",
+      "size_bytes": 131884
+    },
+    {
+      "id": "env_harbor_lighthouse_v1",
+      "category": "environments",
+      "asset_path": "assets/environments/env_harbor_lighthouse_v1.glb",
+      "source_file": "art-source/environments/env_harbor_lighthouse_v1.blend",
+      "generator_script": "tools/blender/build_coastal_harbor_kit.py",
+      "preview_render": "art-source/environments/previews/env_harbor_lighthouse_v1_preview.png",
+      "qa_report": "art-source/environments/previews/env_harbor_lighthouse_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 25.4 coastal basalt-plinth harbor lighthouse with red warning band, gallery rail, lantern housing & spire, LOD0=468 tris)",
+      "asset_sha256": "ad4dfc3c83f91096e639411d39f20237f248e194c6b8d421f337bbe6b75d1f93",
+      "size_bytes": 70940
+    },
+    {
+      "id": "prop_shipping_container_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_shipping_container_v1.glb",
+      "source_file": "art-source/props/prop_shipping_container_v1.blend",
+      "generator_script": "tools/blender/build_coastal_harbor_kit.py",
+      "preview_render": "art-source/props/previews/prop_shipping_container_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_shipping_container_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 25.4 ISO 20-ft corrugated weathered naval shipping container with corner castings & locking bars, LOD0=444 tris)",
+      "asset_sha256": "84f84332509bbad5bf1ba6341c510436c95869c6c18f04b214b5695bd17757e8",
+      "size_bytes": 52092
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "op_cold_tide",
+  "title": "Operation Cold Tide",
+  "region_id": "meridian_north_01",
+  "biome_id": "coastal_harbor",
+  "scene_path": "res://scenes/coastal_harbor.tscn",
+  "weather_id": "overcast_mist",
+  "time_of_day_hours": 8.2,
+  "wind_speed_override_mps": 6.2,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-14.0, 0.0, 4.0],
+  "exfil_radius_m": 6.0,
+  "recommended_weapons": ["mr762_talon", "s90_whisper", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "dock_patrol_1", "role": "PATROL", "pos": [-6.0, 0.0, -92.0]},
+    {"npc_id": "pier_radio_op", "role": "RADIO_OPERATOR", "pos": [12.0, 0.0, -142.0]},
+    {"npc_id": "harbor_commander", "role": "PATROL", "pos": [4.0, 0.0, -182.0]},
+    {"npc_id": "lighthouse_sniper", "role": "COUNTER_SNIPER", "pos": [-28.0, 0.0, -242.0]}
+  ],
+  "objectives": [
+    {
+      "id": "sabotage_harbor_radar",
+      "title": "Destroy Harbor Coastal Radar Dish",
+      "kind": "destroy_hitzone",
+      "priority": "primary",
+      "target_key": "CoastalRadarHitZone",
+      "required_count": 1,
+      "consequence_flag": "harbor_radar_down"
+    },
+    {
+      "id": "destroy_fuel_depot",
+      "title": "Rupture Pier Maritime Fuel Tank",
+      "kind": "destroy_hitzone",
+      "priority": "primary",
+      "target_key": "FuelDepotHitZone",
+      "required_count": 1,
+      "consequence_flag": "fuel_depot_destroyed"
+    },
+    {
+      "id": "eliminate_harbor_commander",
+      "title": "Neutralize Vanguard Harbor Commander (Optional)",
+      "kind": "eliminate_target",
+      "priority": "secondary",
+      "target_key": "harbor_commander",
+      "required_count": 1,
+      "consequence_flag": "harbor_commander_down"
+    },
+    {
+      "id": "ghost_cold_tide",
+      "title": "Maintain Undetected Ghost Status (Bonus)",
+      "kind": "stealth_ghost",
+      "priority": "bonus",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfil_cold_tide",
+      "title": "Exfiltrate via Basalt Headland Trail",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.0,
+      "world_pos": [-14.0, 0.0, 4.0],
+      "unlocks_on_objectives": ["sabotage_harbor_radar", "destroy_fuel_depot"],
+      "consequence_flag": "cold_tide_complete"
+    }
+  ]
+}

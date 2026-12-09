@@ -8,6 +8,7 @@ const LEVEL_SCENES := {
 	"proving_ground": "res://scenes/proving_ground.tscn",
 	"boreal_outpost": "res://scenes/boreal_outpost.tscn",
 	"arid_canyon": "res://scenes/arid_canyon.tscn",
+	"coastal_harbor": "res://scenes/coastal_harbor.tscn",
 }
 
 var active_level_id: String = ""
@@ -16,6 +17,7 @@ var active_level_node: Node3D = null
 var proving_ground_ref: ProvingGroundLevel = null
 var boreal_outpost_ref: BorealOutpostLevel = null
 var arid_canyon_ref: AridCanyonLevel = null
+var coastal_harbor_ref: CoastalHarborLevel = null
 var transition_count: int = 0
 
 
@@ -31,6 +33,7 @@ func unload_active_level(host: Node) -> void:
 	proving_ground_ref = null
 	boreal_outpost_ref = null
 	arid_canyon_ref = null
+	coastal_harbor_ref = null
 
 
 func switch_level(
@@ -121,6 +124,28 @@ func switch_level(
 		if planning_overlay != null:
 			planning_overlay.level_ref = null
 			planning_overlay.player_ref = player
+	elif new_lvl is CoastalHarborLevel:
+		var ch := new_lvl as CoastalHarborLevel
+		coastal_harbor_ref = ch
+		active_pm = ch.projectile_manager
+		warm_mats = ch.warmup_materials.duplicate()
+		if player != null:
+			_reset_player_for_spawn(player, ch.get_player_spawn_transform(), 0.0)
+			if ch.atmosphere_controller != null:
+				ch.atmosphere_controller.precipitation_anchor = player
+			if ch.foliage_field != null:
+				ch.foliage_field.trample_target = player
+			if ch.wildlife_flocks != null:
+				ch.wildlife_flocks.disturbance_source = player
+			if ch.streaming_controller != null:
+				ch.streaming_controller.viewer_node = player
+		if open_world_dir != null:
+			open_world_dir.bind_world_systems(ch.atmosphere_controller, ch.streaming_controller, null)
+		if freeroam_overlay != null:
+			freeroam_overlay.bind_systems(open_world_dir, mission_mgr, null, player)
+		if planning_overlay != null:
+			planning_overlay.level_ref = null
+			planning_overlay.player_ref = player
 	elif new_lvl is ProvingGroundLevel:
 		var pg := new_lvl as ProvingGroundLevel
 		proving_ground_ref = pg
@@ -144,8 +169,9 @@ func switch_level(
 	var started_mission: bool = false
 	var spawned_garrison: bool = false
 	if mission_mgr != null:
-		if level_id == "boreal_outpost" or level_id == "arid_canyon":
-			var m_id: String = mission_id if not mission_id.is_empty() else ("op_glass_watchtower" if level_id == "arid_canyon" else "op_frostline_relay")
+		if level_id == "boreal_outpost" or level_id == "arid_canyon" or level_id == "coastal_harbor":
+			var default_mid: String = "op_cold_tide" if level_id == "coastal_harbor" else ("op_glass_watchtower" if level_id == "arid_canyon" else "op_frostline_relay")
+			var m_id: String = mission_id if not mission_id.is_empty() else default_mid
 			active_mission_id = m_id
 			var m_spec: MissionSpec = null
 			if apply_planning_result.has("mission_spec") and apply_planning_result["mission_spec"] is MissionSpec:
@@ -156,17 +182,20 @@ func switch_level(
 				m_spec = m_db.get_mission(m_id)
 			var diff_tier: int = int(apply_planning_result.get("difficulty_tier", DifficultyProfile.Tier.VETERAN))
 			mission_mgr.set_difficulty_tier(diff_tier)
-			var lvl_ref: Node = boreal_outpost_ref if boreal_outpost_ref != null else arid_canyon_ref
+			var lvl_ref: Node = boreal_outpost_ref if boreal_outpost_ref != null else (arid_canyon_ref if arid_canyon_ref != null else coastal_harbor_ref)
 			if boreal_outpost_ref != null:
 				boreal_outpost_ref.setup_live_garrison(m_spec, player, diff_tier)
 				spawned_garrison = true
 			elif arid_canyon_ref != null:
 				arid_canyon_ref.setup_live_garrison(m_spec, player, diff_tier)
 				spawned_garrison = true
+			elif coastal_harbor_ref != null:
+				coastal_harbor_ref.setup_live_garrison(m_spec, player, diff_tier)
+				spawned_garrison = true
 			if m_spec != null:
 				var op_mode: String = "contract" if m_spec.mission_kind == "contract" else "campaign"
 				var rd_env: Dictionary = apply_planning_result.get("readiness", apply_planning_result) as Dictionary
-				var act_atmo: AtmosphereController = boreal_outpost_ref.atmosphere_controller if boreal_outpost_ref != null else (arid_canyon_ref.atmosphere_controller if arid_canyon_ref != null else null)
+				var act_atmo: AtmosphereController = boreal_outpost_ref.atmosphere_controller if boreal_outpost_ref != null else (arid_canyon_ref.atmosphere_controller if arid_canyon_ref != null else (coastal_harbor_ref.atmosphere_controller if coastal_harbor_ref != null else null))
 				if not rd_env.is_empty():
 					if rd_env.has("weather_id") and act_atmo != null:
 						act_atmo.transition_weather(str(rd_env["weather_id"]), 0.0)

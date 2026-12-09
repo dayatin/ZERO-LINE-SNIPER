@@ -2274,7 +2274,7 @@
         "graphics-rendering-engineer",
         "qa-performance-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 3.10,
         "elapsed_hours": 1.15,
@@ -2288,7 +2288,12 @@
         "tokens_best": 34000,
         "tokens_cap": 52000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.75,
+        "elapsed_hours": 1.00,
+        "tokens_actual": 36000,
+        "notes": "Authored tools/blender/build_coastal_harbor_kit.py producing Blender 4.5.10 LTS LOD0-LOD2+_COL GLBs (env_coastal_pier_v1, env_harbor_lighthouse_v1, prop_shipping_container_v1) registered with SHA-256 hashes in PROVENANCE.json (109 total assets); created coastal_harbor.json, op_cold_tide.json, op_cold_tide_briefing.json, establishing_coastal_harbor.json, CoastalHarborLevel, and coastal_harbor.tscn; wired SceneDirector, MainMenuAndPauseController, HorizonVistaRing, and AppRoot routing; validated 613/613 Godot tests, 5/5 Python audits, and Vulkan Forward+ (147 draws) & Forward Mobile (50 draws <= 250) visual QA."
+      },
       "deliverables": [
         "tools/blender/build_coastal_harbor_kit.py",
         "game/world/coastal_harbor_level.gd",
@@ -2298,13 +2303,18 @@
         "tests/integration/test_coastal_harbor_campaign.gd",
         "tests/visual_baseline/subphase_25_4/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Blender 4.5.10 LTS validate_asset.py (PASS) & Cycles preview renders for env_coastal_pier_v1, env_harbor_lighthouse_v1, prop_shipping_container_v1",
+        "python tests/asset/test_asset_pipeline.py -> 109 registered assets (47 .glb, 62 PNGs) exit 0",
+        "godot --headless --path game -- --run-tests -> Passed=613 Failed=0 (exit 0)",
+        "Vulkan Forward+ (147 draws) & Forward Mobile (50 draws <= 250) captures in tests/visual_baseline/subphase_25_4/"
+      ],
       "risks": [
-        "RISK-002",
+        "RISK-001",
         "RISK-004"
       ],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     }
   ]
 }

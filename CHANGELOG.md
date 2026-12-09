@@ -1026,3 +1026,14 @@
 - `godot --headless --path game -- --run-tests`: `Passed=611 Failed=0` (`exit 0`, zero warnings/leaks).
 - All 5 Python audits (`validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, `test_asset_pipeline.py`) exited `0`.
 - Vulkan `--smoke-boot` & [`proving_ground_main_menu_coop.png`](file:///h:/sniper/tests/visual_baseline/subphase_25_3/proving_ground_main_menu_coop.png) verified on `Intel(R) Arc(TM) 130T GPU (8GB)`.
+
+
+## [Stage 25 — Subphase 25.4] — 2026-12-09 (Program G Complete — Coastal Fjord Harbor Biome & v3.1.0 QA)
+### Added / Updated
+- Authored Blender `4.5.10 LTS` maritime kit [`build_coastal_harbor_kit.py`](file:///h:/sniper/tools/blender/build_coastal_harbor_kit.py) generating `.blend` sources, Cycles QA previews, `_qa.json` (`PASS`), and LOD0–LOD2+`_COL` glTF `.glb` exports for `env_coastal_pier_v1`, `env_harbor_lighthouse_v1`, and `prop_shipping_container_v1` (`109` SHA-256 verified assets in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json)).
+- Built third playable campaign biome [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd) & [`coastal_harbor.tscn`](file:///h:/sniper/game/scenes/coastal_harbor.tscn) (`coastal_harbor.json`, [`op_cold_tide.json`](file:///h:/sniper/game/data/missions/op_cold_tide.json), [`op_cold_tide_briefing.json`](file:///h:/sniper/game/data/narrative/op_cold_tide_briefing.json), [`establishing_coastal_harbor.json`](file:///h:/sniper/game/data/cinematics/establishing_coastal_harbor.json)) featuring contoured fjord inlet water (`WaterBodyController`), sea-gale `WindField3D` corridors, destructible `CoastalRadarHitZone` & `FuelDepotHitZone` sabotage targets, coastal seabird flocks, and `TacticalNpcAgent` harbor garrison.
+- Integrated `coastal_harbor` / `op_cold_tide` across [`scene_director.gd`](file:///h:/sniper/game/core/scene_director.gd), [`main_menu_controller.gd`](file:///h:/sniper/game/ui/main_menu_controller.gd), [`horizon_vista_ring.gd`](file:///h:/sniper/game/world/horizon_vista_ring.gd), [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd), and [`test_coastal_harbor_campaign.gd`](file:///h:/sniper/tests/integration/test_coastal_harbor_campaign.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=613 Failed=0` (`exit 0`, zero warnings/leaks).
+- All 5 Python governance, security, license, provenance (`109` assets), and asset pipeline (`47` `.glb`, `62` `.png`) audits exited `0`.
+- Vulkan GPU Visual QA (`Intel(R) Arc(TM) 130T GPU (8GB)`): [`coastal_harbor_vista_forward_plus.png`](file:///h:/sniper/tests/visual_baseline/subphase_25_4/coastal_harbor_vista_forward_plus.png) (`147` draws) & [`coastal_harbor_vista_mobile.png`](file:///h:/sniper/tests/visual_baseline/subphase_25_4/coastal_harbor_vista_mobile.png) (`50 <= 250` draws) + `--smoke-boot` verified.

@@ -1,0 +1,24 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_harbor_lighthouse_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Lighthouse_BasaltBase",
+    "MAT_Lighthouse_BeaconLens",
+    "MAT_Lighthouse_GalvanizedSteel",
+    "MAT_Lighthouse_RedBand",
+    "MAT_Lighthouse_WhiteWash"
+  ],
+  "triangles": {
+    "LOD0": 468,
+    "LOD1": 264,
+    "LOD2": 216,
+    "LOD3": 0,
+    "COLLISION": 56,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 4500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

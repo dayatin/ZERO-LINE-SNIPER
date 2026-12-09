@@ -1,0 +1,39 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "coastal_harbor_vista_forward_plus": {
+      "avg_fps": 13.8,
+      "draw_calls": 147.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 4114.0,
+      "png_file": "coastal_harbor_vista_forward_plus.png",
+      "primitives_in_frame": 151075.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "coastal_harbor",
+      "shader_warmup_ms": 33.18,
+      "static_ram_mb": 153.3,
+      "tag": "vista_forward_plus",
+      "video_mem_mb": 263.0
+    },
+    "coastal_harbor_vista_mobile": {
+      "avg_fps": 22.1,
+      "draw_calls": 50,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 4113,
+      "png_file": "coastal_harbor_vista_mobile.png",
+      "primitives_in_frame": 151075,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "coastal_harbor",
+      "shader_warmup_ms": 51.45,
+      "static_ram_mb": 132.9,
+      "tag": "vista_mobile",
+      "video_mem_mb": 208.9
+    }
+  }
+}

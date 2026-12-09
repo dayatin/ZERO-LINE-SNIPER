@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_shipping_container_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Cargo_NavySteel",
+    "MAT_Cargo_RustTrim"
+  ],
+  "triangles": {
+    "LOD0": 444,
+    "LOD1": 108,
+    "LOD2": 108,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}
