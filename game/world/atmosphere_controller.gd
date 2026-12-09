@@ -206,6 +206,7 @@ func step_atmosphere(delta_s: float) -> void:
 				var amb := amb_srv as EnvironmentalAmbienceController
 				if amb.is_indoors != indoors_now:
 					amb.set_environment_state(current_weather_id, indoors_now)
+				amb.update_listener_zone(precipitation_anchor.global_position, {"indoors": indoors_now}, delta_s)
 	var wind_mult: float = float(_current_params.get("wind_multiplier", 1.0))
 	var wind_xz := Vector2(base_wind_mps.x, base_wind_mps.z) * wind_mult
 	_cloud_wind_offset += wind_xz * delta_s * 0.0025

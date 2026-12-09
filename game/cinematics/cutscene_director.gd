@@ -14,6 +14,10 @@ var restore_atmosphere_on_finish: bool = false
 var synced_vfx_fired_count: int = 0
 var atmosphere_keyframes_applied: int = 0
 var last_actor_pose: String = ""
+var letterbox_progress: float = 0.0
+var letterbox_bar_ratio: float = 0.0
+var establishing_shots_played: int = 0
+var active_is_establishing: bool = false
 
 var _fired_vfx_keys: Dictionary = {}
 var _last_applied_shot_idx: int = -1
@@ -43,8 +47,28 @@ func start_cutscene(seq_id_or_path: String, quality_tier: int = QualityAdapter.T
 		_saved_time_h = atmosphere.time_of_day_hours
 	var ok: bool = sequencer.play_sequence(seq_id_or_path, quality_tier)
 	if ok:
+		active_is_establishing = ("establishing" in seq_id_or_path)
+		if active_is_establishing:
+			establishing_shots_played += 1
+		letterbox_progress = 0.25
+		letterbox_bar_ratio = 0.125 * letterbox_progress
 		_sync_current_shot_state()
 	return ok
+
+
+func start_establishing_shot(
+	weather_id: String = "",
+	time_of_day_h: float = -1.0,
+	quality_tier: int = QualityAdapter.Tier.MEDIUM
+) -> bool:
+	if atmosphere != null:
+		if not weather_id.is_empty():
+			atmosphere.transition_weather(weather_id, 0.0)
+			atmosphere_keyframes_applied += 1
+		if time_of_day_h >= 0.0:
+			atmosphere.set_time_of_day(time_of_day_h)
+			atmosphere_keyframes_applied += 1
+	return start_cutscene("establishing_boreal_valley", quality_tier)
 
 
 func skip_cutscene() -> void:
@@ -55,7 +79,11 @@ func skip_cutscene() -> void:
 
 func step_cutscene(delta_s: float) -> void:
 	if sequencer == null or not sequencer.is_playing:
+		letterbox_progress = move_toward(letterbox_progress, 0.0, delta_s * 3.0)
+		letterbox_bar_ratio = 0.125 * letterbox_progress
 		return
+	letterbox_progress = move_toward(letterbox_progress, 1.0, delta_s * 2.5)
+	letterbox_bar_ratio = 0.125 * letterbox_progress
 	sequencer.step_sequence(delta_s)
 	if not sequencer.is_playing:
 		_on_cutscene_ended()
@@ -105,6 +133,9 @@ func _sync_current_shot_state() -> void:
 
 
 func _on_cutscene_ended() -> void:
+	active_is_establishing = false
+	letterbox_progress = 0.0
+	letterbox_bar_ratio = 0.0
 	if restore_atmosphere_on_finish and atmosphere != null and not _saved_weather_id.is_empty():
 		atmosphere.transition_weather(_saved_weather_id, 0.0)
 		atmosphere.set_time_of_day(_saved_time_h)

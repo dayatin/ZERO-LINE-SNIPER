@@ -16,12 +16,26 @@ var spatial_cues_played: int = 0
 var wind_volume_db: float = -14.0
 var storm_volume_db: float = -60.0
 var bunker_volume_db: float = -60.0
+var forest_volume_db: float = -60.0
+var river_volume_db: float = -60.0
+var ridge_volume_db: float = -60.0
+var roof_rain_volume_db: float = -60.0
+
+var zone_forest_01: float = 0.0
+var zone_water_01: float = 0.0
+var zone_ridge_01: float = 0.0
+var zone_roof_rain_01: float = 0.0
 
 var _wind_player: AudioStreamPlayer = null
 var _storm_player: AudioStreamPlayer = null
 var _bunker_player: AudioStreamPlayer = null
+var _forest_player: AudioStreamPlayer = null
+var _river_player: AudioStreamPlayer = null
+var _ridge_player: AudioStreamPlayer = null
+var _roof_rain_player: AudioStreamPlayer = null
 var _spatial_voices: Array[AudioStreamPlayer3D] = []
 var _next_spatial_idx: int = 0
+var _bird_cooldown_s: float = 1.2
 
 
 func _ready() -> void:
@@ -54,7 +68,7 @@ func _exit_tree() -> void:
 
 
 func _cleanup_owned() -> void:
-	for p: AudioStreamPlayer in [_wind_player, _storm_player, _bunker_player]:
+	for p: AudioStreamPlayer in [_wind_player, _storm_player, _bunker_player, _forest_player, _river_player, _ridge_player, _roof_rain_player]:
 		if is_instance_valid(p):
 			p.stop()
 			p.stream = null
@@ -63,6 +77,10 @@ func _cleanup_owned() -> void:
 	_wind_player = null
 	_storm_player = null
 	_bunker_player = null
+	_forest_player = null
+	_river_player = null
+	_ridge_player = null
+	_roof_rain_player = null
 	for v: AudioStreamPlayer3D in _spatial_voices:
 		if is_instance_valid(v):
 			v.stop()
@@ -80,6 +98,10 @@ func _ensure_players() -> void:
 	_wind_player = _create_bed_player("AmbWindPlayer", "amb_wind_alpine")
 	_storm_player = _create_bed_player("AmbStormPlayer", "amb_rain_storm")
 	_bunker_player = _create_bed_player("AmbBunkerPlayer", "amb_bunker_hum")
+	_forest_player = _create_bed_player("AmbForestPinesPlayer", "amb_forest_pines")
+	_river_player = _create_bed_player("AmbRiverFlowPlayer", "amb_river_flow")
+	_ridge_player = _create_bed_player("AmbRidgeHowlPlayer", "amb_ridge_howl")
+	_roof_rain_player = _create_bed_player("AmbRoofRainPlayer", "amb_roof_rain")
 	for i: int in range(SPATIAL_POOL_SIZE):
 		var s3 := AudioStreamPlayer3D.new()
 		s3.name = "EnvSpatial3D_%d" % i
@@ -119,6 +141,57 @@ func set_environment_state(weather_id: String, p_indoors: bool) -> void:
 
 	if EventBus != null:
 		EventBus.audio_environment_changed.emit(weather_id, p_indoors, bus_manager.indoor_reverb_wet)
+
+
+func update_listener_zone(listener_pos: Vector3, zone_hints: Dictionary = {}, delta_s: float = 0.1) -> Dictionary:
+	_ensure_players()
+	var t_forest: float = clampf(float(zone_hints.get("forest", 0.0)), 0.0, 1.0)
+	var t_water: float = clampf(float(zone_hints.get("water", 0.0)), 0.0, 1.0)
+	if not zone_hints.has("water") and zone_hints.has("water_pos") and zone_hints["water_pos"] is Vector3:
+		var wpos: Vector3 = zone_hints["water_pos"] as Vector3
+		t_water = clampf(1.0 - (listener_pos.distance_to(wpos) / 28.0), 0.0, 1.0)
+	var t_ridge: float = clampf(float(zone_hints.get("ridge", clampf((listener_pos.y - 8.0) / 14.0, 0.0, 1.0))), 0.0, 1.0)
+	var ind: bool = bool(zone_hints.get("indoors", is_indoors))
+	var wet_roof: bool = ind and (current_weather_id in ["heavy_rain", "overcast_mist", "alpine_blizzard"])
+	var t_roof: float = 1.0 if wet_roof else 0.0
+
+	if ind:
+		t_forest *= 0.25
+		t_water *= 0.20
+		t_ridge *= 0.15
+
+	var rate: float = maxf(delta_s, 0.01) * 2.2
+	zone_forest_01 = move_toward(zone_forest_01, t_forest, rate)
+	zone_water_01 = move_toward(zone_water_01, t_water, rate)
+	zone_ridge_01 = move_toward(zone_ridge_01, t_ridge, rate)
+	zone_roof_rain_01 = move_toward(zone_roof_rain_01, t_roof, rate)
+
+	forest_volume_db = lerpf(-60.0, -14.0, zone_forest_01)
+	river_volume_db = lerpf(-60.0, -12.0, zone_water_01)
+	ridge_volume_db = lerpf(-60.0, -11.0, zone_ridge_01)
+	roof_rain_volume_db = lerpf(-60.0, -15.0, zone_roof_rain_01)
+
+	_forest_player.volume_db = forest_volume_db
+	_river_player.volume_db = river_volume_db
+	_ridge_player.volume_db = ridge_volume_db
+	_roof_rain_player.volume_db = roof_rain_volume_db
+
+	if not ind and current_weather_id == "clear_day" and zone_forest_01 > 0.35:
+		_bird_cooldown_s -= delta_s
+		if _bird_cooldown_s <= 0.0:
+			_bird_cooldown_s = 6.5
+			play_distant_wildlife_cue(listener_pos + Vector3(14.0, 4.5, -18.0))
+
+	return {
+		"forest_01": zone_forest_01,
+		"water_01": zone_water_01,
+		"ridge_01": zone_ridge_01,
+		"roof_rain_01": zone_roof_rain_01,
+	}
+
+
+func play_distant_wildlife_cue(world_pos: Vector3) -> bool:
+	return play_spatial_sfx("bird_songbird", world_pos, -12.0)
 
 
 func play_spatial_sfx(clip_id: String, world_pos: Vector3, volume_db: float = -4.0) -> bool:

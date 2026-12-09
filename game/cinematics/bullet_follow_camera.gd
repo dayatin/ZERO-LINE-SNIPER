@@ -41,8 +41,16 @@ var impact_received: bool = false
 var last_impact_payload: Dictionary = {}
 var auto_listen_events: bool = true
 var bus_manager: SpatialAudioBusManager = null
+var current_dof_focus_m: float = 0.0
+var dof_rack_active: bool = false
+var shake_trauma: float = 0.0
+var last_shake_offset: Vector3 = Vector3.ZERO
 
 var _term_helper: TerminalBallistics = TerminalBallistics.new()
+var _smoothed_cam_pos: Vector3 = Vector3.ZERO
+var _smoothed_look_tgt: Vector3 = Vector3.ZERO
+var _has_smoothed_pose: bool = false
+var _last_real_delta_s: float = 0.016
 
 
 func _ready() -> void:
@@ -54,6 +62,7 @@ func _exit_tree() -> void:
 	if EventBus != null and EventBus.projectile_impacted.is_connected(_on_projectile_impacted):
 		EventBus.projectile_impacted.disconnect(_on_projectile_impacted)
 	_restore_time_scale()
+	_restore_dof()
 	if phase != Phase.INACTIVE and cin_rig != null:
 		cin_rig.restore_player_camera()
 	phase = Phase.INACTIVE
@@ -128,6 +137,9 @@ func begin_follow(
 	last_impact_payload.clear()
 	phase = Phase.LAUNCH_CHASE
 	phase_elapsed_real_s = 0.0
+	_has_smoothed_pose = false
+	shake_trauma = 0.55
+	last_shake_offset = Vector3.ZERO
 	_set_time_scale(FLIGHT_TIME_SCALE)
 	cin_rig.activate_rig(player_rig)
 	_pose_camera_for_flight(proj.pos, proj.vel, false)
@@ -143,7 +155,10 @@ func cancel_follow() -> void:
 		return
 	phase = Phase.INACTIVE
 	tracked_projectile = null
+	_has_smoothed_pose = false
+	shake_trauma = 0.0
 	_restore_time_scale()
+	_restore_dof()
 	if cin_rig != null:
 		cin_rig.restore_player_camera()
 	if EventBus != null:
@@ -153,7 +168,9 @@ func cancel_follow() -> void:
 func step_bullet_cam(real_delta_s: float, space_state: PhysicsDirectSpaceState3D = null) -> void:
 	if phase == Phase.INACTIVE:
 		return
+	_last_real_delta_s = maxf(real_delta_s, 0.001)
 	phase_elapsed_real_s += real_delta_s
+	shake_trauma = maxf(shake_trauma - _last_real_delta_s * 1.65, 0.0)
 
 	if phase in [Phase.LAUNCH_CHASE, Phase.TERMINAL_APPROACH]:
 		if tracked_projectile == null or not tracked_projectile.active or impact_received:
@@ -162,6 +179,7 @@ func step_bullet_cam(real_delta_s: float, space_state: PhysicsDirectSpaceState3D
 		var dist_rem: float = tracked_projectile.pos.distance_to(predicted_impact_pos)
 		if dist_rem <= TERMINAL_RADIUS_M and phase == Phase.LAUNCH_CHASE:
 			phase = Phase.TERMINAL_APPROACH
+			shake_trauma = maxf(shake_trauma, 0.44)
 			_set_time_scale(IMPACT_TIME_SCALE)
 		_pose_camera_for_flight(tracked_projectile.pos, tracked_projectile.vel, phase == Phase.TERMINAL_APPROACH, space_state)
 	elif phase == Phase.IMPACT_LINGER:
@@ -172,7 +190,10 @@ func step_bullet_cam(real_delta_s: float, space_state: PhysicsDirectSpaceState3D
 		if phase_elapsed_real_s >= impact_linger_duration_s:
 			phase = Phase.INACTIVE
 			tracked_projectile = null
+			_has_smoothed_pose = false
+			shake_trauma = 0.0
 			_restore_time_scale()
+			_restore_dof()
 			if cin_rig != null:
 				cin_rig.restore_player_camera()
 			if EventBus != null:
@@ -182,6 +203,7 @@ func step_bullet_cam(real_delta_s: float, space_state: PhysicsDirectSpaceState3D
 func _enter_impact_linger() -> void:
 	phase = Phase.IMPACT_LINGER
 	phase_elapsed_real_s = 0.0
+	shake_trauma = maxf(shake_trauma, 0.68)
 	_set_time_scale(IMPACT_TIME_SCALE)
 	if EventBus != null:
 		EventBus.bullet_cam_impact.emit(actual_impact_pos, last_impact_payload)
@@ -200,13 +222,15 @@ func _pose_camera_for_flight(b_pos: Vector3, b_vel: Vector3, is_terminal: bool, 
 
 	var cam_pos: Vector3
 	var look_tgt: Vector3 = b_pos
+	var focus_pt: Vector3 = b_pos
 	if not is_terminal:
 		cam_pos = b_pos - dir * 1.9 + right * 0.65 + Vector3.UP * 0.35
 		cin_rig.camera.fov = 44.0
 	else:
-		# Dramatic three-quarter terminal impact angle ahead/side of impact zone
+		# Dramatic three-quarter terminal impact angle ahead/side of impact zone + rack focus toward target
 		cam_pos = actual_impact_pos - dir * 3.1 + right * 1.45 + Vector3.UP * 0.65
 		look_tgt = b_pos.lerp(actual_impact_pos, 0.6)
+		focus_pt = b_pos.lerp(actual_impact_pos, 0.72)
 		cin_rig.camera.fov = 34.0
 
 	if space_state != null:
@@ -217,7 +241,7 @@ func _pose_camera_for_flight(b_pos: Vector3, b_vel: Vector3, is_terminal: bool, 
 			if hp.distance_to(cam_pos) > 0.25:
 				cam_pos = hp + (hit.get("normal", Vector3.UP) as Vector3) * 0.14
 
-	_orient_rig(cam_pos, look_tgt)
+	_apply_spring_pose_and_dof(cam_pos, look_tgt, focus_pt)
 
 
 func _pose_camera_impact_linger(u: float, space_state: PhysicsDirectSpaceState3D = null) -> void:
@@ -233,7 +257,46 @@ func _pose_camera_impact_linger(u: float, space_state: PhysicsDirectSpaceState3D
 		if not hit.is_empty():
 			cam_pos = (hit.get("position", cam_pos) as Vector3) + (hit.get("normal", Vector3.UP) as Vector3) * 0.14
 	cin_rig.camera.fov = lerpf(34.0, 42.0, u)
-	_orient_rig(cam_pos, actual_impact_pos)
+	_apply_spring_pose_and_dof(cam_pos, actual_impact_pos, actual_impact_pos)
+
+
+func _apply_spring_pose_and_dof(desired_pos: Vector3, desired_tgt: Vector3, focus_point: Vector3) -> void:
+	if not _has_smoothed_pose:
+		_smoothed_cam_pos = desired_pos
+		_smoothed_look_tgt = desired_tgt
+		_has_smoothed_pose = true
+	else:
+		var damp: float = clampf(_last_real_delta_s * 14.0, 0.12, 0.92)
+		_smoothed_cam_pos = _smoothed_cam_pos.lerp(desired_pos, damp)
+		_smoothed_look_tgt = _smoothed_look_tgt.lerp(desired_tgt, damp)
+
+	var shake_amp: float = shake_trauma * shake_trauma * 0.055
+	last_shake_offset = Vector3(
+		sin(phase_elapsed_real_s * 54.0) * shake_amp,
+		cos(phase_elapsed_real_s * 43.0) * shake_amp * 0.8,
+		sin(phase_elapsed_real_s * 31.0) * shake_amp * 0.4
+	)
+	var final_pos: Vector3 = _smoothed_cam_pos + last_shake_offset
+	_orient_rig(final_pos, _smoothed_look_tgt)
+
+	var f_dist: float = maxf(final_pos.distance_to(focus_point), 0.4)
+	current_dof_focus_m = f_dist
+	if cin_rig != null and cin_rig.cam_attributes != null:
+		var attrs: CameraAttributesPractical = cin_rig.cam_attributes
+		attrs.dof_blur_far_enabled = true
+		attrs.dof_blur_far_distance = f_dist + 1.15
+		attrs.dof_blur_near_enabled = true
+		attrs.dof_blur_near_distance = maxf(f_dist - 0.85, 0.15)
+		attrs.dof_blur_amount = 0.20 if phase != Phase.IMPACT_LINGER else 0.14
+		dof_rack_active = true
+
+
+func _restore_dof() -> void:
+	dof_rack_active = false
+	current_dof_focus_m = 0.0
+	if cin_rig != null and cin_rig.cam_attributes != null:
+		cin_rig.cam_attributes.dof_blur_far_enabled = false
+		cin_rig.cam_attributes.dof_blur_near_enabled = false
 
 
 func _orient_rig(cam_pos: Vector3, look_tgt: Vector3) -> void:

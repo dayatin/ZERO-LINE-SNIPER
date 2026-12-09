@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "establishing_boreal_valley",
+  "title": "Boreal Valley Panoramic Overlook",
+  "shots": [
+    {
+      "id": "alpine_horizon_sweep",
+      "rig_mode": "dolly_track",
+      "ease_mode": "smoothstep",
+      "transition_mode": "dip_to_black",
+      "transition_duration_s": 0.45,
+      "duration_s": 2.4,
+      "start_pos": [-42.0, 38.0, 28.0],
+      "end_pos": [26.0, 32.0, -10.0],
+      "look_target": [-4.0, 8.0, -52.0],
+      "end_look_target": [0.0, 10.5, -45.0],
+      "start_fov_deg": 60.0,
+      "end_fov_deg": 48.0,
+      "rule_of_thirds_bias": [-0.10, 0.06],
+      "dof_blur_distance_m": 65.0,
+      "dof_amount": 0.08
+    },
+    {
+      "id": "outpost_tactical_descend",
+      "rig_mode": "dolly_track",
+      "ease_mode": "ease_out_cubic",
+      "transition_mode": "crossfade",
+      "transition_duration_s": 0.40,
+      "duration_s": 1.6,
+      "start_pos": [16.0, 24.0, -4.0],
+      "end_pos": [1.6, 13.4, 2.2],
+      "look_target": [0.0, 9.5, -45.0],
+      "end_look_target": [0.0, 10.2, -45.0],
+      "start_fov_deg": 48.0,
+      "end_fov_deg": 62.0,
+      "rule_of_thirds_bias": [0.0, 0.0],
+      "dof_blur_distance_m": 45.0,
+      "dof_amount": 0.05
+    }
+  ]
+}

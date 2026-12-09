@@ -668,7 +668,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "17.3",
@@ -679,11 +679,26 @@
       "objective": "Elevate bullet-follow camera transitions, depth-of-field rack focus, wide scenic establishing shots, and location-aware layered spatial ambience (forest canopy, riverside, interior reverb, wind gusts).",
       "dependencies": ["17.2"],
       "agents": ["cinematic-camera-director", "audio-vfx-specialist"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
-      "actuals": {},
-      "deliverables": ["game/cinematics/bullet_follow_camera.gd", "game/cinematics/cutscene_director.gd", "game/audio/environmental_ambience_controller.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.65, "tokens_used": 27500},
+      "deliverables": [
+        "game/cinematics/bullet_follow_camera.gd",
+        "game/cinematics/cutscene_director.gd",
+        "game/data/cinematics/establishing_boreal_valley.json",
+        "game/audio/procedural_audio_bank.gd",
+        "game/audio/environmental_ambience_controller.gd",
+        "game/world/atmosphere_controller.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_cinematic_and_spatial_audio_polish_sim.gd",
+        "tests/visual_baseline/subphase_17_3/"
+      ],
+      "evidence": [
+        "BulletFollowCamera upgraded with critically damped spring tracking, dynamic CameraAttributesPractical near+far rack focus onto round/impact & trauma shake decay with clean DOF/time-scale restoration",
+        "CutsceneDirector upgraded with wide panoramic establishing_boreal_valley.json sweep, 2.39:1 letterbox envelope (letterbox_bar_ratio) & seamless PlayerCameraRig handoff",
+        "EnvironmentalAmbienceController & ProceduralAudioBank upgraded with zone-blended amb_forest_pines, amb_river_flow, amb_ridge_howl, amb_roof_rain & bird_songbird cues coupled via AtmosphereController",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=555 Failed=0 twice consecutively (exit 0); Vulkan captures visually inspected under tests/visual_baseline/subphase_17_3/ (BorealOutpost 602 forward_plus / 134 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
+      ],
       "risks": ["RISK-002"],
       "defects": [],
       "approval": "PENDING"

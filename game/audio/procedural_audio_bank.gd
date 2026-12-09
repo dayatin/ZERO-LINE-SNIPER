@@ -25,10 +25,15 @@ func build_all() -> void:
 	streams["bolt_action"] = _synth_mechanical_click(0.13, 1450.0)
 	streams["reload_click"] = _synth_mechanical_click(0.10, 980.0)
 	streams["crow_caw"] = _synth_crow_caw(0.32)
+	streams["bird_songbird"] = _synth_songbird_chirp(0.28)
 	streams["radar_sabotage_boom"] = _synth_granular_impact(0.42, 75.0, 0.90)
 	streams["amb_wind_alpine"] = _synth_ambient_loop(0.8, 130.0, 0.28, true, 7401)
 	streams["amb_rain_storm"] = _synth_ambient_loop(0.8, 220.0, 0.62, true, 7402)
 	streams["amb_bunker_hum"] = _synth_ambient_loop(0.8, 60.0, 0.08, false, 7403)
+	streams["amb_forest_pines"] = _synth_ambient_loop(0.8, 280.0, 0.42, true, 7407)
+	streams["amb_river_flow"] = _synth_ambient_loop(0.8, 390.0, 0.72, false, 7408)
+	streams["amb_ridge_howl"] = _synth_ambient_loop(0.8, 195.0, 0.35, true, 7409)
+	streams["amb_roof_rain"] = _synth_ambient_loop(0.8, 165.0, 0.78, false, 7410)
 	streams["music_stealth_pad"] = _synth_music_stem(1.0, 110.0, 0.25, 7404)
 	streams["music_tension_pulse"] = _synth_music_stem(1.0, 146.8, 0.52, 7405)
 	streams["music_combat_drive"] = _synth_music_stem(1.0, 196.0, 0.85, 7406)
@@ -165,6 +170,18 @@ func _synth_crow_caw(duration_s: float) -> AudioStreamWAV:
 		var carrier: float = sin(TAU * (620.0 - 190.0 * (t / duration_s)) * t)
 		var rasp: float = sin(TAU * 48.0 * t)
 		out[i] = clampf(carrier * (0.65 + 0.35 * rasp) * env * 0.72, -1.0, 1.0)
+	return _make_wav(out)
+
+
+func _synth_songbird_chirp(duration_s: float) -> AudioStreamWAV:
+	var n: int = int(duration_s * float(SAMPLE_RATE))
+	var out := PackedFloat32Array(); out.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var u: float = clampf(t / duration_s, 0.0, 1.0)
+		var gate: float = sin(PI * fmod(u * 2.0, 1.0))
+		var f: float = 2450.0 + 720.0 * sin(TAU * u * 3.0)
+		out[i] = clampf(sin(TAU * f * t) * gate * 0.45, -1.0, 1.0)
 	return _make_wav(out)
 
 
