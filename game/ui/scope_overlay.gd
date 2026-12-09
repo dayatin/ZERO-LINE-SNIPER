@@ -12,8 +12,10 @@ var optic_controller: OpticController
 var weapon_controller: WeaponController
 var pip_mode_enabled: bool = false
 var is_ads_active: bool = false
+var optic_mode: int = 0
 var reticle_line_color: Color = Color(0.06, 0.06, 0.06, 0.90)
 var reticle_illuminated_color: Color = Color(0.95, 0.18, 0.14, 0.95)
+var thermal_signatures: Array[Dictionary] = []
 
 var _lens_rect: ColorRect
 var _lens_mat: ShaderMaterial
@@ -22,6 +24,7 @@ var _turret_label: Label
 var _pip_viewport: SubViewport
 var _pip_camera: Camera3D
 var _pip_display: TextureRect
+var _shader_time_s: float = 0.0
 
 
 func _ready() -> void:
@@ -97,25 +100,43 @@ func configure_pip_mode(enabled: bool, world_parent: Node3D = null) -> void:
 		_pip_display.visible = false
 
 
+func set_optic_mode(mode: int) -> void:
+	optic_mode = posmod(mode, 3)
+	_build_layers()
+	if _lens_mat != null:
+		_lens_mat.set_shader_parameter("optic_mode", optic_mode)
+	if _reticle_layer != null:
+		_reticle_layer.queue_redraw()
+
+
 func update_overlay(
 	ads_active: bool,
 	opt_ctrl: OpticController,
 	weap_ctrl: WeaponController,
 	main_camera: Camera3D = null,
-	base_fov_deg: float = 70.0
+	base_fov_deg: float = 70.0,
+	opt_mode_override: int = -1
 ) -> void:
 	_build_layers()
 	optic_controller = opt_ctrl
 	weapon_controller = weap_ctrl
 	is_ads_active = ads_active
+	if opt_mode_override >= 0:
+		optic_mode = posmod(opt_mode_override, 3)
+	elif ServiceRegistry != null and ServiceRegistry.has_service(&"tactical_gear"):
+		var tg := ServiceRegistry.get_service(&"tactical_gear") as TacticalGearController
+		if tg != null:
+			optic_mode = tg.optic_mode
 
 	var show_scope: bool = ads_active and opt_ctrl != null and opt_ctrl.is_magnified_scope()
 	visible = show_scope
 	if not show_scope:
+		thermal_signatures.clear()
 		if _pip_display != null:
 			_pip_display.visible = false
 		return
 
+	_shader_time_s += 0.016
 	var vp_size: Vector2 = Vector2(1280.0, 720.0) if DisplayServer.get_name() == "headless" else get_viewport_rect().size
 	if vp_size.y <= 0.0:
 		vp_size = Vector2(1280.0, 720.0)
@@ -132,6 +153,10 @@ func update_overlay(
 	if _lens_mat != null:
 		_lens_mat.set_shader_parameter("aspect_scale", Vector2(vp_size.x / vp_size.y, 1.0))
 		_lens_mat.set_shader_parameter("eye_box_shadow", opt_ctrl.eye_box_shadow)
+		_lens_mat.set_shader_parameter("optic_mode", optic_mode)
+		_lens_mat.set_shader_parameter("time_s", _shader_time_s)
+
+	_refresh_thermal_signatures(main_camera, vp_size)
 
 	if pip_mode_enabled and _pip_viewport != null and _pip_camera != null and main_camera != null:
 		_pip_camera.global_transform = main_camera.global_transform
@@ -146,7 +171,8 @@ func update_overlay(
 	var wind_sign: String = "+" if opt_ctrl.windage_clicks >= 0 else ""
 	var wind_val: float = float(opt_ctrl.windage_clicks) * (opt_ctrl.spec.click_value if opt_ctrl.spec != null else 0.1)
 	var unit_str: String = opt_ctrl.spec.reticle_unit if opt_ctrl.spec != null else "MIL"
-	_turret_label.text = "%s (%s) | %.1fx | Zero: %.0fm | Wind: %s%.2f %s | %s" % [
+	var mode_tag: String = TacticalGearController.OPTIC_MODE_NAMES[clampi(optic_mode, 0, 2)]
+	_turret_label.text = "%s (%s) | %.1fx | Zero: %.0fm | Wind: %s%.2f %s | %s [J] | %s" % [
 		opt_ctrl.spec.display_name if opt_ctrl.spec != null else "Optic",
 		opt_ctrl.spec.focal_plane if opt_ctrl.spec != null else "FFP",
 		opt_ctrl.get_magnification(),
@@ -154,9 +180,46 @@ func update_overlay(
 		wind_sign,
 		wind_val,
 		unit_str,
+		mode_tag,
 		"PiP" if pip_mode_enabled else "FOV+Shader",
 	]
 	_reticle_layer.queue_redraw()
+
+
+func _refresh_thermal_signatures(main_camera: Camera3D, vp_size: Vector2) -> void:
+	thermal_signatures.clear()
+	if optic_mode != TacticalGearController.OpticMode.THERMAL_WH or main_camera == null:
+		return
+	if ServiceRegistry == null or not ServiceRegistry.has_service(&"squad_coordinator"):
+		return
+	var sq := ServiceRegistry.get_service(&"squad_coordinator") as SquadCoordinator
+	if sq == null:
+		return
+	var center: Vector2 = vp_size * 0.5
+	var radius: float = vp_size.y * 0.40
+	var cam_pos: Vector3 = main_camera.global_position
+	var cam_fwd: Vector3 = -main_camera.global_transform.basis.z
+	for ag: TacticalNpcAgent in sq.get_all_agents():
+		if ag == null or not is_instance_valid(ag):
+			continue
+		if ag.visual_rig != null and ag.visual_rig.damage_reactor.is_dead:
+			continue
+		var wpos: Vector3 = (ag.global_position if ag.is_inside_tree() else ag.position) + Vector3(0.0, 1.15, 0.0)
+		var to_t: Vector3 = wpos - cam_pos
+		if to_t.dot(cam_fwd) <= 1.0:
+			continue
+		if main_camera.is_position_behind(wpos):
+			continue
+		var screen_pt: Vector2 = main_camera.unproject_position(wpos)
+		if screen_pt.distance_to(center) > radius:
+			continue
+		var dist_m: float = clampf(to_t.length(), 8.0, 900.0)
+		var app_r: float = clampf(1400.0 / dist_m, 4.5, 22.0)
+		thermal_signatures.append({
+			"screen_pos": screen_pt,
+			"radius_px": app_r,
+			"distance_m": snappedf(dist_m, 1.0),
+		})
 
 
 func apply_accessibility_palette(palette_id: String, tokens: UiDesignTokens = null) -> void:
@@ -184,6 +247,21 @@ func _draw_reticle() -> void:
 
 	var line_col := reticle_line_color
 	var center_col := reticle_illuminated_color if optic_controller.reticle_illuminated else line_col
+	if optic_mode == TacticalGearController.OpticMode.THERMAL_WH:
+		line_col = Color(0.08, 0.09, 0.12, 0.94)
+		center_col = Color(1.0, 0.42, 0.18, 0.98) if optic_controller.reticle_illuminated else Color(0.95, 0.98, 1.0, 0.95)
+	elif optic_mode == TacticalGearController.OpticMode.NVG_GREEN:
+		line_col = Color(0.05, 0.25, 0.08, 0.94)
+		center_col = Color(0.55, 1.0, 0.62, 0.98)
+
+	# FLIR White-Hot IR target signatures inside thermal FOV
+	if optic_mode == TacticalGearController.OpticMode.THERMAL_WH:
+		for sig: Dictionary in thermal_signatures:
+			var sp: Vector2 = sig.get("screen_pos", Vector2.ZERO)
+			var r_px: float = float(sig.get("radius_px", 8.0))
+			_reticle_layer.draw_circle(sp, r_px * 1.25, Color(0.88, 0.93, 0.98, 0.34))
+			_reticle_layer.draw_circle(sp, r_px * 0.72, Color(0.99, 0.99, 1.0, 0.88))
+			_reticle_layer.draw_circle(sp + Vector2(0.0, -r_px * 0.85), r_px * 0.34, Color(1.0, 1.0, 1.0, 0.95))
 
 	# Outer bezel crisp stroke
 	_reticle_layer.draw_arc(center, radius, 0.0, TAU, 96, Color(0.02, 0.02, 0.02, 0.95), 3.0)

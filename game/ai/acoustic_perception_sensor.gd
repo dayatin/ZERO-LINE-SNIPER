@@ -104,6 +104,40 @@ func queue_wildlife_alarm(origin: Vector3, listener_pos: Vector3, weather_maskin
 	return true
 
 
+func queue_decoy_lure(origin: Vector3, listener_pos: Vector3, weather_masking: float = 1.0, npc_id: String = "npc_0", lure_radius_m: float = 120.0) -> bool:
+	var max_hear_m: float = lure_radius_m / maxf(weather_masking, 1.0)
+	var d: float = origin.distance_to(listener_pos)
+	if d > max_hear_m:
+		return false
+	var delay_s: float = d / SPEED_OF_SOUND_MPS
+	pending_sounds.append({
+		"deliver_at_s": elapsed_s + delay_s,
+		"delay_s": snappedf(delay_s, 0.001),
+		"kind": "decoy_lure",
+		"origin": origin,
+		"suppressed": false,
+		"npc_id": npc_id,
+	})
+	return true
+
+
+func queue_tripwire_blast(origin: Vector3, listener_pos: Vector3, weather_masking: float = 1.0, npc_id: String = "npc_0", alert_radius_m: float = 42.0) -> bool:
+	var max_hear_m: float = alert_radius_m / maxf(weather_masking, 1.0)
+	var d: float = origin.distance_to(listener_pos)
+	if d > max_hear_m:
+		return false
+	var delay_s: float = d / SPEED_OF_SOUND_MPS
+	pending_sounds.append({
+		"deliver_at_s": elapsed_s + delay_s,
+		"delay_s": snappedf(delay_s, 0.001),
+		"kind": "tripwire_blast",
+		"origin": origin,
+		"suppressed": false,
+		"npc_id": npc_id,
+	})
+	return true
+
+
 func step_acoustics(delta_s: float) -> Array[Dictionary]:
 	elapsed_s += delta_s
 	pending_sounds.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -145,6 +179,10 @@ func _process_arrival(ev: Dictionary) -> void:
 		cone_deg = 16.0
 	elif kind == "wildlife_alarm":
 		cone_deg = 28.0
+	elif kind == "decoy_lure":
+		cone_deg = 18.0
+	elif kind == "tripwire_blast":
+		cone_deg = 20.0
 	elif suppressed:
 		cone_deg = 48.0
 

@@ -37,6 +37,10 @@ const DEFAULT_KEYS := {
 	"toggle_reticle_illum": KEY_N,
 	"windage_left": KEY_BRACKETLEFT,
 	"windage_right": KEY_BRACKETRIGHT,
+	"toggle_optic_mode": KEY_J,
+	"toggle_kestrel": KEY_H,
+	"deploy_gadget": KEY_4,
+	"cycle_gadget": KEY_5,
 }
 
 const DEFAULT_MOUSE_BUTTONS := {

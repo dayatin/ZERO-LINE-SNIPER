@@ -2155,7 +2155,7 @@
         "ai-tactical-engineer",
         "qa-performance-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.50,
         "elapsed_hours": 0.95,
@@ -2169,7 +2169,12 @@
         "tokens_best": 29000,
         "tokens_cap": 48000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.30,
+        "elapsed_hours": 0.90,
+        "tokens_actual": 32500,
+        "notes": "Implemented TacticalGearController and tactical_gear_catalog.json with 5 biome-weighted Ghillie suits (coastal_reeds_ghillie Rank 2 gate in unlock_catalog.json), clip-on AN/PVS-30 NVG-G3 & FLIR White-Hot Thermal optic shader modes in ScopeOverlay/scope_lens.gdshader (hotkey J + IR heat unprojection), Kestrel 5700 relative wind/air-density telemetry (hotkey H + BallisticDopeCard), and deployable Acoustic Decoy & Laser Tripwire field gadgets (hotkeys 4/5) wired into PlayerController, TacticalNpcAgent, Armory 2-column Workbench, CampaignSaveController, and AppRoot."
+      },
       "deliverables": [
         "game/weapons/tactical_gear_controller.gd",
         "game/data/gear/tactical_gear_catalog.json",
@@ -2177,12 +2182,17 @@
         "game/ai/vision_perception_sensor.gd",
         "tests/integration/test_tactical_gear_and_thermal.gd"
       ],
-      "evidence": [],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=609 Failed=0 (exit 0)",
+        "python 4x governance/security/provenance/asset audits -> exit 0",
+        "Vulkan Forward+ & Forward Mobile captures in tests/visual_baseline/subphase_25_2/: thermal_forward_plus (430 draws), thermal_mobile (66 draws <= 250), armory_forward_plus (265 draws, zero UI overlap)",
+        "godot --path game -- --smoke-boot -> 10 frames OK (Intel Arc 130T, vulkan_d3d12)"
+      ],
       "risks": [
         "RISK-001"
       ],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "25.3",
@@ -2204,7 +2214,7 @@
         "ui-ux-accessibility-engineer",
         "qa-performance-engineer"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 0.95,

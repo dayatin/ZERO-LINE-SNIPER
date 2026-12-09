@@ -20,10 +20,10 @@ var _btn_close: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -265.0
-	offset_right = 265.0
-	offset_top = -250.0
-	offset_bottom = 265.0
+	offset_left = -295.0
+	offset_right = 295.0
+	offset_top = -185.0
+	offset_bottom = 185.0
 	visible = false
 	_build_ui()
 
@@ -40,6 +40,10 @@ func bind_systems(
 	player_ref = p_player
 	save_controller = p_save
 	workbench.bind_inventory(p_db, p_prog, p_planner, p_solver)
+	if player_ref != null and player_ref.tactical_gear != null:
+		workbench.tactical_gear = player_ref.tactical_gear
+		workbench.selected_ghillie_id = player_ref.tactical_gear.equipped_ghillie_id
+		workbench.selected_gadget_id = player_ref.tactical_gear.selected_gadget_id
 
 
 func toggle_overlay(force_open: Variant = null) -> bool:
@@ -63,6 +67,10 @@ func apply_and_save() -> Dictionary:
 			"primary_optic_id": str(sum.get("optic_id", "optic_ffp_4_16")),
 			"primary_muzzle_id": str(sum.get("muzzle_id", "suppressor")),
 			"primary_bipod_attached": bool(sum.get("bipod_attached", true)),
+			"ghillie_id": str(sum.get("ghillie_id", "boreal_ghillie")),
+			"selected_gadget_id": str(sum.get("gadget_id", "acoustic_decoy")),
+			"optic_mode": player_ref.tactical_gear.optic_mode if (player_ref != null and player_ref.tactical_gear != null) else 0,
+			"kestrel_active": player_ref.tactical_gear.kestrel_active if (player_ref != null and player_ref.tactical_gear != null) else false,
 		}
 		save_controller.save_profile()
 	_status_label.text = "STATUS: Loadout equipped to operator & saved." if bool(res.get("ok", false)) else "STATUS: Preview updated (unlock or deploy to apply)."

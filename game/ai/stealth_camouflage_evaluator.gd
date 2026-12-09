@@ -6,10 +6,11 @@ extends RefCounted
 ## weather/time visibility attenuation, and sunlit ADS optic glint into detection range.
 
 const CAMO_BIOME_RATINGS := {
-	"boreal_ghillie": {"boreal_alpine": 0.40, "arid_canyon": 0.88, "subarctic_snow": 0.72},
-	"winter_white": {"subarctic_snow": 0.35, "boreal_alpine": 0.68, "arid_canyon": 0.96},
-	"arid_multicam": {"arid_canyon": 0.40, "boreal_alpine": 0.78, "subarctic_snow": 0.92},
-	"default_tactical": {"boreal_alpine": 0.85, "arid_canyon": 0.85, "subarctic_snow": 0.85},
+	"boreal_ghillie": {"boreal_alpine": 0.40, "arid_canyon": 0.88, "subarctic_snow": 0.72, "coastal_harbor": 0.56},
+	"winter_white": {"subarctic_snow": 0.35, "boreal_alpine": 0.68, "arid_canyon": 0.96, "coastal_harbor": 0.78},
+	"arid_multicam": {"arid_canyon": 0.40, "boreal_alpine": 0.78, "subarctic_snow": 0.92, "coastal_harbor": 0.72},
+	"coastal_reeds_ghillie": {"coastal_harbor": 0.34, "boreal_alpine": 0.52, "arid_canyon": 0.76, "subarctic_snow": 0.70},
+	"default_tactical": {"boreal_alpine": 0.85, "arid_canyon": 0.85, "subarctic_snow": 0.85, "coastal_harbor": 0.85},
 }
 
 
@@ -84,7 +85,8 @@ static func evaluate_visibility(
 	foliage_cover: float,
 	weather_visibility: float,
 	glint_intensity: float,
-	solar_glint_multiplier: float
+	solar_glint_multiplier: float,
+	thermal_suppression: float = 0.0
 ) -> Dictionary:
 	var stance_profile: float = float(PlayerController.SILHOUETTE_PROFILE.get(stance, 1.0))
 	var motion_factor: float = 0.78 if speed_mps < 0.15 else (1.0 + clampf(speed_mps * 0.12, 0.0, 0.65))
@@ -99,6 +101,8 @@ static func evaluate_visibility(
 	return {
 		"visibility_score": snappedf(total_vis, 0.001),
 		"raw_body_vis": snappedf(raw_vis, 0.001),
+		"camo_mult": snappedf(camo_mult, 0.001),
+		"thermal_suppression": snappedf(clampf(thermal_suppression, 0.0, 0.5), 0.001),
 		"glint_spike": snappedf(effective_glint, 0.001),
 		"effective_detect_range_m": snappedf(detect_range_m, 0.1),
 		"glint_detected": effective_glint >= 0.25,

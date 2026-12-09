@@ -11,6 +11,7 @@ var weapon_db: WeaponDatabase = null
 var progression: ProgressionManager = null
 var recon_planner: ReconPlanner = null
 var solver: BallisticsSolver = BallisticsSolver.new()
+var tactical_gear: TacticalGearController = TacticalGearController.new()
 
 var selected_primary_id: String = "mr762_talon"
 var selected_ammo_id: String = "762_match"
@@ -18,6 +19,8 @@ var selected_optic_id: String = "optic_ffp_4_16"
 var selected_sidearm_id: String = "p9c_kestrel"
 var selected_muzzle_id: String = "suppressor"
 var selected_bipod_attached: bool = true
+var selected_ghillie_id: String = "boreal_ghillie"
+var selected_gadget_id: String = "acoustic_decoy"
 var survival_preview: bool = false
 var last_gate_error: String = ""
 
@@ -30,6 +33,8 @@ var _btn_optic: Button
 var _btn_muzzle: Button
 var _btn_bipod: Button
 var _btn_ammo: Button
+var _btn_ghillie: Button
+var _btn_gadget: Button
 var _btn_survival: Button
 var _bars_label: Label
 var _stats_label: Label
@@ -165,6 +170,45 @@ func cycle_muzzle() -> Dictionary:
 	return try_select_loadout(selected_primary_id, selected_ammo_id, selected_optic_id, next_m, selected_bipod_attached)
 
 
+func try_select_ghillie(ghillie_id: String) -> Dictionary:
+	if tactical_gear == null:
+		tactical_gear = TacticalGearController.new()
+	var res: Dictionary = tactical_gear.select_ghillie(ghillie_id, progression)
+	if not bool(res.get("ok", false)):
+		last_gate_error = str(res.get("reason", "Locked ghillie"))
+		_refresh_view()
+		return res
+	selected_ghillie_id = ghillie_id
+	last_gate_error = ""
+	var snap: Dictionary = build_ballistic_summary()
+	_refresh_view()
+	selection_changed.emit(snap)
+	return {"ok": true, "summary": snap}
+
+
+func cycle_ghillie() -> Dictionary:
+	if tactical_gear == null:
+		tactical_gear = TacticalGearController.new()
+	var order: Array[String] = tactical_gear.ghillie_order
+	if order.is_empty():
+		return {"ok": false}
+	var idx: int = order.find(selected_ghillie_id)
+	var next_id: String = order[(idx + 1) % order.size()]
+	return try_select_ghillie(next_id)
+
+
+func cycle_gadget() -> Dictionary:
+	if tactical_gear == null:
+		tactical_gear = TacticalGearController.new()
+	var next_g: String = tactical_gear.cycle_gadget()
+	selected_gadget_id = next_g
+	last_gate_error = ""
+	var snap: Dictionary = build_ballistic_summary()
+	_refresh_view()
+	selection_changed.emit(snap)
+	return {"ok": true, "gadget_id": next_g, "summary": snap}
+
+
 func toggle_bipod_attachment() -> Dictionary:
 	return try_select_loadout(selected_primary_id, selected_ammo_id, selected_optic_id, selected_muzzle_id, not selected_bipod_attached)
 
@@ -179,6 +223,10 @@ func apply_to_player(player: PlayerController) -> Dictionary:
 			order.append(extra_id)
 	wc.equip_loadout(order)
 	var cfg: Dictionary = wc.apply_armory_configuration(selected_ammo_id, selected_optic_id, selected_muzzle_id, selected_bipod_attached, 0)
+	if player.tactical_gear != null:
+		player.tactical_gear.select_ghillie(selected_ghillie_id, progression)
+		player.tactical_gear.selected_gadget_id = selected_gadget_id
+		player.tactical_gear.replenish_gadgets()
 	if player.viewmodel_rig != null:
 		player.viewmodel_rig.update_rig(0.016, wc, false, player.optic_overlay_active, 0.0, 0.002, true, false)
 	return {"ok": bool(cfg.get("ok", false)), "config": cfg, "summary": build_ballistic_summary()}
@@ -246,6 +294,9 @@ func build_ballistic_summary() -> Dictionary:
 	var drop_600: float = float(rows[5]["drop_cm"]) if rows.size() >= 6 else 0.0
 	var wind_600: float = float(rows[5]["wind_mil"]) if rows.size() >= 6 else 0.0
 
+	var ghillie_name: String = tactical_gear.get_ghillie_display_name(selected_ghillie_id) if tactical_gear != null else "Boreal Pine Ghillie"
+	var camo_mult: float = tactical_gear.get_effective_camo_multiplier(tactical_gear.current_biome_id) if tactical_gear != null else 0.40
+	var gadget_name: String = tactical_gear.get_gadget_display_name(selected_gadget_id) if tactical_gear != null else "Acoustic Decoy Emitter"
 	return {
 		"primary_id": w.id,
 		"primary_name": w.display_name,
@@ -256,6 +307,11 @@ func build_ballistic_summary() -> Dictionary:
 		"optic_max_zoom": o.max_magnification,
 		"muzzle_id": selected_muzzle_id,
 		"bipod_attached": selected_bipod_attached,
+		"ghillie_id": selected_ghillie_id,
+		"ghillie_name": ghillie_name,
+		"camo_mult": camo_mult,
+		"gadget_id": selected_gadget_id,
+		"gadget_name": gadget_name,
 		"sidearm_id": s.id if s != null else selected_sidearm_id,
 		"muzzle_velocity_mps": a.muzzle_velocity_mps,
 		"rha_penetration_mm": a.armor_penetration_mm,
@@ -273,19 +329,27 @@ func _build_ui() -> void:
 	if _header != null:
 		return
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
+	vb.add_theme_constant_override("separation", 5)
 	add_child(vb)
 
 	_header = Label.new()
 	_header.text = "ARMORY WORKBENCH & LOADOUT CUSTOMIZATION"
 	vb.add_child(_header)
 
-	_btn_primary = _make_btn(vb, "Primary Rifle", func() -> void: cycle_primary())
-	_btn_optic = _make_btn(vb, "Optic Sight", func() -> void: cycle_optic())
-	_btn_muzzle = _make_btn(vb, "Muzzle Device", func() -> void: cycle_muzzle())
-	_btn_bipod = _make_btn(vb, "Underbarrel Bipod", func() -> void: toggle_bipod_attachment())
-	_btn_ammo = _make_btn(vb, "Cartridge", func() -> void: cycle_ammo())
-	_btn_survival = _make_btn(vb, "Survival Ammo Caps", func() -> void: toggle_survival_preview())
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 5)
+	vb.add_child(grid)
+
+	_btn_primary = _make_btn(grid, "Primary Rifle", func() -> void: cycle_primary())
+	_btn_optic = _make_btn(grid, "Optic Sight", func() -> void: cycle_optic())
+	_btn_muzzle = _make_btn(grid, "Muzzle Device", func() -> void: cycle_muzzle())
+	_btn_bipod = _make_btn(grid, "Underbarrel Bipod", func() -> void: toggle_bipod_attachment())
+	_btn_ammo = _make_btn(grid, "Cartridge", func() -> void: cycle_ammo())
+	_btn_ghillie = _make_btn(grid, "Camo / Ghillie Suit", func() -> void: cycle_ghillie())
+	_btn_gadget = _make_btn(grid, "Field Gadget", func() -> void: cycle_gadget())
+	_btn_survival = _make_btn(grid, "Survival Ammo Caps", func() -> void: toggle_survival_preview())
 
 	_bars_label = Label.new()
 	_bars_label.add_theme_font_size_override("font_size", 12)
@@ -308,7 +372,7 @@ func _build_ui() -> void:
 func _make_btn(parent: Container, txt: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(360.0, 38.0)
+	b.custom_minimum_size = Vector2(275.0, 32.0)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -330,6 +394,10 @@ func _refresh_view() -> void:
 	_btn_muzzle.text = "Muzzle: %s" % muz_label
 	_btn_bipod.text = "Underbarrel: %s" % ("Heavy Bipod" if bool(sum["bipod_attached"]) else "Match Forend (No Bipod)")
 	_btn_ammo.text = "Ammo: %s%s" % [str(sum["ammo_name"]), " [SUBSONIC]" if bool(sum["is_subsonic"]) else ""]
+	if _btn_ghillie != null:
+		_btn_ghillie.text = "Ghillie: %s (Vis %.0f%%)" % [str(sum.get("ghillie_name", "Boreal Pine Ghillie")), float(sum.get("camo_mult", 0.40)) * 100.0]
+	if _btn_gadget != null:
+		_btn_gadget.text = "Gadget: %s" % str(sum.get("gadget_name", "Acoustic Decoy Emitter"))
 	_btn_survival.text = "Supply Mode: %s (%d rds)" % [
 		"SURVIVAL SCARCITY" if survival_preview else "STANDARD ISSUE",
 		int(sum["reserve_rounds"]),

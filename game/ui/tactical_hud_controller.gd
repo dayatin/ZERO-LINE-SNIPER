@@ -410,14 +410,33 @@ func update_state(
 			zero_m = oc.get_zero_distance_m()
 			optic_str = "%.1fx | ZERO %.0fm | W %+d" % [oc.get_magnification(), zero_m, oc.windage_clicks]
 
+	var tg: TacticalGearController = player.tactical_gear if player != null else null
+	var optic_mode_name: String = tg.get_optic_mode_name() if tg != null else "DAYLIGHT"
+	var sel_gadget_id: String = tg.selected_gadget_id if tg != null else "acoustic_decoy"
+	var gadget_tag: String = "DECOY" if sel_gadget_id == "acoustic_decoy" else "TRIP"
+	var gadget_cnt: int = tg.get_gadget_charges(sel_gadget_id) if tg != null else 0
 	var bino_tag: String = "[B*] BINO" if (player != null and player.binoculars_active) else "[B] BINO"
-	hotbar_parts.append("|  %s  [T] AMMO  [G] BIPOD  [Y] SUPP  [HOME] RESET  [K] DOPE" % bino_tag)
+	hotbar_parts.append("|  %s  [J] %s  [H] KESTREL  [4] %s(%d)  [5] SWAP  [T] AMMO  [K] DOPE" % [bino_tag, optic_mode_name, gadget_tag, gadget_cnt])
 
 	var wind_vec := Vector3.ZERO
 	if wind_field != null and player != null:
 		wind_vec = wind_field.sample_wind_at(player.global_position, true)
 	elif wind_field != null:
 		wind_vec = wind_field.sample_wind_at(Vector3.ZERO, true)
+
+	var kestrel_line: String = ""
+	if tg != null and tg.kestrel_active:
+		var yaw_r: float = player._camera_rig.yaw if (player != null and player._camera_rig != null) else 0.0
+		var k_read: Dictionary = tg.sample_kestrel(player.global_position if player != null else Vector3.ZERO, yaw_r, wind_field, solver)
+		dope_card.set_kestrel_telemetry(k_read, true)
+		kestrel_line = " | KESTREL: %d O'CLK %.1fm/s DA %.0fm RHO %.3f" % [
+			int(k_read["wind_clock"]),
+			float(k_read["wind_speed_mps"]),
+			float(k_read["density_altitude_m"]),
+			float(k_read["air_density_kg_m3"]),
+		]
+	elif dope_card != null and dope_card.kestrel_active:
+		dope_card.set_kestrel_telemetry({}, false)
 
 	var obj_text: String = mission_line
 	if mission_line == "PROVING GROUND" and int(_range_stats_cache.get("shots_fired", 0)) > 0:
@@ -431,9 +450,9 @@ func update_state(
 
 	_weapon_label.text = "%s\n%s\n%s | %s" % [w_title, mag_str, fired_str, state_str]
 	if difficulty_assists_enabled:
-		_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, obj_text]
+		_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s%s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, kestrel_line, obj_text]
 	else:
-		_top_center_label.text = "%s | REALISM (NO WIND HUD)\nOBJ: %s" % [optic_str, obj_text]
+		_top_center_label.text = "%s | REALISM (NO WIND HUD)%s\nOBJ: %s" % [optic_str, kestrel_line, obj_text]
 	var hp_val: float = player.health if player != null else 100.0
 	_vitals_label.text = "HP %.0f | %s | STAM %.0f%% | %.0f BPM\n%.1f FPS (%s)" % [
 		hp_val, stance_str.to_upper(), stam, bpm, float(snap.get("avg_fps", 0.0)), tier_name
@@ -669,7 +688,12 @@ func _refresh_compass_and_stealth() -> void:
 	elif _ai_highest_state == "Curious" or _ai_max_suspicion >= 0.15:
 		st_label = "SUSPICIOUS (%.0f%%)" % clampf(_ai_max_suspicion * 100.0, 0.0, 100.0)
 		st_col = Color(0.98, 0.82, 0.28)
-	_stealth_label.text = "BRG %03d°  |  %s" % [bearing, st_label]
+	var ghillie_badge: String = ""
+	if ServiceRegistry != null and ServiceRegistry.has_service(&"tactical_gear"):
+		var tg := ServiceRegistry.get_service(&"tactical_gear") as TacticalGearController
+		if tg != null:
+			ghillie_badge = " | %s (%.0f%%)" % [tg.equipped_ghillie_id.to_upper().replace("_GHILLIE", ""), tg.get_effective_camo_multiplier() * 100.0]
+	_stealth_label.text = "BRG %03d°  |  %s%s" % [bearing, st_label, ghillie_badge]
 	_stealth_label.add_theme_color_override("font_color", st_col)
 
 

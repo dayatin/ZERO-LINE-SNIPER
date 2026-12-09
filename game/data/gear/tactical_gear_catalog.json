@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "meridian_tactical_gear_catalog",
+  "ghillie_suits": [
+    {
+      "id": "boreal_ghillie",
+      "display_name": "Boreal Pine Ghillie",
+      "thermal_suppression": 0.18,
+      "noise_multiplier": 0.90,
+      "mass_kg": 1.4,
+      "unlocked_by_default": true,
+      "biome_ratings": {
+        "boreal_alpine": 0.40,
+        "coastal_harbor": 0.56,
+        "arid_canyon": 0.88,
+        "subarctic_snow": 0.72
+      }
+    },
+    {
+      "id": "arid_multicam",
+      "display_name": "Arid Scrub Ghillie",
+      "thermal_suppression": 0.12,
+      "noise_multiplier": 0.92,
+      "mass_kg": 1.2,
+      "unlocked_by_default": true,
+      "biome_ratings": {
+        "arid_canyon": 0.40,
+        "boreal_alpine": 0.78,
+        "coastal_harbor": 0.72,
+        "subarctic_snow": 0.92
+      }
+    },
+    {
+      "id": "winter_white",
+      "display_name": "Subarctic Snow Overwhite",
+      "thermal_suppression": 0.22,
+      "noise_multiplier": 0.92,
+      "mass_kg": 1.1,
+      "unlocked_by_default": true,
+      "biome_ratings": {
+        "subarctic_snow": 0.35,
+        "boreal_alpine": 0.68,
+        "coastal_harbor": 0.78,
+        "arid_canyon": 0.96
+      }
+    },
+    {
+      "id": "coastal_reeds_ghillie",
+      "display_name": "Coastal Saltmarsh Ghillie",
+      "thermal_suppression": 0.26,
+      "noise_multiplier": 0.86,
+      "mass_kg": 1.5,
+      "unlocked_by_default": false,
+      "biome_ratings": {
+        "coastal_harbor": 0.34,
+        "boreal_alpine": 0.52,
+        "arid_canyon": 0.76,
+        "subarctic_snow": 0.70
+      }
+    },
+    {
+      "id": "default_tactical",
+      "display_name": "Standard Recon Rig",
+      "thermal_suppression": 0.0,
+      "noise_multiplier": 1.0,
+      "mass_kg": 0.6,
+      "unlocked_by_default": true,
+      "biome_ratings": {
+        "boreal_alpine": 0.85,
+        "arid_canyon": 0.85,
+        "coastal_harbor": 0.85,
+        "subarctic_snow": 0.85
+      }
+    }
+  ],
+  "optic_clipons": [
+    {
+      "id": "standard",
+      "mode_index": 0,
+      "display_name": "Daylight Optical",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "clipon_nvg",
+      "mode_index": 1,
+      "display_name": "AN/PVS-30 Gen-3 NVG",
+      "unlocked_by_default": true
+    },
+    {
+      "id": "clipon_thermal",
+      "mode_index": 2,
+      "display_name": "UTC-xII FLIR Thermal (WH)",
+      "unlocked_by_default": true
+    }
+  ],
+  "weather_meters": [
+    {
+      "id": "kestrel_5700",
+      "display_name": "Kestrel 5700 Elite Ballistics",
+      "wind_precision_mps": 0.1,
+      "unlocked_by_default": true
+    }
+  ],
+  "field_gadgets": [
+    {
+      "id": "acoustic_decoy",
+      "display_name": "Acoustic Decoy Emitter",
+      "default_charges": 2,
+      "max_charges": 3,
+      "lure_radius_m": 120.0,
+      "pulse_interval_s": 2.5,
+      "duration_s": 12.0,
+      "deploy_dist_m": 1.6,
+      "mass_kg": 0.35,
+      "unlocked_by_default": true
+    },
+    {
+      "id": "laser_tripwire",
+      "display_name": "Optical Laser Tripwire",
+      "default_charges": 2,
+      "max_charges": 3,
+      "arm_delay_s": 0.8,
+      "trigger_radius_m": 2.0,
+      "blast_radius_m": 3.2,
+      "damage": 85.0,
+      "alert_radius_m": 42.0,
+      "deploy_dist_m": 1.5,
+      "mass_kg": 0.45,
+      "unlocked_by_default": true
+    }
+  ]
+}

@@ -103,6 +103,10 @@ func receive_acoustic_stimulus(
 		acoustics.queue_gunshot(origin, weapon_id, ammo, global_position if is_inside_tree() else position, mask, npc_id, suppressed_override, acuity_scale)
 	elif kind == "wildlife_alarm":
 		acoustics.queue_wildlife_alarm(origin, global_position if is_inside_tree() else position, mask, npc_id)
+	elif kind == "decoy_lure":
+		acoustics.queue_decoy_lure(origin, global_position if is_inside_tree() else position, mask, npc_id)
+	elif kind == "tripwire_blast":
+		acoustics.queue_tripwire_blast(origin, global_position if is_inside_tree() else position, mask, npc_id)
 	elif kind == "footstep":
 		acoustics.queue_footstep(origin, 14.0, global_position if is_inside_tree() else position, mask, npc_id)
 
@@ -150,9 +154,12 @@ func step_agent(
 		if player_node._camera_rig != null and player_node.weapon_controller != null and player_node.weapon_controller.optic_controller != null:
 			var aim_dir: Vector3 = -player_node._camera_rig.global_transform.basis.z if player_node._camera_rig.is_inside_tree() else Vector3.FORWARD
 			glint_val = player_node.weapon_controller.optic_controller.get_glint_intensity(aim_dir, (npc_eye - p_pos).normalized(), player_node.optic_overlay_active)
+		var camo_id: String = player_node.tactical_gear.equipped_ghillie_id if player_node.tactical_gear != null else "boreal_ghillie"
+		var biome_id: String = terrain_chunk.biome_id if terrain_chunk != null else (player_node.tactical_gear.current_biome_id if player_node.tactical_gear != null else "boreal_alpine")
+		var therm_supp: float = player_node.tactical_gear.get_thermal_suppression() if player_node.tactical_gear != null else 0.0
 		var vis_info: Dictionary = StealthCamouflageEvaluator.evaluate_visibility(
-			player_node.stance, player_node.current_speed_mps, "boreal_ghillie", "boreal_alpine",
-			foliage_cov, w_vis, glint_val, w_glint
+			player_node.stance, player_node.current_speed_mps, camo_id, biome_id,
+			foliage_cov, w_vis, glint_val, w_glint, therm_supp
 		)
 		var smoke_vols: Array[Dictionary] = []
 		if squad_coordinator != null:

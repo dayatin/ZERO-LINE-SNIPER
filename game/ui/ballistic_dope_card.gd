@@ -13,6 +13,8 @@ var compact_mode: bool = false
 var last_zero_m: float = 300.0
 var last_wind_cross_mps: float = 0.0
 var last_ammo_id: String = ""
+var kestrel_telemetry: Dictionary = {}
+var kestrel_active: bool = false
 
 var _vbox: VBoxContainer
 var _header_label: Label
@@ -44,6 +46,12 @@ func _build_ui() -> void:
 
 func set_compact_mode(is_compact: bool) -> void:
 	compact_mode = is_compact
+	_refresh_text()
+
+
+func set_kestrel_telemetry(reading: Dictionary, is_active: bool) -> void:
+	kestrel_telemetry = reading.duplicate(true)
+	kestrel_active = is_active
 	_refresh_text()
 
 
@@ -99,6 +107,15 @@ func _refresh_text() -> void:
 		last_zero_m,
 		last_wind_cross_mps,
 	]
+	if kestrel_active and not kestrel_telemetry.is_empty():
+		_header_label.text += "\nKESTREL 5700: %d O'CLK %.1f m/s | DA %.0fm | RHO %.3f kg/m3 | %.0fC %.0f%%RH" % [
+			int(kestrel_telemetry.get("wind_clock", 12)),
+			float(kestrel_telemetry.get("wind_speed_mps", 0.0)),
+			float(kestrel_telemetry.get("density_altitude_m", 350.0)),
+			float(kestrel_telemetry.get("air_density_kg_m3", 1.225)),
+			float(kestrel_telemetry.get("temperature_c", 15.0)),
+			float(kestrel_telemetry.get("humidity_pct", 45.0)),
+		]
 	if rows.is_empty():
 		_table_label.text = "Awaiting BallisticsSolver..."
 		return

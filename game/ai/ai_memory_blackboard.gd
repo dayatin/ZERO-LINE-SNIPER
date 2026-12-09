@@ -88,6 +88,12 @@ func record_acoustic_stimulus(ev: Dictionary) -> void:
 			suspicion = clampf(suspicion + 0.42, 0.0, 1.0)
 	elif kind == "wildlife_alarm":
 		suspicion = clampf(suspicion + 0.38, 0.0, 1.0)
+	elif kind == "decoy_lure":
+		suspicion = clampf(suspicion + 0.56, 0.0, 1.0)
+	elif kind == "tripwire_blast":
+		suspicion = clampf(suspicion + 0.85, 0.0, 1.0)
+		suppression_level = clampf(suppression_level + 0.35, 0.0, 1.0)
+		morale = maxf(morale - 0.12, 0.0)
 	elif kind == "footstep":
 		suspicion = clampf(suspicion + 0.50, 0.0, 1.0)
 

@@ -12,6 +12,16 @@
     {"item_id": "762_subsonic", "category": "ammo", "min_rank": 2, "min_ghost_missions": 1},
     {"item_id": "762_ap", "category": "ammo", "min_xp": 250, "requires_flag": "radar_destroyed"},
     {"item_id": "optic_ffp_1_8", "category": "optic", "min_rank": 2, "min_ghost_missions": 1},
-    {"item_id": "optic_sfp_6_24", "category": "optic", "min_rank": 3, "min_headshots": 2}
+    {"item_id": "optic_sfp_6_24", "category": "optic", "min_rank": 3, "min_headshots": 2},
+    {"item_id": "boreal_ghillie", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "arid_multicam", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "winter_white", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "default_tactical", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "coastal_reeds_ghillie", "category": "gear", "min_rank": 2, "min_ghost_missions": 1},
+    {"item_id": "clipon_nvg", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "clipon_thermal", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "kestrel_5700", "category": "gear", "unlocked_by_default": true},
+    {"item_id": "acoustic_decoy", "category": "gadget", "unlocked_by_default": true},
+    {"item_id": "laser_tripwire", "category": "gadget", "unlocked_by_default": true}
   ]
 }

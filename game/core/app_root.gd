@@ -347,6 +347,8 @@ func _build_bootstrap_overlay() -> void:
 	canvas.add_child(_mission_planning)
 	_mission_planning.initialize_board("op_frostline_relay", _app_mission_mgr, _boreal_outpost, _player, _app_progression, _app_regional)
 	ServiceRegistry.register_service(&"mission_planning", _mission_planning)
+	if _app_progression != null:
+		ServiceRegistry.register_service(&"progression_manager", _app_progression)
 
 	_armory_overlay = LoadoutCustomizationOverlay.new()
 	if ui_breakpoints != null and ui_breakpoints.tokens != null:
@@ -364,7 +366,11 @@ func _build_bootstrap_overlay() -> void:
 			bool(sl_d.get("primary_bipod_attached", true))
 		)
 		if bool(try_saved.get("ok", false)) and _player != null:
+			if sl_d.has("ghillie_id"):
+				_armory_overlay.workbench.try_select_ghillie(str(sl_d.get("ghillie_id", "boreal_ghillie")))
 			_armory_overlay.workbench.apply_to_player(_player)
+			if _player.tactical_gear != null:
+				_player.tactical_gear.from_dict(sl_d)
 	_armory_overlay.loadout_applied.connect(func(_r: Dictionary) -> void:
 		if _mission_planning != null and _mission_planning.loadout_panel != null:
 			_mission_planning.loadout_panel.bind_inventory(_mission_planning.weapon_db, _app_progression, _mission_planning.recon_planner)
@@ -440,6 +446,10 @@ func _build_bootstrap_overlay() -> void:
 	_cutscene_director.restore_atmosphere_on_finish = false
 	add_child(_cutscene_director)
 	_bind_cutscene_director_to_active_level()
+	if _player != null and _player.tactical_gear != null:
+		_player.tactical_gear.current_biome_id = "boreal_alpine"
+		_player.tactical_gear.clear_deployed_gadgets()
+		_player.tactical_gear.replenish_gadgets()
 	ServiceRegistry.register_service(&"cutscene_director", _cutscene_director)
 
 	_bullet_follow_cam = BulletFollowCamera.new()
@@ -582,6 +592,10 @@ func switch_to_proving_ground() -> Dictionary:
 	_boreal_outpost = _scene_director.boreal_outpost_ref
 	_arid_canyon = _scene_director.arid_canyon_ref
 	_bind_cutscene_director_to_active_level()
+	if _player != null and _player.tactical_gear != null:
+		_player.tactical_gear.current_biome_id = "boreal_alpine"
+		_player.tactical_gear.clear_deployed_gadgets()
+		_player.tactical_gear.replenish_gadgets()
 	if _ambience_ctrl != null:
 		_ambience_ctrl.set_environment_state("clear_day", false)
 	if _tactical_hud != null:
@@ -628,6 +642,10 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	_arid_canyon = _scene_director.arid_canyon_ref
 	_bind_cutscene_director_to_active_level()
 	var active_atmo: AtmosphereController = _boreal_outpost.atmosphere_controller if _boreal_outpost != null else (_arid_canyon.atmosphere_controller if _arid_canyon != null else null)
+	if _player != null and _player.tactical_gear != null:
+		_player.tactical_gear.current_biome_id = tgt_level if tgt_level == "arid_canyon" else "boreal_alpine"
+		_player.tactical_gear.clear_deployed_gadgets()
+		_player.tactical_gear.replenish_gadgets()
 	if _ambience_ctrl != null and active_atmo != null:
 		_ambience_ctrl.set_environment_state(active_atmo.current_weather_id, false)
 	if _tactical_hud != null and _app_mission_mgr != null:
@@ -1770,6 +1788,22 @@ func _apply_baseline_view_preset() -> void:
 		rmb.button_index = MOUSE_BUTTON_RIGHT
 		rmb.pressed = true
 		platform.input.process_input_event(rmb)
+		_player._camera_rig.ads_fov = _player.weapon_controller.optic_controller.compute_optical_fov_deg(_player._camera_rig.base_fov)
+		_player._camera_rig.camera.fov = _player._camera_rig.ads_fov
+		_visual_baseline_fov = _player._camera_rig.ads_fov
+		return
+	elif _visual_baseline_view == "thermal_scope" and _player != null and _player._camera_rig != null and platform != null:
+		if _player.tactical_gear != null:
+			_player.tactical_gear.set_optic_mode(TacticalGearController.OpticMode.THERMAL_WH)
+			_player.tactical_gear.toggle_kestrel(true)
+		if _tactical_hud != null:
+			_tactical_hud.toggle_dope_card(true)
+		_player._camera_rig.pitch = -0.0025
+		platform.input.set_toggle_mode(&"ads", true)
+		var rmb_t := InputEventMouseButton.new()
+		rmb_t.button_index = MOUSE_BUTTON_RIGHT
+		rmb_t.pressed = true
+		platform.input.process_input_event(rmb_t)
 		_player._camera_rig.ads_fov = _player.weapon_controller.optic_controller.compute_optical_fov_deg(_player._camera_rig.base_fov)
 		_player._camera_rig.camera.fov = _player._camera_rig.ads_fov
 		_visual_baseline_fov = _player._camera_rig.ads_fov

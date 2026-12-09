@@ -74,6 +74,7 @@ var current_lean_input: float = 0.0
 var traversal_probe: TraversalProbe = TraversalProbe.new()
 var interaction_scanner: InteractionScanner = InteractionScanner.new()
 var weapon_controller: WeaponController = WeaponController.new()
+var tactical_gear: TacticalGearController = TacticalGearController.new()
 var viewmodel_rig: WeaponViewmodelRig = null
 var character_rig: CharacterVisualRig = null
 var motion_warper: MotionWarper = MotionWarper.new()
@@ -111,9 +112,15 @@ func _ready() -> void:
 	weapon_controller.equip_loadout(["mr762_talon", "p9c_kestrel", "s90_whisper"])
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"weapon_controller", weapon_controller)
+		ServiceRegistry.register_service(&"tactical_gear", tactical_gear)
 	_ensure_viewmodel_rig()
 	_ensure_character_rig()
 	_ensure_hit_zone()
+
+
+func _exit_tree() -> void:
+	if tactical_gear != null:
+		tactical_gear.clear_deployed_gadgets()
 
 
 func _ensure_hit_zone() -> void:
@@ -655,6 +662,32 @@ func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool
 		weapon_controller.toggle_suppressor()
 	if input.consume_just_pressed(&"reload"):
 		weapon_controller.start_reload()
+	if tactical_gear != null:
+		if input.consume_just_pressed(&"toggle_optic_mode"):
+			var prog: ProgressionManager = ServiceRegistry.get_service(&"progression_manager") as ProgressionManager if (ServiceRegistry != null and ServiceRegistry.has_service(&"progression_manager")) else null
+			tactical_gear.cycle_optic_mode(prog)
+		if input.consume_just_pressed(&"toggle_kestrel"):
+			tactical_gear.toggle_kestrel()
+		if input.consume_just_pressed(&"cycle_gadget"):
+			tactical_gear.cycle_gadget()
+		if input.consume_just_pressed(&"deploy_gadget"):
+			var yaw_r: float = _camera_rig.yaw if _camera_rig != null else rotation.y
+			var fwd_v: Vector3 = (Basis(Vector3.UP, yaw_r) * Vector3.FORWARD).normalized()
+			var parent_n3d: Node3D = get_parent() as Node3D if is_inside_tree() else null
+			tactical_gear.deploy_selected_gadget(global_position, fwd_v, parent_n3d)
+		var g_agents: Array = []
+		var g_atmo: AtmosphereController = null
+		var g_ac: AcousticBallisticsController = null
+		if ServiceRegistry != null:
+			if ServiceRegistry.has_service(&"squad_coordinator"):
+				var sq := ServiceRegistry.get_service(&"squad_coordinator") as SquadCoordinator
+				if sq != null:
+					g_agents = sq.get_all_agents()
+			if ServiceRegistry.has_service(&"atmosphere_controller"):
+				g_atmo = ServiceRegistry.get_service(&"atmosphere_controller") as AtmosphereController
+			if ServiceRegistry.has_service(&"acoustic_controller"):
+				g_ac = ServiceRegistry.get_service(&"acoustic_controller") as AcousticBallisticsController
+		tactical_gear.step_gadgets(delta, g_agents, g_atmo, g_ac)
 	if input.consume_just_pressed(&"fire"):
 		# Capture pre-recoil sight line BEFORE try_fire() applies post-shot muzzle kick
 		var pre_fire_recoil: Vector2 = weapon_controller.recoil_offset_rad

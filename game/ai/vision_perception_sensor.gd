@@ -55,7 +55,8 @@ func step_vision(
 		awareness = maxf(awareness - delta_s * 0.28, 0.0)
 		return _snapshot("out_of_fov")
 
-	var max_range: float = float(visibility_info.get("effective_detect_range_m", 95.0)) * (1.0 if cone_mult >= 0.99 else 0.62)
+	var therm_supp: float = clampf(float(visibility_info.get("thermal_suppression", 0.0)), 0.0, 0.5)
+	var max_range: float = float(visibility_info.get("effective_detect_range_m", 95.0)) * (1.0 if cone_mult >= 0.99 else 0.62) * (1.0 - therm_supp * 0.25)
 	if dist_m > max_range:
 		awareness = maxf(awareness - delta_s * 0.25, 0.0)
 		return _snapshot("out_of_range")
