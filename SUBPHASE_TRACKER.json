@@ -573,7 +573,7 @@
       ],
       "risks": ["RISK-003"],
       "defects": ["DEFECT-005 FULLY RESOLVED: hero anatomical characters + hero weapons & multi-coated optical lenses"],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "16.3",
@@ -584,11 +584,24 @@
       "objective": "Upgrade locomotion blending, slope/stair foot placement IK, prone terrain conformity, weapon bracing transitions, breathing cycles, and facial expression/eye-look drivers to eliminate foot sliding and clipping.",
       "dependencies": ["16.2"],
       "agents": ["rigging-animation-specialist", "gameplay-engine-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
-      "actuals": {},
-      "deliverables": ["game/characters/full_body_ik_solver.gd", "game/characters/locomotion_anim_controller.gd", "game/characters/motion_warper.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.65, "tokens_used": 27000},
+      "deliverables": [
+        "game/characters/full_body_ik_solver.gd",
+        "game/characters/locomotion_anim_controller.gd",
+        "game/characters/character_damage_reactor.gd",
+        "game/characters/motion_warper.gd",
+        "game/characters/character_visual_rig.gd",
+        "tests/integration/test_ik_and_motion_warping.gd",
+        "tests/visual_baseline/subphase_16_3/"
+      ],
+      "evidence": [
+        "Two-bone law-of-cosines slope/stair foot IK (<= 2cm ground error on 25 deg ramp), prone terrain conformity raycast pitch, and left-hand forend grip IK verified",
+        "Velocity-matched stride scaling (current_stride_time_scale), sprint-turn banking (turn_lean_deg), heart-rate breathing oscillation, and ADS tactical squint + clamped eye glance verified",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=543 Failed=0 twice consecutively (exit 0)",
+        "Intel Arc 130T Vulkan captures visually inspected under tests/visual_baseline/subphase_16_3/ (BorealOutpost 591 forward_plus / 128 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
+      ],
       "risks": ["RISK-003"],
       "defects": [],
       "approval": "PENDING"

@@ -136,6 +136,77 @@ func run_tests_with_host(host: Node) -> Dictionary:
 			str(saw_warp), player.global_position.z
 		])
 
+	# 5. Subphase 16.3: 25 deg Slope Foot IK (<= 2cm ground error), Prone Conformity & Left-Hand Forend IK
+	var slope_rig := CharacterVisualRig.new()
+	slope_rig.character_glb_path = "res://assets/characters/chr_operator_sniper_v1.glb"
+	slope_rig.position = Vector3(10.0, 0.0, 0.0)
+	arena.add_child(slope_rig)
+
+	var ramp_body := StaticBody3D.new()
+	var ramp_col := CollisionShape3D.new()
+	var ramp_box := BoxShape3D.new()
+	ramp_box.size = Vector3(4.0, 0.4, 5.0)
+	ramp_col.shape = ramp_box
+	ramp_col.position = Vector3(10.0, -0.2, 0.0)
+	ramp_col.rotation_degrees = Vector3(25.0, 0.0, 0.0)
+	ramp_body.add_child(ramp_col)
+	arena.add_child(ramp_body)
+	await tree.physics_frame
+	await tree.physics_frame
+
+	slope_rig.set_equipped_weapon("mr762_talon", "")
+	for _s: int in range(30):
+		slope_rig.update_locomotion(0.02, 0, 1.1, true, false, 0.0, space_state, [], 0.0, false, 0.0, 110.0, false)
+	var sik: FullBodyIKSolver = slope_rig.ik_solver
+	var slope_err_ok: bool = (
+		sik.left_hit_valid and sik.right_hit_valid
+		and sik.left_ground_error_m <= 0.02
+		and sik.right_ground_error_m <= 0.02
+		and absf(sik.left_slope_deg) >= 18.0
+		and sik.forend_ik_active and sik.forend_ik_blend > 0.85
+	)
+	if slope_err_ok:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("25 deg Slope IK/Forend check failed: errL=%.4f errR=%.4f slopeL=%.1f forend=%.2f" % [
+			sik.left_ground_error_m, sik.right_ground_error_m, sik.left_slope_deg, sik.forend_ik_blend
+		])
+
+	# 6. Prone Terrain Conformity + Breathing, Velocity Stride Scaling & Facial Alert-Squint
+	var walk_scale: float = slope_rig.locomotion_anim.current_stride_time_scale if slope_rig.locomotion_anim != null else 0.0
+	var peak_breath_deg: float = 0.0
+	for _s2: int in range(30):
+		slope_rig.update_locomotion(0.02, 2, 0.85, false, false, 0.0, space_state, [], 0.0, false, 0.0, 132.0, false)
+		if slope_rig.locomotion_anim != null:
+			peak_breath_deg = maxf(peak_breath_deg, absf(slope_rig.locomotion_anim.breathing_chest_pitch_deg))
+	var peak_prone_pitch_deg: float = sik.prone_terrain_pitch_deg
+	var prone_ok: bool = absf(peak_prone_pitch_deg) >= 12.0
+	for _s3: int in range(25):
+		slope_rig.update_locomotion(0.02, 0, 5.2, false, false, 0.0, space_state, [], 0.0, false, 0.45, 132.0, false)
+		if slope_rig.locomotion_anim != null:
+			peak_breath_deg = maxf(peak_breath_deg, absf(slope_rig.locomotion_anim.breathing_chest_pitch_deg))
+	var sprint_scale: float = slope_rig.locomotion_anim.current_stride_time_scale if slope_rig.locomotion_anim != null else 0.0
+	var sprint_lean_deg: float = absf(slope_rig.locomotion_anim.turn_lean_deg) if slope_rig.locomotion_anim != null else 0.0
+	slope_rig.update_locomotion(0.05, 0, 0.0, true, false, 0.0, space_state, [], deg_to_rad(15.0), true, 0.0, 72.0, false)
+	for _sq: int in range(15):
+		slope_rig.update_locomotion(0.02, 0, 0.0, true, false, 0.0, space_state, [], deg_to_rad(15.0), true, 0.0, 72.0, true)
+	var anim_drivers_ok: bool = (
+		prone_ok
+		and walk_scale > 0.45
+		and sprint_scale > 0.70
+		and sprint_lean_deg > 1.0
+		and peak_breath_deg > 0.05
+		and slope_rig.damage_reactor.squint_value > 0.20
+	)
+	if anim_drivers_ok:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("Prone/stride/breathing/facial drivers failed: prone_pitch=%.1f walk_s=%.2f sprint_s=%.2f lean=%.2f breath=%.3f squint=%.2f" % [
+			peak_prone_pitch_deg, walk_scale, sprint_scale, sprint_lean_deg, peak_breath_deg, slope_rig.damage_reactor.squint_value
+		])
+
 	arena.queue_free()
 	await tree.process_frame
 	await tree.process_frame

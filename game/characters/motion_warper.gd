@@ -72,3 +72,12 @@ static func compute_climb_anchor_blend(cur_pos: Vector3, climb_volume_pos: Vecto
 		cur_pos.y,
 		lerpf(cur_pos.z, climb_volume_pos.z, blend)
 	)
+
+
+static func smooth_stance_height(current_h: float, target_h: float, delta: float) -> float:
+	return lerpf(current_h, target_h, minf(delta * 11.0, 1.0))
+
+
+static func compute_cover_brace_offset(has_wall_ahead: bool, wall_normal: Vector3, delta: float, cur_offset: Vector3) -> Vector3:
+	var target: Vector3 = (wall_normal.normalized() * 0.16) if has_wall_ahead else Vector3.ZERO
+	return cur_offset.lerp(target, minf(delta * 10.0, 1.0))

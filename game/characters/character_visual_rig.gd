@@ -314,7 +314,10 @@ func update_locomotion(
 	space_state: PhysicsDirectSpaceState3D = null,
 	exclude_rids: Array[RID] = [],
 	aim_yaw_offset_rad: float = 0.0,
-	breath_exerted: bool = false
+	breath_exerted: bool = false,
+	turn_rate_rad_s: float = 0.0,
+	heart_rate_bpm: float = 68.0,
+	breath_hold: bool = false
 ) -> void:
 	ensure_loaded()
 	if damage_reactor.is_dead:
@@ -322,16 +325,18 @@ func update_locomotion(
 		if skeleton != null:
 			for bi: int in _rest_poses.keys():
 				skeleton.set_bone_pose(bi, _rest_poses[bi])
-		damage_reactor.update_facial(delta, lod0_mesh, skeleton, false)
+		damage_reactor.update_facial(delta, lod0_mesh, skeleton, false, false, 0.0, 0.0)
 		damage_reactor.step_reactions(delta, skeleton, weapon_hand_attach)
 		return
 	if locomotion_anim != null:
-		locomotion_anim.update_locomotion(delta, stance_id, speed_mps, ads_active, traversal_active)
+		locomotion_anim.update_locomotion(delta, stance_id, speed_mps, ads_active, traversal_active, turn_rate_rad_s, heart_rate_bpm, breath_hold)
 	if skeleton != null:
+		var has_rifle: bool = (active_weapon_id == "mr762_talon" or active_weapon_id == "s90_whisper")
+		ik_solver.solve_left_hand_forend_ik(skeleton, has_rifle, ads_active, delta)
 		ik_solver.solve_procedural_aim(skeleton, aim_pitch_rad, aim_yaw_offset_rad, ads_active)
 		if space_state != null:
 			ik_solver.solve_foot_ik(skeleton, space_state, global_transform, exclude_rids, stance_id, delta)
-		damage_reactor.update_facial(delta, lod0_mesh, skeleton, breath_exerted)
+		damage_reactor.update_facial(delta, lod0_mesh, skeleton, breath_exerted, ads_active, aim_yaw_offset_rad * 0.35, aim_pitch_rad * 0.25)
 		damage_reactor.step_reactions(delta, skeleton, weapon_hand_attach)
 
 

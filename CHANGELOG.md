@@ -802,3 +802,12 @@
 ### Validated
 - Inspected all 3 Blender `4.5.10 LTS` Cycles studio renders & `validate_asset.py` `PASS` reports; verified `91/91` assets (`61,232,678` bytes SHA-256) via `audit_provenance_and_deps.py` & `test_asset_pipeline.py`.
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=541 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan first-person captures visually verified under `tests/visual_baseline/subphase_16_2/` (`BorealOutpost` `591` draw calls `forward_plus` / `128` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `185` / `47` draw calls).
+
+
+## [Stage 16 — Subphase 16.3] — 2026-12-09 (Stage 16 Complete — Full-Body Slope IK, Motion Warping, Breathing & Facial Expressions)
+### Added / Updated
+- Upgraded [`full_body_ik_solver.gd`](file:///h:/sniper/game/characters/full_body_ik_solver.gd) with two-bone law-of-cosines hip/knee flexion and ankle pitch/roll slope adaptation, prone terrain conformity raycast pitching (`_solve_prone_terrain_conformity`), and left-hand weapon forend grip IK (`solve_left_hand_forend_ik`).
+- Upgraded [`locomotion_anim_controller.gd`](file:///h:/sniper/game/characters/locomotion_anim_controller.gd) with velocity-matched stride scaling (`current_stride_time_scale`), sprint-turn banking (`turn_lean_deg`), and heart-rate-driven breathing oscillation (`_apply_breathing_and_lean`) with breath-hold stabilization.
+- Upgraded [`character_damage_reactor.gd`](file:///h:/sniper/game/characters/character_damage_reactor.gd), [`motion_warper.gd`](file:///h:/sniper/game/characters/motion_warper.gd), and [`character_visual_rig.gd`](file:///h:/sniper/game/characters/character_visual_rig.gd) with ADS focus squint, recoil tension, clamped eye-look bones, and smoothed stance/cover-brace transitions; extended [`test_ik_and_motion_warping.gd`](file:///h:/sniper/tests/integration/test_ik_and_motion_warping.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=543 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan captures visually inspected under `tests/visual_baseline/subphase_16_3/` (`BorealOutpost` `591` draw calls `forward_plus` / `128` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `185` / `47` draw calls).

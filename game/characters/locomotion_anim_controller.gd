@@ -14,6 +14,10 @@ var playback: AnimationNodeStateMachinePlayback = null
 var loaded_clip_names: Array[String] = []
 var current_state_name: String = "StandingLocomotion"
 var smooth_speed_mps: float = 0.0
+var current_stride_time_scale: float = 1.0
+var breathing_phase_rad: float = 0.0
+var breathing_chest_pitch_deg: float = 0.0
+var turn_lean_deg: float = 0.0
 
 var _target_root: Node3D = null
 var _target_skel: Skeleton3D = null
@@ -171,7 +175,10 @@ func update_locomotion(
 	stance_id: int,
 	speed_mps: float,
 	ads_active: bool = false,
-	traversal_active: bool = false
+	traversal_active: bool = false,
+	turn_rate_rad_s: float = 0.0,
+	heart_rate_bpm: float = 68.0,
+	breath_hold: bool = false
 ) -> void:
 	if not _initialized or anim_tree == null or playback == null:
 		return
@@ -179,16 +186,22 @@ func update_locomotion(
 	smooth_speed_mps = lerpf(smooth_speed_mps, maxf(speed_mps, 0.0), minf(delta * 10.0, 1.0))
 
 	var target_state: String = "StandingLocomotion"
+	var ref_clip_speed: float = 2.2
 	if traversal_active:
 		target_state = "VaultClimb"
+		ref_clip_speed = 4.0
 	elif stance_id == 2:
 		target_state = "ProneLocomotion"
+		ref_clip_speed = 0.95
 	elif stance_id == 1:
 		target_state = "CrouchLocomotion"
+		ref_clip_speed = 2.1
 	elif ads_active and smooth_speed_mps < 0.25:
 		target_state = "AimRifle"
+		ref_clip_speed = 1.0
 	else:
 		target_state = "StandingLocomotion"
+		ref_clip_speed = 5.8 if smooth_speed_mps > 3.6 else 2.2
 
 	if target_state != current_state_name:
 		current_state_name = target_state
@@ -197,4 +210,36 @@ func update_locomotion(
 	anim_tree.set("parameters/StandingLocomotion/blend_position", smooth_speed_mps)
 	anim_tree.set("parameters/CrouchLocomotion/blend_position", clampf(smooth_speed_mps, 0.0, 3.5))
 	anim_tree.set("parameters/ProneLocomotion/blend_position", clampf(smooth_speed_mps, 0.0, 1.5))
-	anim_tree.advance(delta)
+
+	# Velocity-matched stride scaling prevents boot sliding between slow stalk and fast sprint
+	if smooth_speed_mps > 0.12:
+		current_stride_time_scale = clampf(smooth_speed_mps / maxf(ref_clip_speed, 0.5), 0.55, 1.85)
+	else:
+		current_stride_time_scale = 1.0
+	anim_tree.advance(delta * current_stride_time_scale)
+
+	# Sprint momentum banking & physiological breathing oscillator
+	var target_lean: float = clampf(turn_rate_rad_s * (smooth_speed_mps * 1.4), -12.0, 12.0) if smooth_speed_mps > 1.8 else 0.0
+	turn_lean_deg = lerpf(turn_lean_deg, target_lean, minf(delta * 8.0, 1.0))
+	_apply_breathing_and_lean(delta, heart_rate_bpm, breath_hold, stance_id)
+
+
+func _apply_breathing_and_lean(delta: float, heart_rate_bpm: float, breath_hold: bool, stance_id: int) -> void:
+	if _target_skel == null:
+		return
+	var rate_hz: float = clampf(heart_rate_bpm / 60.0, 0.8, 3.2) * 0.28
+	if not breath_hold:
+		breathing_phase_rad = fmod(breathing_phase_rad + delta * rate_hz * TAU, TAU)
+	var amp_deg: float = 0.25 if breath_hold else (2.4 if stance_id == 0 else 1.6) * clampf(heart_rate_bpm / 85.0, 0.75, 2.1)
+	breathing_chest_pitch_deg = sin(breathing_phase_rad) * amp_deg
+
+	var chest_idx: int = _target_skel.find_bone("Chest")
+	var uchest_idx: int = _target_skel.find_bone("UpperChest")
+	if chest_idx >= 0:
+		var qc: Quaternion = _target_skel.get_bone_pose_rotation(chest_idx)
+		var dc := Quaternion.from_euler(Vector3(deg_to_rad(breathing_chest_pitch_deg * 0.55), 0.0, deg_to_rad(turn_lean_deg)))
+		_target_skel.set_bone_pose_rotation(chest_idx, (qc * dc).normalized())
+	if uchest_idx >= 0:
+		var qu: Quaternion = _target_skel.get_bone_pose_rotation(uchest_idx)
+		var du := Quaternion.from_euler(Vector3(deg_to_rad(breathing_chest_pitch_deg * 0.45), 0.0, 0.0))
+		_target_skel.set_bone_pose_rotation(uchest_idx, (qu * du).normalized())
