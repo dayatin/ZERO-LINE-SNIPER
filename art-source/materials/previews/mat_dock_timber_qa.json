@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_dock_timber",
+  "title": "Salt-Bleached Maritime Oak Pier Planks",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_dock_timber.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_dock_timber\\mat_dock_timber_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_dock_timber\\mat_dock_timber_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_dock_timber\\mat_dock_timber_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 108,
+    "albedo_srgb_max": 184,
+    "ao_min": 0.631,
+    "ao_max": 1.0,
+    "roughness_min": 0.6,
+    "roughness_max": 0.894,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.851,
+    "normal_z_mean": 0.966
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

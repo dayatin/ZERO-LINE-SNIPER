@@ -172,16 +172,31 @@ void fragment() {
 	vec3 alb_p, orm_p, nrm_p;
 	sample_stochastic_layer(tex_peak_albedo, tex_peak_orm, tex_peak_normal, tiled_uv * 0.82, alb_p, orm_p, nrm_p);
 
-	vec3 pbr_albedo = (alb_g * gw + alb_r * rw + alb_p * pw) * macro_tint;
-	vec3 pbr_orm = orm_g * gw + orm_r * rw + orm_p * pw;
-	vec3 pbr_nrm = normalize(nrm_g * gw + nrm_r * rw + nrm_p * pw);
+	// Close-range micro-detail relief (2.4x frequency) + height-biased splat weights
+	vec3 micro_nrm = texture(tex_ground_normal, tiled_uv * 2.4).xyz;
+	vec3 micro_rock_nrm = texture(tex_rock_normal, v_world_pos.xy * (uv_world_scale * 2.1)).xyz;
+	float h_g = gw + orm_g.r * 0.24 * gw;
+	float h_r = rw + orm_r.r * 0.28 * rw;
+	float h_p = pw + orm_p.r * 0.20 * pw;
+	float h_max = max(max(h_g, h_r), h_p) - 0.14;
+	float bw_g = max(h_g - h_max, 0.0001);
+	float bw_r = max(h_r - h_max, 0.0001);
+	float bw_p = max(h_p - h_max, 0.0001);
+	float bw_sum = bw_g + bw_r + bw_p;
+	bw_g /= bw_sum; bw_r /= bw_sum; bw_p /= bw_sum;
+
+	vec3 pbr_albedo = (alb_g * bw_g + alb_r * bw_r + alb_p * bw_p) * macro_tint;
+	vec3 pbr_orm = orm_g * bw_g + orm_r * bw_r + orm_p * bw_p;
+	vec3 base_nrm = normalize(nrm_g * bw_g + nrm_r * bw_r + nrm_p * bw_p);
+	vec3 detail_nrm = mix(micro_nrm, micro_rock_nrm, bw_r);
+	vec3 pbr_nrm = normalize(vec3(base_nrm.xy + (detail_nrm.xy - 0.5) * 0.42, base_nrm.z));
 
 	vec3 final_albedo = mix(proc_albedo, pbr_albedo, use_pbr_textures);
 	float final_rough = clamp(mix(proc_rough, pbr_orm.g, use_pbr_textures) + (macro_m - 0.5) * 0.08, 0.18, 0.98);
 
 	// Wet shoreline darkening near water elevation + weather wetness darkening/specular gloss
 	float bank_wet = smoothstep(water_level_y + 0.75, water_level_y - 0.18, v_world_pos.y);
-	float surface_wet = clamp(max(bank_wet * 0.92, wetness_01 * (1.0 - pw * 0.7)), 0.0, 1.0);
+	float surface_wet = clamp(max(bank_wet * 0.92, wetness_01 * (1.0 - bw_p * 0.7)), 0.0, 1.0);
 	final_albedo *= mix(1.0, 0.56, surface_wet);
 	final_rough = mix(final_rough, 0.26, surface_wet * 0.82);
 
@@ -190,5 +205,5 @@ void fragment() {
 	ROUGHNESS = final_rough;
 	METALLIC = mix(0.0, pbr_orm.b, use_pbr_textures);
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), pbr_nrm, use_pbr_textures);
-	NORMAL_MAP_DEPTH = use_pbr_textures * mix(0.92, 0.55, pw * 0.6);
+	NORMAL_MAP_DEPTH = use_pbr_textures * mix(1.02, 0.62, bw_p * 0.6);
 }

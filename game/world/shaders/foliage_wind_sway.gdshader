@@ -16,8 +16,10 @@ uniform float sway_strength = 0.065;
 uniform float is_tree_mode = 0.0;
 uniform float height_scale_m = 0.62;
 uniform float use_foliage_tex = 0.0;
+uniform float use_foliage_normal = 0.0;
 uniform float alpha_scissor_threshold = 0.38;
 uniform sampler2D tex_foliage_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D tex_foliage_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 
 varying float v_height_t;
 varying float v_flutter_t;
@@ -103,8 +105,12 @@ void fragment() {
 		ALBEDO = clamp(texel.rgb * mix(vec3(1.0), foliage_tint * 1.45, 0.35) * v_inst_tint * ao_mul, vec3(0.02), vec3(0.86));
 		ALPHA = texel.a;
 		ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
-		ROUGHNESS = mix(0.84, 0.68, v_flutter_t);
+		ROUGHNESS = mix(0.74, 0.44, v_flutter_t);
 		METALLIC = 0.0;
+		if (use_foliage_normal > 0.5) {
+			NORMAL_MAP = texture(tex_foliage_normal, UV).xyz;
+			NORMAL_MAP_DEPTH = 0.85;
+		}
 		BACKLIGHT = backlight_color.rgb * clamp(0.35 + v_flutter_t * 0.65, 0.0, 1.0);
 	} else {
 		ALBEDO = clamp(mix(base_color.rgb, tip_color.rgb, v_height_t) * v_inst_tint * ao_mul, vec3(0.03), vec3(0.78));

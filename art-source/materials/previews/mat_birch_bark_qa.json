@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_birch_bark",
+  "title": "High-Res Silver Paper-Birch Bark & Lenticels",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_birch_bark.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_birch_bark\\mat_birch_bark_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_birch_bark\\mat_birch_bark_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_birch_bark\\mat_birch_bark_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 137,
+    "albedo_srgb_max": 230,
+    "ao_min": 0.686,
+    "ao_max": 1.0,
+    "roughness_min": 0.694,
+    "roughness_max": 0.89,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.855,
+    "normal_z_mean": 0.982
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

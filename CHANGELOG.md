@@ -991,3 +991,14 @@
 - Standalone [`ZeroLine.exe`](file:///h:/sniper/dist/release-v3.0.0/windows/ZeroLine.exe) (`Windows` `Forward+` & `Forward Mobile` `--smoke-boot` + `--headless --run-tests` -> `Passed=600 Failed=0`, `exit 0`).
 - Standalone `ZeroLine.x86_64` ELF inside `podman` `debian:bookworm-slim` WSL2 (`--headless --run-tests` -> `Passed=600 Failed=0`, `exit 0`).
 - All 6 Python checks (`validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, `test_asset_pipeline.py`, `verify_release_manifest.py`) exited `0`.
+
+
+## [Stage 25 — Subphase 25.1] — 2026-12-09 (Photorealistic 1024x1024 PBR Bark, Foliage, Coastal & Terrain Maps)
+### Added / Updated
+- Authored deterministic Blender `4.5.10 LTS` PBR map baker [`build_pbr_photoreal_maps.py`](file:///h:/sniper/tools/blender/build_pbr_photoreal_maps.py) producing `1024x1024` Cycles shader-ball previews, `.blend` sources, and seamless Albedo/ORM/Normal PNGs for `mat_birch_bark`, `mat_coastal_basalt`, and `mat_dock_timber`, plus `1024x1024` upgraded albedo and OpenGL `+Y` Sobel relief normal maps for conifer needles (`mat_pine_needle_card_normal.png`) and birch leaves (`mat_birch_leaf_card_normal.png`).
+- Enhanced [`terrain_biome_splat.gdshader`](file:///h:/sniper/game/world/shaders/terrain_biome_splat.gdshader) (`2.4x` micro-normal detail + height-biased ORM splat blending), [`foliage_wind_sway.gdshader`](file:///h:/sniper/game/world/shaders/foliage_wind_sway.gdshader) (`tex_foliage_normal` + dynamic leaf roughness), [`foliage_field.gd`](file:///h:/sniper/game/world/foliage_field.gd) (canopy/undergrowth normal maps & full `mat_birch_bark` trunk PBR material), and [`pbr_library.json`](file:///h:/sniper/game/data/materials/pbr_library.json) (`19` materials + `coastal_harbor` biome layer).
+- Registered `106` assets in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) and added unit tests in [`test_photoreal_pbr_maps.gd`](file:///h:/sniper/tests/unit/test_photoreal_pbr_maps.gd).
+### Validated
+- `python tests/asset/test_asset_pipeline.py`: `106` registered assets (`44` `.glb`, `62` PNG PBR textures), `exit 0`.
+- `godot --headless --path game -- --run-tests`: `Passed=604 Failed=0` (`exit 0`, zero warnings/leaks).
+- Vulkan `Forward+` & `Forward Mobile` captures under `tests/visual_baseline/subphase_25_1/`: `ProvingGround` (`242` / `83` draws), `BorealOutpost` (`556` / `137` draws), `AridCanyon` (`164` / `52` draws), staying within `<= 250` draw calls on `Forward Mobile`.

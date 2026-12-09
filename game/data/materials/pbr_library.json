@@ -33,6 +33,11 @@
       "ground": "mat_boreal_soil",
       "rock": "mat_granite_rock",
       "peak": "mat_alpine_snow"
+    },
+    "coastal_harbor": {
+      "ground": "mat_wet_mud",
+      "rock": "mat_coastal_basalt",
+      "peak": "mat_granite_rock"
     }
   },
   "materials": {
@@ -209,6 +214,39 @@
       "porosity": 0.05,
       "roughness_range": [0.09, 0.16],
       "ballistic_material": "glass"
+    },
+    "mat_birch_bark": {
+      "title": "High-Res Silver Paper-Birch Bark & Lenticels",
+      "albedo_path": "res://assets/textures/materials/mat_birch_bark/mat_birch_bark_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_birch_bark/mat_birch_bark_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_birch_bark/mat_birch_bark_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.0,
+      "porosity": 0.78,
+      "roughness_range": [0.68, 0.92],
+      "ballistic_material": "wood"
+    },
+    "mat_coastal_basalt": {
+      "title": "Salt-Sprayed Maritime Columnar Basalt Rock",
+      "albedo_path": "res://assets/textures/materials/mat_coastal_basalt/mat_coastal_basalt_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_coastal_basalt/mat_coastal_basalt_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_coastal_basalt/mat_coastal_basalt_normal.png",
+      "uv_scale": 0.24,
+      "metallic": 0.0,
+      "porosity": 0.85,
+      "roughness_range": [0.38, 0.86],
+      "ballistic_material": "concrete"
+    },
+    "mat_dock_timber": {
+      "title": "Salt-Bleached Maritime Oak Pier Planks",
+      "albedo_path": "res://assets/textures/materials/mat_dock_timber/mat_dock_timber_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_dock_timber/mat_dock_timber_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_dock_timber/mat_dock_timber_normal.png",
+      "uv_scale": 0.55,
+      "metallic": 0.0,
+      "porosity": 0.84,
+      "roughness_range": [0.60, 0.90],
+      "ballistic_material": "wood"
     }
   }
 }

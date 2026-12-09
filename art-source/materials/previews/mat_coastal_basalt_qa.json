@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_coastal_basalt",
+  "title": "Salt-Sprayed Maritime Columnar Basalt Rock",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_coastal_basalt.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_coastal_basalt\\mat_coastal_basalt_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_coastal_basalt\\mat_coastal_basalt_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_coastal_basalt\\mat_coastal_basalt_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 106,
+    "albedo_srgb_max": 168,
+    "ao_min": 0.667,
+    "ao_max": 1.0,
+    "roughness_min": 0.396,
+    "roughness_max": 0.82,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.855,
+    "normal_z_mean": 0.972
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

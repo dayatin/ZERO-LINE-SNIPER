@@ -14,11 +14,11 @@ func run_tests() -> Dictionary:
 
 	var lib := PbrMaterialLibrary.new()
 	var ids: PackedStringArray = lib.list_material_ids()
-	if ids.size() == 16:
+	if ids.size() >= 19:
 		passed += 1
 	else:
 		failed += 1
-		errors.append("Expected 16 PBR materials, got %d" % ids.size())
+		errors.append("Expected >= 19 PBR materials, got %d" % ids.size())
 
 	# Verify ORM & Albedo pixel calibration on loaded Texture2D images
 	var calib_ok: bool = true

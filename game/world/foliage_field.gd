@@ -14,8 +14,10 @@ const PINE_TREE_PATH := "res://assets/props/prop_pine_tree_v1.glb"
 const BIRCH_TREE_PATH := "res://assets/props/prop_birch_tree_v1.glb"
 const FALLEN_LOG_PATH := "res://assets/props/prop_fallen_log_v1.glb"
 const PINE_CARD_TEX_PATH := "res://assets/textures/materials/mat_foliage_needles/mat_pine_needle_card_albedo.png"
+const PINE_CARD_NRM_PATH := "res://assets/textures/materials/mat_foliage_needles/mat_pine_needle_card_normal.png"
 const BIRCH_CARD_TEX_PATH := "res://assets/textures/materials/mat_foliage_needles/mat_birch_leaf_card_albedo.png"
-const BIRCH_BARK_TEX_PATH := "res://assets/textures/materials/mat_conifer_bark/mat_birch_bark_albedo.png"
+const BIRCH_CARD_NRM_PATH := "res://assets/textures/materials/mat_foliage_needles/mat_birch_leaf_card_normal.png"
+const BIRCH_BARK_TEX_PATH := "res://assets/textures/materials/mat_birch_bark/mat_birch_bark_albedo.png"
 const FOLIAGE_SHADER_PATH := "res://world/shaders/foliage_wind_sway.gdshader"
 
 var multimesh_instance: MultiMeshInstance3D = null
@@ -159,6 +161,12 @@ static func build_tree_canopy_shader_material(foliage_tex_path: String, height_m
 			mat.set_shader_parameter("tex_foliage_albedo", tex)
 			mat.set_shader_parameter("use_foliage_tex", 1.0)
 			mat.set_shader_parameter("alpha_scissor_threshold", 0.38)
+	var nrm_path: String = PINE_CARD_NRM_PATH if is_pine else BIRCH_CARD_NRM_PATH
+	if ResourceLoader.exists(nrm_path):
+		var nrm: Texture2D = ResourceLoader.load(nrm_path) as Texture2D
+		if nrm != null:
+			mat.set_shader_parameter("tex_foliage_normal", nrm)
+			mat.set_shader_parameter("use_foliage_normal", 1.0)
 	return mat
 
 
@@ -466,6 +474,12 @@ func _build_undergrowth_shader_material(
 			mat.set_shader_parameter("tex_foliage_albedo", tex)
 			mat.set_shader_parameter("use_foliage_tex", 1.0)
 			mat.set_shader_parameter("alpha_scissor_threshold", 0.38)
+		var u_nrm_path: String = BIRCH_CARD_NRM_PATH if tex_path == BIRCH_CARD_TEX_PATH else (PINE_CARD_NRM_PATH if tex_path == PINE_CARD_TEX_PATH else "")
+		if not u_nrm_path.is_empty() and ResourceLoader.exists(u_nrm_path):
+			var u_nrm: Texture2D = ResourceLoader.load(u_nrm_path) as Texture2D
+			if u_nrm != null:
+				mat.set_shader_parameter("tex_foliage_normal", u_nrm)
+				mat.set_shader_parameter("use_foliage_normal", 1.0)
 	undergrowth_shader_materials.append(mat)
 	warmup_materials.append(mat)
 	return mat
@@ -559,11 +573,13 @@ func populate_forest_groves(
 	var pbr_lib := PbrMaterialLibrary.new()
 	var conifer_bark: StandardMaterial3D = pbr_lib.get_standard_material("mat_conifer_bark")
 	var moss_mat: StandardMaterial3D = pbr_lib.get_standard_material("mat_forest_moss")
-	var birch_bark := StandardMaterial3D.new()
-	birch_bark.roughness = 0.84
-	birch_bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if ResourceLoader.exists(BIRCH_BARK_TEX_PATH):
-		birch_bark.albedo_texture = ResourceLoader.load(BIRCH_BARK_TEX_PATH) as Texture2D
+	var birch_bark: StandardMaterial3D = pbr_lib.get_standard_material("mat_birch_bark")
+	if birch_bark == null:
+		birch_bark = StandardMaterial3D.new()
+		birch_bark.roughness = 0.84
+		birch_bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if ResourceLoader.exists(BIRCH_BARK_TEX_PATH):
+			birch_bark.albedo_texture = ResourceLoader.load(BIRCH_BARK_TEX_PATH) as Texture2D
 	_spawn_forest_multimesh("PineGroveMultiMesh", PINE_TREE_PATH, pine_transforms, pine_shader, 0.28, 5.0, "wood", Vector3.ZERO, conifer_bark)
 	_spawn_forest_multimesh("BirchGroveMultiMesh", BIRCH_TREE_PATH, birch_transforms, birch_shader, 0.22, 4.8, "wood", Vector3.ZERO, birch_bark)
 	_spawn_forest_multimesh("FallenLogMultiMesh", FALLEN_LOG_PATH, log_transforms, moss_mat, 0.34, 0.65, "wood", Vector3(5.2, 0.56, 0.70), conifer_bark)

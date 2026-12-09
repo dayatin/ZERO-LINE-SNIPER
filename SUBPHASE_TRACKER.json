@@ -2095,7 +2095,7 @@
         "graphics-rendering-engineer",
         "qa-performance-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 0.95,
@@ -2109,7 +2109,12 @@
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.15,
+        "elapsed_hours": 0.85,
+        "tokens_actual": 29500,
+        "notes": "Authored tools/blender/build_pbr_photoreal_maps.py and baked 1024x1024 Cycles PBR Albedo/ORM/Normal sets for mat_birch_bark, mat_coastal_basalt, and mat_dock_timber plus 1024x1024 foliage needle/leaf relief normal maps; integrated coastal_harbor biome and 2.4x micro-normal + height-biased ORM splatting into terrain_biome_splat.gdshader, foliage_wind_sway.gdshader, foliage_field.gd, and pbr_library.json (19 materials); synced 106/106 PROVENANCE.json assets and passed 604/604 Godot tests + 6 Vulkan Forward+/Mobile captures."
+      },
       "deliverables": [
         "tools/blender/build_pbr_photoreal_maps.py",
         "assets/PROVENANCE.json",
@@ -2117,13 +2122,18 @@
         "game/world/foliage_field.gd",
         "tests/unit/test_photoreal_pbr_maps.gd"
       ],
-      "evidence": [],
+      "evidence": [
+        "python tools/blender/build_pbr_photoreal_maps.py (--res 1024): 3 Cycles material bakes + 2 botanical normal/albedo 1024x1024 upgrades (PASS)",
+        "python tests/asset/test_asset_pipeline.py -> 106 registered asset(s), 44 .glb, 62 PNG PBR textures (exit 0)",
+        "godot --headless --path game -- --run-tests -> Passed=604 Failed=0 (exit 0)",
+        "Vulkan Forward+/Mobile captures in tests/visual_baseline/subphase_25_1/: ProvingGround Mobile=83 draws, BorealOutpost Mobile=137 draws, AridCanyon Mobile=52 draws (<= 250)"
+      ],
       "risks": [
         "RISK-002",
         "RISK-004"
       ],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "25.2",
@@ -2145,7 +2155,7 @@
         "ai-tactical-engineer",
         "qa-performance-engineer"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.50,
         "elapsed_hours": 0.95,
