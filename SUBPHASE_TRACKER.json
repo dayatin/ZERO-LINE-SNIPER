@@ -2214,7 +2214,7 @@
         "ui-ux-accessibility-engineer",
         "qa-performance-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 0.95,
@@ -2228,7 +2228,12 @@
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.25,
+        "elapsed_hours": 0.85,
+        "tokens_actual": 28500,
+        "notes": "Implemented SpotterCoopSession over real ENetMultiplayerPeer + isolated SceneMultiplayer UDP subtrees with callsign handshake, target_pin, dope_callout, and assist_claim reliable packet replication; extended SpotterCoopRelay, ProgressionManager (spotter_assists persistence), TacticalHudController (cyan SPOTTER_PIN compass markers + CO-OP status badge), MainMenuAndPauseController (Host LAN / Join 127.0.0.1 buttons), and AppRoot live hit/callout integration. Verified real two-peer loopback handshake & replication in test_coop_spotter_networking.gd (611/611 Godot tests pass)."
+      },
       "deliverables": [
         "game/gameplay/spotter_coop_session.gd",
         "game/gameplay/spotter_coop_relay.gd",
@@ -2236,13 +2241,18 @@
         "game/core/app_root.gd",
         "tests/integration/test_coop_spotter_networking.gd"
       ],
-      "evidence": [],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=611 Failed=0 (exit 0)",
+        "python 5x governance/security/provenance/asset audits -> exit 0",
+        "Loopback ENetMultiplayerPeer (127.0.0.1) two-peer handshake, LRF pin + RK4 DOPE replication & Spotter Assist claim verified cleanly with zero socket/ObjectDB leaks",
+        "godot --path game -- --smoke-boot + main_menu_coop GPU capture verified on Intel Arc 130T"
+      ],
       "risks": [
         "RISK-001",
         "RISK-003"
       ],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "25.4",
@@ -2264,7 +2274,7 @@
         "graphics-rendering-engineer",
         "qa-performance-engineer"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 3.10,
         "elapsed_hours": 1.15,

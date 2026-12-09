@@ -1,0 +1,22 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "proving_ground_main_menu_coop": {
+      "avg_fps": 23.8,
+      "draw_calls": 292,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 4277,
+      "png_file": "proving_ground_main_menu_coop.png",
+      "primitives_in_frame": 204853,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 35.5,
+      "static_ram_mb": 154.4,
+      "tag": "main_menu_coop",
+      "video_mem_mb": 283.0
+    }
+  }
+}

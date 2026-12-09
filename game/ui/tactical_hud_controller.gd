@@ -66,6 +66,8 @@ var _ai_alert_count: int = 0
 var _optic_or_bino_active: bool = false
 var _toast_timer_s: float = 0.0
 var _toast_text: String = ""
+var _coop_status_badge: String = ""
+var _coop_pins: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -659,6 +661,12 @@ func get_shot_feedback_text() -> String:
 	return _last_feedback_text
 
 
+func set_coop_state(status_badge: String, pins: Array[Dictionary] = []) -> void:
+	_coop_status_badge = status_badge
+	_coop_pins = pins.duplicate(true)
+	_refresh_compass_and_stealth()
+
+
 func _rebuild_compass_markers(player: PlayerController) -> void:
 	_compass_markers.clear()
 	if player != null:
@@ -669,6 +677,18 @@ func _rebuild_compass_markers(player: PlayerController) -> void:
 					"pos": st["world_pos"],
 					"label": str(st.get("target_name", "TAG")),
 				})
+	var pin_source: Array[Dictionary] = _coop_pins
+	if ServiceRegistry != null and ServiceRegistry.has_service(&"coop_session"):
+		var cs := ServiceRegistry.get_service(&"coop_session") as SpotterCoopSession
+		if cs != null and not cs.active_peer_pins.is_empty():
+			pin_source = cs.active_peer_pins
+	for sp_pin: Dictionary in pin_source:
+		if sp_pin.has("world_pos"):
+			_compass_markers.append({
+				"kind": "SPOTTER_PIN",
+				"pos": sp_pin["world_pos"],
+				"label": str(sp_pin.get("target_name", "SPOTTER")),
+			})
 
 
 func _refresh_compass_and_stealth() -> void:
@@ -693,7 +713,8 @@ func _refresh_compass_and_stealth() -> void:
 		var tg := ServiceRegistry.get_service(&"tactical_gear") as TacticalGearController
 		if tg != null:
 			ghillie_badge = " | %s (%.0f%%)" % [tg.equipped_ghillie_id.to_upper().replace("_GHILLIE", ""), tg.get_effective_camo_multiplier() * 100.0]
-	_stealth_label.text = "BRG %03d°  |  %s%s" % [bearing, st_label, ghillie_badge]
+	var coop_suffix: String = (" | " + _coop_status_badge) if (not _coop_status_badge.is_empty() and _coop_status_badge != "CO-OP: OFFLINE") else ""
+	_stealth_label.text = "BRG %03d°  |  %s%s%s" % [bearing, st_label, ghillie_badge, coop_suffix]
 	_stealth_label.add_theme_color_override("font_color", st_col)
 
 
@@ -733,7 +754,9 @@ func _draw_compass_strip() -> void:
 		var target_brg: float = fposmod(rad_to_deg(atan2(d_xz.x, -d_xz.y)), 360.0)
 		var diff: float = clampf(wrapf(target_brg - center_bearing, -180.0, 180.0), -58.0, 58.0)
 		var bx: float = mid_x + diff * px_per_deg
-		_compass_draw.draw_circle(Vector2(bx, 7.0), 4.0, Color(0.98, 0.30, 0.22, 0.96))
+		var is_coop: bool = str(mk.get("kind", "ENEMY")) == "SPOTTER_PIN"
+		var blip_col := Color(0.22, 0.92, 0.98, 0.98) if is_coop else Color(0.98, 0.30, 0.22, 0.96)
+		_compass_draw.draw_circle(Vector2(bx, 7.0), 5.0 if is_coop else 4.0, blip_col)
 
 
 func _on_ai_awareness_summary(max_susp: float, highest_st: String, alert_cnt: int) -> void:

@@ -37,6 +37,7 @@ var _app_regional: RegionalPersistence = RegionalPersistence.new()
 var _app_save_ctrl: CampaignSaveController = null
 var _async_ghost_sync: AsyncGhostChallengeSync = AsyncGhostChallengeSync.new()
 var _spotter_relay: SpotterCoopRelay
+var _coop_session: SpotterCoopSession = null
 var _bench_stage8_photo_ok: bool = false
 var _bench_stage9_ghost_ok: bool = false
 var _scope_overlay: ScopeOverlay
@@ -418,8 +419,36 @@ func _build_bootstrap_overlay() -> void:
 
 	_spotter_relay = SpotterCoopRelay.new()
 	add_child(_spotter_relay)
+	_coop_session = SpotterCoopSession.new()
+	_coop_session.name = "AppCoopSpotterSession"
+	add_child(_coop_session)
+	_spotter_relay.coop_session = _coop_session
+	_coop_session.session_state_changed.connect(func(_st: String, _pc: int, detail: String) -> void:
+		if _tactical_hud != null:
+			_tactical_hud.set_coop_state(_coop_session.get_status_summary(), _coop_session.active_peer_pins)
+			if not detail.is_empty() and _st != "OFFLINE":
+				_tactical_hud.show_progression_toast("CO-OP SPOTTER", detail)
+	)
+	_coop_session.peer_target_pin_received.connect(func(pin: Dictionary) -> void:
+		if _tactical_hud != null:
+			_tactical_hud.set_coop_state(_coop_session.get_status_summary(), _coop_session.active_peer_pins)
+			_tactical_hud.show_progression_toast("SPOTTER PIN: %s" % str(pin.get("target_name", "TARGET")), "%.0f m | %s" % [float(pin.get("distance_m", 0.0)), str(pin.get("callsign", "Spotter"))])
+	)
+	_coop_session.peer_dope_callout_received.connect(func(callout: Dictionary) -> void:
+		if EventBus != null:
+			EventBus.spotter_callout_received.emit(
+				str(callout.get("callsign", "Spotter")),
+				float(callout.get("range_m", 0.0)),
+				float(callout.get("elev_mil", 0.0)),
+				float(callout.get("wind_mil", 0.0)),
+				str(callout.get("note", ""))
+			)
+		if _tactical_hud != null:
+			_tactical_hud.show_progression_toast("SPOTTER DOPE [%s]" % str(callout.get("callsign", "Spotter")), str(callout.get("note", "")))
+	)
 	ServiceRegistry.register_service(&"async_ghost_sync", _async_ghost_sync)
 	ServiceRegistry.register_service(&"spotter_relay", _spotter_relay)
+	ServiceRegistry.register_service(&"coop_session", _coop_session)
 
 	_challenge_panel = RangeChallengePanel.new()
 	canvas.add_child(_challenge_panel)
@@ -479,7 +508,7 @@ func _build_bootstrap_overlay() -> void:
 	_tutorial_ctrl.attach_ui_parent(canvas, _tactical_hud)
 	ServiceRegistry.register_service(&"sniper_tutorial", _tutorial_ctrl)
 
-	_pause_menu.bind_systems(platform, input_profiles, _audio_bus_mgr, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel, _armory_overlay, _settings_overlay)
+	_pause_menu.bind_systems(platform, input_profiles, _audio_bus_mgr, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel, _armory_overlay, _settings_overlay, _coop_session)
 	_pause_menu.bind_progression(_app_progression)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
@@ -736,9 +765,15 @@ func sync_mouse_capture_mode(force_release: bool = false) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _on_target_spotted(target_name: String, _world_pos: Vector3, distance_m: float) -> void:
+func _on_target_spotted(target_name: String, world_pos: Vector3, distance_m: float) -> void:
 	if _binoculars_overlay != null:
 		_binoculars_overlay.notify_target_spotted(target_name, distance_m)
+	if _spotter_relay != null and _coop_session != null and _coop_session.is_connected_to_peer():
+		var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_proving_ground.projectile_manager if _proving_ground != null else null))
+		var act_solver: BallisticsSolver = act_pm.solver if act_pm != null else null
+		var act_ammo: AmmoSpec = _player.weapon_controller.get_active_ammo() if (_player != null and _player.weapon_controller != null) else null
+		var p_pos: Vector3 = _player.global_position if _player != null else Vector3.ZERO
+		_spotter_relay.broadcast_target_pin(target_name, world_pos, distance_m, act_solver, act_ammo, p_pos)
 
 
 func _on_player_killed(reason: String) -> void:
@@ -764,6 +799,11 @@ func _on_app_projectile_impacted(impact: Dictionary) -> void:
 	var pts: int = int(impact.get("points", 0))
 	var range_sc: int = int(_range_director.active_score) if _range_director != null else 0
 	var p_res: Dictionary = _app_progression.record_live_shot_hit(dist_m, is_hs, pts, range_sc)
+	if _spotter_relay != null:
+		var assist_res: Dictionary = _spotter_relay.check_spotter_assist(impact, _app_progression)
+		if bool(assist_res.get("awarded", false)) and _tactical_hud != null:
+			_tactical_hud.set_coop_state(_coop_session.get_status_summary() if _coop_session != null else "", _coop_session.active_peer_pins if _coop_session != null else [])
+			_tactical_hud.show_progression_toast("SPOTTER ASSIST +%d XP" % int(assist_res.get("xp_bonus", 65)), "%s @ %.0fm (%s)" % [str(assist_res.get("target_name", "Target")), dist_m, str(assist_res.get("spotter_callsign", "Spotter"))])
 	if int(p_res.get("new_rank", 1)) > int(p_res.get("prev_rank", 1)) and PackedStringArray(p_res.get("new_achievements", PackedStringArray())).is_empty() and _tactical_hud != null:
 		_tactical_hud.show_progression_toast("RANK UP: %s (RANK %d)" % [_app_progression.get_rank_title().to_upper(), _app_progression.rank], "+%d XP Earned" % int(p_res.get("xp_earned", 0)))
 	_save_career_profile()

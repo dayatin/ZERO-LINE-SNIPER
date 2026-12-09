@@ -1015,3 +1015,14 @@
 - `godot --headless --path game -- --run-tests`: `Passed=609 Failed=0` (`exit 0`, zero warnings/leaks).
 - All 5 Python audits (`validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, `test_asset_pipeline.py`) exited `0`.
 - Vulkan `Forward+` & `Forward Mobile` captures under `tests/visual_baseline/subphase_25_2/`: `boreal_outpost_thermal_forward_plus.png` (`430` draws), `proving_ground_thermal_mobile.png` (`66` draws `<= 250`), `proving_ground_armory_forward_plus.png` (`265` draws, clean 2-column layout).
+
+
+## [Stage 25 — Subphase 25.3] — 2026-12-09 (Real-Time Co-Op Spotter Networking over ENetMultiplayerPeer)
+### Added / Updated
+- Implemented [`spotter_coop_session.gd`](file:///h:/sniper/game/gameplay/spotter_coop_session.gd) over Godot `ENetMultiplayerPeer` and isolated `SceneMultiplayer` subtrees supporting Host (`listen`) and Client (`127.0.0.1` / LAN IP) peer handshakes, callsign exchange, `target_pin`, `dope_callout`, and `assist_claim` reliable packet replication.
+- Extended [`spotter_coop_relay.gd`](file:///h:/sniper/game/gameplay/spotter_coop_relay.gd) (`broadcast_target_pin`, `check_spotter_assist`) and [`progression_manager.gd`](file:///h:/sniper/game/gameplay/progression_manager.gd) (`spotter_assists` XP recording and profile serialization).
+- Integrated cyan `SPOTTER_PIN` compass blips & `CO-OP` status pill in [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd), Host/Join LAN controls in [`main_menu_controller.gd`](file:///h:/sniper/game/ui/main_menu_controller.gd), live spotting/kill-assist routing in [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd), and two-peer loopback tests in [`test_coop_spotter_networking.gd`](file:///h:/sniper/tests/integration/test_coop_spotter_networking.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=611 Failed=0` (`exit 0`, zero warnings/leaks).
+- All 5 Python audits (`validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, `test_asset_pipeline.py`) exited `0`.
+- Vulkan `--smoke-boot` & [`proving_ground_main_menu_coop.png`](file:///h:/sniper/tests/visual_baseline/subphase_25_3/proving_ground_main_menu_coop.png) verified on `Intel(R) Arc(TM) 130T GPU (8GB)`.

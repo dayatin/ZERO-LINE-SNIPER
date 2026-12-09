@@ -35,6 +35,7 @@ var missions_completed: int = 0
 var ghost_missions: int = 0
 var headshots_total: int = 0
 var career_hits: int = 0
+var spotter_assists: int = 0
 var range_best_score: int = 0
 var longest_hit_m: float = 0.0
 var completed_mission_ids: PackedStringArray = PackedStringArray()
@@ -104,6 +105,26 @@ func record_live_shot_hit(distance_m: float, is_headshot: bool = false, points: 
 		EventBus.progression_updated.emit(xp, rank, unlocked_items.size())
 	return {
 		"xp_earned": earned,
+		"prev_rank": prev_rank,
+		"new_rank": rank,
+		"newly_unlocked": newly_unlocked,
+		"new_achievements": new_achs,
+	}
+
+
+func record_spotter_assist(_target_name: String, distance_m: float, bonus_xp: int = 65) -> Dictionary:
+	var prev_rank: int = rank
+	var earned: int = maxi(bonus_xp, 15)
+	xp += earned
+	rank = 1 + int(xp / XP_PER_RANK)
+	spotter_assists += 1
+	var newly_unlocked: PackedStringArray = evaluate_unlocks()
+	var new_achs: PackedStringArray = evaluate_achievements({"distance_m": distance_m})
+	if EventBus != null:
+		EventBus.progression_updated.emit(xp, rank, unlocked_items.size())
+	return {
+		"xp_earned": earned,
+		"spotter_assists": spotter_assists,
 		"prev_rank": prev_rank,
 		"new_rank": rank,
 		"newly_unlocked": newly_unlocked,
@@ -253,6 +274,7 @@ func to_dict() -> Dictionary:
 		"ghost_missions": ghost_missions,
 		"headshots_total": headshots_total,
 		"career_hits": career_hits,
+		"spotter_assists": spotter_assists,
 		"range_best_score": range_best_score,
 		"longest_hit_m": snappedf(longest_hit_m, 0.1),
 		"completed_mission_ids": completed_arr,
@@ -270,6 +292,7 @@ func from_dict(d: Dictionary) -> void:
 	ghost_missions = int(d.get("ghost_missions", 0))
 	headshots_total = int(d.get("headshots_total", 0))
 	career_hits = int(d.get("career_hits", 0))
+	spotter_assists = int(d.get("spotter_assists", 0))
 	range_best_score = int(d.get("range_best_score", 0))
 	longest_hit_m = float(d.get("longest_hit_m", 0.0))
 	completed_mission_ids = PackedStringArray()

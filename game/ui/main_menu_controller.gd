@@ -29,6 +29,7 @@ var armory_overlay: LoadoutCustomizationOverlay = null
 var settings_overlay: SettingsControlsOverlay = null
 var player_ref: PlayerController = null
 var progression: ProgressionManager = null
+var coop_session: SpotterCoopSession = null
 
 var menu_open: bool = false
 var is_main_menu_mode: bool = false
@@ -60,6 +61,8 @@ var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
 var btn_audio_master: Button
+var btn_coop_host: Button
+var btn_coop_join: Button
 var _header_label: Label
 var _career_label: Label
 
@@ -95,7 +98,8 @@ func bind_systems(
 	p_challenges: RangeChallengePanel = null,
 	p_editor: ScenarioEditorPanel = null,
 	p_armory: LoadoutCustomizationOverlay = null,
-	p_settings: SettingsControlsOverlay = null
+	p_settings: SettingsControlsOverlay = null,
+	p_coop: SpotterCoopSession = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -113,10 +117,14 @@ func bind_systems(
 	scenario_editor = p_editor
 	armory_overlay = p_armory
 	settings_overlay = p_settings
+	coop_session = p_coop
+	if coop_session != null and not coop_session.session_state_changed.is_connected(_on_coop_state_changed):
+		coop_session.session_state_changed.connect(_on_coop_state_changed)
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
 		theme = ui_breakpoints.tokens.build_godot_theme()
+	_build_menu()
 	_sync_labels()
 
 
@@ -128,6 +136,10 @@ func bind_progression(p_prog: ProgressionManager) -> void:
 
 
 func _on_progression_updated(_xp: int, _rank: int, _unlock_cnt: int) -> void:
+	_sync_labels()
+
+
+func _on_coop_state_changed(_state_name: String, _peer_count: int, _detail: String) -> void:
 	_sync_labels()
 
 
@@ -360,6 +372,24 @@ func _build_menu() -> void:
 	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale(), 320.0)
 	btn_touch_opacity = _make_btn(vb, "Touch Opacity", func() -> void: step_touch_opacity(), 320.0)
 	btn_audio_master = _make_btn(vb, "Master Audio", func() -> void: step_master_volume(), 320.0)
+	btn_coop_host = _make_btn(vb, "Host Co-Op Spotter (LAN)", func() -> void:
+		if coop_session == null:
+			return
+		if coop_session.is_network_active():
+			coop_session.close_session()
+		else:
+			coop_session.host_session()
+		_sync_labels()
+	, 320.0)
+	btn_coop_join = _make_btn(vb, "Join Co-Op Spotter (127.0.0.1)", func() -> void:
+		if coop_session == null:
+			return
+		if coop_session.is_network_active():
+			coop_session.close_session()
+		else:
+			coop_session.join_session("127.0.0.1")
+		_sync_labels()
+	, 320.0)
 	_sync_labels()
 
 
@@ -402,3 +432,13 @@ func _sync_labels() -> void:
 	btn_touch_scale.text = "Touch Button Scale: %.2fx" % (platform.input.touch_scale if platform != null else 1.0)
 	btn_touch_opacity.text = "Touch HUD Opacity: %.0f%%" % ((platform.input.touch_opacity * 100.0) if platform != null else 85.0)
 	btn_audio_master.text = "Master Volume: %.0f dB" % master_volume_db
+	if btn_coop_host != null:
+		if coop_session != null and coop_session.role == SpotterCoopSession.Role.HOST_SHOOTER and coop_session.is_network_active():
+			btn_coop_host.text = "Stop Co-Op Host (%d peers)" % coop_session.connected_peer_ids.size()
+		else:
+			btn_coop_host.text = "Host Co-Op Spotter (LAN:%d)" % SpotterCoopSession.DEFAULT_PORT
+	if btn_coop_join != null:
+		if coop_session != null and coop_session.role == SpotterCoopSession.Role.CLIENT_SPOTTER and coop_session.is_network_active():
+			btn_coop_join.text = "Leave Co-Op (%s)" % coop_session.get_status_summary()
+		else:
+			btn_coop_join.text = "Join Spotter (127.0.0.1:%d)" % SpotterCoopSession.DEFAULT_PORT
