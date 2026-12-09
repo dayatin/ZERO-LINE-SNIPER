@@ -22,6 +22,7 @@ const FUEL_DRUM_SCENE_PATH := "res://assets/props/prop_fuel_drum_v1.glb"
 const SANDBAG_WALL_SCENE_PATH := "res://assets/props/prop_sandbag_wall_v1.glb"
 const AMMO_CASE_SCENE_PATH := "res://assets/props/prop_ammo_case_v1.glb"
 const ENEMY_CHARACTER_PATH := "res://assets/characters/chr_enemy_rifleman_v1.glb"
+const CIVILIAN_CHARACTER_PATH := "res://assets/characters/chr_civilian_worker_v1.glb"
 
 const SPAWN_PAD_XZ := Vector2(0.0, 0.0)
 const OUTPOST_PAD_XZ := Vector2(0.0, -45.0)
@@ -55,6 +56,7 @@ var placed_caves: Array[Node3D] = []
 var placed_scree: Array[Node3D] = []
 var placed_vehicles: Array[Node3D] = []
 var placed_story_props: Array[Node3D] = []
+var placed_civilians: Array[CharacterVisualRig] = []
 var warmup_materials: Array[Material] = []
 
 var projectile_manager: ProjectileManager = null
@@ -602,9 +604,31 @@ func _spawn_enemy_patrol() -> void:
 	enemy_rifleman.name = "PatrolEnemyRifleman"
 	enemy_rifleman.character_glb_path = ENEMY_CHARACTER_PATH
 	enemy_rifleman.enable_hit_zones = true
+	enemy_rifleman.skin_tone_index = 1
+	enemy_rifleman.hair_tone_index = 1
+	enemy_rifleman.gear_variant_tint = Color(0.95, 0.96, 1.0)
 	enemy_rifleman.position = Vector3(patrol_xz.x, py, patrol_xz.y)
 	add_child(enemy_rifleman)
 	enemy_rifleman.set_equipped_weapon("mr762_talon", "")
+
+	var civ_specs := [
+		{"name": "OutpostFieldSpecialist", "xz": Vector2(-3.2, -41.2), "rot": 155.0, "skin": 0, "hair": 2, "tint": Color(1.0, 0.96, 0.90)},
+		{"name": "CabinRangerTechnician", "xz": Vector2(-17.8, -48.6), "rot": 40.0, "skin": 2, "hair": 3, "tint": Color(0.74, 0.88, 0.96)},
+	]
+	for cs: Dictionary in civ_specs:
+		var cxz: Vector2 = cs["xz"]
+		var cy: float = terrain_chunk.sample_height_at(cxz.x, cxz.y)
+		var civ := CharacterVisualRig.new()
+		civ.name = str(cs["name"])
+		civ.character_glb_path = CIVILIAN_CHARACTER_PATH
+		civ.enable_hit_zones = false
+		civ.skin_tone_index = int(cs["skin"])
+		civ.hair_tone_index = int(cs["hair"])
+		civ.gear_variant_tint = cs["tint"]
+		civ.position = Vector3(cxz.x, cy, cxz.y)
+		civ.rotation_degrees = Vector3(0.0, float(cs["rot"]), 0.0)
+		add_child(civ)
+		placed_civilians.append(civ)
 
 
 func _physics_process(delta: float) -> void:

@@ -132,12 +132,12 @@
       "preview_render": "art-source/characters/previews/chr_operator_sniper_v1_preview.png",
       "qa_report": "art-source/characters/previews/chr_operator_sniper_v1_qa.json",
       "tool": "Blender 4.5.10 LTS",
-      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2 + _COL)",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2/LOD3 + _COL + ARKit shape keys)",
       "author": "Zero Line Character Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified helmet crown & ghillie drape)",
-      "asset_sha256": "a70e9ee5cbe9f9279468d343a49ec74034fcd5c99b56ee9cbe8ef496e65dfe08",
-      "size_bytes": 256732
+      "visual_qa_status": "Approved (Subphase 16.1 high-detail anatomical overhaul: LOD0=9020 tris, sculpted face/eyes/brows/lips, high-cut helmet, ghillie scrim, ROM pass)",
+      "asset_sha256": "bd068340511ab11da48031f9aede0300b9a85074b3877c8aaf4c315ed56f48ec",
+      "size_bytes": 1038124
     },
     {
       "id": "chr_enemy_rifleman_v1",
@@ -148,12 +148,28 @@
       "preview_render": "art-source/characters/previews/chr_enemy_rifleman_v1_preview.png",
       "qa_report": "art-source/characters/previews/chr_enemy_rifleman_v1_qa.json",
       "tool": "Blender 4.5.10 LTS",
-      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2 + _COL)",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2/LOD3 + _COL + ARKit shape keys)",
       "author": "Zero Line Character Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified patrol helmet fit & rucksack silhouette)",
-      "asset_sha256": "00d126f3e13fa4b522a103f901e80ac8c06140effea7d65242e826b15e5049b1",
-      "size_bytes": 234884
+      "visual_qa_status": "Approved (Subphase 16.1 high-detail anatomical overhaul: LOD0=8508 tris, sculpted face/eyes/brows/lips, patrol helmet, goggles & rucksack, ROM pass)",
+      "asset_sha256": "10f91eaa6360caf7b90489bc3e8cb1ebb935afc980a8e36e7e7bb0ccf9bf76ae",
+      "size_bytes": 960824
+    },
+    {
+      "id": "chr_civilian_worker_v1",
+      "category": "characters",
+      "asset_path": "assets/characters/chr_civilian_worker_v1.glb",
+      "source_file": "art-source/characters/chr_civilian_worker_v1.blend",
+      "generator_script": "tools/blender/build_civilian_variant_character.py",
+      "preview_render": "art-source/characters/previews/chr_civilian_worker_v1_preview.png",
+      "qa_report": "art-source/characters/previews/chr_civilian_worker_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, SkeletonProfileHumanoid skins <=4 inf + LOD0/LOD1/LOD2/LOD3 + _COL + ARKit shape keys)",
+      "author": "Zero Line Character Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 16.1 Nordic winter utility parka, knit beanie, bare hands & field satchel variant, LOD0=8308 tris, ROM pass)",
+      "asset_sha256": "4a9125dce54909f2c15a2a77977348c024c0931f3b2555999c437bf18fcc814c",
+      "size_bytes": 876464
     },
     {
       "id": "chr_humanoid_anims_v1",

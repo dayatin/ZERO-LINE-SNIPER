@@ -1,0 +1,28 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_enemy_rifleman_v1.blend",
+  "lod0_mesh": "EnemyRifleman_LOD0",
+  "poses_tested": {
+    "T_POSE": {
+      "max_edge_stretch": 1.0,
+      "min_edge_compress": 1.0,
+      "invalid_vertices": 0
+    },
+    "CROUCH_AIM": {
+      "max_edge_stretch": 1.84,
+      "min_edge_compress": 0.328,
+      "invalid_vertices": 0
+    },
+    "PRONE_AIM": {
+      "max_edge_stretch": 1.865,
+      "min_edge_compress": 0.333,
+      "invalid_vertices": 0
+    },
+    "VAULT_STRIDE": {
+      "max_edge_stretch": 1.474,
+      "min_edge_compress": 0.577,
+      "invalid_vertices": 0
+    }
+  },
+  "status": "PASS",
+  "errors": []
+}

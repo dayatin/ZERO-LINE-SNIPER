@@ -13,6 +13,10 @@ const WEAPON_PATHS := {
 
 @export var character_glb_path: String = "res://assets/characters/chr_operator_sniper_v1.glb"
 @export var enable_hit_zones: bool = false
+@export var skin_tone_index: int = 0
+@export var hair_tone_index: int = 0
+@export var gear_variant_tint: Color = Color(1.0, 1.0, 1.0, 1.0)
+@export var bind_pbr_textures: bool = true
 
 var skeleton: Skeleton3D = null
 var lod0_mesh: MeshInstance3D = null
@@ -76,6 +80,67 @@ func ensure_loaded() -> void:
 
 	set_lod_distance(0.0)
 	_apply_visibility()
+	if bind_pbr_textures:
+		apply_appearance_variation(skin_tone_index, hair_tone_index, gear_variant_tint)
+
+
+func apply_appearance_variation(p_skin_idx: int, p_hair_idx: int, p_gear_tint: Color = Color(1.0, 1.0, 1.0, 1.0)) -> void:
+	skin_tone_index = p_skin_idx
+	hair_tone_index = p_hair_idx
+	gear_variant_tint = p_gear_tint
+
+	var skin_palettes: Array[Color] = [
+		Color(1.00, 0.96, 0.93),
+		Color(0.92, 0.84, 0.77),
+		Color(1.04, 0.99, 0.96),
+		Color(0.84, 0.74, 0.65),
+	]
+	var hair_palettes: Array[Color] = [
+		Color(0.11, 0.08, 0.06),
+		Color(0.24, 0.14, 0.08),
+		Color(0.42, 0.33, 0.19),
+		Color(0.08, 0.085, 0.09),
+	]
+	var skin_mult: Color = skin_palettes[posmod(p_skin_idx, skin_palettes.size())]
+	var hair_col: Color = hair_palettes[posmod(p_hair_idx, hair_palettes.size())]
+	var pbr := PbrMaterialLibrary.new()
+	var skin_base: StandardMaterial3D = pbr.get_standard_material("mat_human_skin")
+	var cloth_base: StandardMaterial3D = pbr.get_standard_material("mat_tactical_fabric")
+
+	for mi: MeshInstance3D in [lod0_mesh, lod1_mesh, lod2_mesh]:
+		if mi == null or mi.mesh == null:
+			continue
+		for s_idx: int in range(mi.mesh.get_surface_count()):
+			var src_mat: Material = mi.mesh.surface_get_material(s_idx)
+			if src_mat == null:
+				continue
+			var mname: String = src_mat.resource_name
+			var out_mat: StandardMaterial3D = null
+			if "Skin" in mname and skin_base != null:
+				out_mat = skin_base.duplicate() as StandardMaterial3D
+				var base_tint: Color = (src_mat as StandardMaterial3D).albedo_color if src_mat is StandardMaterial3D else Color(0.72, 0.56, 0.48)
+				out_mat.albedo_color = Color(base_tint.r * skin_mult.r * 1.45, base_tint.g * skin_mult.g * 1.45, base_tint.b * skin_mult.b * 1.45, 1.0)
+				out_mat.roughness = 0.54
+				out_mat.uv1_scale = Vector3(2.0, 2.0, 1.0)
+			elif "Hair" in mname:
+				out_mat = (src_mat.duplicate() as StandardMaterial3D) if src_mat is StandardMaterial3D else StandardMaterial3D.new()
+				out_mat.albedo_color = hair_col
+			elif cloth_base != null and (
+				"Fatigue" in mname or "WolfGray" in mname or "Cargo" in mname or
+				"Parka" in mname or "Denim" in mname or "Rig" in mname or
+				"Pack" in mname or "Ghillie" in mname or "Satchel" in mname or "Beanie" in mname
+			):
+				out_mat = cloth_base.duplicate() as StandardMaterial3D
+				var src_col: Color = (src_mat as StandardMaterial3D).albedo_color if src_mat is StandardMaterial3D else Color(0.5, 0.5, 0.5)
+				out_mat.albedo_color = Color(
+					clampf(src_col.r * p_gear_tint.r * 1.55, 0.04, 0.92),
+					clampf(src_col.g * p_gear_tint.g * 1.55, 0.04, 0.92),
+					clampf(src_col.b * p_gear_tint.b * 1.55, 0.04, 0.92),
+					1.0
+				)
+				out_mat.uv1_scale = Vector3(3.0, 3.0, 1.0)
+			if out_mat != null:
+				mi.set_surface_override_material(s_idx, out_mat)
 
 
 func _find_lod_mesh(node: Node, suffix: String) -> MeshInstance3D:

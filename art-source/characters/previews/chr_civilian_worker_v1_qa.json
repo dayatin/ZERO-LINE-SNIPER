@@ -1,0 +1,40 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\characters\\chr_civilian_worker_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 5,
+  "materials_checked": [
+    "MAT_Character_Hair",
+    "MAT_Character_Iris",
+    "MAT_Character_Lips",
+    "MAT_Character_Pupil",
+    "MAT_Character_Sclera",
+    "MAT_Character_Skin",
+    "MAT_Civilian_CanvasSatchel",
+    "MAT_Civilian_FleeceBeanie",
+    "MAT_Civilian_HighVisTrim",
+    "MAT_Civilian_LeatherBoots",
+    "MAT_Civilian_NordicParka",
+    "MAT_Civilian_WorkDenim"
+  ],
+  "triangles": {
+    "LOD0": 8308,
+    "LOD1": 3228,
+    "LOD2": 1216,
+    "LOD3": 892,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 14000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [],
+  "rig_qa": {
+    "armature": "ARMATURE_HumanoidRef",
+    "bones_total": 27,
+    "missing_bones": [],
+    "skinned_meshes": 4,
+    "max_vertex_influences": 2,
+    "unskinned_vertices": 0,
+    "unnormalized_vertices": 0
+  }
+}

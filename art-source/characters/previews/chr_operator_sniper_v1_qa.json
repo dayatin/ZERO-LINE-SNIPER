@@ -1,8 +1,14 @@
 {
   "blend_file": "H:\\sniper\\art-source\\characters\\chr_operator_sniper_v1.blend",
   "blender_version": "4.5.10 LTS",
-  "mesh_objects": 4,
+  "mesh_objects": 5,
   "materials_checked": [
+    "MAT_Character_Hair",
+    "MAT_Character_Iris",
+    "MAT_Character_Lips",
+    "MAT_Character_Pupil",
+    "MAT_Character_Sclera",
+    "MAT_Character_Skin",
     "MAT_Operator_BorealFatigue",
     "MAT_Operator_GhillieMoss",
     "MAT_Operator_HelmetOD",
@@ -11,13 +17,14 @@
     "MAT_Operator_RigRanger"
   ],
   "triangles": {
-    "LOD0": 996,
-    "LOD1": 708,
-    "LOD2": 360,
+    "LOD0": 9020,
+    "LOD1": 3720,
+    "LOD2": 1206,
+    "LOD3": 898,
     "COLLISION": 12,
     "OTHER": 0
   },
-  "max_lod0_tris": 40000,
+  "max_lod0_tris": 14000,
   "status": "PASS",
   "errors": [],
   "warnings": [],
@@ -25,7 +32,7 @@
     "armature": "ARMATURE_HumanoidRef",
     "bones_total": 27,
     "missing_bones": [],
-    "skinned_meshes": 3,
+    "skinned_meshes": 4,
     "max_vertex_influences": 2,
     "unskinned_vertices": 0,
     "unnormalized_vertices": 0

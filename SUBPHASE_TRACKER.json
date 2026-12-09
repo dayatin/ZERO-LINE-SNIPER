@@ -505,7 +505,7 @@
       ],
       "risks": ["RISK-003"],
       "defects": ["DEFECT-006 RESOLVED: zero residual BoxMesh/CylinderMesh/PlaneMesh/QuadMesh/SphereMesh primitives across entire game/ codebase"],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "16.1",
@@ -516,13 +516,29 @@
       "objective": "Upgrade sniper operator, enemy rifleman, and add civilian/specialist character variants with realistic proportions, detailed facial geometry/eyes/hair, layered tactical gear, and skin PBR maps (DEFECT-005).",
       "dependencies": ["15.3"],
       "agents": ["character-artist-3d", "material-texture-artist", "rigging-animation-specialist"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.80, "elapsed_hours": 1.10, "tokens_best": 40000, "tokens_cap": 58000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_operator_sniper_character.py", "tools/blender/build_enemy_rifleman_character.py", "tools/blender/build_civilian_variant_character.py"],
-      "evidence": [],
+      "actuals": {"effort_hours": 2.45, "elapsed_hours": 0.95, "tokens_used": 45000},
+      "deliverables": [
+        "tools/blender/build_humanoid_anatomy_kit.py",
+        "tools/blender/build_operator_sniper_character.py",
+        "tools/blender/build_enemy_rifleman_character.py",
+        "tools/blender/build_civilian_variant_character.py",
+        "game/characters/character_visual_rig.gd",
+        "game/world/boreal_outpost_level.gd",
+        "tests/integration/test_production_character_models.gd",
+        "assets/PROVENANCE.json",
+        "tests/visual_baseline/subphase_16_1/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validation PASS (--require-humanoid-rig: 27 bones, <=2 weights/vertex, 0 errors/warnings) + validate_rig_rom.py PASS (0 invalid verts across T_POSE, CROUCH_AIM, PRONE_AIM, VAULT_STRIDE) + Cycles close-up facial QA renders",
+        "chr_operator_sniper_v1 LOD0=9020 tris, chr_enemy_rifleman_v1 LOD0=8508 tris, chr_civilian_worker_v1 LOD0=8308 tris (each LOD0-LOD3 + _COL + ARKit shape keys)",
+        "90/90 SHA-256 registered assets (60,362,414 bytes) verified across assets/PROVENANCE.json & test_asset_pipeline.py",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=540 Failed=0 twice consecutively (exit 0)",
+        "Intel Arc 130T Vulkan captures (BorealOutpost Forward+ 572 draw calls / Mobile tag 128 draw calls <= 250 cap; ProvingGround 175 / 47 draw calls)"
+      ],
       "risks": ["RISK-003"],
-      "defects": ["DEFECT-005"],
+      "defects": ["DEFECT-005 (character anatomical & facial half RESOLVED; hero weapon/optics targeted in 16.2)"],
       "approval": "PENDING"
     },
     {
@@ -534,7 +550,7 @@
       "objective": "Overhaul MR-762 Talon and P9C Kestrel to hero fidelity (knurled turrets, picatinny rails, fasteners, dark coated optical lens shader, bipod/suppressor) and create the missing S90 Whisper .glb (DEFECT-005).",
       "dependencies": ["16.1"],
       "agents": ["character-artist-3d", "material-texture-artist", "technical-artist-pipeline"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.90, "tokens_best": 36000, "tokens_cap": 54000},
       "actuals": {},
       "deliverables": ["tools/blender/build_mr762_talon_weapon.py", "tools/blender/build_p9c_kestrel_weapon.py", "tools/blender/build_s90_whisper_weapon.py", "game/weapons/weapon_viewmodel_rig.gd"],
