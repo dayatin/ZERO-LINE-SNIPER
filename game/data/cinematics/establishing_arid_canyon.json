@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "establishing_arid_canyon",
+  "title": "Highland Canyon Overlook",
+  "shots": [
+    {
+      "id": "canyon_ridge_sweep",
+      "rig_mode": "dolly_track",
+      "ease_mode": "smoothstep",
+      "transition_mode": "dip_to_black",
+      "transition_duration_s": 0.45,
+      "duration_s": 2.4,
+      "start_pos": [-34.0, 26.0, 14.0],
+      "end_pos": [22.0, 20.0, -28.0],
+      "look_target": [-4.0, 4.0, -68.0],
+      "end_look_target": [2.0, 4.5, -92.0],
+      "start_fov_deg": 60.0,
+      "end_fov_deg": 48.0,
+      "rule_of_thirds_bias": [-0.08, 0.05],
+      "dof_blur_distance_m": 62.0,
+      "dof_amount": 0.08
+    },
+    {
+      "id": "watchtower_overwatch_descend",
+      "rig_mode": "dolly_track",
+      "ease_mode": "ease_out_cubic",
+      "transition_mode": "crossfade",
+      "transition_duration_s": 0.40,
+      "duration_s": 1.6,
+      "start_pos": [14.0, 16.0, -8.0],
+      "end_pos": [-2.2, 5.2, 1.8],
+      "look_target": [2.0, 3.8, -92.0],
+      "end_look_target": [0.0, 3.2, -92.0],
+      "start_fov_deg": 48.0,
+      "end_fov_deg": 62.0,
+      "rule_of_thirds_bias": [0.0, 0.0],
+      "dof_blur_distance_m": 48.0,
+      "dof_amount": 0.05
+    }
+  ]
+}

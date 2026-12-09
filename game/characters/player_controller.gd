@@ -369,8 +369,22 @@ func spot_current_binocular_target() -> Dictionary:
 	return entry
 
 
+func is_cinematic_locked() -> bool:
+	if ServiceRegistry == null:
+		return false
+	if ServiceRegistry.has_service(&"bullet_follow_camera"):
+		var bfc := ServiceRegistry.get_service(&"bullet_follow_camera") as BulletFollowCamera
+		if bfc != null and bfc.phase != BulletFollowCamera.Phase.INACTIVE:
+			return true
+	if ServiceRegistry.has_service(&"cutscene_director"):
+		var cd := ServiceRegistry.get_service(&"cutscene_director") as CutsceneDirector
+		if cd != null and cd.sequencer != null and cd.sequencer.is_playing:
+			return true
+	return false
+
+
 func step_simulation(delta: float, input: InputAdapter) -> void:
-	if input == null or is_dead:
+	if input == null or is_dead or is_cinematic_locked():
 		return
 
 	if input.consume_just_pressed(&"camera_reset") and _camera_rig != null:
@@ -694,6 +708,24 @@ func _spawn_ballistic_round(pre_fire_recoil: Vector2 = Vector2.ZERO) -> void:
 			var ac := ServiceRegistry.get_service(&"acoustic_controller") as AcousticBallisticsController
 			if ac != null and proj != null:
 				ac.queue_shot_acoustics(muzzle_origin, proj.vel, is_suppressed, wid, muzzle_origin)
+		if proj != null and ServiceRegistry.has_service(&"bullet_follow_camera"):
+			var bfc := ServiceRegistry.get_service(&"bullet_follow_camera") as BulletFollowCamera
+			if bfc != null and bfc.phase == BulletFollowCamera.Phase.INACTIVE and bfc.cin_rig != null and is_inside_tree() and get_world_3d() != null:
+				var qual: Dictionary = bfc.evaluate_shot_qualification(
+					muzzle_origin,
+					bore_dir,
+					ammo,
+					pm.solver,
+					get_world_3d().direct_space_state,
+					[get_rid()]
+				)
+				if bool(qual.get("qualifies", false)):
+					bfc.begin_follow(
+						proj,
+						qual.get("impact_pos", muzzle_origin + bore_dir * 120.0) as Vector3,
+						bfc.cin_rig,
+						_camera_rig
+					)
 
 
 func _update_interaction(input: InputAdapter) -> void:

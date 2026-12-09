@@ -948,3 +948,15 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=586 Failed=0` twice consecutively (`exit 0`, zero script errors or ObjectDB/resource leaks).
 - Intel Arc `130T` Vulkan `Forward+` (`160` draw calls) and `Forward Mobile` (`49` draw calls `<= 250` cap) captures visually verified under [`tests/visual_baseline/subphase_22_2/`](file:///h:/sniper/tests/visual_baseline/subphase_22_2/arid_canyon_forward_plus.png); `--smoke-boot`, `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` all exited `0`.
+
+
+## [Stage 23 — Subphase 23.1] — 2026-12-09 (Blender 3D Binoculars & Arid Biome Assets, Live Bullet-Cam & Cutscenes)
+### Added / Updated
+- Generated 4 production Blender `4.5.10 LTS` assets in [`tools/blender/`](file:///h:/sniper/tools/blender/build_tactical_binoculars_asset.py) (`prop_tactical_binoculars_v1`, `prop_wind_flag_v1`, `env_arid_watchtower_v1`, `env_sandstone_cliff_v1`), passed `validate_asset.py` & Cycles Visual QA, synced to `game/assets/`, and registered SHA-256 digests in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) (`95/95`).
+- Integrated `prop_wind_flag_v1.glb` (`FlagPivot` + `WindFlag_Pennant_LOD0` reactive yaw/droop) and `prop_tactical_binoculars_v1.glb` into [`proving_ground.gd`](file:///h:/sniper/game/world/proving_ground.gd), and integrated `env_arid_watchtower_v1.glb` + batched `SandstoneCliffsMultiMesh` into [`arid_canyon_level.gd`](file:///h:/sniper/game/world/arid_canyon_level.gd).
+- Wired live `BulletFollowCamera` qualification/slow-motion tracking (`F6` policy toggle, `Space`/`Esc` skip, real-delta stepping, guaranteed `Engine.time_scale = 1.0` & camera restoration) and `CutsceneDirector` establishing sweeps ([`establishing_arid_canyon.json`](file:///h:/sniper/game/data/cinematics/establishing_arid_canyon.json) + `establishing_boreal_valley.json`) into [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd), [`player_controller.gd`](file:///h:/sniper/game/characters/player_controller.gd), and [`cutscene_director.gd`](file:///h:/sniper/game/cinematics/cutscene_director.gd).
+- Added [`test_live_cinematics_and_assets.gd`](file:///h:/sniper/tests/integration/test_live_cinematics_and_assets.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=590 Failed=0` twice consecutively (`exit 0`, zero script errors or leaks).
+- Python asset pipeline (`tests/asset/test_asset_pipeline.py`): `95/95` assets verified with Godot `4.7.2-stable` import.
+- Intel Arc `130T` Vulkan `Forward+` (`242` / `164` draw calls) and `Forward Mobile` (`83` / `52` draw calls `<= 250` cap) captures visually verified under [`tests/visual_baseline/subphase_23_1/`](file:///h:/sniper/tests/visual_baseline/subphase_23_1/arid_canyon_forward_plus.png); `--smoke-boot`, `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` all exited `0`.

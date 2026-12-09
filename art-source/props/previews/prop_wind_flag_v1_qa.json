@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_wind_flag_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Flag_AnchorBase",
+    "MAT_Flag_GalvanizedPole",
+    "MAT_Flag_HiVisOrange"
+  ],
+  "triangles": {
+    "LOD0": 212,
+    "LOD1": 32,
+    "LOD2": 0,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 4000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

@@ -59,7 +59,8 @@ func start_cutscene(seq_id_or_path: String, quality_tier: int = QualityAdapter.T
 func start_establishing_shot(
 	weather_id: String = "",
 	time_of_day_h: float = -1.0,
-	quality_tier: int = QualityAdapter.Tier.MEDIUM
+	quality_tier: int = QualityAdapter.Tier.MEDIUM,
+	seq_id: String = "establishing_boreal_valley"
 ) -> bool:
 	if atmosphere != null:
 		if not weather_id.is_empty():
@@ -68,7 +69,7 @@ func start_establishing_shot(
 		if time_of_day_h >= 0.0:
 			atmosphere.set_time_of_day(time_of_day_h)
 			atmosphere_keyframes_applied += 1
-	return start_cutscene("establishing_boreal_valley", quality_tier)
+	return start_cutscene(seq_id, quality_tier)
 
 
 func skip_cutscene() -> void:

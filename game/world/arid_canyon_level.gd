@@ -6,7 +6,8 @@ extends Node3D
 ## swirling canyon crosswind corridors, weathered desert outpost + floodlight grid console,
 ## soaring canyon raptors, TacticalNpcAgent garrison, AiLodScheduler, and extraction beacon.
 
-const WATCHTOWER_SCENE_PATH := "res://assets/environments/env_watchtower_v1.glb"
+const WATCHTOWER_SCENE_PATH := "res://assets/environments/env_arid_watchtower_v1.glb"
+const SANDSTONE_CLIFF_SCENE_PATH := "res://assets/environments/env_sandstone_cliff_v1.glb"
 const COMPOUND_SCENE_PATH := "res://assets/environments/env_field_outpost_v1.glb"
 const BARRIER_SCENE_PATH := "res://assets/props/prop_concrete_barrier_v1.glb"
 const BENCH_SCENE_PATH := "res://assets/props/prop_range_bench_v1.glb"
@@ -347,6 +348,38 @@ func _build_outpost_compound_and_boulders() -> void:
 				mm.set_instance_transform(idx, xforms[idx])
 			mmi.multimesh = mm
 			add_child(mmi)
+
+	# 4b. Stratified Sandstone Cliff Monoliths framing canyon walls (1 draw call via MultiMeshInstance3D)
+	if ResourceLoader.exists(SANDSTONE_CLIFF_SCENE_PATH):
+		var c_scene := ResourceLoader.load(SANDSTONE_CLIFF_SCENE_PATH) as PackedScene
+		var c_mesh: Mesh = _extract_first_lod0_mesh(c_scene)
+		if c_mesh != null:
+			for s_i: int in range(c_mesh.get_surface_count()):
+				var smat: Material = c_mesh.surface_get_material(s_i)
+				if smat != null and not warmup_materials.has(smat):
+					warmup_materials.append(smat)
+			var c_mmi := MultiMeshInstance3D.new()
+			c_mmi.name = "SandstoneCliffsMultiMesh"
+			var c_mm := MultiMesh.new()
+			c_mm.transform_format = MultiMesh.TRANSFORM_3D
+			c_mm.mesh = c_mesh
+			var c_rng := RandomNumberGenerator.new()
+			c_rng.seed = 20262301
+			var c_xforms: Array[Transform3D] = []
+			for _k: int in range(22):
+				var side: float = -1.0 if (c_rng.randf() < 0.5) else 1.0
+				var cx: float = side * c_rng.randf_range(34.0, 96.0)
+				var cz: float = c_rng.randf_range(-420.0, 12.0)
+				var cy: float = sample_canyon_height_at(cx, cz) - 1.2
+				var csc: float = c_rng.randf_range(1.6, 3.2)
+				var yaw_rad: float = c_rng.randf_range(-0.45, 0.45) + (0.0 if side > 0.0 else PI)
+				var c_basis := Basis(Vector3.UP, yaw_rad).scaled(Vector3(csc * 1.15, csc * 1.25, csc))
+				c_xforms.append(Transform3D(c_basis, Vector3(cx, cy, cz)))
+			c_mm.instance_count = c_xforms.size()
+			for idx_c: int in range(c_xforms.size()):
+				c_mm.set_instance_transform(idx_c, c_xforms[idx_c])
+			c_mmi.multimesh = c_mm
+			add_child(c_mmi)
 
 	# 5. South Timber Trail Extraction Beacon at (-12, y, 2)
 	var ex_x: float = -12.0

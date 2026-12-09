@@ -1705,8 +1705,15 @@
         "REQ-WLD-001"
       ],
       "objective": "Replace flat-shaded faceted white HorizonVistaRing triangles with smooth-normal multi-ridge fractal mountains using custom rock/snowline/forest-skirt/aerial-perspective PBR shader, and overhaul ProvingGroundLevel with contoured embankments, wind-reactive range flags, distance markers, and lush foliage framing.",
-      "dependencies": ["21.2"],
-      "agents": ["environment-world-artist", "graphics-rendering-engineer", "technical-artist-pipeline", "qa-performance-engineer"],
+      "dependencies": [
+        "21.2"
+      ],
+      "agents": [
+        "environment-world-artist",
+        "graphics-rendering-engineer",
+        "technical-artist-pipeline",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.70,
@@ -1837,7 +1844,7 @@
         "technical-artist-pipeline",
         "cinematics-camera-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 3.00,
         "elapsed_hours": 1.10,
@@ -1851,7 +1858,12 @@
         "tokens_best": 32000,
         "tokens_cap": 50000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.90,
+        "tokens_actual": 34500,
+        "notes": "4 Blender 4.5.10 LTS assets built, Cycles Visual QA inspected (binoculars material contrast/lens pride corrected), PROVENANCE.json SHA-256 registered (95/95), wired into ProvingGroundLevel + AridCanyonLevel + AppRoot BulletFollowCamera/CutsceneDirector; Passed=590 Failed=0 x2; Mobile draw calls 83 / 52 <= 250."
+      },
       "deliverables": [
         "tools/blender/build_tactical_binoculars_asset.py",
         "tools/blender/build_wind_flag_asset.py",
@@ -1861,7 +1873,14 @@
         "game/cinematics/cutscene_director.gd",
         "tests/integration/test_live_cinematics_and_assets.gd"
       ],
-      "evidence": [],
+      "evidence": [
+        "python tests/asset/test_asset_pipeline.py -> 95/95 verified",
+        "godot --headless --path game -- --run-tests (x2) -> Passed=590 Failed=0",
+        "tests/visual_baseline/subphase_23_1/proving_ground_forward_plus.png (draw_calls=242)",
+        "tests/visual_baseline/subphase_23_1/proving_ground_mobile.png (draw_calls=83 <= 250)",
+        "tests/visual_baseline/subphase_23_1/arid_canyon_forward_plus.png (draw_calls=164)",
+        "tests/visual_baseline/subphase_23_1/arid_canyon_mobile.png (draw_calls=52 <= 250)"
+      ],
       "risks": [
         "RISK-002",
         "RISK-004"
@@ -1869,7 +1888,7 @@
       "defects": [
         "DEFECT-011"
       ],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "23.2",
@@ -1891,7 +1910,7 @@
         "documentation-agent",
         "qa-performance-engineer"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.40,
         "elapsed_hours": 0.90,

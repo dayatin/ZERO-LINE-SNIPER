@@ -1,0 +1,23 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_arid_watchtower_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Arid_BleachedTimber",
+    "MAT_Arid_SandstonePlinth",
+    "MAT_Arid_ShadeCanvas",
+    "MAT_Arid_WeatheredSteel"
+  ],
+  "triangles": {
+    "LOD0": 324,
+    "LOD1": 192,
+    "LOD2": 168,
+    "LOD3": 0,
+    "COLLISION": 72,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 12000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

@@ -17,6 +17,8 @@ const SUPPLY_CRATES_SCENE_PATH := "res://assets/props/prop_supply_crates_v1.glb"
 const FUEL_DRUM_SCENE_PATH := "res://assets/props/prop_fuel_drum_v1.glb"
 const SANDBAG_WALL_SCENE_PATH := "res://assets/props/prop_sandbag_wall_v1.glb"
 const AMMO_CASE_SCENE_PATH := "res://assets/props/prop_ammo_case_v1.glb"
+const WIND_FLAG_SCENE_PATH := "res://assets/props/prop_wind_flag_v1.glb"
+const BINOCULARS_PROP_SCENE_PATH := "res://assets/props/prop_tactical_binoculars_v1.glb"
 const TERRAIN_SPLAT_SHADER_PATH := "res://world/shaders/terrain_biome_splat.gdshader"
 
 var warmup_materials: Array[Material] = []
@@ -320,6 +322,9 @@ func _spawn_production_assets() -> void:
 		floodlight_switch.add_child(sw_area)
 		floodlight_switch.interacted.connect(_on_floodlights_toggled)
 		bench.add_child(floodlight_switch)
+		var binos_prop: Node3D = _instantiate_glb(BINOCULARS_PROP_SCENE_PATH, "BenchRangefinderBinoculars", Vector3(1.40, 0.85, -2.96), 158.0)
+		if binos_prop != null:
+			placed_story_props.append(binos_prop)
 
 	# 2. Climbable Sniper Observation Watchtower on left flank of firing pad
 	var tower: Node3D = _instantiate_glb(WATCHTOWER_SCENE_PATH, "ObservationWatchtower", Vector3(-6.2, 0.0, -3.5), 0.0)
@@ -408,17 +413,11 @@ func _spawn_production_assets() -> void:
 			add_child(spot)
 			range_floodlights.append(spot)
 
-	# 5. Range Distance Marker Boards (100m - 500m) & Live Wind-Reactive Range Flags
+	# 5. Range Distance Marker Boards (100m - 500m) & Live Wind-Reactive Blender Wind Flags
 	var sign_mat := StandardMaterial3D.new()
 	sign_mat.albedo_color = Color(0.16, 0.19, 0.16)
 	sign_mat.roughness = 0.82
-	var post_mat: Material = pbr_library.get_standard_material("mat_brushed_gunmetal") if pbr_library != null else sign_mat
-	var flag_mat := StandardMaterial3D.new()
-	flag_mat.albedo_color = Color(0.95, 0.34, 0.08)
-	flag_mat.roughness = 0.72
-	flag_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	warmup_materials.append(sign_mat)
-	warmup_materials.append(flag_mat)
 
 	for d_m: int in [100, 200, 300, 400, 500]:
 		var mk := Node3D.new()
@@ -440,28 +439,22 @@ func _spawn_production_assets() -> void:
 
 	for f_dist: float in [100.0, 200.0, 300.0, 400.0]:
 		var f_pos := Vector3(11.0, 0.0, -f_dist)
-		var fp := Node3D.new()
-		fp.name = "RangeWindFlag_%.0fm" % f_dist
-		fp.position = f_pos
-		var pole := MeshInstance3D.new()
-		pole.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(0.08, 3.6, 0.08), 0.01)
-		pole.position = Vector3(0.0, 1.8, 0.0)
-		pole.material_override = post_mat
-		fp.add_child(pole)
-
-		var pivot := Node3D.new()
-		pivot.name = "FlagPivot"
-		pivot.position = Vector3(0.0, 3.35, 0.0)
-		fp.add_child(pivot)
-
-		var cloth := MeshInstance3D.new()
-		cloth.name = "FlagBanner"
-		cloth.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(1.45, 0.42, 0.03), 0.008)
-		cloth.position = Vector3(0.74, -0.04, 0.0)
-		cloth.material_override = flag_mat
-		pivot.add_child(cloth)
-		add_child(fp)
-		wind_flags.append({"root": fp, "pivot": pivot, "cloth": cloth, "world_pos": f_pos})
+		var fp: Node3D = _instantiate_glb(WIND_FLAG_SCENE_PATH, "RangeWindFlag_%.0fm" % f_dist, f_pos, 0.0)
+		if fp != null:
+			var pennant: Node3D = fp.find_child("WindFlag_Pennant_LOD0", true, false) as Node3D
+			var pivot := Node3D.new()
+			pivot.name = "FlagPivot"
+			if pennant != null and pennant.get_parent() != null:
+				var p_parent: Node = pennant.get_parent()
+				pivot.position = pennant.position
+				p_parent.add_child(pivot)
+				pennant.reparent(pivot, false)
+				pennant.position = Vector3.ZERO
+			else:
+				pivot.position = Vector3(0.0, 3.35, 0.0)
+				fp.add_child(pivot)
+				pennant = pivot
+			wind_flags.append({"root": fp, "pivot": pivot, "cloth": pennant, "world_pos": f_pos})
 
 	# 6. Ecological valley-slope Boreal Pine, Silver Birch & Fallen Log forest flanks (outside |X| < 13.8m firing lanes)
 	foliage_field = FoliageField.new()

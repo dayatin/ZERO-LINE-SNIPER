@@ -49,6 +49,11 @@ var _boreal_outpost: BorealOutpostLevel
 var _arid_canyon: AridCanyonLevel
 var _ambience_ctrl: EnvironmentalAmbienceController = null
 var _music_director: AdaptiveMusicDirector = null
+var _cin_rig: CinematicCameraRig = null
+var _cin_sequencer: CinematicSequencer = null
+var _cutscene_director: CutsceneDirector = null
+var _bullet_follow_cam: BulletFollowCamera = null
+var _cinematic_fade_rect: ColorRect = null
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
 var _skip_main_menu: bool = false
@@ -418,6 +423,36 @@ func _build_bootstrap_overlay() -> void:
 	canvas.add_child(_mission_debrief)
 	ServiceRegistry.register_service(&"mission_debrief", _mission_debrief)
 
+	_cin_rig = CinematicCameraRig.new()
+	_cin_rig.name = "AppCinCameraRig"
+	add_child(_cin_rig)
+	_cin_sequencer = CinematicSequencer.new()
+	_cin_sequencer.name = "AppCinSequencer"
+	add_child(_cin_sequencer)
+	_cin_sequencer.bind_rigs(_cin_rig, _player._camera_rig if _player != null else null, null)
+	_cutscene_director = CutsceneDirector.new()
+	_cutscene_director.name = "AppCutsceneDirector"
+	_cutscene_director.restore_atmosphere_on_finish = false
+	add_child(_cutscene_director)
+	_bind_cutscene_director_to_active_level()
+	ServiceRegistry.register_service(&"cutscene_director", _cutscene_director)
+
+	_bullet_follow_cam = BulletFollowCamera.new()
+	_bullet_follow_cam.name = "AppBulletFollowCamera"
+	_bullet_follow_cam.policy = BulletFollowCamera.Policy.CINEMATIC
+	_bullet_follow_cam.min_qualify_distance_m = 85.0
+	_bullet_follow_cam.cin_rig = _cin_rig
+	_bullet_follow_cam.player_rig = _player._camera_rig if _player != null else null
+	add_child(_bullet_follow_cam)
+	ServiceRegistry.register_service(&"bullet_follow_camera", _bullet_follow_cam)
+
+	_cinematic_fade_rect = ColorRect.new()
+	_cinematic_fade_rect.name = "AppCinematicFadeRect"
+	_cinematic_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cinematic_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cinematic_fade_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	canvas.add_child(_cinematic_fade_rect)
+
 	_pause_menu.launch_proving_ground_requested.connect(func() -> void: switch_to_proving_ground())
 	_pause_menu.launch_campaign_op_requested.connect(func(mid: String) -> void: deploy_to_campaign_op(mid))
 	_pause_menu.return_to_main_menu_requested.connect(func() -> void: sync_mouse_capture_mode())
@@ -444,7 +479,54 @@ func _build_bootstrap_overlay() -> void:
 	sync_mouse_capture_mode()
 
 
+func _cancel_active_cinematics() -> void:
+	if _bullet_follow_cam != null and _bullet_follow_cam.phase != BulletFollowCamera.Phase.INACTIVE:
+		_bullet_follow_cam.cancel_follow()
+	if _cutscene_director != null and _cutscene_director.sequencer != null and _cutscene_director.sequencer.is_playing:
+		_cutscene_director.skip_cutscene()
+	Engine.time_scale = 1.0
+
+
+func _bind_cutscene_director_to_active_level() -> void:
+	if _cutscene_director == null or _cin_sequencer == null:
+		return
+	var act_vfx: ImpactVfxManager = null
+	var act_atmo: AtmosphereController = null
+	if _boreal_outpost != null:
+		act_vfx = _boreal_outpost.impact_vfx_manager
+		act_atmo = _boreal_outpost.atmosphere_controller
+	elif _arid_canyon != null:
+		act_vfx = _arid_canyon.impact_vfx_manager
+		act_atmo = _arid_canyon.atmosphere_controller
+	elif _proving_ground != null:
+		act_vfx = _proving_ground.impact_vfx_manager
+		act_atmo = _proving_ground.atmosphere_controller
+	var p_rig: PlayerCameraRig = _player._camera_rig if _player != null else null
+	_cin_sequencer.bind_rigs(_cin_rig, p_rig, null)
+	if _bullet_follow_cam != null:
+		_bullet_follow_cam.cin_rig = _cin_rig
+		_bullet_follow_cam.player_rig = p_rig
+	_cutscene_director.bind_systems(_cin_sequencer, act_vfx, act_atmo, _player.character_rig if _player != null else null)
+
+
+func set_bullet_cam_policy(new_policy: int) -> void:
+	if _bullet_follow_cam != null:
+		_bullet_follow_cam.policy = clampi(new_policy, BulletFollowCamera.Policy.OFF, BulletFollowCamera.Policy.CINEMATIC) as BulletFollowCamera.Policy
+
+
+func cycle_bullet_cam_policy() -> int:
+	if _bullet_follow_cam == null:
+		return BulletFollowCamera.Policy.OFF
+	var nxt: int = (int(_bullet_follow_cam.policy) + 1) % 3
+	set_bullet_cam_policy(nxt)
+	var names := ["OFF", "CRITICAL ONLY", "CINEMATIC"]
+	if _tactical_hud != null:
+		_tactical_hud.show_progression_toast("BULLET CAM: %s" % names[nxt], "F6 to cycle policy | Space / Esc to skip")
+	return nxt
+
+
 func switch_to_proving_ground() -> Dictionary:
+	_cancel_active_cinematics()
 	var res: Dictionary = _scene_director.switch_level(
 		self,
 		"proving_ground",
@@ -463,6 +545,7 @@ func switch_to_proving_ground() -> Dictionary:
 	_proving_ground = _scene_director.proving_ground_ref
 	_boreal_outpost = _scene_director.boreal_outpost_ref
 	_arid_canyon = _scene_director.arid_canyon_ref
+	_bind_cutscene_director_to_active_level()
 	if _ambience_ctrl != null:
 		_ambience_ctrl.set_environment_state("clear_day", false)
 	if _tactical_hud != null:
@@ -473,6 +556,7 @@ func switch_to_proving_ground() -> Dictionary:
 
 
 func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_env: Dictionary = {}) -> Dictionary:
+	_cancel_active_cinematics()
 	var tgt_level: String = "arid_canyon" if mission_id == "op_glass_watchtower" else "boreal_outpost"
 	var res: Dictionary = _scene_director.switch_level(
 		self,
@@ -492,11 +576,18 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	_proving_ground = _scene_director.proving_ground_ref
 	_boreal_outpost = _scene_director.boreal_outpost_ref
 	_arid_canyon = _scene_director.arid_canyon_ref
+	_bind_cutscene_director_to_active_level()
 	var active_atmo: AtmosphereController = _boreal_outpost.atmosphere_controller if _boreal_outpost != null else (_arid_canyon.atmosphere_controller if _arid_canyon != null else null)
 	if _ambience_ctrl != null and active_atmo != null:
 		_ambience_ctrl.set_environment_state(active_atmo.current_weather_id, false)
 	if _tactical_hud != null and _app_mission_mgr != null:
 		_tactical_hud.difficulty_assists_enabled = bool(DifficultyProfile.get_spec(_app_mission_mgr.difficulty_tier).get("hud_assists", true))
+	if not is_cli_automated_mode() and _cutscene_director != null:
+		var est_seq: String = "establishing_arid_canyon" if tgt_level == "arid_canyon" else "establishing_boreal_valley"
+		var w_id: String = active_atmo.current_weather_id if active_atmo != null else ""
+		var tod_h: float = active_atmo.time_of_day_hours if active_atmo != null else -1.0
+		var q_tier: int = int(platform.quality.current_tier) if platform != null else QualityAdapter.Tier.MEDIUM
+		_cutscene_director.start_establishing_shot(w_id, tod_h, q_tier, est_seq)
 	_refresh_overlay()
 	sync_mouse_capture_mode()
 	return res
@@ -766,7 +857,18 @@ func _input(event: InputEvent) -> void:
 				return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc: int = (event as InputEventKey).keycode
-		if kc == KEY_F9:
+		if kc == KEY_SPACE or kc == KEY_ESCAPE:
+			if _bullet_follow_cam != null and _bullet_follow_cam.phase != BulletFollowCamera.Phase.INACTIVE:
+				_bullet_follow_cam.cancel_follow()
+				get_viewport().set_input_as_handled()
+				return
+			if _cutscene_director != null and _cutscene_director.sequencer != null and _cutscene_director.sequencer.is_playing:
+				_cutscene_director.skip_cutscene()
+				get_viewport().set_input_as_handled()
+				return
+		if kc == KEY_F6:
+			cycle_bullet_cam_policy()
+		elif kc == KEY_F9:
 			_touch_preview_forced = not _touch_preview_forced
 			if _touch_overlay != null:
 				_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
@@ -851,6 +953,15 @@ func _process(delta: float) -> void:
 	if platform.quality.evaluate_hysteresis(delta, telemetry.get_p95_frame_ms(), get_viewport()):
 		var t_idx: int = int(platform.quality.current_tier)
 		EventBus.quality_tier_changed.emit(t_idx, QualityAdapter.TIER_NAMES[t_idx], platform.quality.render_scale)
+
+	var real_dt: float = clampf(delta / maxf(Engine.time_scale, 0.05), 0.001, 0.1)
+	if _cutscene_director != null:
+		_cutscene_director.step_cutscene(real_dt)
+		if _cinematic_fade_rect != null and _cin_sequencer != null:
+			_cinematic_fade_rect.color.a = clampf(_cin_sequencer.fade_alpha, 0.0, 1.0) if _cin_sequencer.is_playing else 0.0
+	if _bullet_follow_cam != null:
+		var space_st: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
+		_bullet_follow_cam.step_bullet_cam(real_dt, space_st)
 
 	var modal_now: bool = is_any_modal_open()
 	if modal_now != _last_modal_open:
@@ -1644,3 +1755,7 @@ func _run_test_suites() -> void:
 	var runner: Object = runner_script.new()
 	var rc: int = await runner.call("run_all", self, tests_root)
 	get_tree().quit(rc)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
