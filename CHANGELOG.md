@@ -905,3 +905,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=572 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings; AI LOD step `0.28 ms <= 1.5 ms`).
 - Intel Arc `130T` Vulkan `--smoke-boot` + `Forward+`/`Forward Mobile` (`136` draw calls `<= 250` cap) visual QA under [`tests/visual_baseline/subphase_20_2/`](file:///h:/sniper/tests/visual_baseline/subphase_20_2/boreal_outpost_live_garrison_fp.png) verified cleanly; `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` (`732` text files, `0` secrets) all exited `0`.
+
+
+## [Stage 21 — Subphase 21.1] — 2026-12-09 (Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief)
+### Added / Updated
+- Extended [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd) with `achievement_unlocked(ach_id, title, description)` and upgraded [`progression_manager.gd`](file:///h:/sniper/game/gameplay/progression_manager.gd) with operator rank titles (`RANK_TITLES`), 12 verifiable tactical achievements (`ACHIEVEMENTS`), live shot/drill XP ingestion (`record_live_shot_hit`, `record_drill_result`), career best telemetry (`career_hits`, `range_best_score`, `longest_hit_m`, `best_times_s`), and backward-compatible `to_dict()`/`from_dict()` serialization.
+- Wired `ProgressionManager`, `RegionalPersistence`, and crash-safe SHA-256 `.tmp/.dat/.bak` [`campaign_save_controller.gd`](file:///h:/sniper/game/gameplay/campaign_save_controller.gd) into [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) boot, `ServiceRegistry`, live shot/drill/mission signals, pause/exit autosave, and `MissionPlanningOverlay`.
+- Added fading top-right achievement/rank-up toast notifications to [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd), live career summary bar to [`main_menu_controller.gd`](file:///h:/sniper/game/ui/main_menu_controller.gd), and XP/Rank/Achievement/Unlock breakdown + dark UI theming to [`mission_debrief_overlay.gd`](file:///h:/sniper/game/ui/mission_debrief_overlay.gd).
+- Added [`test_live_progression_persistence.gd`](file:///h:/sniper/tests/integration/test_live_progression_persistence.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=576 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings).
+- Intel Arc `130T` Vulkan `Forward+` `--smoke-boot` and inspected visual captures [`proving_ground_main_menu.png`](file:///h:/sniper/tests/visual_baseline/subphase_21_1/proving_ground_main_menu.png) (`233` draw calls) and [`boreal_outpost_debrief.png`](file:///h:/sniper/tests/visual_baseline/subphase_21_1/boreal_outpost_debrief.png) (`580` draw calls); `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` all exited `0`.

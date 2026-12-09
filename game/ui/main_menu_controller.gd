@@ -25,6 +25,7 @@ var freeroam_overlay: FreeRoamOpsOverlay = null
 var challenge_panel: RangeChallengePanel = null
 var scenario_editor: ScenarioEditorPanel = null
 var player_ref: PlayerController = null
+var progression: ProgressionManager = null
 
 var menu_open: bool = false
 var is_main_menu_mode: bool = false
@@ -53,16 +54,22 @@ var btn_touch_scale: Button
 var btn_touch_opacity: Button
 var btn_audio_master: Button
 var _header_label: Label
+var _career_label: Label
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER)
 	offset_left = -360.0
 	offset_right = 360.0
-	offset_top = -250.0
-	offset_bottom = 250.0
+	offset_top = -245.0
+	offset_bottom = 275.0
 	visible = false
 	_build_menu()
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.progression_updated.is_connected(_on_progression_updated):
+		EventBus.progression_updated.disconnect(_on_progression_updated)
 
 
 func bind_systems(
@@ -100,6 +107,22 @@ func bind_systems(
 	if ui_breakpoints != null:
 		theme = ui_breakpoints.tokens.build_godot_theme()
 	_sync_labels()
+
+
+func bind_progression(p_prog: ProgressionManager) -> void:
+	progression = p_prog
+	if EventBus != null and not EventBus.progression_updated.is_connected(_on_progression_updated):
+		EventBus.progression_updated.connect(_on_progression_updated)
+	_sync_labels()
+
+
+func _on_progression_updated(_xp: int, _rank: int, _unlock_cnt: int) -> void:
+	_sync_labels()
+
+
+func get_career_summary_text() -> String:
+	_build_menu()
+	return _career_label.text if _career_label != null else ""
 
 
 func open_main_menu() -> void:
@@ -211,6 +234,13 @@ func _build_menu() -> void:
 	_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root_vb.add_child(_header_label)
 
+	_career_label = Label.new()
+	_career_label.text = "Rank 1 (Recruit)  |  0 XP  |  Achievements: 0 / 12"
+	_career_label.add_theme_font_size_override("font_size", 13)
+	_career_label.add_theme_color_override("font_color", Color(0.76, 0.90, 0.72))
+	_career_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root_vb.add_child(_career_label)
+
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	root_vb.add_child(cols)
@@ -315,6 +345,19 @@ func _sync_labels() -> void:
 	if _header_label == null:
 		return
 	_header_label.text = "ZERO LINE — MAIN MENU" if is_main_menu_mode else "ZERO LINE — PAUSED (ESC)"
+	if _career_label != null:
+		if progression != null:
+			_career_label.text = "Rank %d (%s)  |  %d XP  |  Achievements: %d / %d  |  Longest Hit: %.0f m  |  Best Range: %d PTS" % [
+				progression.rank,
+				progression.get_rank_title(),
+				progression.xp,
+				progression.unlocked_achievements.size(),
+				ProgressionManager.ACHIEVEMENTS.size(),
+				progression.longest_hit_m,
+				progression.range_best_score,
+			]
+		else:
+			_career_label.text = "Rank 1 (Recruit)  |  0 XP  |  Achievements: 0 / %d" % ProgressionManager.ACHIEVEMENTS.size()
 	if btn_main_menu != null:
 		btn_main_menu.visible = not is_main_menu_mode
 	if btn_resume != null:

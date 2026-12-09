@@ -6,14 +6,41 @@ extends RefCounted
 
 const DEFAULT_CATALOG_PATH := "res://data/progression/unlock_catalog.json"
 const XP_PER_RANK := 250
+const RANK_TITLES := [
+	"Recruit",
+	"Marksman",
+	"Sharpshooter",
+	"Recon Specialist",
+	"Long-Range Phantom",
+	"Zero Line Operative",
+]
+const ACHIEVEMENTS := [
+	{"id": "ach_first_blood", "title": "First Blood", "desc": "Confirm your first target or enemy hit."},
+	{"id": "ach_steel_100", "title": "Steel Ringer", "desc": "Score a confirmed hit at 100 m or farther."},
+	{"id": "ach_long_shot_300", "title": "Long Shot 300m+", "desc": "Score a confirmed hit at 300 m or farther."},
+	{"id": "ach_ghost_500", "title": "500m Ghost", "desc": "Score a precision hit at 480 m or farther."},
+	{"id": "ach_headhunter", "title": "Headhunter", "desc": "Land 5 career lethal headshots."},
+	{"id": "ach_silent_valley", "title": "Silent Valley", "desc": "Complete an operation with Ghost Stealth Bonus."},
+	{"id": "ach_rank_marksman", "title": "Qualified Marksman", "desc": "Reach Operator Rank 2."},
+	{"id": "ach_rank_operative", "title": "Zero Line Operative", "desc": "Reach Operator Rank 6."},
+	{"id": "ach_radar_saboteur", "title": "Signal Blackout", "desc": "Destroy Vanguard Telemetry Radar."},
+	{"id": "ach_s_rank", "title": "Surgical Perfection", "desc": "Earn an S Rank on any Campaign Operation."},
+	{"id": "ach_drill_medal", "title": "Range Qualifier", "desc": "Earn a medal on a Proving Ground drill."},
+	{"id": "ach_steel_master", "title": "Steel Master", "desc": "Record 10 confirmed target hits."},
+]
 
 var xp: int = 0
 var rank: int = 1
 var missions_completed: int = 0
 var ghost_missions: int = 0
 var headshots_total: int = 0
+var career_hits: int = 0
+var range_best_score: int = 0
+var longest_hit_m: float = 0.0
 var completed_mission_ids: PackedStringArray = PackedStringArray()
+var unlocked_achievements: PackedStringArray = PackedStringArray()
 var best_grades: Dictionary = {}
+var best_times_s: Dictionary = {}
 var unlocked_items: Dictionary = {}
 var catalog_entries: Array[Dictionary] = []
 
@@ -46,16 +73,75 @@ func is_unlocked(item_id: String) -> bool:
 	return bool(unlocked_items.get(item_id, false))
 
 
+func get_rank_title(r: int = -1) -> String:
+	var use_r: int = r if r >= 1 else rank
+	var idx: int = clampi(use_r - 1, 0, RANK_TITLES.size() - 1)
+	return RANK_TITLES[idx]
+
+
+func get_xp_into_rank() -> int:
+	return xp % XP_PER_RANK
+
+
+func has_achievement(ach_id: String) -> bool:
+	return ach_id in unlocked_achievements
+
+
+func record_live_shot_hit(distance_m: float, is_headshot: bool = false, points: int = 0, total_range_score: int = 0) -> Dictionary:
+	var prev_rank: int = rank
+	var base_xp: int = 55 if distance_m >= 450.0 else (30 if distance_m >= 250.0 else 15)
+	var earned: int = base_xp + (20 if is_headshot else 0)
+	xp += earned
+	rank = 1 + int(xp / XP_PER_RANK)
+	career_hits += 1
+	if is_headshot:
+		headshots_total += 1
+	longest_hit_m = maxf(longest_hit_m, distance_m)
+	range_best_score = maxi(range_best_score, maxi(points, total_range_score))
+	var newly_unlocked: PackedStringArray = evaluate_unlocks()
+	var new_achs: PackedStringArray = evaluate_achievements({"distance_m": distance_m})
+	if EventBus != null:
+		EventBus.progression_updated.emit(xp, rank, unlocked_items.size())
+	return {
+		"xp_earned": earned,
+		"prev_rank": prev_rank,
+		"new_rank": rank,
+		"newly_unlocked": newly_unlocked,
+		"new_achievements": new_achs,
+	}
+
+
+func record_drill_result(drill_id: String, score: float, medal: String) -> Dictionary:
+	var prev_rank: int = rank
+	var earned: int = 80 if medal == "GOLD" else (50 if medal == "SILVER" else (30 if medal == "BRONZE" else 10))
+	xp += earned
+	rank = 1 + int(xp / XP_PER_RANK)
+	range_best_score = maxi(range_best_score, roundi(score))
+	var newly_unlocked: PackedStringArray = evaluate_unlocks()
+	var new_achs: PackedStringArray = evaluate_achievements({"drill_id": drill_id, "medal": medal})
+	if EventBus != null:
+		EventBus.progression_updated.emit(xp, rank, unlocked_items.size())
+	return {
+		"xp_earned": earned,
+		"prev_rank": prev_rank,
+		"new_rank": rank,
+		"newly_unlocked": newly_unlocked,
+		"new_achievements": new_achs,
+	}
+
+
 func record_mission_outcome(outcome: Dictionary, regional_flags: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var st: String = str(outcome.get("status", ""))
 	if st != "COMPLETED":
-		return {"xp_earned": 0, "new_rank": rank, "newly_unlocked": []}
+		return {"xp_earned": 0, "prev_rank": rank, "new_rank": rank, "newly_unlocked": PackedStringArray(), "new_achievements": PackedStringArray()}
 
+	var prev_rank: int = rank
 	var mid: String = str(outcome.get("mission_id", ""))
 	var grade: String = str(outcome.get("grade", "B"))
 	var sec_done: int = int(outcome.get("secondary_completed", 0))
 	var hs: int = int(outcome.get("headshots", 0))
 	var ghost: bool = bool(outcome.get("stealth_ghost", false))
+	var elapsed_s: float = float(outcome.get("elapsed_s", 0.0))
 
 	var grade_bonus: int = 200 if grade == "S" else (120 if grade == "A" else 60)
 	var earned: int = 200 + grade_bonus + sec_done * 50 + hs * 20 + (100 if ghost else 0)
@@ -68,11 +154,58 @@ func record_mission_outcome(outcome: Dictionary, regional_flags: PackedStringArr
 	if not mid.is_empty() and not (mid in completed_mission_ids):
 		completed_mission_ids.append(mid)
 	best_grades[mid] = _higher_grade(str(best_grades.get(mid, "")), grade)
+	if not mid.is_empty() and elapsed_s > 0.0:
+		var prev_t: float = float(best_times_s.get(mid, 0.0))
+		best_times_s[mid] = elapsed_s if prev_t <= 0.0 else minf(prev_t, elapsed_s)
 
 	var newly_unlocked: PackedStringArray = evaluate_unlocks(regional_flags)
+	var new_achs: PackedStringArray = evaluate_achievements({
+		"grade": grade,
+		"stealth_ghost": ghost,
+		"flags": regional_flags,
+	})
 	if EventBus != null:
 		EventBus.progression_updated.emit(xp, rank, unlocked_items.size())
-	return {"xp_earned": earned, "new_rank": rank, "newly_unlocked": newly_unlocked}
+	return {
+		"xp_earned": earned,
+		"prev_rank": prev_rank,
+		"new_rank": rank,
+		"newly_unlocked": newly_unlocked,
+		"new_achievements": new_achs,
+	}
+
+
+func evaluate_achievements(ctx: Dictionary = {}) -> PackedStringArray:
+	var earned := PackedStringArray()
+	var d_m: float = float(ctx.get("distance_m", longest_hit_m))
+	var flags: PackedStringArray = ctx.get("flags", PackedStringArray()) as PackedStringArray
+	var grade: String = str(ctx.get("grade", ""))
+	var medal: String = str(ctx.get("medal", ""))
+
+	var checks := {
+		"ach_first_blood": career_hits >= 1 or missions_completed >= 1,
+		"ach_steel_100": longest_hit_m >= 98.0 or d_m >= 98.0,
+		"ach_long_shot_300": longest_hit_m >= 295.0 or d_m >= 295.0,
+		"ach_ghost_500": longest_hit_m >= 480.0 or d_m >= 480.0,
+		"ach_headhunter": headshots_total >= 5,
+		"ach_silent_valley": ghost_missions >= 1 or bool(ctx.get("stealth_ghost", false)),
+		"ach_rank_marksman": rank >= 2,
+		"ach_rank_operative": rank >= 6,
+		"ach_radar_saboteur": "radar_destroyed" in flags,
+		"ach_s_rank": grade == "S",
+		"ach_drill_medal": medal in ["GOLD", "SILVER", "BRONZE"],
+		"ach_steel_master": career_hits >= 10,
+	}
+	for spec: Dictionary in ACHIEVEMENTS:
+		var aid: String = str(spec["id"])
+		if aid in unlocked_achievements:
+			continue
+		if bool(checks.get(aid, false)):
+			unlocked_achievements.append(aid)
+			earned.append(aid)
+			if EventBus != null:
+				EventBus.achievement_unlocked.emit(aid, str(spec["title"]), str(spec["desc"]))
+	return earned
 
 
 func evaluate_unlocks(regional_flags: PackedStringArray = PackedStringArray()) -> PackedStringArray:
@@ -109,14 +242,22 @@ func to_dict() -> Dictionary:
 	var completed_arr: Array[String] = []
 	for m: String in completed_mission_ids:
 		completed_arr.append(m)
+	var ach_arr: Array[String] = []
+	for a: String in unlocked_achievements:
+		ach_arr.append(a)
 	return {
 		"xp": xp,
 		"rank": rank,
 		"missions_completed": missions_completed,
 		"ghost_missions": ghost_missions,
 		"headshots_total": headshots_total,
+		"career_hits": career_hits,
+		"range_best_score": range_best_score,
+		"longest_hit_m": snappedf(longest_hit_m, 0.1),
 		"completed_mission_ids": completed_arr,
+		"unlocked_achievements": ach_arr,
 		"best_grades": best_grades.duplicate(true),
+		"best_times_s": best_times_s.duplicate(true),
 		"unlocked_items": unlocked_list,
 	}
 
@@ -127,10 +268,18 @@ func from_dict(d: Dictionary) -> void:
 	missions_completed = int(d.get("missions_completed", 0))
 	ghost_missions = int(d.get("ghost_missions", 0))
 	headshots_total = int(d.get("headshots_total", 0))
+	career_hits = int(d.get("career_hits", 0))
+	range_best_score = int(d.get("range_best_score", 0))
+	longest_hit_m = float(d.get("longest_hit_m", 0.0))
 	completed_mission_ids = PackedStringArray()
 	for m: Variant in d.get("completed_mission_ids", []):
 		completed_mission_ids.append(str(m))
+	unlocked_achievements = PackedStringArray()
+	for a: Variant in d.get("unlocked_achievements", []):
+		unlocked_achievements.append(str(a))
 	best_grades = (d.get("best_grades", {}) as Dictionary).duplicate(true)
+	var bt: Variant = d.get("best_times_s", {})
+	best_times_s = (bt as Dictionary).duplicate(true) if bt is Dictionary else {}
 	unlocked_items.clear()
 	for ed: Dictionary in catalog_entries:
 		if bool(ed.get("unlocked_by_default", false)):

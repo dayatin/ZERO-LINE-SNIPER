@@ -12,10 +12,12 @@ signal main_menu_requested()
 var debrief_open: bool = false
 var last_outcome: Dictionary = {}
 var auto_listen_events: bool = true
+var progression: ProgressionManager = null
 
 var _title_label: Label
 var _grade_label: Label
 var _stats_label: Label
+var _career_label: Label
 var _flags_label: Label
 var _btn_replay: Button
 var _btn_planning: Button
@@ -24,15 +26,19 @@ var _btn_main_menu: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -290.0
-	offset_right = 290.0
-	offset_top = -210.0
-	offset_bottom = 210.0
+	offset_left = -320.0
+	offset_right = 320.0
+	offset_top = -215.0
+	offset_bottom = 265.0
 	visible = false
 	_build_ui()
 	if auto_listen_events and EventBus != null:
 		if not EventBus.mission_outcome_recorded.is_connected(_on_mission_outcome_recorded):
 			EventBus.mission_outcome_recorded.connect(_on_mission_outcome_recorded)
+
+
+func bind_progression(p_prog: ProgressionManager) -> void:
+	progression = p_prog
 
 
 func _exit_tree() -> void:
@@ -61,12 +67,19 @@ func _build_ui() -> void:
 
 	_stats_label = Label.new()
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stats_label.custom_minimum_size = Vector2(520.0, 120.0)
+	_stats_label.custom_minimum_size = Vector2(580.0, 108.0)
 	vb.add_child(_stats_label)
+
+	_career_label = Label.new()
+	_career_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_career_label.add_theme_font_size_override("font_size", 13)
+	_career_label.add_theme_color_override("font_color", Color(0.84, 0.92, 0.72))
+	_career_label.custom_minimum_size = Vector2(580.0, 74.0)
+	vb.add_child(_career_label)
 
 	_flags_label = Label.new()
 	_flags_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_flags_label.custom_minimum_size = Vector2(520.0, 42.0)
+	_flags_label.custom_minimum_size = Vector2(580.0, 38.0)
 	vb.add_child(_flags_label)
 
 	var btns := HBoxContainer.new()
@@ -139,9 +152,38 @@ func show_outcome(outcome: Dictionary) -> void:
 		"YES" if ghost else "NO",
 		str(outcome.get("reason", "complete")),
 	]
+	var xp_gain: int = int(outcome.get("xp_earned", 0))
+	var c_xp: int = int(outcome.get("career_xp", progression.xp if progression != null else 0))
+	var c_rank: int = int(outcome.get("rank", outcome.get("new_rank", progression.rank if progression != null else 1)))
+	var r_title: String = str(outcome.get("rank_title", progression.get_rank_title(c_rank) if progression != null else "Recruit"))
+	var prev_r: int = int(outcome.get("prev_rank", c_rank))
+	var promo_tag: String = "  [PROMOTED!]" if c_rank > prev_r else ""
+	var ach_list: PackedStringArray = outcome.get("new_achievements", PackedStringArray())
+	var gear_list: PackedStringArray = outcome.get("newly_unlocked", PackedStringArray())
+	_career_label.text = (
+		"Career Progress: +%d XP  (Total: %d XP)   |   Rank %d — %s%s\n"
+		+ "Achievements Unlocked: %s\n"
+		+ "New Gear Unlocks: %s"
+	) % [
+		xp_gain,
+		c_xp,
+		c_rank,
+		r_title,
+		promo_tag,
+		(", ".join(ach_list) if not ach_list.is_empty() else "None"),
+		(", ".join(gear_list) if not gear_list.is_empty() else "None"),
+	]
 	var flags: PackedStringArray = outcome.get("consequence_flags", PackedStringArray())
 	_flags_label.text = "World Flags: " + (", ".join(flags) if not flags.is_empty() else "None recorded")
 	toggle_debrief(true)
+
+
+func get_career_text() -> String:
+	return _career_label.text if _career_label != null else ""
+
+
+func get_stats_text() -> String:
+	return _stats_label.text if _stats_label != null else ""
 
 
 func toggle_debrief(force_open: Variant = null) -> bool:

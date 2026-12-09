@@ -186,8 +186,8 @@
 | **19** | 19B | **19.2** | Hit/Miss Combat Feedback, Live Weapon/Equipment Switching, Inventory & Target Reactions | 19.1 | `COMPLETED` | `2.30 h / 0.85 h` | `~1.80 h / 0.65 h` | `28k / 44k` (`~29.5k`) | Approved |
 | **20** | 20A | **20.1** | Main Menu Launch Flow, Live Level/Mission Switcher, Briefings, Recon & Extraction Loop | 19.2 | `COMPLETED` | `2.60 h / 1.00 h` | `~2.10 h / 0.75 h` | `30k / 48k` (`~31.0k`) | Approved |
 | **20** | 20B | **20.2** | Live Tactical Enemy Garrison, Perception/Suspicion HUD, Squad Coordination & Counter-Sniper Combat | 20.1 | `COMPLETED` | `2.60 h / 1.00 h` | `~2.15 h / 0.78 h` | `30k / 48k` (`~32.5k`) | Approved |
-| **21** | 21A | **21.1** | Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief Economy | 20.2 | `NOT_STARTED` | `2.25 h / 0.85 h` | — | `26k / 44k` | Pending |
-| **21** | 21B | **21.2** | Interactive Armory Customization, Loadout Workbench, Tactical Contracts & Branching Consequences | 21.1 | `NOT_STARTED` | `2.30 h / 0.90 h` | — | `26k / 44k` | Pending |
+| **21** | 21A | **21.1** | Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief Economy | 20.2 | `COMPLETED` | `2.25 h / 0.85 h` | `~1.90 h / 0.72 h` | `26k / 44k` (`~26.5k`) | Approved |
+| **21** | 21B | **21.2** | Interactive Armory Customization, Loadout Workbench, Tactical Contracts & Branching Consequences | 21.1 | `PLANNED` | `2.30 h / 0.90 h` | — | `26k / 44k` | Pending |
 | **22** | 22A | **22.1** | Photorealistic Alpine Mountain Horizons, Terrain/Proving Ground Overhaul & Volumetric Depth | 21.2 | `NOT_STARTED` | `2.70 h / 1.00 h` | — | `30k / 48k` | Pending |
 | **22** | 22B | **22.2** | Second Playable Biome Operation (`Arid Highland Canyon` / `Op Glass Watchtower`) & Dynamic World Systems | 22.1 | `NOT_STARTED` | `2.80 h / 1.05 h` | — | `30k / 48k` | Pending |
 | **23** | 23A | **23.1** | Blender 3D Binoculars/Rangefinder & Biome Assets + Live Bullet-Cam & Cutscene Integration | 22.2 | `NOT_STARTED` | `3.00 h / 1.10 h` | — | `32k / 50k` | Pending |

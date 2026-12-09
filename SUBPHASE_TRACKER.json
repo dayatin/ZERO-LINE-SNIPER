@@ -1002,7 +1002,7 @@
       "objective": "Wire ProgressionManager and crash-safe SaveManager into live shots, challenges, and MissionDebriefOverlay with XP/rank progression, unlockable gear, 12 verifiable achievements with HUD toasts, personal-best leaderboards, and atomic backup-protected profile persistence.",
       "dependencies": ["20.2"],
       "agents": ["gameplay-controls-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.25,
         "elapsed_hours": 0.85,
@@ -1010,18 +1010,28 @@
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
-      "actuals": {},
+      "actuals": {"effort_hours": 1.90, "elapsed_hours": 0.72, "tokens_used": 26500},
       "deliverables": [
-        "game/progression/progression_manager.gd",
-        "game/core/save_manager.gd",
+        "game/core/event_bus.gd",
+        "game/gameplay/progression_manager.gd",
+        "game/gameplay/campaign_save_controller.gd",
         "game/ui/mission_debrief_overlay.gd",
         "game/ui/main_menu_controller.gd",
-        "tests/integration/test_live_progression_persistence.gd"
+        "game/ui/tactical_hud_controller.gd",
+        "game/core/app_root.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_live_progression_persistence.gd",
+        "tests/visual_baseline/subphase_21_1/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=576 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
+        "Intel Arc 130T Vulkan Forward+ --smoke-boot + visual QA captures inspected under tests/visual_baseline/subphase_21_1/ (proving_ground_main_menu.png draw_calls=233, boreal_outpost_debrief.png draw_calls=580)",
+        "Crash-safe SHA-256 atomic .tmp/.dat/.bak save + transparent corrupt-.dat recovery verified live in test_live_progression_persistence.gd",
+        "validate_enhancement_tracker.py, validate_repo.py, and audit_security_licenses.py exited 0"
+      ],
       "risks": ["RISK-001"],
-      "defects": [],
-      "approval": "PENDING"
+      "defects": ["DEFECT-011 PROGRESSION/PERSISTENCE CLOSED"],
+      "approval": "APPROVED"
     },
     {
       "id": "21.2",
@@ -1032,7 +1042,7 @@
       "objective": "Deliver an interactive Armory Workbench with live stat comparisons propagating rifle/optic/suppressor/bipod/ammo choices into WeaponController and WeaponViewmodelRig, plus 3 Difficulty Tiers, replayable Tactical Contracts, and branching regional alert consequences.",
       "dependencies": ["21.1"],
       "agents": ["weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,

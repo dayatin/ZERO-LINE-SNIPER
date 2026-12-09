@@ -32,6 +32,8 @@ var _scenario_editor_panel: ScenarioEditorPanel
 var _touch_overlay: TouchControlsOverlay
 var _app_mission_mgr: MissionManager
 var _app_progression: ProgressionManager = ProgressionManager.new()
+var _app_regional: RegionalPersistence = RegionalPersistence.new()
+var _app_save_ctrl: CampaignSaveController = null
 var _async_ghost_sync: AsyncGhostChallengeSync = AsyncGhostChallengeSync.new()
 var _spotter_relay: SpotterCoopRelay
 var _bench_stage8_photo_ok: bool = false
@@ -151,10 +153,15 @@ func _bootstrap_services() -> void:
 	ServiceRegistry.register_service(&"pool_manager", pool_manager)
 	ServiceRegistry.register_service(&"telemetry", telemetry)
 	ServiceRegistry.register_service(&"ui_breakpoints", ui_breakpoints)
+	ServiceRegistry.register_service(&"progression_manager", _app_progression)
+	ServiceRegistry.register_service(&"regional_persistence", _app_regional)
+	_app_save_ctrl = CampaignSaveController.new(platform.storage, _app_progression, _app_regional)
+	ServiceRegistry.register_service(&"campaign_save_controller", _app_save_ctrl)
 	if _bench_mode:
 		platform.power_governor.allow_engine_fps_cap = false
 
 	input_profiles.load_profile(platform.storage, platform.input)
+	_app_save_ctrl.load_profile()
 	var prev_meta: Dictionary = platform.storage.load_slot("autosave_meta")
 	if bool(prev_meta.get("ok", false)):
 		var meta_dict: Dictionary = prev_meta.get("data", {}) as Dictionary
@@ -173,6 +180,12 @@ func _bootstrap_services() -> void:
 		EventBus.quality_tier_changed.connect(_on_quality_tier_changed)
 	if not EventBus.memory_pressure_warning.is_connected(_on_memory_pressure_warning):
 		EventBus.memory_pressure_warning.connect(_on_memory_pressure_warning)
+	if not EventBus.projectile_impacted.is_connected(_on_app_projectile_impacted):
+		EventBus.projectile_impacted.connect(_on_app_projectile_impacted)
+	if not EventBus.challenge_updated.is_connected(_on_app_challenge_updated):
+		EventBus.challenge_updated.connect(_on_app_challenge_updated)
+	if not EventBus.mission_outcome_recorded.is_connected(_on_app_mission_outcome_recorded):
+		EventBus.mission_outcome_recorded.connect(_on_app_mission_outcome_recorded)
 
 	var warm_mats: Array[Material] = []
 	if _bench_stage_label in ["4.6", "5.6", "6.5", "7.5", "8.5", "9.4", "10.1"] or (not _visual_baseline_dir.is_empty() and _visual_baseline_scene == "boreal_outpost"):
@@ -279,7 +292,7 @@ func _build_bootstrap_overlay() -> void:
 
 	_mission_planning = MissionPlanningOverlay.new()
 	canvas.add_child(_mission_planning)
-	_mission_planning.initialize_board("op_frostline_relay", _app_mission_mgr, _boreal_outpost, _player, _app_progression, null)
+	_mission_planning.initialize_board("op_frostline_relay", _app_mission_mgr, _boreal_outpost, _player, _app_progression, _app_regional)
 	ServiceRegistry.register_service(&"mission_planning", _mission_planning)
 
 	_accessibility_profile.load_from_storage(platform.storage)
@@ -338,9 +351,14 @@ func _build_bootstrap_overlay() -> void:
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
 	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel)
+	_pause_menu.bind_progression(_app_progression)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
 	_mission_debrief = MissionDebriefOverlay.new()
+	_mission_debrief.auto_listen_events = false
+	_mission_debrief.bind_progression(_app_progression)
+	if ui_breakpoints != null and ui_breakpoints.tokens != null:
+		_mission_debrief.theme = ui_breakpoints.tokens.build_godot_theme()
 	canvas.add_child(_mission_debrief)
 	ServiceRegistry.register_service(&"mission_debrief", _mission_debrief)
 
@@ -488,6 +506,67 @@ func _on_player_killed(reason: String) -> void:
 	if _app_mission_mgr != null and _app_mission_mgr.current_state in [MissionManager.MissionState.ACTIVE, MissionManager.MissionState.EXFIL_READY]:
 		_app_mission_mgr.fail_mission(reason)
 	sync_mouse_capture_mode()
+
+
+func _save_career_profile() -> void:
+	if _app_save_ctrl == null or _bench_mode or not _visual_baseline_dir.is_empty():
+		return
+	var sv: Dictionary = _app_save_ctrl.save_profile()
+	if bool(sv.get("ok", false)) and EventBus != null:
+		EventBus.save_completed.emit(CampaignSaveController.PROFILE_SLOT, false)
+
+
+func _on_app_projectile_impacted(impact: Dictionary) -> void:
+	if not bool(impact.get("is_target_hit", false)) or _app_progression == null:
+		return
+	var hz: Dictionary = impact.get("hit_zone", {}) as Dictionary
+	var is_hs: bool = str(hz.get("zone", "")) == "HEAD"
+	var dist_m: float = float(impact.get("distance_m", 0.0))
+	var pts: int = int(impact.get("points", 0))
+	var range_sc: int = int(_range_director.active_score) if _range_director != null else 0
+	var p_res: Dictionary = _app_progression.record_live_shot_hit(dist_m, is_hs, pts, range_sc)
+	if int(p_res.get("new_rank", 1)) > int(p_res.get("prev_rank", 1)) and PackedStringArray(p_res.get("new_achievements", PackedStringArray())).is_empty() and _tactical_hud != null:
+		_tactical_hud.show_progression_toast("RANK UP: %s (RANK %d)" % [_app_progression.get_rank_title().to_upper(), _app_progression.rank], "+%d XP Earned" % int(p_res.get("xp_earned", 0)))
+	_save_career_profile()
+
+
+func _on_app_challenge_updated(drill_id: String, state_name: String, score: float, medal: String) -> void:
+	if state_name != "COMPLETED" or _app_progression == null:
+		return
+	var p_res: Dictionary = _app_progression.record_drill_result(drill_id, score, medal)
+	if int(p_res.get("new_rank", 1)) > int(p_res.get("prev_rank", 1)) and PackedStringArray(p_res.get("new_achievements", PackedStringArray())).is_empty() and _tactical_hud != null:
+		_tactical_hud.show_progression_toast("RANK UP: %s (RANK %d)" % [_app_progression.get_rank_title().to_upper(), _app_progression.rank], "Drill %s (+%d XP)" % [medal, int(p_res.get("xp_earned", 0))])
+	_save_career_profile()
+
+
+func _on_app_mission_outcome_recorded(_mission_id: String, outcome: Dictionary) -> void:
+	if str(outcome.get("reason", "")) == "switched_to_range":
+		return
+	var r_flags: PackedStringArray = _app_regional.apply_outcome(outcome) if _app_regional != null else PackedStringArray()
+	var p_res: Dictionary = _app_progression.record_mission_outcome(outcome, r_flags) if _app_progression != null else {}
+	var enriched: Dictionary = outcome.duplicate(true)
+	enriched["xp_earned"] = int(p_res.get("xp_earned", 0))
+	enriched["career_xp"] = _app_progression.xp if _app_progression != null else 0
+	enriched["prev_rank"] = int(p_res.get("prev_rank", 1))
+	enriched["new_rank"] = int(p_res.get("new_rank", 1))
+	enriched["rank"] = _app_progression.rank if _app_progression != null else 1
+	enriched["rank_title"] = _app_progression.get_rank_title() if _app_progression != null else "Recruit"
+	enriched["new_achievements"] = p_res.get("new_achievements", PackedStringArray())
+	enriched["newly_unlocked"] = p_res.get("newly_unlocked", PackedStringArray())
+	if not r_flags.is_empty():
+		var c_flags: PackedStringArray = enriched.get("consequence_flags", PackedStringArray()) as PackedStringArray
+		for rf: String in r_flags:
+			if not (rf in c_flags):
+				c_flags.append(rf)
+		enriched["consequence_flags"] = c_flags
+	if int(p_res.get("new_rank", 1)) > int(p_res.get("prev_rank", 1)) and PackedStringArray(p_res.get("new_achievements", PackedStringArray())).is_empty() and _tactical_hud != null:
+		_tactical_hud.show_progression_toast("RANK UP: %s (RANK %d)" % [_app_progression.get_rank_title().to_upper(), _app_progression.rank], "+%d XP Earned" % int(p_res.get("xp_earned", 0)))
+	_save_career_profile()
+	if _pause_menu != null:
+		_pause_menu._sync_labels()
+	if _mission_debrief != null:
+		_mission_debrief.show_outcome(enriched)
+		sync_mouse_capture_mode()
 
 
 func _update_responsive_layout() -> void:
@@ -1276,6 +1355,7 @@ func _notification(what: int) -> void:
 		var res: Dictionary = platform.storage.save_slot("autosave_meta", autosave)
 		if res.get("ok", false):
 			EventBus.save_completed.emit("autosave_meta", false)
+		_save_career_profile()
 
 
 func _apply_baseline_view_preset() -> void:
@@ -1338,6 +1418,14 @@ func _apply_baseline_view_preset() -> void:
 			"secondary_total": 1,
 			"stealth_ghost": true,
 			"reason": "objectives_complete",
+			"xp_earned": 590,
+			"career_xp": 840,
+			"prev_rank": 3,
+			"new_rank": 4,
+			"rank": 4,
+			"rank_title": "Recon Specialist",
+			"new_achievements": PackedStringArray(["ach_s_rank", "ach_silent_valley", "ach_radar_saboteur"]),
+			"newly_unlocked": PackedStringArray(["s90_whisper", "762_ap"]),
 			"consequence_flags": PackedStringArray(["radar_destroyed", "comms_compromised", "vanguard_officer_down", "ghost_extract"]),
 		})
 		sync_mouse_capture_mode()

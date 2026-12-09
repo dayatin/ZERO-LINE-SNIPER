@@ -39,6 +39,9 @@ var _compass_panel: PanelContainer
 var _compass_draw: Control
 var _stealth_label: Label
 var _damage_vignette: ColorRect
+var _toast_wrap: MarginContainer
+var _toast_panel: PanelContainer
+var _toast_label: Label
 
 var _cached_sig: String = ""
 var _crosshair_spread_px: float = 10.0
@@ -60,6 +63,8 @@ var _ai_max_suspicion: float = 0.0
 var _ai_highest_state: String = "Unaware"
 var _ai_alert_count: int = 0
 var _optic_or_bino_active: bool = false
+var _toast_timer_s: float = 0.0
+var _toast_text: String = ""
 
 
 func _ready() -> void:
@@ -89,6 +94,8 @@ func _ready() -> void:
 			EventBus.ai_awareness_summary.connect(_on_ai_awareness_summary)
 		if not EventBus.player_damaged.is_connected(_on_player_damaged):
 			EventBus.player_damaged.connect(_on_player_damaged)
+		if not EventBus.achievement_unlocked.is_connected(_on_achievement_unlocked):
+			EventBus.achievement_unlocked.connect(_on_achievement_unlocked)
 
 
 func _exit_tree() -> void:
@@ -115,6 +122,8 @@ func _exit_tree() -> void:
 			EventBus.ai_awareness_summary.disconnect(_on_ai_awareness_summary)
 		if EventBus.player_damaged.is_connected(_on_player_damaged):
 			EventBus.player_damaged.disconnect(_on_player_damaged)
+		if EventBus.achievement_unlocked.is_connected(_on_achievement_unlocked):
+			EventBus.achievement_unlocked.disconnect(_on_achievement_unlocked)
 
 
 func _build_clusters() -> void:
@@ -290,6 +299,29 @@ func _build_clusters() -> void:
 	_damage_vignette.color = Color(0.75, 0.08, 0.08, 0.0)
 	_damage_vignette.visible = false
 	add_child(_damage_vignette)
+
+	_toast_wrap = MarginContainer.new()
+	_toast_wrap.name = "ProgressionToastWrap"
+	_toast_wrap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_toast_wrap.offset_left = -380.0
+	_toast_wrap.offset_top = 74.0
+	_toast_wrap.offset_right = -12.0
+	_toast_wrap.offset_bottom = 138.0
+	_toast_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_wrap.visible = false
+	add_child(_toast_wrap)
+
+	_toast_panel = PanelContainer.new()
+	_toast_panel.name = "ProgressionToastPanel"
+	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_wrap.add_child(_toast_panel)
+
+	_toast_label = Label.new()
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.add_theme_font_size_override("font_size", 12)
+	_toast_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34, 1.0))
+	_toast_panel.add_child(_toast_label)
 
 
 func toggle_dope_card(force_visible: Variant = null) -> bool:
@@ -505,6 +537,11 @@ func _process(delta: float) -> void:
 		_feedback_timer_s = maxf(0.0, _feedback_timer_s - delta)
 		if _feedback_wrap != null:
 			_feedback_wrap.visible = _feedback_timer_s > 0.0 and not is_cutscene_hidden
+	if _toast_timer_s > 0.0:
+		_toast_timer_s = maxf(0.0, _toast_timer_s - delta)
+		if _toast_wrap != null:
+			_toast_wrap.visible = _toast_timer_s > 0.0 and not is_cutscene_hidden
+			_toast_wrap.modulate.a = clampf(_toast_timer_s / 0.6, 0.0, 1.0)
 
 
 func _draw_hitmarker() -> void:
@@ -681,6 +718,29 @@ func _on_player_damaged(_hp: float, _max_hp: float, _dmg: float, _zone: String) 
 		_damage_vignette.color = Color(0.75, 0.08, 0.08, 0.30)
 
 
+func show_progression_toast(headline: String, subtitle: String = "") -> void:
+	_build_clusters()
+	_toast_text = headline if subtitle.is_empty() else "%s\n%s" % [headline, subtitle]
+	_toast_timer_s = 3.5
+	if _toast_label != null:
+		_toast_label.text = _toast_text
+	if _toast_wrap != null:
+		_toast_wrap.modulate.a = 1.0
+		_toast_wrap.visible = not is_cutscene_hidden
+
+
+func _on_achievement_unlocked(_ach_id: String, title: String, description: String) -> void:
+	show_progression_toast("ACHIEVEMENT UNLOCKED: " + title.to_upper(), description)
+
+
+func get_toast_text() -> String:
+	return _toast_text
+
+
+func is_toast_visible() -> bool:
+	return _toast_timer_s > 0.0 and _toast_wrap != null and _toast_wrap.visible
+
+
 func get_stealth_status_text() -> String:
 	return _stealth_label.text if _stealth_label != null else ""
 
@@ -713,6 +773,8 @@ func set_cutscene_hidden(hidden: bool) -> void:
 		_hotbar_wrap.visible = not hidden and not _is_touch_compact
 	if _crosshair_layer != null:
 		_crosshair_layer.visible = _crosshair_visible and not hidden
+	if _toast_wrap != null and hidden:
+		_toast_wrap.visible = false
 	dope_card.visible = dope_visible and not hidden
 
 
