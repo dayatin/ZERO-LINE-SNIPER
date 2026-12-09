@@ -17,6 +17,10 @@ func run_tests_with_host(host_node: Node) -> Dictionary:
 	var forbidden := ["BoxMesh", "CylinderMesh", "PlaneMesh", "QuadMesh", "SphereMesh", "PrismMesh", "CapsuleMesh"]
 	var gd_files: Array[String] = []
 	_collect_gd_files("res://", gd_files)
+	if gd_files.is_empty():
+		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+			if arg.begins_with("--tests-root="):
+				_collect_gd_files(arg.substr("--tests-root=".length()).path_join("game"), gd_files)
 	check.call(gd_files.size() >= 50, "Zero-primitive audit scanned >= 50 runtime GDScript files")
 	var offenders: Array[String] = []
 	for path: String in gd_files:

@@ -1,10 +1,13 @@
-# Zero Line — Stage 10.5 Reproducible Five-Platform Release & Acceptance Pipeline
+# Zero Line — Reproducible Five-Platform Release & Acceptance Pipeline
+param(
+    [string]$ReleaseVersion = "2.0.0"
+)
 $ErrorActionPreference = "Stop"
 Set-Location "h:\sniper"
 
 $godot = "$env:LOCALAPPDATA\Programs\Godot\4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
 $proj = "h:\sniper\game"
-$distRoot = "h:\sniper\dist\release-v1.0.0"
+$distRoot = "h:\sniper\dist\release-v$ReleaseVersion"
 $perfDir = "h:\sniper\tests\performance"
 $platforms = @("windows", "linux", "macos", "android", "ios")
 
@@ -14,6 +17,8 @@ foreach ($p in $platforms) {
 
 Write-Output "=== [1/7] Pre-Flight Sync & Governance / Provenance / Security / Asset Audits ==="
 python scripts/sync_assets_to_game.py
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+python tools/validate_enhancement_tracker.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 python tools/validate_repo.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -26,7 +31,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 python tools/validate_mod_scenario.py game/data/mods/sample_night_overwatch.json
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Output "=== [2/7] Godot 4.7.2-stable Import & Consecutive Full Automated Test Runs (273 Tests x2) ==="
+Write-Output "=== [2/7] Godot 4.7.2-stable Import & Consecutive Full Automated Test Runs (555 Tests x2) ==="
 & $godot --headless --import --path $proj
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $godot --headless --path $proj -- --run-tests
@@ -61,30 +66,30 @@ if ($pw2.ExitCode -ne 0) { exit $pw2.ExitCode }
 $pw3 = Start-Process -FilePath $winExe -ArgumentList "--headless", "--", "--run-tests", "--tests-root=h:/sniper" -Wait -PassThru
 if ($pw3.ExitCode -ne 0) { exit $pw3.ExitCode }
 
-podman run --rm -v "h:/sniper:/workspace:Z" debian:bookworm-slim sh -c "chmod +x /workspace/dist/release-v1.0.0/linux/ZeroLine.x86_64 && /workspace/dist/release-v1.0.0/linux/ZeroLine.x86_64 --headless -- --run-tests --tests-root=/workspace"
+podman run --rm -v "h:/sniper:/workspace:Z" debian:bookworm-slim sh -c "chmod +x /workspace/dist/release-v$ReleaseVersion/linux/ZeroLine.x86_64 && /workspace/dist/release-v$ReleaseVersion/linux/ZeroLine.x86_64 --headless -- --run-tests --tests-root=/workspace"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Output "=== [6/7] Generate Per-Platform SHA256SUMS, build-metadata.json & release-manifest.json ==="
-python scripts/package_artifact.py --artifact-dir "$distRoot\windows" --platform windows --arch x86_64 --config release --signing-status unsigned-validation --validation-status release-v1.0.0-win-gpu-and-273-tests-passed
+python scripts/package_artifact.py --artifact-dir "$distRoot\windows" --platform windows --arch x86_64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-win-gpu-and-555-tests-passed"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python scripts/package_artifact.py --artifact-dir "$distRoot\linux" --platform linux --arch x86_64 --config release --signing-status unsigned-validation --validation-status release-v1.0.0-linux-wsl2-elf-273-tests-passed-gui-pending
+python scripts/package_artifact.py --artifact-dir "$distRoot\linux" --platform linux --arch x86_64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-linux-wsl2-elf-555-tests-passed-gui-pending"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python scripts/package_artifact.py --artifact-dir "$distRoot\macos" --platform macos --arch universal --config release --signing-status unsigned-validation --validation-status release-v1.0.0-macos-zip-exported-ci-runtime-pending
+python scripts/package_artifact.py --artifact-dir "$distRoot\macos" --platform macos --arch universal --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-macos-zip-exported-ci-runtime-pending"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python scripts/package_artifact.py --artifact-dir "$distRoot\android" --platform android --arch arm64-v8a --config release --signing-status unsigned-validation --validation-status release-v1.0.0-android-pck-exported-sdk-device-pending
+python scripts/package_artifact.py --artifact-dir "$distRoot\android" --platform android --arch arm64-v8a --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-android-pck-exported-sdk-device-pending"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python scripts/package_artifact.py --artifact-dir "$distRoot\ios" --platform ios --arch arm64 --config release --signing-status unsigned-validation --validation-status release-v1.0.0-ios-pck-exported-xcode-device-pending
+python scripts/package_artifact.py --artifact-dir "$distRoot\ios" --platform ios --arch arm64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-ios-pck-exported-xcode-device-pending"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-@'
+@"
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-root = Path(r"h:\sniper\dist\release-v1.0.0")
+root = Path(r"$distRoot")
 summary = {
     "project": "Zero Line",
-    "release_version": "1.0.0",
+    "release_version": "$ReleaseVersion",
     "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "platforms": {},
 }
@@ -97,11 +102,11 @@ for plat in ("windows", "linux", "macos", "android", "ios"):
         "file_count": len(meta["files"]),
     }
 (root / "release-manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-'@ | python -
+"@ | python -
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Output "=== [7/7] Cryptographic Release Manifest Verification ==="
 python tools/verify_release_manifest.py "$distRoot"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Output "=== ZERO LINE v1.0.0 RELEASE PIPELINE PASSED ==="
+Write-Output "=== ZERO LINE v$ReleaseVersion RELEASE PIPELINE PASSED ==="

@@ -847,3 +847,13 @@
 - Executed full 12-agent `--benchmark-stage10` profiling on Intel Arc `130T` and recorded v2.0.0 telemetry in [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md): `Forward+` uncapped `106.8 FPS` (`9.37 ms` avg, `16.67 ms` p99, `152.5 MB` peak RAM, `0.621 ms` AI step) and `Forward Mobile` `212` stress / `134` gameplay / `47` range draw calls (`<= 250` cap) at `126.1 MB` peak RAM.
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=555 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings) after final edits.
+
+
+## [Stage 18 — Subphase 18.2] — 2026-12-09 (v2.0.0 Five-Platform Export, Security/Provenance Audits & Final Release Acceptance)
+### Added / Updated
+- Updated [`release_pipeline.ps1`](file:///h:/sniper/scripts/release_pipeline.ps1) with `-ReleaseVersion` (`2.0.0` default targeting `dist/release-v2.0.0/`) and enhancement tracker gating; updated [`test_vehicles_props_and_zero_primitives.gd`](file:///h:/sniper/tests/unit/test_vehicles_props_and_zero_primitives.gd) `--tests-root` resolution for compiled standalone `.pck` execution.
+- Executed complete 7-step release pipeline generating signed-ready unsigned-validation artifacts (`windows/x86_64`, `linux/x86_64`, `macos/universal`, `android/arm64-v8a`, `ios/arm64`) bundled with [`LICENSE`](file:///h:/sniper/LICENSE), [`THIRD_PARTY_NOTICES.md`](file:///h:/sniper/THIRD_PARTY_NOTICES.md), `SHA256SUMS.txt`, `build-metadata.json`, and `release-manifest.json`.
+- Published final release evidence in [`FINAL_ACCEPTANCE.md`](file:///h:/sniper/docs/FINAL_ACCEPTANCE.md) (`v2.0.0`) and [`PLATFORM_VALIDATION.md`](file:///h:/sniper/docs/PLATFORM_VALIDATION.md) (`§4`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=555 Failed=0` twice consecutively (`exit 0`); standalone Windows `ZeroLine.exe` (`Forward+` + `Forward Mobile` GPU smoke & `555/555` tests) and standalone Linux `ZeroLine.x86_64` ELF inside `debian:bookworm-slim` WSL2 (`555/555` tests) passed (`exit 0`).
+- Cryptographic manifest verifier ([`verify_release_manifest.py`](file:///h:/sniper/tools/verify_release_manifest.py)) & all 5 Python governance/security/provenance/asset audits passed (`exit 0`, `91/91` SHA-256 assets / `61,232,678` bytes, `721` text files / `0` secrets).

@@ -56,3 +56,18 @@ When attaching a GitHub remote or running on target physical hosts:
 3. **macOS & iOS Physical Device Check:**
    - **macOS:** Extract `ZeroLine-macOS-universal.zip`, run `./ZeroLine.app/Contents/MacOS/ZeroLine -- --smoke-boot`, verify Retina HiDPI scaling (`2.0x`), Metal rendering, and `KB+M`/controller input.
    - **iOS:** Open Godot-exported `.xcodeproj` in Xcode on macOS, archive & deploy to iPhone/iPad, and verify Dynamic Island safe margins, Metal Mobile `<= 250` draw calls, and background/resume audio muting.
+
+
+---
+
+## 4. Subphase 18.2 (`v2.0.0`) Five-Platform Release Validation Snapshot (`2026-12-09`)
+
+Executed reproducible 7-step release pipeline (`scripts/release_pipeline.ps1 -ReleaseVersion 2.0.0`) into [`dist/release-v2.0.0/`](file:///h:/sniper/dist/release-v2.0.0/release-manifest.json):
+
+| Platform | Export Artifact | Standalone Binary Runtime | GPU / Hardware Status | Signing Status | Overall Validation State |
+| --- | --- | --- | --- | --- | --- |
+| **Windows (`x86_64`)** | `dist/release-v2.0.0/windows/ZeroLine.exe` (`109,127,680` B) + `.pck` (`45,111,916` B) | **Verified Real Runtime:** `-- --run-tests --tests-root=h:/sniper` **`Passed=555 Failed=0`** | **Verified Real Physical Hardware:** `Intel(R) Arc(TM) 130T GPU (8GB)` (`Forward+` & `Forward Mobile` GUI smoke + **`106.8 FPS`** uncapped / `47–212` mobile draw calls) | `unsigned-validation` | **REAL-DEVICE PASSED (`v2.0.0` Hardware + 555 Tests)** |
+| **Linux (`x86_64`)** | `dist/release-v2.0.0/linux/ZeroLine.x86_64` (`73,519,416` B) + `.pck` (`45,111,916` B) | **Verified Real ELF Execution:** `debian:bookworm-slim` (WSL2), `-- --run-tests --tests-root=/workspace` **`Passed=555 Failed=0`** | **GUI Vulkan Desktop Host Pending:** Headless ELF ABI + full 555-test simulation passed; bare-metal X11/Wayland GPU driver run requires Linux GPU host | `unsigned-validation` | **LINUX ELF 555-TEST PASSED / GUI GPU PENDING** |
+| **macOS (`universal`)** | `dist/release-v2.0.0/macos/ZeroLine-macOS-universal.zip` (`104,216,113` B) | **Pending External Mac Host** | **Pending Physical Apple Silicon / Intel Mac (`macos-latest` CI runner + Metal GPU)** | `unsigned-validation` | **EXPORT & SHA-256 VERIFIED / REAL HARDWARE PENDING** |
+| **Android (`arm64-v8a`)** | `dist/release-v2.0.0/android/ZeroLine-arm64.pck` (`45,111,916` B) | **Pending External Android SDK / Device** | **Emulated `Forward Mobile` Renderer (`47–212` draws `<= 250`) + `TouchControlsOverlay` Verified; `.apk` build & physical `adb` run pending Android SDK/OpenJDK 17** | `unsigned-validation` | **PACK & SHA-256 VERIFIED / APK & DEVICE PENDING** |
+| **iOS (`arm64`)** | `dist/release-v2.0.0/ios/ZeroLine-ios.pck` (`45,111,964` B) | **Pending External macOS + Xcode / iPhone** | **Metal Mobile Contracts + Dynamic Island Safe-Area Verified; Xcode project & device run pending macOS + Apple host** | `unsigned-validation` | **PACK & SHA-256 VERIFIED / XCODE & DEVICE PENDING** |
