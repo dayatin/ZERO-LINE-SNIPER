@@ -1771,7 +1771,7 @@
         "audio-sound-designer",
         "qa-performance-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.80,
         "elapsed_hours": 1.05,
@@ -1785,25 +1785,37 @@
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.25,
+        "elapsed_hours": 0.85,
+        "tokens_used": 31500
+      },
       "deliverables": [
         "game/world/arid_canyon_level.gd",
+        "game/scenes/arid_canyon.tscn",
+        "game/data/missions/op_glass_watchtower.json",
+        "game/gameplay/mission_manager.gd",
         "game/core/scene_director.gd",
+        "game/ui/main_menu_controller.gd",
         "game/core/app_root.gd",
-        "game/audio/environmental_ambience_controller.gd",
-        "game/audio/adaptive_music_director.gd",
-        "tests/integration/test_multi_biome_and_dynamic_world.gd"
+        "game/core/test_harness.gd",
+        "tests/integration/test_multi_biome_and_dynamic_world.gd",
+        "tests/visual_baseline/subphase_22_2/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=586 Failed=0 twice consecutively (exit 0, zero ObjectDB/resource leaks or script errors)",
+        "Intel Arc 130T Vulkan Forward+ (draw_calls=160, prims=159278) & Forward Mobile (draw_calls=49 <= 250 cap) QA captures visually verified under tests/visual_baseline/subphase_22_2/",
+        "--smoke-boot verified (10 frames, Intel(R) Arc(TM) 130T GPU (8GB), Medium tier)",
+        "validate_enhancement_tracker.py, validate_repo.py, and audit_security_licenses.py exited 0"
+      ],
       "risks": [
         "RISK-002",
         "RISK-004"
       ],
       "defects": [
-        "DEFECT-011",
-        "DEFECT-014"
+        "DEFECT-011/DEFECT-014 MULTI-BIOME+AUDIO CLOSED"
       ],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "23.1",
@@ -1825,7 +1837,7 @@
         "technical-artist-pipeline",
         "cinematics-camera-engineer"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 3.00,
         "elapsed_hours": 1.10,

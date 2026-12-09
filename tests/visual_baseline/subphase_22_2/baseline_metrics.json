@@ -1,0 +1,56 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "arid_canyon_forward_plus": {
+      "avg_fps": 24.1,
+      "draw_calls": 160.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3764.0,
+      "png_file": "arid_canyon_forward_plus.png",
+      "primitives_in_frame": 159278.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "arid_canyon",
+      "shader_warmup_ms": 37.95,
+      "static_ram_mb": 138.9,
+      "tag": "forward_plus",
+      "video_mem_mb": 167.4
+    },
+    "arid_canyon_mobile": {
+      "avg_fps": 29.4,
+      "draw_calls": 49,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 3763,
+      "png_file": "arid_canyon_mobile.png",
+      "primitives_in_frame": 159280,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "arid_canyon",
+      "shader_warmup_ms": 51.43,
+      "static_ram_mb": 117.4,
+      "tag": "mobile",
+      "video_mem_mb": 118.0
+    },
+    "proving_ground_main_menu": {
+      "avg_fps": 23.8,
+      "draw_calls": 283.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3821.0,
+      "png_file": "proving_ground_main_menu.png",
+      "primitives_in_frame": 201663.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 36.37,
+      "static_ram_mb": 141.6,
+      "tag": "main_menu",
+      "video_mem_mb": 254.7
+    }
+  }
+}

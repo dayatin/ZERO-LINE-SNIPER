@@ -78,7 +78,7 @@ func _exit_tree() -> void:
 func start_mission(
 	spec: MissionSpec,
 	apply_world_env: bool = false,
-	level_ref: BorealOutpostLevel = null,
+	level_ref: Node = null,
 	p_mode: String = "campaign",
 	p_survival: SurvivalOpsModifier = null
 ) -> bool:

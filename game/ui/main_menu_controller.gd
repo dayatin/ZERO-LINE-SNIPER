@@ -35,6 +35,7 @@ var master_volume_db: float = 0.0
 var sfx_volume_db: float = 0.0
 
 var btn_launch_campaign: Button
+var btn_launch_canyon: Button
 var btn_launch_range: Button
 var btn_resume: Button
 var btn_main_menu: Button
@@ -266,6 +267,11 @@ func _build_menu() -> void:
 		toggle_menu(false)
 		launch_campaign_op_requested.emit("op_frostline_relay")
 	, 320.0)
+	btn_launch_canyon = _make_btn(left_col, "Deploy: Op Glass Watchtower (Arid)", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+		launch_campaign_op_requested.emit("op_glass_watchtower")
+	, 320.0)
 	btn_launch_range = _make_btn(left_col, "Deploy: Proving Ground Range", func() -> void:
 		is_main_menu_mode = false
 		toggle_menu(false)
@@ -344,7 +350,7 @@ func _build_menu() -> void:
 func _make_btn(parent: Container, label: String, cb: Callable, min_w: float = 320.0) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.custom_minimum_size = Vector2(min_w, 34.0)
+	b.custom_minimum_size = Vector2(min_w, 30.0)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
