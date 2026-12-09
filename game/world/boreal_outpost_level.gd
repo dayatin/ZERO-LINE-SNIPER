@@ -16,6 +16,11 @@ const BOULDER_CLUSTER_SCENE_PATH := "res://assets/environments/env_boulder_clust
 const CLIFF_MODULAR_SCENE_PATH := "res://assets/environments/env_cliff_modular_v1.glb"
 const CAVE_OVERHANG_SCENE_PATH := "res://assets/environments/env_cave_overhang_v1.glb"
 const RIVERBANK_SCREE_SCENE_PATH := "res://assets/environments/env_riverbank_scree_v1.glb"
+const UTILITY_TRUCK_SCENE_PATH := "res://assets/props/prop_utility_truck_v1.glb"
+const SUPPLY_CRATES_SCENE_PATH := "res://assets/props/prop_supply_crates_v1.glb"
+const FUEL_DRUM_SCENE_PATH := "res://assets/props/prop_fuel_drum_v1.glb"
+const SANDBAG_WALL_SCENE_PATH := "res://assets/props/prop_sandbag_wall_v1.glb"
+const AMMO_CASE_SCENE_PATH := "res://assets/props/prop_ammo_case_v1.glb"
 const ENEMY_CHARACTER_PATH := "res://assets/characters/chr_enemy_rifleman_v1.glb"
 
 const SPAWN_PAD_XZ := Vector2(0.0, 0.0)
@@ -48,6 +53,8 @@ var placed_boulders: Array[Node3D] = []
 var placed_cliffs: Array[Node3D] = []
 var placed_caves: Array[Node3D] = []
 var placed_scree: Array[Node3D] = []
+var placed_vehicles: Array[Node3D] = []
+var placed_story_props: Array[Node3D] = []
 var warmup_materials: Array[Material] = []
 
 var projectile_manager: ProjectileManager = null
@@ -534,9 +541,7 @@ func _attach_outpost_window_and_console(outpost: Node3D) -> void:
 
 	outpost_window_mesh = MeshInstance3D.new()
 	outpost_window_mesh.name = "GlassPaneMesh"
-	var mesh_box := BoxMesh.new()
-	mesh_box.size = Vector3(2.55, 1.08, 0.025)
-	outpost_window_mesh.mesh = mesh_box
+	outpost_window_mesh.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(2.55, 1.08, 0.025), 0.003)
 	var glass_mat := StandardMaterial3D.new()
 	glass_mat.albedo_color = Color(0.72, 0.86, 0.92, 0.36)
 	glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -653,11 +658,44 @@ func _setup_road_and_utility_corridor() -> void:
 	road_network.place_culvert_drain("TarnEmbankmentCulvert", Vector2(-10.4, -17.5), 90.0, terrain_chunk)
 	road_network.place_culvert_drain("NorthHollowCulvert", Vector2(-13.6, -62.0), 82.0, terrain_chunk)
 
+	_spawn_vehicles_and_story_props()
+
 	for rm: Material in road_network.warmup_materials:
 		if not warmup_materials.has(rm):
 			warmup_materials.append(rm)
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"road_network", road_network)
+
+
+func _spawn_vehicles_and_story_props() -> void:
+	var truck_specs := [
+		{"name": "OutpostSupplyTruck", "xz": Vector2(-4.4, -36.5), "rot": -14.0},
+		{"name": "SubstationUtilityTruck", "xz": Vector2(-10.8, -86.5), "rot": 22.0},
+	]
+	for ts: Dictionary in truck_specs:
+		var xz: Vector2 = ts["xz"]
+		var ty: float = (terrain_chunk.sample_height_at(xz.x, xz.y) if terrain_chunk != null else 0.0) - 0.02
+		var tr: Node3D = _instantiate_glb(UTILITY_TRUCK_SCENE_PATH, str(ts["name"]), Vector3(xz.x, ty, xz.y), float(ts["rot"]))
+		if tr != null:
+			tr.set_meta("ballistic_material", "ar500_steel")
+			placed_vehicles.append(tr)
+
+	var prop_specs := [
+		{"path": SUPPLY_CRATES_SCENE_PATH, "name": "OutpostCrates_W", "xz": Vector2(-3.2, -45.2), "rot": 18.0, "mat": "wood"},
+		{"path": FUEL_DRUM_SCENE_PATH, "name": "OutpostFuelDrum_W", "xz": Vector2(-2.2, -45.6), "rot": 0.0, "mat": "ar500_steel"},
+		{"path": AMMO_CASE_SCENE_PATH, "name": "OutpostAmmoCase_E", "xz": Vector2(2.6, -44.2), "rot": -25.0, "mat": "ar500_steel"},
+		{"path": SANDBAG_WALL_SCENE_PATH, "name": "OutpostSandbagWall_E", "xz": Vector2(4.2, -43.5), "rot": -20.0, "mat": "concrete"},
+		{"path": SANDBAG_WALL_SCENE_PATH, "name": "BridgeCheckpointSandbags", "xz": Vector2(-3.8, -19.8), "rot": 15.0, "mat": "concrete"},
+		{"path": SUPPLY_CRATES_SCENE_PATH, "name": "CabinPorchCrates", "xz": Vector2(-18.2, -50.2), "rot": -12.0, "mat": "wood"},
+		{"path": FUEL_DRUM_SCENE_PATH, "name": "SubstationFuelDrum", "xz": Vector2(-5.4, -89.8), "rot": 30.0, "mat": "ar500_steel"},
+	]
+	for ps: Dictionary in prop_specs:
+		var pxz: Vector2 = ps["xz"]
+		var py: float = (terrain_chunk.sample_height_at(pxz.x, pxz.y) if terrain_chunk != null else 0.0) - 0.03
+		var pr: Node3D = _instantiate_glb(str(ps["path"]), str(ps["name"]), Vector3(pxz.x, py, pxz.y), float(ps["rot"]))
+		if pr != null:
+			pr.set_meta("ballistic_material", str(ps["mat"]))
+			placed_story_props.append(pr)
 
 
 func _setup_living_details() -> void:

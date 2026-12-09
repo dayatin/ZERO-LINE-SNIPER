@@ -60,27 +60,39 @@ def add_box(name: str, loc: tuple[float, float, float], size: tuple[float, float
 
 def build_bench(prefix: str, mat_frame: bpy.types.Material, mat_top: bpy.types.Material, mat_bag: bpy.types.Material, mat_console: bpy.types.Material, detailed: bool) -> bpy.types.Object:
     parts: list[bpy.types.Object] = []
-    # Tabletop (Z = 0.75m center, thickness 0.06m -> top at 0.78m)
-    parts.append(add_box(f"{prefix}_Top", (0.0, 0.0, 0.75), (1.60, 0.90, 0.06), mat_top))
-    # 4 Steel legs grounded at Z=0.0m
+    # Tabletop (Z = 0.75m center, top at 0.78m): 4 longitudinal weather-treated slats on LOD0
+    if detailed:
+        for pi in range(4):
+            py = -0.33 + pi * 0.22
+            parts.append(add_box(f"{prefix}_Plank{pi}", (0.0, py, 0.75), (1.60, 0.20, 0.06), mat_top))
+        parts.append(add_box(f"{prefix}_ApronL", (-0.79, 0.0, 0.74), (0.03, 0.90, 0.08), mat_frame))
+        parts.append(add_box(f"{prefix}_ApronR", (0.79, 0.0, 0.74), (0.03, 0.90, 0.08), mat_frame))
+    else:
+        parts.append(add_box(f"{prefix}_Top", (0.0, 0.0, 0.75), (1.60, 0.90, 0.06), mat_top))
+    # 4 Steel legs grounded at Z=0.0m with rubber leveling feet
     for i, (lx, ly) in enumerate(((-0.70, -0.36), (0.70, -0.36), (-0.70, 0.36), (0.70, 0.36))):
         parts.append(add_box(f"{prefix}_Leg{i}", (lx, ly, 0.36), (0.06, 0.06, 0.72), mat_frame))
+        if detailed:
+            parts.append(add_box(f"{prefix}_Foot{i}", (lx, ly, 0.02), (0.095, 0.095, 0.04), mat_frame))
     # Lower cross-stretcher bars
     parts.append(add_box(f"{prefix}_TieF", (0.0, -0.36, 0.18), (1.40, 0.04, 0.04), mat_frame))
     parts.append(add_box(f"{prefix}_TieB", (0.0, 0.36, 0.18), (1.40, 0.04, 0.04), mat_frame))
 
-    # Canvas sandbag shooting rest on forward edge of tabletop
+    # Twin-bolster canvas sandbag shooting rest on forward edge of tabletop
     if detailed:
-        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.09, depth=0.32, location=(-0.15, -0.24, 0.85))
-        bag = bpy.context.active_object
-        bag.name = f"{prefix}_Sandbag"
-        bag.rotation_euler = (0.0, math.radians(90.0), 0.0)
-        bag.scale = (1.0, 1.35, 0.72)
-        bag.data.materials.append(mat_bag)
-        parts.append(bag)
+        for sy, rad in ((-0.24, 0.09), (-0.24, 0.065)):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=rad, depth=0.30 if rad > 0.07 else 0.16, location=(-0.15, sy, 0.845 if rad > 0.07 else 0.89))
+            bag = bpy.context.active_object
+            bag.name = f"{prefix}_Sandbag_{rad}"
+            bag.rotation_euler = (0.0, math.radians(90.0), 0.0)
+            bag.scale = (1.0, 1.32, 0.72)
+            bag.data.materials.append(mat_bag)
+            parts.append(bag)
 
-    # Range-control floodlight console box on right corner
+    # Sloped range-control floodlight console box + hood bezel on right corner
     parts.append(add_box(f"{prefix}_Console", (0.56, 0.12, 0.88), (0.24, 0.20, 0.20), mat_console))
+    if detailed:
+        parts.append(add_box(f"{prefix}_ConsoleHood", (0.56, 0.10, 0.99), (0.26, 0.22, 0.03), mat_frame))
 
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:

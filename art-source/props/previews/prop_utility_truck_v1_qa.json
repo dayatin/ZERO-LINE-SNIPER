@@ -1,0 +1,28 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_utility_truck_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 9,
+  "materials_checked": [
+    "MAT_Truck_AlloyRim",
+    "MAT_Truck_AmberLens",
+    "MAT_Truck_BedWear",
+    "MAT_Truck_CabGlass",
+    "MAT_Truck_GalvSteel",
+    "MAT_Truck_Headlight",
+    "MAT_Truck_MatteTrim",
+    "MAT_Truck_MudTire",
+    "MAT_Truck_OlivePaint"
+  ],
+  "triangles": {
+    "LOD0": 4808,
+    "LOD1": 1580,
+    "LOD2": 1036,
+    "LOD3": 0,
+    "COLLISION": 24,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 5500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

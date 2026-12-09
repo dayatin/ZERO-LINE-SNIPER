@@ -9,13 +9,14 @@
     "MAT_Bench_Steel"
   ],
   "triangles": {
-    "LOD0": 148,
+    "LOD0": 320,
     "LOD1": 96,
     "LOD2": 0,
+    "LOD3": 0,
     "COLLISION": 12,
     "OTHER": 0
   },
-  "max_lod0_tris": 3500,
+  "max_lod0_tris": 1500,
   "status": "PASS",
   "errors": [],
   "warnings": []

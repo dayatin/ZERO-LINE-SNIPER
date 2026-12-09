@@ -109,9 +109,7 @@ func _extract_grass_mesh() -> Mesh:
 			temp.free()
 			if found != null:
 				return found
-	var fallback := BoxMesh.new()
-	fallback.size = Vector3(0.15, 0.45, 0.15)
-	return fallback
+	return ProceduralMeshLibrary.create_grass_tuft_fallback_mesh()
 
 
 func _extract_lod0_mesh(glb_path: String) -> Mesh:

@@ -26,9 +26,9 @@ var total_scars: int = 0
 var current_weather_id: String = "clear_day"
 var auto_listen_events: bool = true
 
-var _footprint_mesh: BoxMesh = null
-var _casing_mesh: CylinderMesh = null
-var _scar_mesh: BoxMesh = null
+var _footprint_mesh: ArrayMesh = null
+var _casing_mesh: ArrayMesh = null
+var _scar_mesh: ArrayMesh = null
 var _footprint_mat: StandardMaterial3D = null
 var _casing_mat: StandardMaterial3D = null
 var _scar_mat: StandardMaterial3D = null
@@ -74,24 +74,19 @@ func _ensure_pools() -> void:
 	if _footprint_mesh != null:
 		return
 
-	_footprint_mesh = BoxMesh.new()
-	_footprint_mesh.size = Vector3(0.14, 0.015, 0.28)
+	_footprint_mesh = ProceduralMeshLibrary.create_boot_tread_mesh()
 	_footprint_mat = StandardMaterial3D.new()
 	_footprint_mat.albedo_color = Color(0.16, 0.14, 0.12, 0.78)
 	_footprint_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_footprint_mat.roughness = 0.92
 
-	_casing_mesh = CylinderMesh.new()
-	_casing_mesh.top_radius = 0.008
-	_casing_mesh.bottom_radius = 0.009
-	_casing_mesh.height = 0.055
+	_casing_mesh = ProceduralMeshLibrary.create_cartridge_casing_mesh(1.0)
 	_casing_mat = StandardMaterial3D.new()
 	_casing_mat.albedo_color = Color(0.74, 0.56, 0.22)
 	_casing_mat.metallic = 0.88
 	_casing_mat.roughness = 0.28
 
-	_scar_mesh = BoxMesh.new()
-	_scar_mesh.size = Vector3(0.11, 0.11, 0.014)
+	_scar_mesh = ProceduralMeshLibrary.create_impact_scar_mesh()
 	_scar_mat = StandardMaterial3D.new()
 	_scar_mat.albedo_color = Color(0.14, 0.13, 0.12, 0.85)
 	_scar_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

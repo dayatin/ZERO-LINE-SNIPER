@@ -417,13 +417,12 @@ func _ensure_precipitation() -> void:
 	_rain_particles.gravity = Vector3.ZERO
 	_rain_particles.initial_velocity_min = 12.0
 	_rain_particles.initial_velocity_max = 16.0
-	var rain_mesh := BoxMesh.new()
-	rain_mesh.size = Vector3(0.018, 0.42, 0.018)
+	var rain_mesh := ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(0.018, 0.42, 0.018), 0.005)
 	var rain_mat := StandardMaterial3D.new()
 	rain_mat.albedo_color = Color(0.70, 0.78, 0.86, 0.45)
 	rain_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	rain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rain_mesh.material = rain_mat
+	rain_mesh.surface_set_material(0, rain_mat)
 	_rain_particles.mesh = rain_mesh
 	_precip_materials.append(rain_mat)
 	add_child(_rain_particles)
@@ -439,14 +438,13 @@ func _ensure_precipitation() -> void:
 	_snow_particles.gravity = Vector3(0.0, -0.35, 0.0)
 	_snow_particles.initial_velocity_min = 2.0
 	_snow_particles.initial_velocity_max = 3.6
-	var snow_mesh := QuadMesh.new()
-	snow_mesh.size = Vector2(0.065, 0.065)
+	var snow_mesh := ProceduralMeshLibrary.create_particle_sprite_mesh(Vector2(0.065, 0.065), true)
 	var snow_mat := StandardMaterial3D.new()
 	snow_mat.albedo_color = Color(0.84, 0.88, 0.92, 0.72)
 	snow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	snow_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	snow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	snow_mesh.material = snow_mat
+	snow_mesh.surface_set_material(0, snow_mat)
 	_snow_particles.mesh = snow_mesh
 	_precip_materials.append(snow_mat)
 	add_child(_snow_particles)

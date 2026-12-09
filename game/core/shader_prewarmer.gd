@@ -12,8 +12,7 @@ func warmup_materials(host_node: Node3D, materials: Array[Material]) -> Dictiona
 		var elapsed_headless: float = float(Time.get_ticks_usec() - start_us) / 1000.0
 		return {"compiled": materials.size(), "duration_ms": elapsed_headless, "headless": true}
 
-	var box := BoxMesh.new()
-	box.size = Vector3(0.1, 0.1, 0.1)
+	var box := ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(0.1, 0.1, 0.1))
 	var temp_nodes: Array[MeshInstance3D] = []
 	for mat: Material in materials:
 		if mat == null:

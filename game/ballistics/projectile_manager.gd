@@ -27,7 +27,7 @@ var exclude_rids: Array[RID] = []
 var last_impact: Dictionary = {}
 var total_impacts: int = 0
 
-var _tracer_mesh_res: SphereMesh
+var _tracer_mesh_res: ArrayMesh
 var _tracer_mat: StandardMaterial3D
 var _all_tracers: Array[MeshInstance3D] = []
 
@@ -46,9 +46,7 @@ func _exit_tree() -> void:
 func _ensure_pool() -> void:
 	if _tracer_mesh_res != null:
 		return
-	_tracer_mesh_res = SphereMesh.new()
-	_tracer_mesh_res.radius = 0.045
-	_tracer_mesh_res.height = 0.09
+	_tracer_mesh_res = ProceduralMeshLibrary.create_icosphere_mesh(0.045, 5, 8)
 
 	_tracer_mat = StandardMaterial3D.new()
 	_tracer_mat.albedo_color = Color(1.0, 0.85, 0.35)

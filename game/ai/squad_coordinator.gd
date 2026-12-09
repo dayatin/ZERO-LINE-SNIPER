@@ -44,7 +44,7 @@ var current_weather_id: String = "clear_day"
 var current_hour_24: float = 12.0
 var schedule_mode: String = "day_patrol"
 
-var _smoke_mesh: SphereMesh = null
+var _smoke_mesh: ArrayMesh = null
 var _smoke_mat: StandardMaterial3D = null
 
 
@@ -76,9 +76,7 @@ func _exit_tree() -> void:
 func _ensure_smoke_res() -> void:
 	if _smoke_mesh != null:
 		return
-	_smoke_mesh = SphereMesh.new()
-	_smoke_mesh.radius = 4.2
-	_smoke_mesh.height = 5.0
+	_smoke_mesh = ProceduralMeshLibrary.create_icosphere_mesh(4.2, 6, 10)
 	_smoke_mat = StandardMaterial3D.new()
 	_smoke_mat.albedo_color = Color(0.74, 0.76, 0.78, 0.42)
 	_smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

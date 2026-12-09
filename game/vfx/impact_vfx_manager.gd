@@ -176,7 +176,7 @@ var active_slots: Array[VfxSlot] = []
 var total_vfx_spawned: int = 0
 var last_vfx_info: Dictionary = {}
 
-var _quad_mesh: QuadMesh
+var _quad_mesh: ArrayMesh
 var _preset_materials: Dictionary = {} # preset_id -> StandardMaterial3D
 var _all_particles: Array[CPUParticles3D] = []
 
@@ -212,8 +212,7 @@ func _cleanup_owned_nodes() -> void:
 func _ensure_pool() -> void:
 	if _quad_mesh != null:
 		return
-	_quad_mesh = QuadMesh.new()
-	_quad_mesh.size = Vector2(0.075, 0.075)
+	_quad_mesh = ProceduralMeshLibrary.create_particle_sprite_mesh(Vector2(0.075, 0.075), false)
 
 	for pid: String in PRESET_CONFIGS.keys():
 		var cfg: Dictionary = PRESET_CONFIGS[pid]

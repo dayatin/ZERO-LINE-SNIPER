@@ -80,15 +80,31 @@ def build_barrier(name: str, mat_concrete: bpy.types.Material, mat_stripe: bpy.t
     bpy.context.scene.collection.objects.link(barrier)
     barrier.data.materials.append(mat_concrete)
 
-    # Add tactical stencil hazard band across top shoulder
+    # Add tactical stencil hazard band + forklift drainage slots + rebar lifting loops on LOD0
     if bevel_segs > 0:
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 0.90))
         band = bpy.context.active_object
         band.scale = (0.36, 0.256, 0.07)
         band.data.materials.append(mat_stripe)
+
+        # Drainage / forklift recess chocks + forged steel lifting eyes at top bevel
+        extras: list[bpy.types.Object] = [barrier, band]
+        mat_steel = make_pbr_material("MAT_Barrier_RebarSteel", (0.16, 0.17, 0.18), 0.78, 0.52)
+        for lx in (-0.72, 0.72):
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(lx, 0.0, 0.975))
+            loop_bar = bpy.context.active_object
+            loop_bar.scale = (0.14, 0.04, 0.05)
+            loop_bar.data.materials.append(mat_steel)
+            extras.append(loop_bar)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(lx * 0.75, 0.0, 0.05))
+            notch_frame = bpy.context.active_object
+            notch_frame.scale = (0.28, 0.57, 0.09)
+            notch_frame.data.materials.append(mat_concrete)
+            extras.append(notch_frame)
+
         bpy.ops.object.select_all(action="DESELECT")
-        barrier.select_set(True)
-        band.select_set(True)
+        for ex in extras:
+            ex.select_set(True)
         bpy.context.view_layer.objects.active = barrier
         bpy.ops.object.join()
 

@@ -3,17 +3,19 @@
   "blender_version": "4.5.10 LTS",
   "mesh_objects": 3,
   "materials_checked": [
+    "MAT_Barrier_RebarSteel",
     "MAT_Barrier_TacticalYellow",
     "MAT_Barrier_WeatheredConcrete"
   ],
   "triangles": {
-    "LOD0": 184,
+    "LOD0": 232,
     "LOD1": 28,
     "LOD2": 0,
+    "LOD3": 0,
     "COLLISION": 12,
     "OTHER": 0
   },
-  "max_lod0_tris": 3500,
+  "max_lod0_tris": 1500,
   "status": "PASS",
   "errors": [],
   "warnings": []

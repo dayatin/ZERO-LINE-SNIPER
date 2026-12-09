@@ -55,9 +55,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved",
-      "asset_sha256": "e0fa90606c757a7168ea5ca6675cd8dda295c7e94ab4efaaa42be68f961e5331",
-      "size_bytes": 18812
+      "visual_qa_status": "Approved (Upgraded Subphase 15.3 weathered barrier with drainage/forklift recesses & rebar lifting loops, LOD0=232 tris)",
+      "asset_sha256": "c8e861a7fb1e74e87da1aa7b186cdf4765e0efd40969567b49b6f81454375b70",
+      "size_bytes": 23124
     },
     {
       "id": "prop_range_bench_v1",
@@ -71,9 +71,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, LOD0/LOD1 + _COL)",
       "author": "Zero Line Environment Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved",
-      "asset_sha256": "5a737a0ccb7d5546a1dda514726246793fa88e72241d0a24af4202f68f199c34",
-      "size_bytes": 23152
+      "visual_qa_status": "Approved (Upgraded Subphase 15.3 slatted weather-treated bench with leveling feet, twin sandbag rest & range console bezel, LOD0=320 tris)",
+      "asset_sha256": "bd59f8ac5234b46d6c0921edd6a24b900a9813192a3a4eeaa93789843261b35b",
+      "size_bytes": 35360
     },
     {
       "id": "wpn_mr762_talon_v1",
@@ -1354,6 +1354,86 @@
       "visual_qa_status": "Approved (Subphase 15.2 concrete headwall culvert with flush wing walls & corrugated steel drain pipe, LOD0=360 tris)",
       "asset_sha256": "e8fea23671624b528b6496e62285fb215e0d12ba40146311b42e88088b45058c",
       "size_bytes": 31488
+    },
+    {
+      "id": "prop_utility_truck_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_utility_truck_v1.glb",
+      "source_file": "art-source/props/prop_utility_truck_v1.blend",
+      "generator_script": "tools/blender/build_utility_truck_asset.py",
+      "preview_render": "art-source/props/previews/prop_utility_truck_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_utility_truck_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1/LOD2 + _COL, separate axle wheels)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.3 4x4 tactical/civilian off-road utility pickup with open grille bullbar, cab interior, bed rollbar & 4 independent wheels, LOD0=4808 tris)",
+      "asset_sha256": "8d4c0448687f4ae3488e1a8b1e6281cc29fad12ae59e570e507a6c32a7229e92",
+      "size_bytes": 551288
+    },
+    {
+      "id": "prop_supply_crates_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_supply_crates_v1.glb",
+      "source_file": "art-source/props/prop_supply_crates_v1.blend",
+      "generator_script": "tools/blender/build_storytelling_props_kit.py",
+      "preview_render": "art-source/props/previews/prop_supply_crates_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_supply_crates_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.3 Euro timber palletized Nordic military/civilian supply crates with corner steel straps, LOD0=208 tris)",
+      "asset_sha256": "9218084320779d280dde3a2d6b1f77452c284d7972d76a63918f75d066d87f4d",
+      "size_bytes": 28948
+    },
+    {
+      "id": "prop_fuel_drum_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_fuel_drum_v1.glb",
+      "source_file": "art-source/props/prop_fuel_drum_v1.blend",
+      "generator_script": "tools/blender/build_storytelling_props_kit.py",
+      "preview_render": "art-source/props/previews/prop_fuel_drum_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_fuel_drum_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.3 200L ribbed steel fuel drum with chimes, filler bungs & hazard band, LOD0=464 tris)",
+      "asset_sha256": "39aafca91e9e8779f9df3771d4a1f1dde87ab75ee9388250770434706c0e0dae",
+      "size_bytes": 47516
+    },
+    {
+      "id": "prop_sandbag_wall_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_sandbag_wall_v1.glb",
+      "source_file": "art-source/props/prop_sandbag_wall_v1.blend",
+      "generator_script": "tools/blender/build_storytelling_props_kit.py",
+      "preview_render": "art-source/props/previews/prop_sandbag_wall_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_sandbag_wall_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.3 3-course staggered burlap sandbag parapet wall segment, LOD0=732 tris)",
+      "asset_sha256": "53a480c2527cdcac313b928cfefc8e365bc55420995303264968dfc14f670247",
+      "size_bytes": 96844
+    },
+    {
+      "id": "prop_ammo_case_v1",
+      "category": "props",
+      "asset_path": "assets/props/prop_ammo_case_v1.glb",
+      "source_file": "art-source/props/prop_ammo_case_v1.blend",
+      "generator_script": "tools/blender/build_storytelling_props_kit.py",
+      "preview_render": "art-source/props/previews/prop_ammo_case_v1_preview.png",
+      "qa_report": "art-source/props/previews/prop_ammo_case_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, LOD0/LOD1 + _COL)",
+      "author": "Zero Line Environment Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 15.3 stamped steel NATO hinged ammo tin with carry handle & brass latch, LOD0=124 tris)",
+      "asset_sha256": "10809319c399d702051be1b2b3efaef252262b899d9ad960465f5910df276e7d",
+      "size_bytes": 15388
     }
   ]
 }

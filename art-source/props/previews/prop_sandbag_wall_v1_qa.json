@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_sandbag_wall_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 3,
+  "materials_checked": [
+    "MAT_Prop_SandbagBurlap",
+    "MAT_Prop_SandbagDark"
+  ],
+  "triangles": {
+    "LOD0": 732,
+    "LOD1": 528,
+    "LOD2": 0,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 2000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

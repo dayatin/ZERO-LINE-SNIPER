@@ -12,6 +12,11 @@ const WATCHTOWER_SCENE_PATH := "res://assets/environments/env_watchtower_v1.glb"
 const BARRIER_SCENE_PATH := "res://assets/props/prop_concrete_barrier_v1.glb"
 const BENCH_SCENE_PATH := "res://assets/props/prop_range_bench_v1.glb"
 const TARGET_SCENE_PATH := "res://assets/props/prop_steel_target_v1.glb"
+const UTILITY_TRUCK_SCENE_PATH := "res://assets/props/prop_utility_truck_v1.glb"
+const SUPPLY_CRATES_SCENE_PATH := "res://assets/props/prop_supply_crates_v1.glb"
+const FUEL_DRUM_SCENE_PATH := "res://assets/props/prop_fuel_drum_v1.glb"
+const SANDBAG_WALL_SCENE_PATH := "res://assets/props/prop_sandbag_wall_v1.glb"
+const AMMO_CASE_SCENE_PATH := "res://assets/props/prop_ammo_case_v1.glb"
 
 var warmup_materials: Array[Material] = []
 var watchtower_climb_volume: ClimbableVolume
@@ -19,6 +24,8 @@ var floodlight_switch: Interactable
 var range_floodlights: Array[SpotLight3D] = []
 var placed_barriers: Array[Node3D] = []
 var placed_targets: Array[Node3D] = []
+var placed_vehicles: Array[Node3D] = []
+var placed_story_props: Array[Node3D] = []
 var projectile_manager: ProjectileManager
 var impact_vfx_manager: ImpactVfxManager
 var acoustic_controller: AcousticBallisticsController
@@ -120,33 +127,29 @@ func _build_range_terrain() -> void:
 	ground.add_child(g_col)
 
 	var g_mesh := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(180.0, 700.0)
-	plane.subdivide_width = 18
-	plane.subdivide_depth = 48
-	g_mesh.mesh = plane
+	g_mesh.mesh = ProceduralMeshLibrary.create_contoured_terrain_mesh(Vector2(180.0, 700.0), 18, 48, 8.0)
 	g_mesh.position = Vector3(0.0, 0.0, -280.0)
-	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.22, 0.25, 0.19)
-	ground_mat.roughness = 0.92
+	var ground_mat: Material = pbr_library.get_standard_material("mat_boreal_soil") if pbr_library != null else StandardMaterial3D.new()
+	if pbr_library == null:
+		(ground_mat as StandardMaterial3D).albedo_color = Color(0.22, 0.25, 0.19)
+		(ground_mat as StandardMaterial3D).roughness = 0.92
 	g_mesh.material_override = ground_mat
 	warmup_materials.append(ground_mat)
 	ground.add_child(g_mesh)
 
 	# Concrete shooting firing pad at player spawn (0, 0, 0)
 	var pad_mesh := MeshInstance3D.new()
-	var pad_box := BoxMesh.new()
-	pad_box.size = Vector3(14.0, 0.06, 10.0)
-	pad_mesh.mesh = pad_box
+	pad_mesh.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(14.0, 0.06, 10.0), 0.015, Vector2(4.0, 3.0))
 	pad_mesh.position = Vector3(0.0, 0.01, -2.0)
-	var pad_mat := StandardMaterial3D.new()
-	pad_mat.albedo_color = Color(0.36, 0.36, 0.35)
-	pad_mat.roughness = 0.88
+	var pad_mat: Material = pbr_library.get_standard_material("mat_cast_concrete") if pbr_library != null else StandardMaterial3D.new()
+	if pbr_library == null:
+		(pad_mat as StandardMaterial3D).albedo_color = Color(0.36, 0.36, 0.35)
+		(pad_mat as StandardMaterial3D).roughness = 0.88
 	pad_mesh.material_override = pad_mat
 	warmup_materials.append(pad_mat)
 	ground.add_child(pad_mesh)
 
-	# Raised earthen backstop berm behind 500 m targets
+	# Raised trapezoidal earthen backstop berm behind 500 m targets
 	var berm_col := CollisionShape3D.new()
 	var berm_shape := BoxShape3D.new()
 	berm_shape.size = Vector3(90.0, 6.0, 8.0)
@@ -155,13 +158,12 @@ func _build_range_terrain() -> void:
 	ground.add_child(berm_col)
 
 	var berm_mesh := MeshInstance3D.new()
-	var berm_box := BoxMesh.new()
-	berm_box.size = Vector3(90.0, 6.0, 8.0)
-	berm_mesh.mesh = berm_box
+	berm_mesh.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(90.0, 6.0, 8.0), 1.85, Vector2(12.0, 2.0))
 	berm_mesh.position = Vector3(0.0, 3.0, -522.0)
-	var berm_mat := StandardMaterial3D.new()
-	berm_mat.albedo_color = Color(0.28, 0.23, 0.17)
-	berm_mat.roughness = 0.95
+	var berm_mat: Material = pbr_library.get_standard_material("mat_wet_mud") if pbr_library != null else StandardMaterial3D.new()
+	if pbr_library == null:
+		(berm_mat as StandardMaterial3D).albedo_color = Color(0.28, 0.23, 0.17)
+		(berm_mat as StandardMaterial3D).roughness = 0.95
 	berm_mesh.material_override = berm_mat
 	warmup_materials.append(berm_mat)
 	ground.add_child(berm_mesh)
@@ -242,6 +244,23 @@ func _spawn_production_assets() -> void:
 		if b != null:
 			b.set_meta("ballistic_material", "concrete")
 			placed_barriers.append(b)
+
+	# 3b. Staging 4x4 Utility Truck & Firing-Line Storytelling Props
+	var truck: Node3D = _instantiate_glb(UTILITY_TRUCK_SCENE_PATH, "RangeUtilityTruck", Vector3(9.4, 0.0, -5.2), -28.0)
+	if truck != null:
+		truck.set_meta("ballistic_material", "ar500_steel")
+		placed_vehicles.append(truck)
+	var range_props := [
+		{"path": SUPPLY_CRATES_SCENE_PATH, "name": "RangeSupplyCrates", "pos": Vector3(-4.4, 0.0, -4.6), "rot": 14.0, "mat": "wood"},
+		{"path": FUEL_DRUM_SCENE_PATH, "name": "RangeFuelDrum", "pos": Vector3(-5.2, 0.0, -5.4), "rot": 0.0, "mat": "ar500_steel"},
+		{"path": SANDBAG_WALL_SCENE_PATH, "name": "RangeSandbagParapet", "pos": Vector3(5.6, 0.0, -7.0), "rot": -12.0, "mat": "concrete"},
+		{"path": AMMO_CASE_SCENE_PATH, "name": "RangeBenchAmmoCase", "pos": Vector3(1.15, 0.78, -2.95), "rot": 8.0, "mat": "ar500_steel"},
+	]
+	for rps: Dictionary in range_props:
+		var rp: Node3D = _instantiate_glb(str(rps["path"]), str(rps["name"]), rps["pos"], float(rps["rot"]))
+		if rp != null:
+			rp.set_meta("ballistic_material", str(rps["mat"]))
+			placed_story_props.append(rp)
 
 	# 4. Distance-staged AR500 Steel Silhouette Targets (100 m, 200 m, 300 m, 500 m)
 	var target_specs := [

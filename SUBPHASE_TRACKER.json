@@ -469,7 +469,7 @@
       ],
       "risks": ["RISK-004"],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "15.3",
@@ -480,13 +480,31 @@
       "objective": "Author weathered military/civilian vehicles and storytelling props (crates, fuel drums, sandbags, campfires) and eliminate all residual BoxMesh/CylinderMesh/PlaneMesh placeholders (DEFECT-006).",
       "dependencies": ["15.2"],
       "agents": ["environment-artist", "technical-artist-pipeline", "qa-performance-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_utility_truck_asset.py", "game/world/forensic_trace_manager.gd", "game/world/proving_ground.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.65, "tokens_used": 36000},
+      "deliverables": [
+        "tools/blender/build_utility_truck_asset.py",
+        "tools/blender/build_storytelling_props_kit.py",
+        "tools/blender/build_concrete_barrier_prop.py",
+        "tools/blender/build_range_bench_prop.py",
+        "game/core/procedural_mesh_library.gd",
+        "game/world/proving_ground.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/forensic_trace_manager.gd",
+        "tests/unit/test_vehicles_props_and_zero_primitives.gd",
+        "assets/PROVENANCE.json",
+        "tests/visual_baseline/subphase_15_3/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validation PASS + Cycles QA previews (prop_utility_truck_v1 LOD0=4808 tris + 4 axle-centered wheels, prop_supply_crates_v1, prop_fuel_drum_v1, prop_sandbag_wall_v1, prop_ammo_case_v1, upgraded prop_concrete_barrier_v1 & prop_range_bench_v1)",
+        "89/89 SHA-256 registered assets (57,978,618 bytes) verified across assets/PROVENANCE.json & test_asset_pipeline.py",
+        "Zero-primitive runtime audit: 0 BoxMesh/CylinderMesh/PlaneMesh/QuadMesh/SphereMesh instances across all game/ scripts",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=538 Failed=0 twice consecutively (exit 0)",
+        "Intel Arc 130T Vulkan captures (BorealOutpost Forward+ 475 draw calls / Mobile tag 121 draw calls <= 250 cap; ProvingGround 175 / 47 draw calls)"
+      ],
       "risks": ["RISK-003"],
-      "defects": ["DEFECT-006"],
+      "defects": ["DEFECT-006 RESOLVED: zero residual BoxMesh/CylinderMesh/PlaneMesh/QuadMesh/SphereMesh primitives across entire game/ codebase"],
       "approval": "PENDING"
     },
     {
@@ -498,7 +516,7 @@
       "objective": "Upgrade sniper operator, enemy rifleman, and add civilian/specialist character variants with realistic proportions, detailed facial geometry/eyes/hair, layered tactical gear, and skin PBR maps (DEFECT-005).",
       "dependencies": ["15.3"],
       "agents": ["character-artist-3d", "material-texture-artist", "rigging-animation-specialist"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.80, "elapsed_hours": 1.10, "tokens_best": 40000, "tokens_cap": 58000},
       "actuals": {},
       "deliverables": ["tools/blender/build_operator_sniper_character.py", "tools/blender/build_enemy_rifleman_character.py", "tools/blender/build_civilian_variant_character.py"],
