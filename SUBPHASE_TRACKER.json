@@ -1970,7 +1970,7 @@
         "technical-artist-pipeline",
         "graphics-rendering-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,
@@ -1984,18 +1984,28 @@
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 1.85,
+        "elapsed_hours": 0.75,
+        "tokens_actual": 31000,
+        "notes": "Added test_v3_complete_game_e2e.gd (600/600 passed x2), --benchmark-stage24 60s 3-biome Intel Arc 130T soak (103.5 FPS avg High tier uncapped, 66-223 Mobile draw calls <= 250), captured & visually inspected 12 after_v3_0_0 views, fixed NavigationServer early-query warning, updated PERFORMANCE.md."
+      },
       "deliverables": [
         "tests/gameplay/test_v3_complete_game_e2e.gd",
         "tests/visual_baseline/after_v3_0_0/",
         "docs/PERFORMANCE.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "godot --headless --path game -- --run-tests (x2) -> Passed=600 Failed=0",
+        "--benchmark-stage24 --no-vsync -> 60.0s, High, avg=103.5 FPS, p95=12.50 ms, p99=13.64 ms, peak_ram=192.4 MB",
+        "--rendering-method mobile --benchmark-stage24 -> 60.01s, draw_calls ProvingGround=66 / BorealOutpost=223 / AridCanyon=74 <= 250",
+        "tests/visual_baseline/after_v3_0_0/ (12 Vulkan Forward+ & Mobile PNGs verified)"
+      ],
       "risks": [
         "RISK-002"
       ],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "24.2",
@@ -2017,7 +2027,7 @@
         "chief-orchestrator",
         "documentation-agent"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 1.90,
         "elapsed_hours": 0.75,

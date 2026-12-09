@@ -128,6 +128,7 @@ func run_all(host_node: Node = null, override_tests_root: String = "") -> int:
 		repo_root.path_join("tests/gameplay/test_stage7_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage8_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage9_e2e.gd"),
+		repo_root.path_join("tests/gameplay/test_v3_complete_game_e2e.gd"),
 	]
 
 	var total_passed: int = 0

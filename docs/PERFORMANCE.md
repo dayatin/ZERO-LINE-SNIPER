@@ -1,8 +1,8 @@
 # ZERO LINE — Performance Budgets, Profiling & Optimization Plan
 
 - **Document ID:** `DOC-PRF-001`
-- **Version:** `0.10.0`
-- **Last Updated:** 2026-12-08
+- **Version:** `3.0.0`
+- **Last Updated:** 2026-12-09
 - **Traceability:** `REQ-PRF-001`–`005`, `ADR-004`, `ADR-006`, `ADR-007`
 
 ---
@@ -205,6 +205,34 @@ Captured after all Stages 11–17 visual/asset/world/AI/cinematic enhancements (
 1. **Desktop `60 FPS` Integrated GPU Target Cleared (`106.8 FPS`):** Even under full `12`-agent AI LOD stress (`ai_step_ms_avg: 0.621 ms`), `960` animated grass blades, reflective tarn water, and full Blender environmental kits, uncapped `Forward+` (`Medium` tier) sustained **`106.8 FPS`** (`9.37 ms` avg, `9.52 ms` p95, `16.67 ms` p99 <= `22.0 ms`, `152.5 MB` peak RAM <= `3,500 MB`).
 2. **Mobile Draw-Call & Memory Parity Cleared (`134–212 <= 250`):** `Forward Mobile` held **`134` draw calls** in standard `BorealOutpost` gameplay (**`47`** in `ProvingGround`) and **`212` draw calls** under full 12-agent combat stress (`<= 250` mobile limit) at **`126.1 MB` peak RAM** (`<= 1,800 MB` budget).
 3. **Side-by-Side Before/After Visual QA Fix (`DEFECT-001`..`DEFECT-006` Closed):** Visual inspection across all 9 `tests/visual_baseline/after_v2_0_0/` views vs `before_v1_0_0/` caught and resolved one final hidden defect where Godot's glTF importer stripped `_COL` suffixes from character collider cubes (`CivilianWorker_COL` -> `CivilianWorker` with `StaticBody3D` child) in `character_visual_rig.gd`; adding `has_auto_col` detection and `lod3_mesh` tracking exposed clean sculpted human faces, knit wear, articulated hands, and clothing across all 3 character assets.
+
+---
+
+### 1.16 Verified v3.0.0 Sustained 3-Biome 60s Profiling & Visual QA (Subphase 24.1 — 2026-12-09)
+
+Measured on **Intel Core Ultra 5 225H + Intel(R) Arc(TM) 130T GPU (8GB)** (`Windows 11`, Vulkan `1.4.325`) running a continuous **60-second multi-biome soak (`--benchmark-stage24`)** transitioning live across `ProvingGroundLevel` (`0–20 s`) -> `BorealOutpostLevel` + `alpine_blizzard` (`20–40 s`) -> `AridCanyonLevel` (`40–60 s`), alongside 12 `after_v3_0_0` scene captures:
+
+| Run Mode | Duration / Frames | Final Tier (Hysteresis) | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Peak RAM (MB) | Final Static RAM (MB) | Video Mem (MB) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sustained 60s Soak (`Forward+` / `--no-vsync`) | `60.00 s` / `6,212` | **`High`** (`1.00`) | **103.5** | **9.66** | **12.50** | **13.64** | 192.4 | **164.4** | 803.1 |
+| Sustained 60s Soak (`Forward Mobile` / VSync) | `60.01 s` / `1,960` | `Mobile-Battery` (`0.68`) | 32.7 | 30.62 | 30.56 | 30.95 | 161.6 | **137.7** | **407.8** |
+
+#### Per-Biome Telemetry Snapshots (`after_v3_0_0` & `stage24_scenes`)
+
+| Level / Capture | Renderer | FPS (Soak / Capture) | Draw Calls | Primitives | Static RAM (MB) | Video Mem (MB) | Mobile Budget (`<= 250`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `ProvingGroundLevel` (60s Soak `@19.5s`) | `Forward+` (`--no-vsync`) | `90.0` | `242` | `195,545` | `145.1` | `313.4` | N/A |
+| `ProvingGroundLevel` (`proving_ground_mobile.png`) | `Forward Mobile` | `66` (soak) / `25.4` (cap) | **`66`–`83`** | `195,547` | `123.1` | `184.9` | PASS (`<= 250`) |
+| `BorealOutpostLevel` (60s Soak `@39.5s`, Blizzard) | `Forward+` (`--no-vsync`) | `81.0` | `838` | `504,092` | `179.9` | `893.7` | N/A |
+| `BorealOutpostLevel` (`boreal_outpost_mobile.png`) | `Forward Mobile` | `32.0` (soak) / `25.6` (cap) | **`137`–`223`** | `504,092` | `135.7` | `498.1` | PASS (`<= 250`) |
+| `AridCanyonLevel` (60s Soak `@60.0s`) | `Forward+` (`--no-vsync`) | `121.0` | `297` | `159,208` | `164.3` | `803.1` | N/A |
+| `AridCanyonLevel` (`arid_canyon_mobile.png`) | `Forward Mobile` | `33.0` (soak) / `28.7` (cap) | **`52`–`74`** | `159,210` | `117.7` | `117.9` | PASS (`<= 250`) |
+
+### Profiling & Regression Observations (Subphase 24.1)
+1. **Desktop `High` Tier 60+ FPS Margin Confirmed Over 60 Seconds:** Quality hysteresis promoted cleanly to **`High` (`render_scale = 1.0`)**, sustaining **`103.5 FPS` (`9.66 ms` avg, `12.50 ms` p95, `13.64 ms` p99 <= `20.0 ms`)** across all 3 biomes (`ProvingGround`, `BorealOutpost` blizzard, and `AridCanyon`).
+2. **Zero Memory Leak Across Live Biome Switches:** Static RAM peaked at `179.9 MB` inside heavy `BorealOutpostLevel` foliage/water/weather and dropped cleanly back to **`164.3 MB`** upon transitioning into `AridCanyonLevel` (`peak_ram_mb = 192.4 MB <= 3,500 MB`).
+3. **Mobile Draw-Call Compliance Across All 3 Playable Worlds:** `Forward Mobile` held **`66–83`** draw calls in `ProvingGround`, **`137–223`** in `BorealOutpost`, and **`52–74`** in `AridCanyon` (`100% <= 250` mobile limit).
+4. **Harmless Startup Warning Resolved:** Added `NavigationServer3D.map_get_iteration_id(map_rid) == 0` guard inside [`tactical_nav_manager.gd`](file:///h:/sniper/game/ai/tactical_nav_manager.gd#L93-L100) caught by the 60s scene-switch soak log.
 
 ---
 

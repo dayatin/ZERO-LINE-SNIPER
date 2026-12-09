@@ -94,7 +94,7 @@ func get_closest_nav_point(world_pos: Vector3) -> Vector3:
 	if not is_inside_tree() or get_world_3d() == null:
 		return world_pos
 	var map_rid: RID = get_world_3d().get_navigation_map()
-	if not map_rid.is_valid():
+	if not map_rid.is_valid() or NavigationServer3D.map_get_iteration_id(map_rid) == 0:
 		return world_pos
 	return NavigationServer3D.map_get_closest_point(map_rid, world_pos)
 

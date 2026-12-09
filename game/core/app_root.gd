@@ -84,6 +84,7 @@ var _bench_save_ok: bool = false
 var _bench_director: CutsceneDirector = null
 var _bench_ambience: EnvironmentalAmbienceController = null
 var _bench_music: AdaptiveMusicDirector = null
+var _bench_stage24_scenes: Dictionary = {}
 var _last_warmup_ms: float = 0.0
 var recovered_from_unclean_shutdown: bool = false
 
@@ -133,6 +134,12 @@ func _ready() -> void:
 		elif a == "--benchmark-stage10":
 			_bench_mode = true
 			_bench_stage_label = "10.1"
+		elif a == "--benchmark-stage24":
+			_bench_mode = true
+			_bench_stage_label = "24.1"
+			_bench_duration_s = 60.0
+		elif a.begins_with("--benchmark-duration="):
+			_bench_duration_s = maxf(float(a.substr("--benchmark-duration=".length())), 3.0)
 		elif a == "--no-vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		elif a.begins_with("--benchmark-out="):
@@ -1128,6 +1135,9 @@ func _step_stage1_benchmark(delta: float) -> void:
 	if _bench_stage_label == "10.1":
 		_step_stage10_benchmark(delta)
 		return
+	if _bench_stage_label == "24.1":
+		_step_stage24_benchmark(delta)
+		return
 
 	if _bench_phase == 0 and _bench_elapsed >= 0.5:
 		_bench_phase = 1
@@ -1213,6 +1223,7 @@ func _write_stage1_benchmark() -> void:
 		"video_mem_mb": snappedf(float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / (1024.0 * 1024.0), 0.1),
 		"object_count": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		"fps_cap": platform.power_governor.target_fps_cap if platform != null else 0,
+		"stage24_scenes": _bench_stage24_scenes,
 	}
 	var out_json: String = JSON.stringify(report, "  ")
 	if not _bench_out_path.is_empty():
@@ -1590,6 +1601,48 @@ func _step_stage10_benchmark(delta: float) -> void:
 		_boreal_outpost.projectile_manager.spawn_projectile(_player.global_position + Vector3(0.0, 1.5, 0.0), Vector3.FORWARD, ammo, "mr762_talon")
 
 	if _bench_elapsed >= _bench_duration_s:
+		_write_stage1_benchmark()
+		get_tree().quit(0)
+
+
+func _record_stage24_scene_snapshot(scene_key: String) -> void:
+	_bench_stage24_scenes[scene_key] = {
+		"at_s": snappedf(_bench_elapsed, 0.1),
+		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"fps": snappedf(Performance.get_monitor(Performance.TIME_FPS), 0.1),
+		"static_ram_mb": snappedf(float(OS.get_static_memory_usage()) / (1024.0 * 1024.0), 0.1),
+		"peak_ram_mb": snappedf(float(OS.get_static_memory_peak_usage()) / (1024.0 * 1024.0), 0.1),
+		"video_mem_mb": snappedf(float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / (1024.0 * 1024.0), 0.1),
+	}
+
+
+func _step_stage24_benchmark(delta: float) -> void:
+	var third_s: float = _bench_duration_s / 3.0
+	if _bench_phase == 0 and _bench_elapsed >= third_s - 0.5:
+		_record_stage24_scene_snapshot("proving_ground")
+		_bench_phase = 1
+		deploy_to_campaign_op("op_frostline_relay")
+	elif _bench_phase == 1 and _bench_elapsed >= third_s * 1.4 and _boreal_outpost != null:
+		_bench_phase = 2
+		if _boreal_outpost.atmosphere_controller != null:
+			_boreal_outpost.atmosphere_controller.transition_weather("alpine_blizzard", 0.0)
+	elif _bench_phase == 2 and _bench_elapsed >= third_s * 2.0 - 0.5:
+		_record_stage24_scene_snapshot("boreal_outpost")
+		_bench_phase = 3
+		deploy_to_campaign_op("op_glass_watchtower")
+	elif _bench_phase == 3 and _bench_elapsed >= third_s * 2.4 and _arid_canyon != null:
+		_bench_phase = 4
+		if _arid_canyon.atmosphere_controller != null:
+			_arid_canyon.atmosphere_controller.transition_weather("clear_day", 0.0)
+
+	if _boreal_outpost != null and _boreal_outpost.streaming_controller != null and _player != null:
+		_boreal_outpost.streaming_controller.update_streaming(_player.global_position)
+	if _arid_canyon != null and _arid_canyon.streaming_controller != null and _player != null:
+		_arid_canyon.streaming_controller.update_streaming(_player.global_position)
+	var _unused_d := delta
+
+	if _bench_elapsed >= _bench_duration_s:
+		_record_stage24_scene_snapshot("arid_canyon")
 		_write_stage1_benchmark()
 		get_tree().quit(0)
 

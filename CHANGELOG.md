@@ -970,3 +970,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=594 Failed=0` twice consecutively (`exit 0`, zero script errors or leaks).
 - Intel Arc `130T` Vulkan `Forward+` UI captures verified under [`tests/visual_baseline/subphase_23_2/`](file:///h:/sniper/tests/visual_baseline/subphase_23_2/proving_ground_settings_overlay.png); `--smoke-boot`, `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `tests/asset/test_asset_pipeline.py` all exited `0`.
+
+
+## [Stage 24 — Subphase 24.1] — 2026-12-09 (Sustained 60s 3-Biome Profiling, v3.0.0 E2E Suite & Visual QA)
+### Added / Updated
+- Created [`test_v3_complete_game_e2e.gd`](file:///h:/sniper/tests/gameplay/test_v3_complete_game_e2e.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd), exercising the full `v3.0.0` player journey across `ProvingGroundLevel`, `BorealOutpostLevel` (`op_frostline_relay`), and `AridCanyonLevel` (`op_glass_watchtower`).
+- Added `--benchmark-stage24` / `--benchmark-duration` continuous 3-biome profiling loop to [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) and fixed the `NavigationServer3D.map_get_iteration_id(map_rid) == 0` early-query warning in [`tactical_nav_manager.gd`](file:///h:/sniper/game/ai/tactical_nav_manager.gd#L93-L100).
+- Captured 12 Vulkan `Forward+` & `Forward Mobile` Visual QA screenshots under [`tests/visual_baseline/after_v3_0_0/`](file:///h:/sniper/tests/visual_baseline/after_v3_0_0/boreal_outpost_vista.png) and updated [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md) (`v3.0.0`).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=600 Failed=0` twice consecutively (`exit 0`, zero script errors or leaks).
+- Sustained 60s 3-biome Intel Arc `130T` soak (`--benchmark-stage24`): `103.5 FPS` avg (`9.66 ms` avg, `12.50 ms` p95, `13.64 ms` p99, `High` tier) in `Forward+` (`--no-vsync`), and `66` (`ProvingGround`) / `223` (`BorealOutpost`) / `74` (`AridCanyon`) draw calls (`<= 250`) in `Forward Mobile`.
+- All 4 Python governance, security, license, and `95/95` asset audits exited `0`.
