@@ -34,15 +34,17 @@ func queue_gunshot(
 	ammo: AmmoSpec,
 	listener_pos: Vector3,
 	weather_masking: float = 1.0,
-	npc_id: String = "npc_0"
+	npc_id: String = "npc_0",
+	suppressed_override: int = -1,
+	acuity_scale: float = 1.0
 ) -> void:
 	var dist_m: float = origin.distance_to(listener_pos)
 	var is_subsonic: bool = ammo != null and ammo.is_subsonic
-	var is_suppressed: bool = is_subsonic or ("whisper" in weapon_id) or ("kestrel" in weapon_id)
+	var is_suppressed: bool = (suppressed_override == 1) if suppressed_override >= 0 else (is_subsonic or ("whisper" in weapon_id) or ("kestrel" in weapon_id))
 	var mask: float = maxf(weather_masking, 1.0)
 
 	# 1. Supersonic N-wave ballistic crack arrives before sound report, but gives wide directional ambiguity
-	if not is_subsonic and dist_m <= (165.0 / mask):
+	if not is_subsonic and dist_m <= ((165.0 * acuity_scale) / mask):
 		var v0: float = ammo.muzzle_velocity_mps if ammo != null else 860.0
 		var crack_delay: float = maxf(dist_m / maxf(v0 * 1.05, 350.0), 0.02)
 		pending_sounds.append({
@@ -55,7 +57,7 @@ func queue_gunshot(
 		})
 
 	# 2. Muzzle report arrives at 343 m/s and triggers progressive sniper triangulation if unsuppressed
-	var base_report_range_m: float = 28.0 if is_suppressed else 220.0
+	var base_report_range_m: float = (28.0 if is_suppressed else 220.0) * acuity_scale
 	var max_hear_m: float = base_report_range_m / mask
 	if dist_m <= max_hear_m:
 		var report_delay: float = dist_m / SPEED_OF_SOUND_MPS

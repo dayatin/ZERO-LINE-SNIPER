@@ -1042,7 +1042,7 @@
       "objective": "Deliver an interactive Armory Workbench with live stat comparisons propagating rifle/optic/suppressor/bipod/ammo choices into WeaponController and WeaponViewmodelRig, plus 3 Difficulty Tiers, replayable Tactical Contracts, and branching regional alert consequences.",
       "dependencies": ["21.1"],
       "agents": ["weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,
@@ -1050,18 +1050,45 @@
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
-      "actuals": {},
+      "actuals": {"effort_hours": 2.00, "elapsed_hours": 0.75, "tokens_used": 27500},
       "deliverables": [
-        "game/ui/loadout_customization_overlay.gd",
+        "game/gameplay/difficulty_profile.gd",
+        "game/gameplay/mission_spec.gd",
+        "game/gameplay/mission_manager.gd",
+        "game/gameplay/progression_manager.gd",
+        "game/narrative/recon_planner.gd",
         "game/weapons/weapon_controller.gd",
-        "game/missions/mission_manager.gd",
-        "game/data/missions/",
-        "tests/integration/test_armory_and_contracts.gd"
+        "game/weapons/weapon_viewmodel_rig.gd",
+        "game/ai/acoustic_perception_sensor.gd",
+        "game/ai/tactical_npc_agent.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/core/scene_director.gd",
+        "game/core/app_root.gd",
+        "game/ui/loadout_customization_panel.gd",
+        "game/ui/loadout_customization_overlay.gd",
+        "game/ui/mission_planning_overlay.gd",
+        "game/ui/main_menu_controller.gd",
+        "game/ui/tactical_hud_controller.gd",
+        "game/ui/mission_debrief_overlay.gd",
+        "game/data/missions/contract_ghost_overwatch.json",
+        "game/data/missions/contract_high_wind_longshot.json",
+        "game/data/missions/contract_timed_elimination.json",
+        "game/data/narrative/briefing_contract_ghost_overwatch.json",
+        "game/data/narrative/briefing_contract_high_wind_longshot.json",
+        "game/data/narrative/briefing_contract_timed_elimination.json",
+        "game/core/test_harness.gd",
+        "tests/integration/test_armory_and_contracts.gd",
+        "tests/visual_baseline/subphase_21_2/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=580 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
+        "Intel Arc 130T Vulkan Forward+ --smoke-boot + visual QA captures inspected under tests/visual_baseline/subphase_21_2/ (proving_ground_armory.png draw_calls=212, proving_ground_main_menu.png draw_calls=235)",
+        "Verified live Armory optic/muzzle/bipod/ammo propagation into WeaponController, WeaponViewmodelRig & AcousticPerceptionSensor, plus 3 Difficulty Tiers, 3 Tactical Contracts & branching QRF heat patrols in test_armory_and_contracts.gd",
+        "validate_enhancement_tracker.py, validate_repo.py, and audit_security_licenses.py exited 0"
+      ],
       "risks": ["RISK-001", "RISK-004"],
-      "defects": [],
-      "approval": "PENDING"
+      "defects": ["DEFECT-012 CLOSED"],
+      "approval": "APPROVED"
     },
     {
       "id": "22.1",
@@ -1072,7 +1099,7 @@
       "objective": "Replace flat-shaded faceted white HorizonVistaRing triangles with smooth-normal multi-ridge fractal mountains using custom rock/snowline/forest-skirt/aerial-perspective PBR shader, and overhaul ProvingGroundLevel with contoured embankments, wind-reactive range flags, distance markers, and lush foliage framing.",
       "dependencies": ["21.2"],
       "agents": ["environment-world-artist", "graphics-rendering-engineer", "technical-artist-pipeline", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.70,
         "elapsed_hours": 1.00,

@@ -16,6 +16,8 @@ var selected_primary_id: String = "mr762_talon"
 var selected_ammo_id: String = "762_match"
 var selected_optic_id: String = "optic_ffp_4_16"
 var selected_sidearm_id: String = "p9c_kestrel"
+var selected_muzzle_id: String = "suppressor"
+var selected_bipod_attached: bool = true
 var survival_preview: bool = false
 var last_gate_error: String = ""
 
@@ -25,8 +27,11 @@ var _optic_ids: Array[String] = []
 var _header: Label
 var _btn_primary: Button
 var _btn_optic: Button
+var _btn_muzzle: Button
+var _btn_bipod: Button
 var _btn_ammo: Button
 var _btn_survival: Button
+var _bars_label: Label
 var _stats_label: Label
 var _dope_preview_label: Label
 var _gate_label: Label
@@ -69,14 +74,37 @@ func bind_inventory(
 		selected_ammo_id = recon_planner.primary_ammo_id
 		selected_optic_id = recon_planner.primary_optic_id
 		selected_sidearm_id = recon_planner.sidearm_weapon_id
+		selected_muzzle_id = recon_planner.primary_muzzle_id
+		selected_bipod_attached = recon_planner.primary_bipod_attached
+	_normalize_attachments_for_weapon()
 	_refresh_view()
+
+
+func _normalize_attachments_for_weapon() -> void:
+	if weapon_db == null:
+		return
+	var w: WeaponSpec = weapon_db.get_weapon(selected_primary_id)
+	if w == null:
+		return
+	if w.category == "integrally_suppressed_rifle":
+		selected_muzzle_id = "integral_suppressor"
+	elif not (selected_muzzle_id in ["suppressor", "muzzle_brake", "bare_muzzle"]):
+		selected_muzzle_id = "suppressor" if w.suppressed else "bare_muzzle"
+	if not w.has_bipod:
+		selected_bipod_attached = false
 
 
 func is_item_unlocked(item_id: String) -> bool:
 	return progression == null or progression.is_unlocked(item_id)
 
 
-func try_select_loadout(p_wid: String, p_ammo_id: String, p_optic_id: String) -> Dictionary:
+func try_select_loadout(
+	p_wid: String,
+	p_ammo_id: String,
+	p_optic_id: String,
+	p_muzzle_id: String = "",
+	p_bipod: Variant = null
+) -> Dictionary:
 	if weapon_db == null:
 		bind_inventory(WeaponDatabase.new(), progression, recon_planner, solver)
 	var w: WeaponSpec = weapon_db.get_weapon(p_wid)
@@ -97,7 +125,18 @@ func try_select_loadout(p_wid: String, p_ammo_id: String, p_optic_id: String) ->
 			_refresh_view()
 			return {"ok": false, "reason": last_gate_error, "locked_item": req_id}
 
+	var next_muzzle: String = p_muzzle_id if not p_muzzle_id.is_empty() else selected_muzzle_id
+	if w.category == "integrally_suppressed_rifle":
+		next_muzzle = "integral_suppressor"
+	elif not (next_muzzle in ["suppressor", "muzzle_brake", "bare_muzzle"]):
+		next_muzzle = "suppressor" if w.suppressed else "bare_muzzle"
+	var next_bipod: bool = selected_bipod_attached if p_bipod == null else bool(p_bipod)
+	if not w.has_bipod:
+		next_bipod = false
+
 	if recon_planner != null:
+		recon_planner.primary_muzzle_id = next_muzzle
+		recon_planner.primary_bipod_attached = next_bipod
 		var rp: Dictionary = recon_planner.select_loadout(p_wid, p_ammo_id, p_optic_id, selected_sidearm_id)
 		if not bool(rp.get("ok", false)):
 			last_gate_error = ", ".join(rp.get("errors", []))
@@ -107,11 +146,42 @@ func try_select_loadout(p_wid: String, p_ammo_id: String, p_optic_id: String) ->
 	selected_primary_id = p_wid
 	selected_ammo_id = p_ammo_id
 	selected_optic_id = p_optic_id
+	selected_muzzle_id = next_muzzle
+	selected_bipod_attached = next_bipod
 	last_gate_error = ""
 	var snap: Dictionary = build_ballistic_summary()
 	_refresh_view()
 	selection_changed.emit(snap)
 	return {"ok": true, "summary": snap}
+
+
+func cycle_muzzle() -> Dictionary:
+	var w: WeaponSpec = weapon_db.get_weapon(selected_primary_id) if weapon_db != null else null
+	if w == null or w.category == "integrally_suppressed_rifle":
+		return try_select_loadout(selected_primary_id, selected_ammo_id, selected_optic_id, "integral_suppressor", selected_bipod_attached)
+	var pool: Array[String] = ["suppressor", "muzzle_brake", "bare_muzzle"]
+	var idx: int = pool.find(selected_muzzle_id)
+	var next_m: String = pool[(idx + 1) % pool.size()]
+	return try_select_loadout(selected_primary_id, selected_ammo_id, selected_optic_id, next_m, selected_bipod_attached)
+
+
+func toggle_bipod_attachment() -> Dictionary:
+	return try_select_loadout(selected_primary_id, selected_ammo_id, selected_optic_id, selected_muzzle_id, not selected_bipod_attached)
+
+
+func apply_to_player(player: PlayerController) -> Dictionary:
+	if player == null or player.weapon_controller == null:
+		return {"ok": false, "reason": "no_player_weapon"}
+	var wc: WeaponController = player.weapon_controller
+	var order: Array[String] = [selected_primary_id, selected_sidearm_id]
+	for extra_id: String in ["s90_whisper", "mr762_talon"]:
+		if extra_id != selected_primary_id and is_item_unlocked(extra_id) and wc.database.get_weapon(extra_id) != null:
+			order.append(extra_id)
+	wc.equip_loadout(order)
+	var cfg: Dictionary = wc.apply_armory_configuration(selected_ammo_id, selected_optic_id, selected_muzzle_id, selected_bipod_attached, 0)
+	if player.viewmodel_rig != null:
+		player.viewmodel_rig.update_rig(0.016, wc, false, player.optic_overlay_active, 0.0, 0.002, true, false)
+	return {"ok": bool(cfg.get("ok", false)), "config": cfg, "summary": build_ballistic_summary()}
 
 
 func cycle_primary() -> Dictionary:
@@ -160,8 +230,15 @@ func build_ballistic_summary() -> Dictionary:
 	var reserve_cnt: int = w.default_reserve_rounds
 	if survival_preview:
 		reserve_cnt = mini(reserve_cnt, int(SurvivalOpsModifier.SURVIVAL_RESERVE_CAPS.get(w.id, SurvivalOpsModifier.DEFAULT_RESERVE_CAP)))
-	var total_kg: float = w.mass_kg + (s.mass_kg if s != null else 0.9)
-	var eff_noise_m: float = w.base_noise_m * a.noise_multiplier
+	var muzzle_mass: float = 0.35 if (selected_muzzle_id in ["suppressor", "integral_suppressor"]) else (0.18 if selected_muzzle_id == "muzzle_brake" else 0.0)
+	var bipod_mass: float = 0.0 if (not selected_bipod_attached and w.has_bipod) else 0.0
+	var bipod_save: float = 0.45 if (w.has_bipod and not selected_bipod_attached) else 0.0
+	var total_kg: float = w.mass_kg + muzzle_mass - bipod_save + (s.mass_kg if s != null else 0.9)
+	var muzzle_noise_mult: float = 2.40 if selected_muzzle_id == "muzzle_brake" else (2.25 if selected_muzzle_id == "bare_muzzle" else 1.0)
+	var eff_noise_m: float = w.base_noise_m * a.noise_multiplier * muzzle_noise_mult
+	var muzzle_rec_mult: float = 0.72 if selected_muzzle_id == "muzzle_brake" else (1.12 if selected_muzzle_id == "bare_muzzle" else 1.0)
+	var bipod_rec_mult: float = 0.78 if selected_bipod_attached else 1.0
+	var eff_recoil_deg: float = w.recoil_pitch_deg * a.recoil_multiplier * muzzle_rec_mult * bipod_rec_mult
 
 	var card := BallisticDopeCard.new()
 	var rows: Array[Dictionary] = card.recompute_table(solver, a, 300.0, 4.0)
@@ -176,13 +253,17 @@ func build_ballistic_summary() -> Dictionary:
 		"ammo_name": a.display_name,
 		"optic_id": o.id,
 		"optic_name": o.display_name,
+		"optic_max_zoom": o.max_magnification,
+		"muzzle_id": selected_muzzle_id,
+		"bipod_attached": selected_bipod_attached,
 		"sidearm_id": s.id if s != null else selected_sidearm_id,
 		"muzzle_velocity_mps": a.muzzle_velocity_mps,
 		"rha_penetration_mm": a.armor_penetration_mm,
 		"is_subsonic": a.is_subsonic,
 		"effective_noise_m": eff_noise_m,
+		"effective_recoil_deg": snappedf(eff_recoil_deg, 0.02),
 		"reserve_rounds": reserve_cnt,
-		"total_mass_kg": total_kg,
+		"total_mass_kg": snappedf(total_kg + bipod_mass, 0.1),
 		"dope_600m_drop_cm": drop_600,
 		"dope_600m_wind_mil": wind_600,
 	}
@@ -196,13 +277,20 @@ func _build_ui() -> void:
 	add_child(vb)
 
 	_header = Label.new()
-	_header.text = "ARMORY & LOADOUT CUSTOMIZATION"
+	_header.text = "ARMORY WORKBENCH & LOADOUT CUSTOMIZATION"
 	vb.add_child(_header)
 
 	_btn_primary = _make_btn(vb, "Primary Rifle", func() -> void: cycle_primary())
 	_btn_optic = _make_btn(vb, "Optic Sight", func() -> void: cycle_optic())
+	_btn_muzzle = _make_btn(vb, "Muzzle Device", func() -> void: cycle_muzzle())
+	_btn_bipod = _make_btn(vb, "Underbarrel Bipod", func() -> void: toggle_bipod_attachment())
 	_btn_ammo = _make_btn(vb, "Cartridge", func() -> void: cycle_ammo())
 	_btn_survival = _make_btn(vb, "Survival Ammo Caps", func() -> void: toggle_survival_preview())
+
+	_bars_label = Label.new()
+	_bars_label.add_theme_font_size_override("font_size", 12)
+	_bars_label.add_theme_color_override("font_color", Color(0.78, 0.90, 0.76))
+	vb.add_child(_bars_label)
 
 	_stats_label = Label.new()
 	_stats_label.add_theme_font_size_override("font_size", 13)
@@ -226,22 +314,43 @@ func _make_btn(parent: Container, txt: String, cb: Callable) -> Button:
 	return b
 
 
+func _bar_str(val: float, max_val: float, width: int = 10) -> String:
+	var n: int = clampi(roundi((val / maxf(max_val, 0.01)) * float(width)), 0, width)
+	return "[" + "|".repeat(n) + "-".repeat(width - n) + "]"
+
+
 func _refresh_view() -> void:
 	_build_ui()
 	var sum: Dictionary = build_ballistic_summary()
 	if sum.is_empty():
 		return
 	_btn_primary.text = "Primary: %s" % str(sum["primary_name"])
-	_btn_optic.text = "Optic: %s" % str(sum["optic_name"])
+	_btn_optic.text = "Optic: %s (Max %.0fx)" % [str(sum["optic_name"]), float(sum["optic_max_zoom"])]
+	var muz_label: String = "Integral Suppressor" if str(sum["muzzle_id"]) == "integral_suppressor" else ("Tactical Suppressor" if str(sum["muzzle_id"]) == "suppressor" else ("Recoil Muzzle Brake" if str(sum["muzzle_id"]) == "muzzle_brake" else "Bare Crown"))
+	_btn_muzzle.text = "Muzzle: %s" % muz_label
+	_btn_bipod.text = "Underbarrel: %s" % ("Heavy Bipod" if bool(sum["bipod_attached"]) else "Match Forend (No Bipod)")
 	_btn_ammo.text = "Ammo: %s%s" % [str(sum["ammo_name"]), " [SUBSONIC]" if bool(sum["is_subsonic"]) else ""]
 	_btn_survival.text = "Supply Mode: %s (%d rds)" % [
 		"SURVIVAL SCARCITY" if survival_preview else "STANDARD ISSUE",
 		int(sum["reserve_rounds"]),
 	]
-	_stats_label.text = "Vel: %.0f m/s | RHA Pen: %.1f mm | Acoustic Radius: %.0f m | Kit Mass: %.1f kg" % [
-		float(sum["muzzle_velocity_mps"]),
-		float(sum["rha_penetration_mm"]),
+	var vel: float = float(sum["muzzle_velocity_mps"])
+	var pen: float = float(sum["rha_penetration_mm"])
+	var zoom: float = float(sum["optic_max_zoom"])
+	var stab: float = clampf(3.0 - float(sum["effective_recoil_deg"]), 0.2, 3.0)
+	var stealth_score: float = clampf(120.0 - float(sum["effective_noise_m"]), 10.0, 120.0)
+	_bars_label.text = (
+		"VEL   %s %4.0f m/s   |  PEN     %s %4.1f mm\n"
+		+ "ZOOM  %s %4.0fx     |  CONTROL %s %.2f deg\n"
+		+ "QUIET %s %4.0f m"
+	) % [
+		_bar_str(vel, 950.0), vel, _bar_str(pen, 18.0), pen,
+		_bar_str(zoom, 24.0), zoom, _bar_str(stab, 3.0), float(sum["effective_recoil_deg"]),
+		_bar_str(stealth_score, 120.0), float(sum["effective_noise_m"]),
+	]
+	_stats_label.text = "Acoustic Radius: %.0f m | Recoil: %.2f deg | Kit Mass: %.1f kg" % [
 		float(sum["effective_noise_m"]),
+		float(sum["effective_recoil_deg"]),
 		float(sum["total_mass_kg"]),
 	]
 	_dope_preview_label.text = "DOPE 600m (300m Zero @ 4m/s X-Wind): Drop %.1f cm | Wind Hold %+.2f MIL" % [

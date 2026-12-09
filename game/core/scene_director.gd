@@ -122,21 +122,29 @@ func switch_level(
 		if level_id == "boreal_outpost":
 			var m_id: String = mission_id if not mission_id.is_empty() else "op_frostline_relay"
 			active_mission_id = m_id
-			var m_db := MissionDatabase.new()
-			m_db.load_all()
-			var m_spec: MissionSpec = m_db.get_mission(m_id)
+			var m_spec: MissionSpec = null
+			if apply_planning_result.has("mission_spec") and apply_planning_result["mission_spec"] is MissionSpec:
+				m_spec = apply_planning_result["mission_spec"] as MissionSpec
+			else:
+				var m_db := MissionDatabase.new()
+				m_db.load_all()
+				m_spec = m_db.get_mission(m_id)
+			var diff_tier: int = int(apply_planning_result.get("difficulty_tier", DifficultyProfile.Tier.VETERAN))
+			mission_mgr.set_difficulty_tier(diff_tier)
 			if boreal_outpost_ref != null:
-				boreal_outpost_ref.setup_live_garrison(m_spec, player)
+				boreal_outpost_ref.setup_live_garrison(m_spec, player, diff_tier)
 				spawned_garrison = true
 			if m_spec != null:
-				if not apply_planning_result.is_empty():
-					if apply_planning_result.has("weather_id") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
-						boreal_outpost_ref.atmosphere_controller.transition_weather(str(apply_planning_result["weather_id"]), 0.0)
-					if apply_planning_result.has("time_of_day_hours") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
-						boreal_outpost_ref.atmosphere_controller.set_time_of_day(float(apply_planning_result["time_of_day_hours"]))
-					started_mission = mission_mgr.start_mission(m_spec, false, boreal_outpost_ref, "campaign")
+				var op_mode: String = "contract" if m_spec.mission_kind == "contract" else "campaign"
+				var rd_env: Dictionary = apply_planning_result.get("readiness", apply_planning_result) as Dictionary
+				if not rd_env.is_empty():
+					if rd_env.has("weather_id") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
+						boreal_outpost_ref.atmosphere_controller.transition_weather(str(rd_env["weather_id"]), 0.0)
+					if rd_env.has("time_of_day_hours") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
+						boreal_outpost_ref.atmosphere_controller.set_time_of_day(float(rd_env["time_of_day_hours"]))
+					started_mission = mission_mgr.start_mission(m_spec, false, boreal_outpost_ref, op_mode)
 				else:
-					started_mission = mission_mgr.start_mission(m_spec, true, boreal_outpost_ref, "campaign")
+					started_mission = mission_mgr.start_mission(m_spec, true, boreal_outpost_ref, op_mode)
 		else:
 			if mission_mgr.current_state in [MissionManager.MissionState.ACTIVE, MissionManager.MissionState.EXFIL_READY]:
 				mission_mgr.abort_mission("switched_to_range")

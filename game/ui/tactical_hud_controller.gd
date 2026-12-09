@@ -14,6 +14,7 @@ var subtitles_enabled: bool = true
 var show_speaker_tags: bool = true
 var show_wind_hint: bool = false
 var auto_listen_events: bool = true
+var difficulty_assists_enabled: bool = true
 
 var _top_bar: HBoxContainer
 var _weapon_panel: PanelContainer
@@ -372,7 +373,9 @@ func update_state(
 		if slot != null and slot.spec != null:
 			var mode_str: String = "BOLT" if slot.spec.action_type == "bolt_action" else "SEMI"
 			var gear_badges: String = ""
-			if slot.spec.suppressed:
+			if slot.muzzle_id == "muzzle_brake":
+				gear_badges += " | BRAKE"
+			elif slot.spec.suppressed:
 				gear_badges += " | SUPP" if slot.suppressor_attached else " | UNSUPP"
 			if wc.bipod_deployed or wc.is_braced:
 				gear_badges += " | BIPOD"
@@ -427,7 +430,10 @@ func update_state(
 		]
 
 	_weapon_label.text = "%s\n%s\n%s | %s" % [w_title, mag_str, fired_str, state_str]
-	_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, obj_text]
+	if difficulty_assists_enabled:
+		_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, obj_text]
+	else:
+		_top_center_label.text = "%s | REALISM (NO WIND HUD)\nOBJ: %s" % [optic_str, obj_text]
 	var hp_val: float = player.health if player != null else 100.0
 	_vitals_label.text = "HP %.0f | %s | STAM %.0f%% | %.0f BPM\n%.1f FPS (%s)" % [
 		hp_val, stance_str.to_upper(), stam, bpm, float(snap.get("avg_fps", 0.0)), tier_name
@@ -692,7 +698,9 @@ func _draw_compass_strip() -> void:
 		var col := Color(0.90, 0.94, 0.92, 0.90) if is_card else Color(0.65, 0.72, 0.70, 0.55)
 		_compass_draw.draw_line(Vector2(x, tick_top), Vector2(x, h - 2.0), col, 1.8 if is_card else 1.0)
 
-	# Draw tagged enemy blips
+	# Draw tagged enemy blips (hidden in Zero Line Realism difficulty)
+	if not difficulty_assists_enabled:
+		return
 	for mk: Dictionary in _compass_markers:
 		var m_pos: Vector3 = mk.get("pos", Vector3.ZERO)
 		var d_xz := Vector2(m_pos.x - _compass_player_pos.x, m_pos.z - _compass_player_pos.z)
@@ -786,6 +794,11 @@ func update_mission_tracker(mgr: MissionManager, player_pos: Vector3 = Vector3.Z
 		_objectives_panel.visible = false
 		return
 	var lines: Array[String] = ["OP: " + mgr.active_mission.title.to_upper()]
+	var rem_t: float = mgr.get_remaining_time_s()
+	if rem_t >= 0.0:
+		var mins: int = int(rem_t) / 60
+		var secs: int = int(rem_t) % 60
+		lines.append("TIME REMAINING: %02d:%02d" % [mins, secs])
 	for rt: MissionManager.ObjectiveRuntime in mgr.objective_states:
 		if rt.spec == null:
 			continue

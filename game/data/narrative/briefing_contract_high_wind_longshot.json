@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "briefing_contract_high_wind_longshot",
+  "mission_id": "contract_high_wind_longshot",
+  "operation_codename": "HIGH-WIND LONG SHOT",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Severe ridge crosswinds (9.5 m/s) sweep Meridian Basin. Eliminate the Vanguard Overlook Commander with a single clean headshot.",
+  "weather_advisory": "Gale crosswinds push subsonic projectiles sharply off target. High-BC supersonic Match or AP rounds advised.",
+  "ballistic_advisory": "Use 6-24x SFP or 4-16x FFP optics, deploy heavy bipod, and check DOPE wind hold before pulling trigger.",
+  "insertion_windows": [
+    {"id": "blizzard_gale", "label": "14:00 Ridge Blizzard (9.5 m/s)", "weather_id": "alpine_blizzard", "time_of_day_hours": 14.0},
+    {"id": "heavy_rain_gusts", "label": "17:00 Rain Squall (8.5 m/s)", "weather_id": "heavy_rain", "time_of_day_hours": 17.0}
+  ],
+  "recon_pois": [
+    {"id": "poi_commander", "label": "Overlook Commander Perch", "world_pos": [2.0, 6.0, -90.0]},
+    {"id": "poi_exfil", "label": "West Ridge Extraction", "world_pos": [-18.0, 2.0, -8.0]}
+  ],
+  "conditional_intels": [
+    {"flag": "vanguard_officer_down", "note": "PRIOR OP INTEL: Acting commander wears heavy plates; aim high for cranial defeat."}
+  ]
+}

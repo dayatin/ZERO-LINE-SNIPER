@@ -42,6 +42,7 @@ var combat_alerts_triggered: int = 0
 var shots_fired: int = 0
 var headshots_count: int = 0
 var operational_mode: String = "campaign"
+var difficulty_tier: int = DifficultyProfile.Tier.VETERAN
 var survival_modifier: SurvivalOpsModifier = null
 var last_outcome: Dictionary = {}
 
@@ -126,10 +127,23 @@ func fail_mission(reason: String = "player_kia") -> Dictionary:
 	return _finalize_outcome("FAILED", reason)
 
 
+func set_difficulty_tier(tier: int) -> void:
+	difficulty_tier = clampi(tier, DifficultyProfile.Tier.MARKSMAN, DifficultyProfile.Tier.REALISM)
+
+
+func get_remaining_time_s() -> float:
+	if active_mission == null or active_mission.time_limit_s <= 0.0:
+		return -1.0
+	return maxf(active_mission.time_limit_s - elapsed_s, 0.0)
+
+
 func step_mission(delta_s: float, actor_pos: Vector3, has_actor_pos: bool = true) -> void:
 	if not (current_state in [MissionState.ACTIVE, MissionState.EXFIL_READY]):
 		return
 	elapsed_s += delta_s
+	if active_mission != null and active_mission.time_limit_s > 0.0 and elapsed_s >= active_mission.time_limit_s:
+		fail_mission("contract_time_expired")
+		return
 	if not has_actor_pos or active_mission == null:
 		return
 
@@ -256,10 +270,16 @@ func _finalize_outcome(outcome_status: String, reason: String) -> Dictionary:
 		else:
 			grade = "B"
 
+	var diff_spec: Dictionary = DifficultyProfile.get_spec(difficulty_tier)
 	last_outcome = {
 		"mission_id": active_mission.id if active_mission != null else "",
+		"mission_kind": active_mission.mission_kind if active_mission != null else "campaign",
 		"region_id": active_mission.region_id if active_mission != null else "",
 		"operational_mode": operational_mode,
+		"difficulty_tier": difficulty_tier,
+		"difficulty_id": str(diff_spec.get("id", "veteran")),
+		"difficulty_label": str(diff_spec.get("label", "Veteran (Standard)")),
+		"xp_multiplier": float(diff_spec.get("xp_multiplier", 1.0)),
 		"survival_mode": survival_modifier != null and survival_modifier.enabled,
 		"status": outcome_status,
 		"reason": reason,

@@ -26,6 +26,7 @@ var _title_label: Label
 var _brief_label: Label
 var _btn_operation: Button
 var _btn_window: Button
+var _btn_difficulty: Button
 var _btn_pin_primary_poi: Button
 var _intel_label: Label
 var _advisory_label: Label
@@ -72,6 +73,7 @@ func initialize_board(
 
 	recon_planner.set_progression_gate(progression)
 	var r_flags: PackedStringArray = regional.get_region_flags(m_spec.region_id) if regional != null else PackedStringArray()
+	recon_planner.regional_heat = regional.get_alert_heat(m_spec.region_id) if regional != null else 0.0
 	var ok: bool = recon_planner.initialize(m_spec, b_spec, weapon_db, r_flags)
 	_window_ids.clear()
 	for w: Dictionary in b_spec.insertion_windows:
@@ -126,6 +128,12 @@ func toggle_primary_poi() -> bool:
 	return pinned
 
 
+func cycle_difficulty() -> int:
+	var tier: int = recon_planner.cycle_difficulty()
+	_refresh_board()
+	return tier
+
+
 func confirm_deployment() -> Dictionary:
 	var res: Dictionary = recon_planner.confirm_and_apply(mission_manager, level_ref, player_ref)
 	if bool(res.get("ok", false)):
@@ -159,6 +167,7 @@ func _build_ui() -> void:
 	left_col.add_child(_brief_label)
 
 	_btn_window = _make_btn(left_col, "Insertion Window", func() -> void: cycle_insertion_window())
+	_btn_difficulty = _make_btn(left_col, "Difficulty: Veteran", func() -> void: cycle_difficulty())
 	_btn_pin_primary_poi = _make_btn(left_col, "Pin Primary Recon POI", func() -> void: toggle_primary_poi())
 
 	_intel_label = Label.new()
@@ -213,6 +222,12 @@ func _refresh_board() -> void:
 		str(rd.get("weather_id", "clear_day")),
 		float(rd.get("time_of_day_hours", 12.0)),
 	]
+	if _btn_difficulty != null:
+		var d_spec: Dictionary = rd.get("difficulty_spec", DifficultyProfile.get_spec(recon_planner.difficulty_tier))
+		_btn_difficulty.text = "Difficulty: %s (Heat %.0f%%)" % [
+			str(d_spec.get("label", "Veteran")),
+			float(rd.get("regional_heat", 0.0)) * 100.0,
+		]
 	if not b.recon_pois.is_empty():
 		var first_id: String = str(b.recon_pois[0].get("id", ""))
 		var first_name: String = str(b.recon_pois[0].get("label", first_id))

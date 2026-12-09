@@ -1,0 +1,39 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "proving_ground_armory": {
+      "avg_fps": 23.6,
+      "draw_calls": 212.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3523.0,
+      "png_file": "proving_ground_armory.png",
+      "primitives_in_frame": 115899.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 36.74,
+      "static_ram_mb": 134.5,
+      "tag": "armory",
+      "video_mem_mb": 249.4
+    },
+    "proving_ground_main_menu": {
+      "avg_fps": 23.3,
+      "draw_calls": 235,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 3524,
+      "png_file": "proving_ground_main_menu.png",
+      "primitives_in_frame": 119507,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 35.83,
+      "static_ram_mb": 134.5,
+      "tag": "main_menu",
+      "video_mem_mb": 242.2
+    }
+  }
+}

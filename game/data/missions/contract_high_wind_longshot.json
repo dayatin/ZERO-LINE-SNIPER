@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "contract_high_wind_longshot",
+  "title": "Contract: High-Wind Long Shot",
+  "mission_kind": "contract",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/boreal_outpost.tscn",
+  "weather_id": "alpine_blizzard",
+  "time_of_day_hours": 14.0,
+  "wind_speed_override_mps": 9.5,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-18.0, 0.0, -8.0],
+  "exfil_radius_m": 6.5,
+  "recommended_weapons": ["mr762_talon", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "outpost_patrol_1", "role": "PATROL", "pos": [-6.0, 0.0, -56.0]},
+    {"npc_id": "outpost_radio_1", "role": "RADIO_OPERATOR", "pos": [6.5, 0.0, -58.0]},
+    {"npc_id": "hvt_commander", "role": "COUNTER_SNIPER", "pos": [2.0, 0.0, -90.0]}
+  ],
+  "objectives": [
+    {
+      "id": "precision_hvt_headshot",
+      "title": "Neutralize Overlook Commander via Precision Headshot",
+      "kind": "eliminate_target",
+      "priority": "primary",
+      "target_key": "hvt_commander",
+      "required_count": 1,
+      "require_headshot": true,
+      "consequence_flag": "vanguard_officer_down"
+    },
+    {
+      "id": "sabotage_radar",
+      "title": "Disable Ridge Telemetry Dish (Optional)",
+      "kind": "destroy_hitzone",
+      "priority": "secondary",
+      "target_key": "ObjectiveRadarDish_HitZone",
+      "required_count": 1,
+      "consequence_flag": "radar_destroyed"
+    },
+    {
+      "id": "ghost_protocol",
+      "title": "Complete Without Triggering Open Combat (Bonus)",
+      "kind": "stealth_ghost",
+      "priority": "bonus",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfiltrate",
+      "title": "Reach West Ridge Exfiltration Point",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.5,
+      "world_pos": [-18.0, 0.0, -8.0],
+      "unlocks_on_objectives": ["precision_hvt_headshot"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}

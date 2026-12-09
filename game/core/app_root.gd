@@ -18,6 +18,7 @@ var _safe_container: ResponsiveSafeContainer
 var _tactical_hud: TacticalHudController
 var _pause_menu: MainMenuAndPauseController
 var _mission_planning: MissionPlanningOverlay
+var _armory_overlay: LoadoutCustomizationOverlay
 var _mission_debrief: MissionDebriefOverlay
 var _scene_director: SceneDirector = SceneDirector.new()
 var _accessibility_panel: AccessibilityPanel
@@ -295,6 +296,30 @@ func _build_bootstrap_overlay() -> void:
 	_mission_planning.initialize_board("op_frostline_relay", _app_mission_mgr, _boreal_outpost, _player, _app_progression, _app_regional)
 	ServiceRegistry.register_service(&"mission_planning", _mission_planning)
 
+	_armory_overlay = LoadoutCustomizationOverlay.new()
+	if ui_breakpoints != null and ui_breakpoints.tokens != null:
+		_armory_overlay.theme = ui_breakpoints.tokens.build_godot_theme()
+	canvas.add_child(_armory_overlay)
+	var a_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_proving_ground.projectile_manager if _proving_ground != null else null)
+	_armory_overlay.bind_systems(_mission_planning.weapon_db, _app_progression, _player, _app_save_ctrl, _mission_planning.recon_planner, a_pm.solver if a_pm != null else null)
+	if _app_save_ctrl != null and not _app_save_ctrl.selected_loadout.is_empty():
+		var sl_d: Dictionary = _app_save_ctrl.selected_loadout
+		var try_saved: Dictionary = _armory_overlay.workbench.try_select_loadout(
+			str(sl_d.get("primary_weapon_id", "mr762_talon")),
+			str(sl_d.get("primary_ammo_id", "762_match")),
+			str(sl_d.get("primary_optic_id", "optic_ffp_4_16")),
+			str(sl_d.get("primary_muzzle_id", "suppressor")),
+			bool(sl_d.get("primary_bipod_attached", true))
+		)
+		if bool(try_saved.get("ok", false)) and _player != null:
+			_armory_overlay.workbench.apply_to_player(_player)
+	_armory_overlay.loadout_applied.connect(func(_r: Dictionary) -> void:
+		if _mission_planning != null and _mission_planning.loadout_panel != null:
+			_mission_planning.loadout_panel.bind_inventory(_mission_planning.weapon_db, _app_progression, _mission_planning.recon_planner)
+			_mission_planning._refresh_board()
+	)
+	ServiceRegistry.register_service(&"armory_overlay", _armory_overlay)
+
 	_accessibility_profile.load_from_storage(platform.storage)
 	ServiceRegistry.register_service(&"accessibility_profile", _accessibility_profile)
 
@@ -350,7 +375,7 @@ func _build_bootstrap_overlay() -> void:
 
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
-	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel)
+	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel, _armory_overlay)
 	_pause_menu.bind_progression(_app_progression)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
@@ -406,6 +431,8 @@ func switch_to_proving_ground() -> Dictionary:
 	)
 	_proving_ground = _scene_director.proving_ground_ref
 	_boreal_outpost = _scene_director.boreal_outpost_ref
+	if _tactical_hud != null:
+		_tactical_hud.difficulty_assists_enabled = true
 	_refresh_overlay()
 	sync_mouse_capture_mode()
 	return res
@@ -429,6 +456,8 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	)
 	_proving_ground = _scene_director.proving_ground_ref
 	_boreal_outpost = _scene_director.boreal_outpost_ref
+	if _tactical_hud != null and _app_mission_mgr != null:
+		_tactical_hud.difficulty_assists_enabled = bool(DifficultyProfile.get_spec(_app_mission_mgr.difficulty_tier).get("hud_assists", true))
 	_refresh_overlay()
 	sync_mouse_capture_mode()
 	return res
@@ -436,22 +465,26 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 
 func _on_planning_deployment_confirmed(plan_res: Dictionary) -> void:
 	var m_id: String = str(plan_res.get("mission_id", "op_frostline_relay"))
-	var rd: Dictionary = plan_res.get("readiness", {}) as Dictionary
 	if _boreal_outpost == null:
-		deploy_to_campaign_op(m_id, rd)
-		# Re-apply planned primary/sidearm/ammo/optic after fresh level switch
-		if _player != null and _player.weapon_controller != null:
-			var p_wid: String = str(plan_res.get("primary_weapon_id", "mr762_talon"))
-			var s_wid: String = str(plan_res.get("sidearm_weapon_id", "p9c_kestrel"))
-			_player.weapon_controller.equip_loadout([p_wid, s_wid])
-			var sl: WeaponController.WeaponSlotInstance = _player.weapon_controller.get_active_slot()
-			if sl != null:
-				sl.ammo_id = str(plan_res.get("primary_ammo_id", sl.ammo_id))
-			var o_id: String = str(plan_res.get("primary_optic_id", ""))
-			if not o_id.is_empty():
-				var opt_spec: OpticSpec = _player.weapon_controller.database.get_optic(o_id)
-				if opt_spec != null:
-					_player.weapon_controller.optic_controller.equip_optic(opt_spec)
+		deploy_to_campaign_op(m_id, plan_res)
+	elif _app_mission_mgr != null:
+		var m_sp: MissionSpec = plan_res.get("mission_spec", null) as MissionSpec
+		var diff_t: int = int(plan_res.get("difficulty_tier", DifficultyProfile.Tier.VETERAN))
+		_app_mission_mgr.set_difficulty_tier(diff_t)
+		_boreal_outpost.setup_live_garrison(m_sp, _player, diff_t)
+	if _player != null and _player.weapon_controller != null:
+		var p_wid: String = str(plan_res.get("primary_weapon_id", "mr762_talon"))
+		var s_wid: String = str(plan_res.get("sidearm_weapon_id", "p9c_kestrel"))
+		_player.weapon_controller.equip_loadout([p_wid, s_wid])
+		_player.weapon_controller.apply_armory_configuration(
+			str(plan_res.get("primary_ammo_id", "762_match")),
+			str(plan_res.get("primary_optic_id", "optic_ffp_4_16")),
+			str(plan_res.get("primary_muzzle_id", "suppressor")),
+			bool(plan_res.get("primary_bipod_attached", true)),
+			0
+		)
+	if _tactical_hud != null and _app_mission_mgr != null:
+		_tactical_hud.difficulty_assists_enabled = bool(DifficultyProfile.get_spec(_app_mission_mgr.difficulty_tier).get("hud_assists", true))
 	_refresh_overlay()
 	sync_mouse_capture_mode()
 
@@ -464,6 +497,8 @@ func is_any_modal_open() -> bool:
 	if _pause_menu != null and _pause_menu.menu_open:
 		return true
 	if _mission_planning != null and _mission_planning.planning_open:
+		return true
+	if _armory_overlay != null and _armory_overlay.overlay_open:
 		return true
 	if _accessibility_panel != null and _accessibility_panel.panel_open:
 		return true
@@ -710,6 +745,9 @@ func _input(event: InputEvent) -> void:
 			sync_mouse_capture_mode()
 		elif kc == KEY_F7 and _challenge_panel != null:
 			_challenge_panel.toggle_panel()
+			sync_mouse_capture_mode()
+		elif kc == KEY_F8 and _armory_overlay != null:
+			_armory_overlay.toggle_overlay()
 			sync_mouse_capture_mode()
 		elif kc == KEY_F10 and _scenario_editor_panel != null:
 			_scenario_editor_panel.toggle_panel()
@@ -1397,6 +1435,10 @@ func _apply_baseline_view_preset() -> void:
 		return
 	elif _visual_baseline_view == "main_menu" and _pause_menu != null:
 		_pause_menu.open_main_menu()
+		sync_mouse_capture_mode()
+		return
+	elif _visual_baseline_view == "armory" and _armory_overlay != null:
+		_armory_overlay.toggle_overlay(true)
 		sync_mouse_capture_mode()
 		return
 	elif _visual_baseline_view == "live_op" and _boreal_outpost != null:

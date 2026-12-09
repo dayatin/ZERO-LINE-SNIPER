@@ -19,18 +19,29 @@ const STATE_NAMES := ["READY", "BOLT_CYCLING", "RELOADING_TACTICAL", "RELOADING_
 class WeaponSlotInstance extends RefCounted:
 	var spec: WeaponSpec
 	var ammo_id: String
+	var optic_id: String
+	var muzzle_id: String = "suppressor"
 	var chambered: bool = true
 	var mag_rounds: int = 0
 	var reserve_rounds: int = 0
 	var suppressor_attached: bool = true
+	var bipod_attached: bool = true
 
 	func _init(w_spec: WeaponSpec) -> void:
 		spec = w_spec
 		ammo_id = w_spec.default_ammo_id
+		optic_id = w_spec.default_optic_id
 		chambered = true
 		mag_rounds = w_spec.magazine_capacity
 		reserve_rounds = w_spec.default_reserve_rounds
 		suppressor_attached = w_spec.suppressed
+		if w_spec.category == "integrally_suppressed_rifle":
+			muzzle_id = "integral_suppressor"
+		elif w_spec.suppressed:
+			muzzle_id = "suppressor"
+		else:
+			muzzle_id = "bare_muzzle"
+		bipod_attached = w_spec.has_bipod
 
 var database: WeaponDatabase
 var optic_controller: OpticController = OpticController.new()
@@ -137,9 +148,13 @@ func try_fire(stance_id: int = 0) -> Dictionary:
 	slot.chambered = false
 	shots_fired_total += 1
 
-	# Calculate stance & ammo-adjusted recoil kick (radians)
+	# Calculate stance, muzzle device & ammo-adjusted recoil kick (radians)
 	var stab_mult: float = get_recoil_stability_multiplier(stance_id)
-	var supp_rec: float = 1.0 if (not slot.spec.suppressed or slot.suppressor_attached) else 1.12
+	var supp_rec: float = 1.0
+	if slot.muzzle_id == "muzzle_brake":
+		supp_rec = 0.72
+	elif slot.spec.suppressed and not slot.suppressor_attached:
+		supp_rec = 1.12
 	var ammo_rec: float = ammo.recoil_multiplier if ammo != null else 1.0
 	var pitch_kick_rad: float = deg_to_rad(slot.spec.recoil_pitch_deg * stab_mult * ammo_rec * supp_rec)
 	var yaw_kick_rad: float = deg_to_rad(slot.spec.recoil_yaw_deg * stab_mult * ammo_rec * supp_rec) * _rng.randf_range(-1.0, 1.0)
@@ -157,11 +172,16 @@ func try_fire(stance_id: int = 0) -> Dictionary:
 	if EventBus != null:
 		EventBus.weapon_fired.emit(slot.spec.id, slot.ammo_id, shots_fired_total)
 
-	var supp_noise_mult: float = 1.0 if (not slot.spec.suppressed or slot.suppressor_attached) else 2.25
+	var supp_noise_mult: float = 1.0
+	if slot.muzzle_id == "muzzle_brake":
+		supp_noise_mult = 2.40
+	elif slot.spec.suppressed and not slot.suppressor_attached:
+		supp_noise_mult = 2.25
 	return {
 		"fired": true,
 		"weapon_id": slot.spec.id,
 		"ammo_id": slot.ammo_id,
+		"muzzle_id": slot.muzzle_id,
 		"suppressed": slot.suppressor_attached,
 		"recoil_kick_rad": Vector2(yaw_kick_rad, pitch_kick_rad),
 		"muzzle_velocity_mps": ammo.muzzle_velocity_mps if ammo != null else 860.0,
@@ -239,9 +259,58 @@ func _sync_optic_to_active_slot() -> void:
 	var slot: WeaponSlotInstance = get_active_slot()
 	if slot == null or database == null:
 		return
-	var opt: OpticSpec = database.get_optic(slot.spec.default_optic_id)
+	var oid: String = slot.optic_id if not slot.optic_id.is_empty() else slot.spec.default_optic_id
+	var opt: OpticSpec = database.get_optic(oid)
 	if opt != null:
 		optic_controller.equip_optic(opt)
+
+
+func apply_armory_configuration(
+	p_ammo_id: String,
+	p_optic_id: String,
+	p_muzzle_id: String = "suppressor",
+	p_bipod_enabled: bool = true,
+	slot_idx: int = 0
+) -> Dictionary:
+	if slots.is_empty():
+		return {"ok": false, "reason": "no_slots"}
+	var s_i: int = clampi(slot_idx, 0, slots.size() - 1)
+	var slot: WeaponSlotInstance = slots[s_i]
+	if slot == null or slot.spec == null:
+		return {"ok": false, "reason": "invalid_slot"}
+	if not p_ammo_id.is_empty() and p_ammo_id in slot.spec.supported_ammo_ids:
+		slot.ammo_id = p_ammo_id
+	if not p_optic_id.is_empty() and database.get_optic(p_optic_id) != null:
+		slot.optic_id = p_optic_id
+	if slot.spec.category == "integrally_suppressed_rifle":
+		slot.muzzle_id = "integral_suppressor"
+		slot.suppressor_attached = true
+	else:
+		var clean_m: String = p_muzzle_id.strip_edges().to_lower()
+		if clean_m == "muzzle_brake":
+			slot.muzzle_id = "muzzle_brake"
+			slot.suppressor_attached = false
+		elif clean_m == "bare_muzzle":
+			slot.muzzle_id = "bare_muzzle"
+			slot.suppressor_attached = false
+		else:
+			slot.muzzle_id = "suppressor" if slot.spec.suppressed else "bare_muzzle"
+			slot.suppressor_attached = slot.spec.suppressed
+	slot.bipod_attached = slot.spec.has_bipod and p_bipod_enabled
+	if not slot.bipod_attached:
+		bipod_deployed = false
+	if s_i == active_slot_idx:
+		_sync_optic_to_active_slot()
+		_emit_ammo_signal()
+		_emit_state_signal()
+	return {
+		"ok": true,
+		"ammo_id": slot.ammo_id,
+		"optic_id": slot.optic_id,
+		"muzzle_id": slot.muzzle_id,
+		"suppressor_attached": slot.suppressor_attached,
+		"bipod_attached": slot.bipod_attached,
+	}
 
 
 func cycle_ammo_type() -> bool:
@@ -257,7 +326,7 @@ func cycle_ammo_type() -> bool:
 
 func toggle_bipod() -> bool:
 	var slot: WeaponSlotInstance = get_active_slot()
-	if slot == null or not slot.spec.has_bipod:
+	if slot == null or not slot.bipod_attached:
 		bipod_deployed = false
 		return false
 	bipod_deployed = not bipod_deployed
@@ -272,6 +341,7 @@ func toggle_suppressor() -> bool:
 	if slot.spec.category == "integrally_suppressed_rifle":
 		return false
 	slot.suppressor_attached = not slot.suppressor_attached
+	slot.muzzle_id = "suppressor" if slot.suppressor_attached else "bare_muzzle"
 	_emit_state_signal()
 	return true
 
@@ -307,7 +377,7 @@ func update_environment_contacts(
 
 	# 2. Cover / Bipod bracing check (prone with bipod OR waist-high cover rest ahead)
 	var braced_now: bool = false
-	if slot.spec.has_bipod and not is_barrel_obstructed:
+	if slot.bipod_attached and not is_barrel_obstructed:
 		if stance_id == 2: # PRONE
 			braced_now = true
 		elif space_state != null and look_dir.length_squared() > 0.001:

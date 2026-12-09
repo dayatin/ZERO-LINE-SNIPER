@@ -308,11 +308,18 @@ func _update_articulated_parts(
 			mag.position = m_rest_pos + Vector3(0.0, -0.145 * magazine_drop_amount, 0.015 * magazine_drop_amount)
 			mag.rotation = m_rest_rot + Vector3(deg_to_rad(-10.0) * magazine_drop_amount, 0.0, 0.0)
 
+		if pmap.has(pfx + "_Optic_LOD0"):
+			var opt_entry: Dictionary = pmap[pfx + "_Optic_LOD0"]
+			var optic_node := opt_entry["node"] as Node3D
+			var opt_id: String = wc.optic_controller.spec.id if (wc.optic_controller != null and wc.optic_controller.spec != null) else slot.optic_id
+			optic_node.visible = (opt_id != "iron_sights")
+
 		if pmap.has(pfx + "_Bipod_LOD0"):
 			var bp_entry: Dictionary = pmap[pfx + "_Bipod_LOD0"]
 			var bipod := bp_entry["node"] as Node3D
+			bipod.visible = slot.bipod_attached
 			var bp_rest_rot: Vector3 = bp_entry["rest_rot"]
-			var target_deploy: float = 1.0 if wc.bipod_deployed else 0.0
+			var target_deploy: float = 1.0 if (slot.bipod_attached and wc.bipod_deployed) else 0.0
 			bipod_deploy_blend = lerpf(bipod_deploy_blend, target_deploy, minf(delta * 10.0, 1.0))
 			var fold_rad: float = deg_to_rad(84.0) * (1.0 - bipod_deploy_blend)
 			bipod.rotation = bp_rest_rot + Vector3(fold_rad, 0.0, 0.0)

@@ -38,6 +38,8 @@ var forensic_traces: ForensicTraceManager = null
 var schedule_mode: String = "day_patrol"
 var shelter_position: Vector3 = Vector3.ZERO
 var has_shelter_position: bool = false
+var acuity_scale: float = 1.0
+var damage_scale: float = 1.0
 
 var _patrol_idx: int = 0
 var _path_points: PackedVector3Array = PackedVector3Array()
@@ -89,10 +91,16 @@ func bind_world(
 	forensic_traces = p_traces
 
 
-func receive_acoustic_stimulus(origin: Vector3, kind: String, weapon_id: String = "", ammo: AmmoSpec = null) -> void:
+func receive_acoustic_stimulus(
+	origin: Vector3,
+	kind: String,
+	weapon_id: String = "",
+	ammo: AmmoSpec = null,
+	suppressed_override: int = -1
+) -> void:
 	var mask: float = atmosphere.acoustic_masking_factor if atmosphere != null else 1.0
 	if kind == "gunshot":
-		acoustics.queue_gunshot(origin, weapon_id, ammo, global_position if is_inside_tree() else position, mask, npc_id)
+		acoustics.queue_gunshot(origin, weapon_id, ammo, global_position if is_inside_tree() else position, mask, npc_id, suppressed_override, acuity_scale)
 	elif kind == "wildlife_alarm":
 		acoustics.queue_wildlife_alarm(origin, global_position if is_inside_tree() else position, mask, npc_id)
 	elif kind == "footstep":
@@ -149,7 +157,7 @@ func step_agent(
 		var smoke_vols: Array[Dictionary] = []
 		if squad_coordinator != null:
 			smoke_vols = squad_coordinator.get_smoke_volumes()
-		var vres: Dictionary = vision.step_vision(npc_eye, fwd, p_pos + Vector3(0.0, eye_h, 0.0), vis_info, delta_s, sp, exclude_rids, npc_id, smoke_vols)
+		var vres: Dictionary = vision.step_vision(npc_eye, fwd, p_pos + Vector3(0.0, eye_h, 0.0), vis_info, delta_s * acuity_scale, sp, exclude_rids, npc_id, smoke_vols)
 		if bool(vres["has_los"]) and float(vres["awareness"]) >= 0.30:
 			memory.record_visual_contact(p_pos, float(vres["awareness"]), bool(vres["glint_spotted"]))
 
@@ -257,7 +265,7 @@ func step_agent(
 				if can_engage and counter_sniper.can_fire():
 					var p_wpos: Vector3 = player_node.global_position if player_node.is_inside_tree() else player_node.position
 					var tgt_chest: Vector3 = p_wpos + Vector3(0.0, maxf(player_node.get_eye_height() * 0.72, 0.25), 0.0)
-					var cone: float = 2.2 if vision.has_line_of_sight else minf(acoustics.current_bearing_cone_deg, 14.0)
+					var cone: float = (2.2 if vision.has_line_of_sight else minf(acoustics.current_bearing_cone_deg, 14.0)) / clampf(acuity_scale, 0.65, 1.65)
 					counter_sniper.attempt_counter_fire(self, tgt_chest, cone, combat_pm, combat_ammo, is_counter_sniper_role)
 		AiCognitiveStateMachine.State.RETREATING:
 			if squad_coordinator != null and squad_coordinator.has_rally_point:

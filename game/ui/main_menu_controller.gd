@@ -24,6 +24,7 @@ var photo_mode: PhotoModeController = null
 var freeroam_overlay: FreeRoamOpsOverlay = null
 var challenge_panel: RangeChallengePanel = null
 var scenario_editor: ScenarioEditorPanel = null
+var armory_overlay: LoadoutCustomizationOverlay = null
 var player_ref: PlayerController = null
 var progression: ProgressionManager = null
 
@@ -49,6 +50,7 @@ var btn_photo: Button
 var btn_freeroam: Button
 var btn_challenges: Button
 var btn_scenario_editor: Button
+var btn_armory: Button
 var btn_gyro: Button
 var btn_touch_scale: Button
 var btn_touch_opacity: Button
@@ -86,7 +88,8 @@ func bind_systems(
 	p_player: PlayerController = null,
 	p_freeroam: FreeRoamOpsOverlay = null,
 	p_challenges: RangeChallengePanel = null,
-	p_editor: ScenarioEditorPanel = null
+	p_editor: ScenarioEditorPanel = null,
+	p_armory: LoadoutCustomizationOverlay = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -102,6 +105,7 @@ func bind_systems(
 	freeroam_overlay = p_freeroam
 	challenge_panel = p_challenges
 	scenario_editor = p_editor
+	armory_overlay = p_armory
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -272,6 +276,11 @@ func _build_menu() -> void:
 			toggle_menu(false)
 			planning_overlay.toggle_board(true)
 	, 320.0)
+	btn_armory = _make_btn(left_col, "Armory Workbench (F8)", func() -> void:
+		if armory_overlay != null:
+			toggle_menu(false)
+			armory_overlay.toggle_overlay(true)
+	, 320.0)
 	btn_resume = _make_btn(left_col, "Resume Operation (ESC)", func() -> void:
 		is_main_menu_mode = false
 		toggle_menu(false)
@@ -335,7 +344,7 @@ func _build_menu() -> void:
 func _make_btn(parent: Container, label: String, cb: Callable, min_w: float = 320.0) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.custom_minimum_size = Vector2(min_w, 38.0)
+	b.custom_minimum_size = Vector2(min_w, 34.0)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b

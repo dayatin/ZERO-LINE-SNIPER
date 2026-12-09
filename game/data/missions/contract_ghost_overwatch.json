@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "contract_ghost_overwatch",
+  "title": "Contract: Ghost Overwatch",
+  "mission_kind": "contract",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/boreal_outpost.tscn",
+  "weather_id": "overcast_mist",
+  "time_of_day_hours": 21.5,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-18.0, 0.0, -8.0],
+  "exfil_radius_m": 6.5,
+  "recommended_weapons": ["s90_whisper", "mr762_talon", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "outpost_patrol_1", "role": "PATROL", "pos": [-5.0, 0.0, -56.0]},
+    {"npc_id": "outpost_radio_1", "role": "RADIO_OPERATOR", "pos": [6.5, 0.0, -58.0]},
+    {"npc_id": "hvt_commander", "role": "COUNTER_SNIPER", "pos": [2.5, 0.0, -84.0]}
+  ],
+  "objectives": [
+    {
+      "id": "download_telemetry",
+      "title": "Extract Vanguard Comms Cipher Undetected",
+      "kind": "interact_object",
+      "priority": "primary",
+      "target_key": "OutpostCommsInteractable",
+      "required_count": 1,
+      "consequence_flag": "comms_compromised"
+    },
+    {
+      "id": "sabotage_radar",
+      "title": "Disable Telemetry Array Quietly (Optional)",
+      "kind": "destroy_hitzone",
+      "priority": "secondary",
+      "target_key": "ObjectiveRadarDish_HitZone",
+      "required_count": 1,
+      "consequence_flag": "radar_destroyed"
+    },
+    {
+      "id": "ghost_overwatch_rule",
+      "title": "Strict Stealth: Zero Open Combat Permitted",
+      "kind": "stealth_ghost",
+      "priority": "fail_if_triggered",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfiltrate",
+      "title": "Extract to West Ridge Exfil Point",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.5,
+      "world_pos": [-18.0, 0.0, -8.0],
+      "unlocks_on_objectives": ["download_telemetry"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}

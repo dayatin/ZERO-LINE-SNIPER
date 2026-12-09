@@ -135,6 +135,10 @@ func show_outcome(outcome: Dictionary) -> void:
 		_title_label.text = "OPERATION FAILED — %s" % m_id.to_upper()
 		_grade_label.add_theme_color_override("font_color", Color(0.94, 0.28, 0.26))
 
+	var diff_lbl: String = str(outcome.get("difficulty_label", ""))
+	var mode_str: String = str(outcome.get("operational_mode", "campaign")).to_upper()
+	if not diff_lbl.is_empty():
+		mode_str += " [" + diff_lbl + "]"
 	_grade_label.text = "RANK  %s" % grade
 	_stats_label.text = (
 		"Elapsed Time: %.1f s   |   Mode: %s\n"
@@ -143,7 +147,7 @@ func show_outcome(outcome: Dictionary) -> void:
 		+ "Status Reason: %s"
 	) % [
 		t_s,
-		str(outcome.get("operational_mode", "campaign")).to_upper(),
+		mode_str,
 		shots,
 		hs,
 		alerts,

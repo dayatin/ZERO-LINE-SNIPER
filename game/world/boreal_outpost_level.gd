@@ -1042,8 +1042,23 @@ func _on_mission_state_changed(_mission_id: String, _prev_state: String, new_sta
 	set_exfil_beacon_active(new_state == "EXFIL_READY")
 
 
-func setup_live_garrison(mission_spec: MissionSpec = null, player_ref: PlayerController = null) -> void:
+func setup_live_garrison(
+	mission_spec: MissionSpec = null,
+	player_ref: PlayerController = null,
+	difficulty_tier: int = DifficultyProfile.Tier.VETERAN
+) -> void:
 	live_player_ref = player_ref
+	var diff_spec: Dictionary = DifficultyProfile.get_spec(difficulty_tier)
+	var ai_acuity: float = float(diff_spec.get("ai_acuity", 1.0))
+	var wind_mult: float = float(diff_spec.get("wind_scale", 1.0))
+	if projectile_manager != null and projectile_manager.solver != null and projectile_manager.solver.wind_field != null:
+		var wf: WindField3D = projectile_manager.solver.wind_field
+		if mission_spec != null and mission_spec.wind_speed_override_mps > 0.0:
+			wf.base_wind_mps = Vector3(mission_spec.wind_speed_override_mps * wind_mult, 0.0, -1.2 * wind_mult)
+			wf.gust_amplitude_mps = 1.65 * wind_mult
+		else:
+			wf.base_wind_mps = Vector3(3.2 * wind_mult, 0.0, -0.6 * wind_mult)
+			wf.gust_amplitude_mps = 0.85 * wind_mult
 	for old_ag: TacticalNpcAgent in garrison_agents:
 		if is_instance_valid(old_ag):
 			if old_ag.get_parent() == self:
@@ -1094,6 +1109,8 @@ func setup_live_garrison(mission_spec: MissionSpec = null, player_ref: PlayerCon
 		agent.combat_pm = projectile_manager
 		agent.combat_ammo = _enemy_ammo_cache
 		agent.is_counter_sniper_role = (role_str == "COUNTER_SNIPER")
+		agent.acuity_scale = ai_acuity
+		agent.damage_scale = float(diff_spec.get("ai_damage_scale", 1.0))
 		agent.bind_world(nav_manager, cover_graph, terrain_chunk, atmosphere_controller, forensic_traces)
 		var wp2 := Vector3(px - 4.0 if px < 0.0 else px + 4.0, terrain_chunk.sample_height_at(px - 4.0 if px < 0.0 else px + 4.0, pz - 4.0) if terrain_chunk != null else 0.0, pz - 4.0)
 		agent.patrol_waypoints = [agent.position, wp2]
@@ -1125,12 +1142,17 @@ func _on_level_weapon_fired(weapon_id: String, ammo_id: String, _shot_count: int
 	if garrison_agents.is_empty() or not is_instance_valid(live_player_ref):
 		return
 	var ammo: AmmoSpec = null
-	if live_player_ref.weapon_controller != null and live_player_ref.weapon_controller.database != null:
-		ammo = live_player_ref.weapon_controller.database.get_ammo(ammo_id)
+	var supp_override: int = -1
+	if live_player_ref.weapon_controller != null:
+		if live_player_ref.weapon_controller.database != null:
+			ammo = live_player_ref.weapon_controller.database.get_ammo(ammo_id)
+		var active_slot: WeaponController.WeaponSlotInstance = live_player_ref.weapon_controller.get_active_slot()
+		if active_slot != null:
+			supp_override = 1 if active_slot.suppressor_attached else 0
 	var origin: Vector3 = live_player_ref.global_position
 	for ag: TacticalNpcAgent in garrison_agents:
 		if is_instance_valid(ag):
-			ag.receive_acoustic_stimulus(origin, "gunshot", weapon_id, ammo)
+			ag.receive_acoustic_stimulus(origin, "gunshot", weapon_id, ammo, supp_override)
 
 
 func _emit_awareness_summary() -> void:

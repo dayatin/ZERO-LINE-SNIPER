@@ -144,7 +144,8 @@ func record_mission_outcome(outcome: Dictionary, regional_flags: PackedStringArr
 	var elapsed_s: float = float(outcome.get("elapsed_s", 0.0))
 
 	var grade_bonus: int = 200 if grade == "S" else (120 if grade == "A" else 60)
-	var earned: int = 200 + grade_bonus + sec_done * 50 + hs * 20 + (100 if ghost else 0)
+	var mult: float = maxf(float(outcome.get("xp_multiplier", 1.0)), 0.25)
+	var earned: int = roundi(float(200 + grade_bonus + sec_done * 50 + hs * 20 + (100 if ghost else 0)) * mult)
 	xp += earned
 	rank = 1 + int(xp / XP_PER_RANK)
 	missions_completed += 1

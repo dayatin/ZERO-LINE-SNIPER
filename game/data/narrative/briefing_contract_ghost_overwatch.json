@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "briefing_contract_ghost_overwatch",
+  "mission_id": "contract_ghost_overwatch",
+  "operation_codename": "GHOST OVERWATCH",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Infiltrate Meridian Ridge under strict zero-alert rules. Triggering open combat compromises the cipher key and aborts the contract.",
+  "weather_advisory": "Night mist reduces visual detection cones; subsonic rounds and suppressed hardware strongly advised.",
+  "ballistic_advisory": "Match short-range engagement optics (1-8x LPVO or 4-16x FFP) with 7.62 Subsonic or S-90 Whisper.",
+  "insertion_windows": [
+    {"id": "night_mist", "label": "21:30 Night Mist", "weather_id": "overcast_mist", "time_of_day_hours": 21.5},
+    {"id": "storm_squall", "label": "23:00 Blizzard Cover", "weather_id": "alpine_blizzard", "time_of_day_hours": 23.0}
+  ],
+  "recon_pois": [
+    {"id": "poi_comms", "label": "Cipher Comms Terminal", "world_pos": [0.0, 1.2, -45.0]},
+    {"id": "poi_radar", "label": "Vanguard Radar Dish", "world_pos": [0.0, 8.0, -94.0]}
+  ],
+  "conditional_intels": [
+    {"flag": "radar_destroyed", "note": "PRIOR OP INTEL: Dish offline — radio relay reinforcement speed reduced."},
+    {"flag": "sector_blackout", "note": "REGIONAL ALERT: High garrison heat — expect extra roving patrol."}
+  ]
+}

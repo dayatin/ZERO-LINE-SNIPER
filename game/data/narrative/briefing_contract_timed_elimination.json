@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "briefing_contract_timed_elimination",
+  "mission_id": "contract_timed_elimination",
+  "operation_codename": "TIMED ELIMINATION",
+  "handler_callsign": "Overwatch-One",
+  "briefing_summary": "Intercept window closes in 180 seconds. Shatter Vanguard's radar dish, neutralize the Overlook Commander, and reach extraction.",
+  "weather_advisory": "Clear daylight provides long sightlines but leaves glint signatures exposed during sustained ADS.",
+  "ballistic_advisory": "AP rounds penetrate the radar core cleanly; consider 1-8x LPVO for rapid target transitions.",
+  "insertion_windows": [
+    {"id": "clear_midday", "label": "11:30 Clear Window (180s)", "weather_id": "clear_day", "time_of_day_hours": 11.5},
+    {"id": "dusk_rush", "label": "18:30 Dusk Window (180s)", "weather_id": "overcast_mist", "time_of_day_hours": 18.5}
+  ],
+  "recon_pois": [
+    {"id": "poi_radar", "label": "Telemetry Radar Dish", "world_pos": [0.0, 8.0, -94.0]},
+    {"id": "poi_commander", "label": "Overlook Commander", "world_pos": [2.5, 6.0, -86.0]}
+  ],
+  "conditional_intels": [
+    {"flag": "ghost_extract", "note": "PRIOR OP INTEL: Low regional heat lets you choose faster firing positions."}
+  ]
+}

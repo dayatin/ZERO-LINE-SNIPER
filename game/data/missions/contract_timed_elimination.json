@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "contract_timed_elimination",
+  "title": "Contract: Timed Elimination",
+  "mission_kind": "contract",
+  "region_id": "meridian_north_01",
+  "biome_id": "boreal_alpine",
+  "scene_path": "res://scenes/boreal_outpost.tscn",
+  "weather_id": "clear_day",
+  "time_of_day_hours": 11.5,
+  "time_limit_s": 180.0,
+  "insertion_pos": [0.0, 0.0, 0.0],
+  "exfil_pos": [-18.0, 0.0, -8.0],
+  "exfil_radius_m": 6.5,
+  "recommended_weapons": ["mr762_talon", "s90_whisper", "p9c_kestrel"],
+  "squad_spawns": [
+    {"npc_id": "outpost_patrol_1", "role": "PATROL", "pos": [-6.0, 0.0, -54.0]},
+    {"npc_id": "outpost_radio_1", "role": "RADIO_OPERATOR", "pos": [6.0, 0.0, -58.0]},
+    {"npc_id": "hvt_commander", "role": "COUNTER_SNIPER", "pos": [2.5, 0.0, -86.0]}
+  ],
+  "objectives": [
+    {
+      "id": "sabotage_radar",
+      "title": "Destroy Telemetry Radar Before Relay Lock (3:00 Limit)",
+      "kind": "destroy_hitzone",
+      "priority": "primary",
+      "target_key": "ObjectiveRadarDish_HitZone",
+      "required_count": 1,
+      "consequence_flag": "radar_destroyed"
+    },
+    {
+      "id": "eliminate_hvt",
+      "title": "Eliminate Vanguard Overlook Commander",
+      "kind": "eliminate_target",
+      "priority": "primary",
+      "target_key": "hvt_commander",
+      "required_count": 1,
+      "require_headshot": false,
+      "consequence_flag": "vanguard_officer_down"
+    },
+    {
+      "id": "ghost_protocol",
+      "title": "Zero Combat Alerts During Timed Sweep (Bonus)",
+      "kind": "stealth_ghost",
+      "priority": "bonus",
+      "target_key": "Combat",
+      "required_count": 1,
+      "consequence_flag": "ghost_extract"
+    },
+    {
+      "id": "exfiltrate",
+      "title": "Extract Before Countdown Expires",
+      "kind": "reach_exfil",
+      "priority": "primary",
+      "target_key": "exfil_zone",
+      "required_count": 1,
+      "zone_radius_m": 6.5,
+      "world_pos": [-18.0, 0.0, -8.0],
+      "unlocks_on_objectives": ["sabotage_radar", "eliminate_hvt"],
+      "consequence_flag": "exfil_clean"
+    }
+  ]
+}
