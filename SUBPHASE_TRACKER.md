@@ -171,4 +171,4 @@
 | **17** | 17B | **17.2** | Persistent Snow/Mud Footprints, Disturbed Foliage & Environmental Damage | 17.1 | `Completed` | `2.00 h` | `~1.75 h` | `29.5k` | Approved |
 | **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `Completed` | `2.00 h` | `~1.65 h` | `27.5k` | Approved |
 | **18** | 18A | **18.1** | Macro-to-Minute Before/After Visual QA & Intel Arc `130T` / Mobile Profiling | 17.3 | `Completed` | `2.00 h` | `~1.70 h` | `28.5k` | Approved |
-| **18** | 18B | **18.2** | Five-Platform Export, Provenance/Security Audit & Final Release Acceptance | 18.1 | `Completed` | `1.80 h` | `~1.65 h` | `27k` | Pending |
+| **18** | 18B | **18.2** | Five-Platform Export, Provenance/Security Audit & Final Release Acceptance | 18.1 | `Completed` | `1.80 h` | `~1.65 h` | `27k` | Approved |

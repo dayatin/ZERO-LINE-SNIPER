@@ -760,7 +760,7 @@
       ],
       "risks": ["RISK-001", "RISK-005"],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     }
   ]
 }
