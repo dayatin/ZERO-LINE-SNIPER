@@ -1,0 +1,170 @@
+class_name SceneDirector
+extends RefCounted
+
+## Manages leak-free live switching between ProvingGroundLevel and Campaign Biome Levels
+## (Subphase 20.1, DEFECT-010), rebinding player spawn, ballistics, planning, and MissionManager.
+
+const LEVEL_SCENES := {
+	"proving_ground": "res://scenes/proving_ground.tscn",
+	"boreal_outpost": "res://scenes/boreal_outpost.tscn",
+}
+
+var active_level_id: String = ""
+var active_mission_id: String = ""
+var active_level_node: Node3D = null
+var proving_ground_ref: ProvingGroundLevel = null
+var boreal_outpost_ref: BorealOutpostLevel = null
+var transition_count: int = 0
+
+
+func unload_active_level(host: Node) -> void:
+	if active_level_node != null and is_instance_valid(active_level_node):
+		if active_level_node.get_parent() == host and host != null:
+			host.remove_child(active_level_node)
+		active_level_node.queue_free()
+	if ServiceRegistry != null:
+		for key: StringName in [&"projectile_manager", &"impact_vfx_manager", &"acoustic_controller", &"forensic_trace_manager", &"tactical_nav_manager", &"tactical_cover_graph"]:
+			ServiceRegistry.unregister_service(key)
+	active_level_node = null
+	proving_ground_ref = null
+	boreal_outpost_ref = null
+
+
+func switch_level(
+	host: Node,
+	level_id: String,
+	player: PlayerController,
+	mission_mgr: MissionManager = null,
+	mission_id: String = "",
+	apply_planning_result: Dictionary = {},
+	planning_overlay: MissionPlanningOverlay = null,
+	open_world_dir: OpenWorldDirector = null,
+	range_dir: RangeChallengeDirector = null,
+	scenario_ed: ScenarioEditorPanel = null,
+	shot_telemetry: ShotTelemetryRecorder = null,
+	freeroam_overlay: FreeRoamOpsOverlay = null,
+	prewarmer: ShaderPrewarmer = null
+) -> Dictionary:
+	if host == null:
+		return {"ok": false, "reason": "null_host"}
+	var scene_path: String = str(LEVEL_SCENES.get(level_id, ""))
+	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
+		return {"ok": false, "reason": "unknown_level:" + level_id}
+
+	unload_active_level(host)
+
+	var packed := ResourceLoader.load(scene_path) as PackedScene
+	if packed == null:
+		return {"ok": false, "reason": "load_failed:" + scene_path}
+
+	var new_lvl := packed.instantiate() as Node3D
+	if new_lvl == null:
+		return {"ok": false, "reason": "instantiate_failed"}
+
+	host.add_child(new_lvl)
+	# Keep PlayerController rendered cleanly in tree after level node
+	if player != null and is_instance_valid(player) and player.get_parent() == host:
+		host.move_child(player, host.get_child_count() - 1)
+
+	active_level_id = level_id
+	active_level_node = new_lvl
+	active_mission_id = mission_id
+	transition_count += 1
+
+	var warm_mats: Array[Material] = []
+	var active_pm: ProjectileManager = null
+
+	if new_lvl is BorealOutpostLevel:
+		var bo := new_lvl as BorealOutpostLevel
+		boreal_outpost_ref = bo
+		active_pm = bo.projectile_manager
+		warm_mats = bo.warmup_materials.duplicate()
+		if player != null:
+			_reset_player_for_spawn(player, bo.get_player_spawn_transform(), 0.0)
+			if bo.foliage_field != null:
+				bo.foliage_field.trample_target = player
+			if bo.wildlife_flocks != null:
+				bo.wildlife_flocks.disturbance_source = player
+			if bo.streaming_controller != null:
+				bo.streaming_controller.viewer_node = player
+		if open_world_dir != null:
+			open_world_dir.bind_world_systems(bo.atmosphere_controller, bo.streaming_controller, null)
+		if freeroam_overlay != null:
+			freeroam_overlay.bind_systems(open_world_dir, mission_mgr, bo, player)
+		if scenario_ed != null and mission_mgr != null:
+			scenario_ed.bind_systems(scenario_ed.storage, mission_mgr, bo)
+		if planning_overlay != null:
+			planning_overlay.level_ref = bo
+			planning_overlay.player_ref = player
+	elif new_lvl is ProvingGroundLevel:
+		var pg := new_lvl as ProvingGroundLevel
+		proving_ground_ref = pg
+		active_pm = pg.projectile_manager
+		warm_mats = pg.warmup_materials.duplicate()
+		if player != null:
+			_reset_player_for_spawn(player, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.08, 0.0)), 0.0)
+			if pg.atmosphere_controller != null:
+				pg.atmosphere_controller.precipitation_anchor = player
+		if range_dir != null:
+			range_dir.bind_proving_ground(pg)
+		if planning_overlay != null:
+			planning_overlay.level_ref = null
+
+	if shot_telemetry != null and player != null and player.weapon_controller != null:
+		shot_telemetry.bind_ballistics(active_pm.solver if active_pm != null else null, player.weapon_controller.database)
+
+	if prewarmer != null and not warm_mats.is_empty():
+		prewarmer.warmup_materials(host, warm_mats)
+
+	var started_mission: bool = false
+	if mission_mgr != null:
+		if level_id == "boreal_outpost":
+			var m_id: String = mission_id if not mission_id.is_empty() else "op_frostline_relay"
+			active_mission_id = m_id
+			var m_db := MissionDatabase.new()
+			m_db.load_all()
+			var m_spec: MissionSpec = m_db.get_mission(m_id)
+			if m_spec != null:
+				if not apply_planning_result.is_empty():
+					if apply_planning_result.has("weather_id") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
+						boreal_outpost_ref.atmosphere_controller.transition_weather(str(apply_planning_result["weather_id"]), 0.0)
+					if apply_planning_result.has("time_of_day_hours") and boreal_outpost_ref != null and boreal_outpost_ref.atmosphere_controller != null:
+						boreal_outpost_ref.atmosphere_controller.set_time_of_day(float(apply_planning_result["time_of_day_hours"]))
+					started_mission = mission_mgr.start_mission(m_spec, false, boreal_outpost_ref, "campaign")
+				else:
+					started_mission = mission_mgr.start_mission(m_spec, true, boreal_outpost_ref, "campaign")
+		else:
+			if mission_mgr.current_state in [MissionManager.MissionState.ACTIVE, MissionManager.MissionState.EXFIL_READY]:
+				mission_mgr.abort_mission("switched_to_range")
+			mission_mgr.current_state = MissionManager.MissionState.IDLE
+			mission_mgr.active_mission = null
+			mission_mgr.objective_states.clear()
+			mission_mgr.objective_map.clear()
+
+	if EventBus != null:
+		EventBus.level_changed.emit(level_id, active_mission_id)
+
+	return {
+		"ok": true,
+		"level_id": level_id,
+		"mission_id": active_mission_id,
+		"mission_started": started_mission,
+		"transition_count": transition_count,
+	}
+
+
+func _reset_player_for_spawn(player: PlayerController, spawn_xf: Transform3D, yaw_rad: float) -> void:
+	player.velocity = Vector3.ZERO
+	player.exit_climb_volume()
+	player.traversal_state = PlayerController.TraversalState.NONE
+	player.binoculars_active = false
+	player.optic_overlay_active = false
+	player.request_stance(PlayerController.Stance.STANDING)
+	player.global_transform = spawn_xf
+	if player._camera_rig != null:
+		player._camera_rig.reset_camera(yaw_rad)
+		player._camera_rig.binoculars_active = false
+		player._camera_rig.third_person_requested = false
+	if player.weapon_controller != null:
+		player.weapon_controller.recoil_offset_rad = Vector2.ZERO
+		player.weapon_controller.replenish_all_ammo()

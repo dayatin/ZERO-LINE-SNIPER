@@ -18,6 +18,8 @@ var _safe_container: ResponsiveSafeContainer
 var _tactical_hud: TacticalHudController
 var _pause_menu: MainMenuAndPauseController
 var _mission_planning: MissionPlanningOverlay
+var _mission_debrief: MissionDebriefOverlay
+var _scene_director: SceneDirector = SceneDirector.new()
 var _accessibility_panel: AccessibilityPanel
 var _accessibility_profile: AccessibilityProfile = AccessibilityProfile.new()
 var _shot_telemetry: ShotTelemetryRecorder
@@ -43,6 +45,7 @@ var _proving_ground: ProvingGroundLevel
 var _boreal_outpost: BorealOutpostLevel
 var _telemetry_accum: float = 0.0
 var _smoke_boot: bool = false
+var _skip_main_menu: bool = false
 var _smoke_frames: int = 0
 var _visual_baseline_dir: String = ""
 var _visual_baseline_scene: String = "proving_ground"
@@ -84,6 +87,8 @@ func _ready() -> void:
 	for a: String in args:
 		if a == "--smoke-boot":
 			_smoke_boot = true
+		elif a == "--skip-main-menu":
+			_skip_main_menu = true
 		elif a == "--benchmark-stage1":
 			_bench_mode = true
 			_bench_stage_label = "1.6"
@@ -174,11 +179,17 @@ func _bootstrap_services() -> void:
 		var bo_scene: PackedScene = load("res://scenes/boreal_outpost.tscn")
 		_boreal_outpost = bo_scene.instantiate() as BorealOutpostLevel
 		add_child(_boreal_outpost)
+		_scene_director.active_level_id = "boreal_outpost"
+		_scene_director.active_level_node = _boreal_outpost
+		_scene_director.boreal_outpost_ref = _boreal_outpost
 		warm_mats = _boreal_outpost.warmup_materials.duplicate()
 	else:
 		var pg_scene: PackedScene = load("res://scenes/proving_ground.tscn")
 		_proving_ground = pg_scene.instantiate() as ProvingGroundLevel
 		add_child(_proving_ground)
+		_scene_director.active_level_id = "proving_ground"
+		_scene_director.active_level_node = _proving_ground
+		_scene_director.proving_ground_ref = _proving_ground
 		warm_mats = _proving_ground.warmup_materials.duplicate()
 
 	var warm_res: Dictionary = prewarmer.warmup_materials(self, warm_mats)
@@ -327,10 +338,100 @@ func _build_bootstrap_overlay() -> void:
 	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel)
 	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
 
+	_mission_debrief = MissionDebriefOverlay.new()
+	canvas.add_child(_mission_debrief)
+	ServiceRegistry.register_service(&"mission_debrief", _mission_debrief)
+
+	_pause_menu.launch_proving_ground_requested.connect(func() -> void: switch_to_proving_ground())
+	_pause_menu.launch_campaign_op_requested.connect(func(mid: String) -> void: deploy_to_campaign_op(mid))
+	_pause_menu.return_to_main_menu_requested.connect(func() -> void: sync_mouse_capture_mode())
+	_mission_planning.deployment_confirmed.connect(_on_planning_deployment_confirmed)
+	_mission_debrief.replay_requested.connect(func(mid: String) -> void: deploy_to_campaign_op(mid))
+	_mission_debrief.planning_requested.connect(func() -> void:
+		if _mission_planning != null:
+			_mission_planning.toggle_board(true)
+			sync_mouse_capture_mode()
+	)
+	_mission_debrief.main_menu_requested.connect(func() -> void:
+		if _pause_menu != null:
+			_pause_menu.open_main_menu()
+			sync_mouse_capture_mode()
+	)
+
 	if DisplayServer.get_name() != "headless" and get_viewport() != null and not get_viewport().size_changed.is_connected(_update_responsive_layout):
 		get_viewport().size_changed.connect(_update_responsive_layout)
 
 	_update_responsive_layout()
+	_refresh_overlay()
+	if not is_cli_automated_mode() and not _skip_main_menu:
+		_pause_menu.open_main_menu()
+	sync_mouse_capture_mode()
+
+
+func switch_to_proving_ground() -> Dictionary:
+	var res: Dictionary = _scene_director.switch_level(
+		self,
+		"proving_ground",
+		_player,
+		_app_mission_mgr,
+		"",
+		{},
+		_mission_planning,
+		_open_world_director,
+		_range_director,
+		_scenario_editor_panel,
+		_shot_telemetry,
+		_freeroam_overlay,
+		prewarmer
+	)
+	_proving_ground = _scene_director.proving_ground_ref
+	_boreal_outpost = _scene_director.boreal_outpost_ref
+	_refresh_overlay()
+	sync_mouse_capture_mode()
+	return res
+
+
+func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_env: Dictionary = {}) -> Dictionary:
+	var res: Dictionary = _scene_director.switch_level(
+		self,
+		"boreal_outpost",
+		_player,
+		_app_mission_mgr,
+		mission_id,
+		planning_env,
+		_mission_planning,
+		_open_world_director,
+		_range_director,
+		_scenario_editor_panel,
+		_shot_telemetry,
+		_freeroam_overlay,
+		prewarmer
+	)
+	_proving_ground = _scene_director.proving_ground_ref
+	_boreal_outpost = _scene_director.boreal_outpost_ref
+	_refresh_overlay()
+	sync_mouse_capture_mode()
+	return res
+
+
+func _on_planning_deployment_confirmed(plan_res: Dictionary) -> void:
+	var m_id: String = str(plan_res.get("mission_id", "op_frostline_relay"))
+	var rd: Dictionary = plan_res.get("readiness", {}) as Dictionary
+	if _boreal_outpost == null:
+		deploy_to_campaign_op(m_id, rd)
+		# Re-apply planned primary/sidearm/ammo/optic after fresh level switch
+		if _player != null and _player.weapon_controller != null:
+			var p_wid: String = str(plan_res.get("primary_weapon_id", "mr762_talon"))
+			var s_wid: String = str(plan_res.get("sidearm_weapon_id", "p9c_kestrel"))
+			_player.weapon_controller.equip_loadout([p_wid, s_wid])
+			var sl: WeaponController.WeaponSlotInstance = _player.weapon_controller.get_active_slot()
+			if sl != null:
+				sl.ammo_id = str(plan_res.get("primary_ammo_id", sl.ammo_id))
+			var o_id: String = str(plan_res.get("primary_optic_id", ""))
+			if not o_id.is_empty():
+				var opt_spec: OpticSpec = _player.weapon_controller.database.get_optic(o_id)
+				if opt_spec != null:
+					_player.weapon_controller.optic_controller.equip_optic(opt_spec)
 	_refresh_overlay()
 	sync_mouse_capture_mode()
 
@@ -353,6 +454,8 @@ func is_any_modal_open() -> bool:
 	if _challenge_panel != null and _challenge_panel.panel_open:
 		return true
 	if _scenario_editor_panel != null and _scenario_editor_panel.panel_open:
+		return true
+	if _mission_debrief != null and _mission_debrief.debrief_open:
 		return true
 	if _photo_mode != null and _photo_mode.active:
 		return true
@@ -571,6 +674,10 @@ func _process(delta: float) -> void:
 	telemetry.record_frame(delta)
 	if _range_director != null:
 		_range_director.step_drill(delta)
+	if _app_mission_mgr != null and _player != null:
+		_app_mission_mgr.step_mission(delta, _player.global_position, true)
+	if _tactical_hud != null:
+		_tactical_hud.update_mission_tracker(_app_mission_mgr, _player.global_position if _player != null else Vector3.ZERO)
 	if platform.quality.evaluate_hysteresis(delta, telemetry.get_p95_frame_ms(), get_viewport()):
 		var t_idx: int = int(platform.quality.current_tier)
 		EventBus.quality_tier_changed.emit(t_idx, QualityAdapter.TIER_NAMES[t_idx], platform.quality.render_scale)
@@ -1199,6 +1306,33 @@ func _apply_baseline_view_preset() -> void:
 		_player._camera_rig.camera.fov = 32.0
 		if _player.viewmodel_rig != null:
 			_player.viewmodel_rig.position = Vector3(0.08, -0.06, -0.08)
+		return
+	elif _visual_baseline_view == "main_menu" and _pause_menu != null:
+		_pause_menu.open_main_menu()
+		sync_mouse_capture_mode()
+		return
+	elif _visual_baseline_view == "live_op" and _boreal_outpost != null:
+		deploy_to_campaign_op("op_frostline_relay")
+		_pause_menu.toggle_menu(false)
+		sync_mouse_capture_mode()
+		return
+	elif _visual_baseline_view == "debrief" and _mission_debrief != null:
+		_mission_debrief.show_outcome({
+			"mission_id": "op_frostline_relay",
+			"operational_mode": "campaign",
+			"status": "COMPLETED",
+			"grade": "S",
+			"elapsed_s": 142.6,
+			"shots_fired": 5,
+			"headshots": 2,
+			"combat_alerts": 0,
+			"secondary_completed": 1,
+			"secondary_total": 1,
+			"stealth_ghost": true,
+			"reason": "objectives_complete",
+			"consequence_flags": PackedStringArray(["radar_destroyed", "comms_compromised", "vanguard_officer_down", "ghost_extract"]),
+		})
+		sync_mouse_capture_mode()
 		return
 	elif _visual_baseline_view == "binoculars_hud" and _player != null and _player._camera_rig != null:
 		_player.binoculars_active = true

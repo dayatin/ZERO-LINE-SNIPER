@@ -918,7 +918,7 @@
       "objective": "Launch live gameplay into interactive MainMenuAndPauseController, implement SceneDirector for leak-free ProvingGround/BorealOutpost switching, wire MissionPlanningOverlay deployment directly to MissionManager, and deliver live objective tracking, physical extraction zone, and S-D MissionDebriefOverlay.",
       "dependencies": ["19.2"],
       "agents": ["chief-orchestrator", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 1.00,
@@ -926,20 +926,31 @@
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {},
+      "actuals": {"effort_hours": 2.10, "elapsed_hours": 0.75, "tokens_used": 31000},
       "deliverables": [
         "game/core/scene_director.gd",
+        "game/core/service_registry.gd",
+        "game/core/event_bus.gd",
         "game/core/app_root.gd",
         "game/ui/main_menu_controller.gd",
         "game/ui/mission_planning_overlay.gd",
         "game/ui/mission_debrief_overlay.gd",
-        "game/missions/mission_manager.gd",
-        "tests/integration/test_live_campaign_flow.gd"
+        "game/ui/tactical_hud_controller.gd",
+        "game/narrative/recon_planner.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_live_campaign_flow.gd",
+        "tests/visual_baseline/subphase_20_1/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=568 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
+        "Intel Arc 130T Vulkan Forward+ --smoke-boot (10 frames) + 3 visual QA captures inspected under tests/visual_baseline/subphase_20_1/ (proving_ground_main_menu.png, boreal_outpost_live_op.png, boreal_outpost_debrief.png)",
+        "Fixed freed-instance cast bug in ServiceRegistry.get_service/has_service caught during multi-level transition integration testing",
+        "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (730 text files, 0 secrets) all exited 0"
+      ],
       "risks": ["RISK-001", "RISK-003"],
-      "defects": ["DEFECT-010"],
-      "approval": "PENDING"
+      "defects": ["DEFECT-010 CLOSED"],
+      "approval": "APPROVED"
     },
     {
       "id": "20.2",

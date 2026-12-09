@@ -1,0 +1,56 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "boreal_outpost_debrief": {
+      "avg_fps": 19.7,
+      "draw_calls": 575.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 5188.0,
+      "png_file": "boreal_outpost_debrief.png",
+      "primitives_in_frame": 489685.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "boreal_outpost",
+      "shader_warmup_ms": 42.88,
+      "static_ram_mb": 155.2,
+      "tag": "debrief",
+      "video_mem_mb": 835.3
+    },
+    "boreal_outpost_live_op": {
+      "avg_fps": 19.7,
+      "draw_calls": 801,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 5196,
+      "png_file": "boreal_outpost_live_op.png",
+      "primitives_in_frame": 534581,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "boreal_outpost",
+      "shader_warmup_ms": 38.8,
+      "static_ram_mb": 156.5,
+      "tag": "live_op",
+      "video_mem_mb": 821.4
+    },
+    "proving_ground_main_menu": {
+      "avg_fps": 24.3,
+      "draw_calls": 229.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3399.0,
+      "png_file": "proving_ground_main_menu.png",
+      "primitives_in_frame": 118645.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 34.18,
+      "static_ram_mb": 130.3,
+      "tag": "main_menu",
+      "video_mem_mb": 235.7
+    }
+  }
+}

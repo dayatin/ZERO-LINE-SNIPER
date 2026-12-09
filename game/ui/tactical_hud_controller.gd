@@ -32,6 +32,8 @@ var _hitmarker_layer: Control
 var _feedback_wrap: CenterContainer
 var _feedback_panel: PanelContainer
 var _feedback_label: Label
+var _objectives_panel: PanelContainer
+var _objectives_label: Label
 
 var _cached_sig: String = ""
 var _crosshair_spread_px: float = 10.0
@@ -214,6 +216,21 @@ func _build_clusters() -> void:
 	_feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_feedback_label.add_theme_font_size_override("font_size", 13)
 	_feedback_panel.add_child(_feedback_label)
+
+	_objectives_panel = PanelContainer.new()
+	_objectives_panel.name = "ObjectivesTrackerPanel"
+	_objectives_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_objectives_panel.offset_left = 12.0
+	_objectives_panel.offset_top = 96.0
+	_objectives_panel.offset_right = 336.0
+	_objectives_panel.offset_bottom = 228.0
+	_objectives_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objectives_panel.visible = false
+	add_child(_objectives_panel)
+	_objectives_label = Label.new()
+	_objectives_label.add_theme_font_size_override("font_size", 12)
+	_objectives_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objectives_panel.add_child(_objectives_label)
 
 
 func toggle_dope_card(force_visible: Variant = null) -> bool:
@@ -515,11 +532,45 @@ func set_cutscene_hidden(hidden: bool) -> void:
 	_weapon_panel.visible = not hidden
 	_top_center_panel.visible = not hidden
 	_vitals_panel.visible = not hidden
+	if _objectives_panel != null and hidden:
+		_objectives_panel.visible = false
 	if _hotbar_wrap != null:
 		_hotbar_wrap.visible = not hidden and not _is_touch_compact
 	if _crosshair_layer != null:
 		_crosshair_layer.visible = _crosshair_visible and not hidden
 	dope_card.visible = dope_visible and not hidden
+
+
+func update_mission_tracker(mgr: MissionManager, player_pos: Vector3 = Vector3.ZERO) -> void:
+	_build_clusters()
+	if _objectives_panel == null or _objectives_label == null:
+		return
+	if mgr == null or mgr.active_mission == null or not (mgr.current_state in [MissionManager.MissionState.ACTIVE, MissionManager.MissionState.EXFIL_READY]):
+		_objectives_panel.visible = false
+		return
+	var lines: Array[String] = ["OP: " + mgr.active_mission.title.to_upper()]
+	for rt: MissionManager.ObjectiveRuntime in mgr.objective_states:
+		if rt.spec == null:
+			continue
+		var icon: String = "[•]"
+		if rt.status == MissionManager.ObjectiveStatus.COMPLETED:
+			icon = "[OK]"
+		elif rt.status == MissionManager.ObjectiveStatus.FAILED:
+			icon = "[X]"
+		elif rt.status == MissionManager.ObjectiveStatus.LOCKED:
+			icon = "[--]"
+		var extra: String = ""
+		if rt.spec.kind == ObjectiveSpec.Kind.REACH_EXFIL and rt.status == MissionManager.ObjectiveStatus.ACTIVE:
+			var ex_tgt: Vector3 = rt.spec.world_pos if rt.spec.world_pos != Vector3.ZERO else mgr.active_mission.exfil_pos
+			var dist_m: float = Vector2(player_pos.x - ex_tgt.x, player_pos.z - ex_tgt.z).length()
+			extra = " (%.0fm)" % dist_m
+		lines.append("%s %s%s" % [icon, rt.spec.title, extra])
+	_objectives_label.text = "\n".join(lines)
+	_objectives_panel.visible = not is_cutscene_hidden
+
+
+func get_objectives_text() -> String:
+	return _objectives_label.text if (_objectives_label != null and _objectives_panel != null and _objectives_panel.visible) else ""
 
 
 func _on_dialogue_line_started(_cue_id: String, speaker: String, text: String, _dur: float) -> void:

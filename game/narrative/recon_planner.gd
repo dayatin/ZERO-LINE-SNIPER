@@ -183,4 +183,12 @@ func confirm_and_apply(
 	plan_confirmed = true
 	if EventBus != null:
 		EventBus.recon_plan_confirmed.emit(effective.id, selected_window_id, primary_weapon_id, primary_ammo_id)
-	return {"ok": true, "readiness": rd}
+	return {
+		"ok": true,
+		"mission_id": effective.id,
+		"primary_weapon_id": primary_weapon_id,
+		"sidearm_weapon_id": sidearm_weapon_id,
+		"primary_ammo_id": primary_ammo_id,
+		"primary_optic_id": primary_optic_id,
+		"readiness": rd,
+	}

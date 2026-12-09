@@ -6,6 +6,11 @@ extends PanelContainer
 ## (resolving RISK-002), UI Palette switcher, DOPE Card toggle, Master/SFX bus volume,
 ## ADS Gyro sensitivity, and persistent Touch HUD opacity/scale tuning via InputProfileManager.
 
+signal launch_proving_ground_requested
+signal launch_campaign_op_requested(mission_id: String)
+signal return_to_main_menu_requested
+signal quit_game_requested
+
 var platform: PlatformAdapterBase = null
 var input_profiles: InputProfileManager = null
 var bus_manager: SpatialAudioBusManager = null
@@ -22,11 +27,16 @@ var scenario_editor: ScenarioEditorPanel = null
 var player_ref: PlayerController = null
 
 var menu_open: bool = false
+var is_main_menu_mode: bool = false
 var vsync_enabled: bool = true
 var master_volume_db: float = 0.0
 var sfx_volume_db: float = 0.0
 
+var btn_launch_campaign: Button
+var btn_launch_range: Button
 var btn_resume: Button
+var btn_main_menu: Button
+var btn_quit: Button
 var btn_quality: Button
 var btn_vsync: Button
 var btn_palette: Button
@@ -47,10 +57,10 @@ var _header_label: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -220.0
-	offset_right = 220.0
-	offset_top = -220.0
-	offset_bottom = 220.0
+	offset_left = -360.0
+	offset_right = 360.0
+	offset_top = -250.0
+	offset_bottom = 250.0
 	visible = false
 	_build_menu()
 
@@ -90,6 +100,11 @@ func bind_systems(
 	if ui_breakpoints != null:
 		theme = ui_breakpoints.tokens.build_godot_theme()
 	_sync_labels()
+
+
+func open_main_menu() -> void:
+	is_main_menu_mode = true
+	toggle_menu(true)
 
 
 func toggle_menu(force_open: Variant = null) -> bool:
@@ -186,70 +201,111 @@ func _save_touch_gyro_profile() -> void:
 func _build_menu() -> void:
 	if _header_label != null:
 		return
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	add_child(vb)
+	var root_vb := VBoxContainer.new()
+	root_vb.add_theme_constant_override("separation", 10)
+	add_child(root_vb)
 
 	_header_label = Label.new()
-	_header_label.text = "ZERO LINE — TACTICAL MENU (ESC)"
+	_header_label.text = "ZERO LINE — TACTICAL COMMAND (ESC)"
+	_header_label.add_theme_font_size_override("font_size", 18)
 	_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(_header_label)
+	root_vb.add_child(_header_label)
 
-	btn_resume = _make_btn(vb, "Resume Operation", func() -> void: toggle_menu(false))
-	btn_quality = _make_btn(vb, "Quality Tier", func() -> void: cycle_quality_tier())
-	btn_vsync = _make_btn(vb, "VSync: ON", func() -> void: set_vsync_enabled(not vsync_enabled))
-	btn_palette = _make_btn(vb, "Theme Palette", func() -> void: cycle_palette())
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 16)
+	root_vb.add_child(cols)
+
+	var left_col := VBoxContainer.new()
+	left_col.add_theme_constant_override("separation", 7)
+	cols.add_child(left_col)
+
+	var right_scroll := ScrollContainer.new()
+	right_scroll.custom_minimum_size = Vector2(340.0, 420.0)
+	cols.add_child(right_scroll)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 7)
+	right_scroll.add_child(vb)
+
+	btn_launch_campaign = _make_btn(left_col, "Deploy: Op Frostline Relay", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+		launch_campaign_op_requested.emit("op_frostline_relay")
+	, 320.0)
+	btn_launch_range = _make_btn(left_col, "Deploy: Proving Ground Range", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+		launch_proving_ground_requested.emit()
+	, 320.0)
+	btn_planning = _make_btn(left_col, "Loadout & Mission Planning (L)", func() -> void:
+		if planning_overlay != null:
+			toggle_menu(false)
+			planning_overlay.toggle_board(true)
+	, 320.0)
+	btn_resume = _make_btn(left_col, "Resume Operation (ESC)", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+	, 320.0)
+	btn_freeroam = _make_btn(left_col, "Free-Roam Sector Map (M)", func() -> void:
+		if freeroam_overlay != null:
+			toggle_menu(false)
+			freeroam_overlay.toggle_overlay(true)
+	, 320.0)
+	btn_challenges = _make_btn(left_col, "Proving Ground Drills (F7)", func() -> void:
+		if challenge_panel != null:
+			toggle_menu(false)
+			challenge_panel.toggle_panel(true)
+	, 320.0)
+	btn_scenario_editor = _make_btn(left_col, "Scenario Editor (F10)", func() -> void:
+		if scenario_editor != null:
+			toggle_menu(false)
+			scenario_editor.toggle_panel(true)
+	, 320.0)
+	btn_main_menu = _make_btn(left_col, "Return to Main Menu", func() -> void:
+		is_main_menu_mode = true
+		_sync_labels()
+		return_to_main_menu_requested.emit()
+	, 320.0)
+	btn_quit = _make_btn(left_col, "Exit Zero Line", func() -> void:
+		quit_game_requested.emit()
+		if is_inside_tree() and get_tree() != null and DisplayServer.get_name() != "headless":
+			get_tree().quit(0)
+	, 320.0)
+
+	btn_quality = _make_btn(vb, "Quality Tier", func() -> void: cycle_quality_tier(), 320.0)
+	btn_vsync = _make_btn(vb, "VSync: ON", func() -> void: set_vsync_enabled(not vsync_enabled), 320.0)
+	btn_palette = _make_btn(vb, "Theme Palette", func() -> void: cycle_palette(), 320.0)
 	btn_dope = _make_btn(vb, "Toggle Ballistic DOPE (K)", func() -> void:
 		if hud_controller != null:
 			hud_controller.toggle_dope_card()
 		_sync_labels()
-	)
-	btn_planning = _make_btn(vb, "Loadout & Mission Planning (L)", func() -> void:
-		if planning_overlay != null:
-			toggle_menu(false)
-			planning_overlay.toggle_board(true)
-	)
+	, 320.0)
 	btn_accessibility = _make_btn(vb, "Accessibility Suite", func() -> void:
 		if accessibility_panel != null:
 			toggle_menu(false)
 			accessibility_panel.toggle_panel(true)
-	)
+	, 320.0)
 	btn_replay = _make_btn(vb, "Shot Telemetry Debrief (U)", func() -> void:
 		if shot_telemetry != null:
 			toggle_menu(false)
 			shot_telemetry.toggle_debrief(true)
-	)
+	, 320.0)
 	btn_photo = _make_btn(vb, "Photo Mode (P)", func() -> void:
 		if photo_mode != null and player_ref != null:
 			toggle_menu(false)
 			photo_mode.toggle_photo_mode(player_ref._camera_rig, hud_controller, player_ref.global_position)
-	)
-	btn_freeroam = _make_btn(vb, "Free-Roam Sector Map (M)", func() -> void:
-		if freeroam_overlay != null:
-			toggle_menu(false)
-			freeroam_overlay.toggle_overlay(true)
-	)
-	btn_challenges = _make_btn(vb, "Proving Ground Drills (B)", func() -> void:
-		if challenge_panel != null:
-			toggle_menu(false)
-			challenge_panel.toggle_panel(true)
-	)
-	btn_scenario_editor = _make_btn(vb, "Scenario Editor (F10)", func() -> void:
-		if scenario_editor != null:
-			toggle_menu(false)
-			scenario_editor.toggle_panel(true)
-	)
-	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads())
-	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale())
-	btn_touch_opacity = _make_btn(vb, "Touch Opacity", func() -> void: step_touch_opacity())
-	btn_audio_master = _make_btn(vb, "Master Audio", func() -> void: step_master_volume())
+	, 320.0)
+	btn_gyro = _make_btn(vb, "Gyro ADS", func() -> void: toggle_gyro_ads(), 320.0)
+	btn_touch_scale = _make_btn(vb, "Touch Scale", func() -> void: step_touch_scale(), 320.0)
+	btn_touch_opacity = _make_btn(vb, "Touch Opacity", func() -> void: step_touch_opacity(), 320.0)
+	btn_audio_master = _make_btn(vb, "Master Audio", func() -> void: step_master_volume(), 320.0)
 	_sync_labels()
 
 
-func _make_btn(parent: Container, label: String, cb: Callable) -> Button:
+func _make_btn(parent: Container, label: String, cb: Callable, min_w: float = 320.0) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.custom_minimum_size = Vector2(360.0, 40.0)
+	b.custom_minimum_size = Vector2(min_w, 38.0)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -258,6 +314,11 @@ func _make_btn(parent: Container, label: String, cb: Callable) -> Button:
 func _sync_labels() -> void:
 	if _header_label == null:
 		return
+	_header_label.text = "ZERO LINE — MAIN MENU" if is_main_menu_mode else "ZERO LINE — PAUSED (ESC)"
+	if btn_main_menu != null:
+		btn_main_menu.visible = not is_main_menu_mode
+	if btn_resume != null:
+		btn_resume.text = "Quick Enter Range" if is_main_menu_mode else "Resume Operation (ESC)"
 	var t_name: String = QualityAdapter.TIER_NAMES[int(platform.quality.current_tier)] if platform != null else "Medium"
 	btn_quality.text = "Quality Tier: %s" % t_name
 	btn_vsync.text = "VSync: %s" % ("ENABLED" if vsync_enabled else "DISABLED")

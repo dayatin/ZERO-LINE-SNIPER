@@ -79,6 +79,8 @@ var horizon_vista: HorizonVistaRing = null
 var perimeter_chunks: Array[TerrainChunkBuilder] = []
 var daily_schedule_director: DailyScheduleDirector = null
 var road_traffic_controller: RoadTrafficController = null
+var exfil_beacon: Node3D = null
+var exfil_beacon_light: OmniLight3D = null
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
@@ -94,6 +96,14 @@ func _ready() -> void:
 	_setup_ai_navigation_and_cover()
 	_setup_living_details()
 	_spawn_enemy_patrol()
+	_build_exfil_beacon()
+	if EventBus != null and not EventBus.mission_state_changed.is_connected(_on_mission_state_changed):
+		EventBus.mission_state_changed.connect(_on_mission_state_changed)
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.mission_state_changed.is_connected(_on_mission_state_changed):
+		EventBus.mission_state_changed.disconnect(_on_mission_state_changed)
 
 
 func _build_terrain() -> void:
@@ -972,3 +982,43 @@ func get_cabin_interior_center_pos() -> Vector3:
 func get_cave_overhang_interior_pos() -> Vector3:
 	var cy: float = terrain_chunk.sample_height_at(CAVE_PAD_XZ.x, CAVE_PAD_XZ.y) if terrain_chunk != null else 0.0
 	return Vector3(CAVE_PAD_XZ.x, cy + 0.05, CAVE_PAD_XZ.y)
+
+
+func _build_exfil_beacon() -> void:
+	if exfil_beacon != null:
+		return
+	var ex_xz := Vector2(-18.0, -8.0)
+	var ey: float = terrain_chunk.sample_height_at(ex_xz.x, ex_xz.y) if terrain_chunk != null else 0.0
+	exfil_beacon = Node3D.new()
+	exfil_beacon.name = "WestRidgeExfilBeacon"
+	exfil_beacon.position = Vector3(ex_xz.x, ey, ex_xz.y)
+	exfil_beacon.visible = false
+	add_child(exfil_beacon)
+
+	var ring_mi := MeshInstance3D.new()
+	ring_mi.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(0.24, 4.8, 0.24), 0.10)
+	ring_mi.position = Vector3(0.0, 2.4, 0.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.56, 0.14, 0.65)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.emission_enabled = true
+	mat.emission = Color(0.98, 0.54, 0.12)
+	mat.emission_energy_multiplier = 2.4
+	ring_mi.material_override = mat
+	exfil_beacon.add_child(ring_mi)
+
+	exfil_beacon_light = OmniLight3D.new()
+	exfil_beacon_light.position = Vector3(0.0, 1.4, 0.0)
+	exfil_beacon_light.light_color = Color(1.0, 0.62, 0.18)
+	exfil_beacon_light.light_energy = 3.2
+	exfil_beacon_light.omni_range = 14.0
+	exfil_beacon.add_child(exfil_beacon_light)
+
+
+func set_exfil_beacon_active(active: bool) -> void:
+	if exfil_beacon != null:
+		exfil_beacon.visible = active
+
+
+func _on_mission_state_changed(_mission_id: String, _prev_state: String, new_state: String) -> void:
+	set_exfil_beacon_active(new_state == "EXFIL_READY")

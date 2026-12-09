@@ -1,0 +1,158 @@
+class_name MissionDebriefOverlay
+extends PanelContainer
+
+## Post-Operation Debrief & Grade Evaluation Overlay (Subphase 20.1).
+## Displays mission outcome (Accomplished/Failed/Aborted), S-F rank badge,
+## stealth/combat telemetry, consequence flags, and Replay / Planning / Main Menu actions.
+
+signal replay_requested(mission_id: String)
+signal planning_requested()
+signal main_menu_requested()
+
+var debrief_open: bool = false
+var last_outcome: Dictionary = {}
+var auto_listen_events: bool = true
+
+var _title_label: Label
+var _grade_label: Label
+var _stats_label: Label
+var _flags_label: Label
+var _btn_replay: Button
+var _btn_planning: Button
+var _btn_main_menu: Button
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_CENTER)
+	offset_left = -290.0
+	offset_right = 290.0
+	offset_top = -210.0
+	offset_bottom = 210.0
+	visible = false
+	_build_ui()
+	if auto_listen_events and EventBus != null:
+		if not EventBus.mission_outcome_recorded.is_connected(_on_mission_outcome_recorded):
+			EventBus.mission_outcome_recorded.connect(_on_mission_outcome_recorded)
+
+
+func _exit_tree() -> void:
+	if EventBus != null and EventBus.mission_outcome_recorded.is_connected(_on_mission_outcome_recorded):
+		EventBus.mission_outcome_recorded.disconnect(_on_mission_outcome_recorded)
+
+
+func _build_ui() -> void:
+	if _title_label != null:
+		return
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	add_child(vb)
+
+	_title_label = Label.new()
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_label.add_theme_font_size_override("font_size", 20)
+	_title_label.text = "OPERATION DEBRIEF"
+	vb.add_child(_title_label)
+
+	_grade_label = Label.new()
+	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_grade_label.add_theme_font_size_override("font_size", 32)
+	_grade_label.text = "GRADE: S"
+	vb.add_child(_grade_label)
+
+	_stats_label = Label.new()
+	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats_label.custom_minimum_size = Vector2(520.0, 120.0)
+	vb.add_child(_stats_label)
+
+	_flags_label = Label.new()
+	_flags_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_flags_label.custom_minimum_size = Vector2(520.0, 42.0)
+	vb.add_child(_flags_label)
+
+	var btns := HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 12)
+	vb.add_child(btns)
+
+	_btn_replay = _mk_btn(btns, "Replay Op", func() -> void:
+		var mid: String = str(last_outcome.get("mission_id", "op_frostline_relay"))
+		toggle_debrief(false)
+		replay_requested.emit(mid)
+	)
+	_btn_planning = _mk_btn(btns, "Recon Board", func() -> void:
+		toggle_debrief(false)
+		planning_requested.emit()
+	)
+	_btn_main_menu = _mk_btn(btns, "Main Menu", func() -> void:
+		toggle_debrief(false)
+		main_menu_requested.emit()
+	)
+
+
+func _mk_btn(parent: Container, txt: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.custom_minimum_size = Vector2(160.0, 40.0)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+func show_outcome(outcome: Dictionary) -> void:
+	_build_ui()
+	last_outcome = outcome.duplicate(true)
+	var st: String = str(outcome.get("status", "COMPLETED"))
+	var m_id: String = str(outcome.get("mission_id", "op_frostline_relay"))
+	var grade: String = str(outcome.get("grade", "B"))
+	var t_s: float = float(outcome.get("elapsed_s", 0.0))
+	var shots: int = int(outcome.get("shots_fired", 0))
+	var hs: int = int(outcome.get("headshots", 0))
+	var alerts: int = int(outcome.get("combat_alerts", 0))
+	var sec_done: int = int(outcome.get("secondary_completed", 0))
+	var sec_tot: int = int(outcome.get("secondary_total", 0))
+	var ghost: bool = bool(outcome.get("stealth_ghost", false))
+
+	if st == "COMPLETED":
+		_title_label.text = "OPERATION ACCOMPLISHED — %s" % m_id.to_upper()
+		_grade_label.add_theme_color_override("font_color", Color(0.95, 0.80, 0.25) if grade == "S" else Color(0.35, 0.88, 0.52))
+	elif st == "ABORTED":
+		_title_label.text = "OPERATION ABORTED — %s" % m_id.to_upper()
+		_grade_label.add_theme_color_override("font_color", Color(0.92, 0.62, 0.25))
+	else:
+		_title_label.text = "OPERATION FAILED — %s" % m_id.to_upper()
+		_grade_label.add_theme_color_override("font_color", Color(0.94, 0.28, 0.26))
+
+	_grade_label.text = "RANK  %s" % grade
+	_stats_label.text = (
+		"Elapsed Time: %.1f s   |   Mode: %s\n"
+		+ "Shots Fired: %d   |   Headshots: %d   |   Combat Alerts: %d\n"
+		+ "Optional Objectives: %d / %d   |   Ghost Bonus: %s\n"
+		+ "Status Reason: %s"
+	) % [
+		t_s,
+		str(outcome.get("operational_mode", "campaign")).to_upper(),
+		shots,
+		hs,
+		alerts,
+		sec_done,
+		sec_tot,
+		"YES" if ghost else "NO",
+		str(outcome.get("reason", "complete")),
+	]
+	var flags: PackedStringArray = outcome.get("consequence_flags", PackedStringArray())
+	_flags_label.text = "World Flags: " + (", ".join(flags) if not flags.is_empty() else "None recorded")
+	toggle_debrief(true)
+
+
+func toggle_debrief(force_open: Variant = null) -> bool:
+	_build_ui()
+	debrief_open = not debrief_open if force_open == null else bool(force_open)
+	visible = debrief_open
+	return debrief_open
+
+
+func _on_mission_outcome_recorded(_mission_id: String, outcome: Dictionary) -> void:
+	# Only auto-open debrief when player actually ran or completed/failed an active mission
+	if str(outcome.get("reason", "")) == "switched_to_range":
+		return
+	show_outcome(outcome)

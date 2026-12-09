@@ -12,11 +12,23 @@ func register_service(service_name: StringName, instance: Object) -> void:
 
 
 func get_service(service_name: StringName) -> Object:
-	return _services.get(service_name, null)
+	if not _services.has(service_name):
+		return null
+	var inst: Variant = _services[service_name]
+	if not is_instance_valid(inst):
+		_services.erase(service_name)
+		return null
+	return inst
 
 
 func has_service(service_name: StringName) -> bool:
-	return _services.has(service_name) and _services[service_name] != null
+	if not _services.has(service_name):
+		return false
+	var inst: Variant = _services[service_name]
+	if not is_instance_valid(inst):
+		_services.erase(service_name)
+		return false
+	return true
 
 
 func unregister_service(service_name: StringName) -> void:

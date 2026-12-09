@@ -24,6 +24,7 @@ var _window_ids: Array[String] = []
 
 var _title_label: Label
 var _brief_label: Label
+var _btn_operation: Button
 var _btn_window: Button
 var _btn_pin_primary_poi: Button
 var _intel_label: Label
@@ -90,6 +91,22 @@ func toggle_board(force_open: Variant = null) -> bool:
 	return planning_open
 
 
+func cycle_operation() -> String:
+	if mission_db.missions.is_empty():
+		mission_db.load_all()
+	var ids: Array[String] = []
+	for k: Variant in mission_db.missions.keys():
+		ids.append(str(k))
+	ids.sort()
+	if ids.is_empty():
+		return ""
+	var cur_id: String = recon_planner.mission_spec.id if recon_planner.mission_spec != null else ""
+	var idx: int = ids.find(cur_id)
+	var next_id: String = ids[(idx + 1) % ids.size()]
+	initialize_board(next_id, mission_manager, level_ref, player_ref, progression, regional)
+	return next_id
+
+
 func cycle_insertion_window() -> String:
 	if _window_ids.is_empty():
 		return ""
@@ -133,6 +150,8 @@ func _build_ui() -> void:
 	_title_label = Label.new()
 	_title_label.text = "RECON BRIEFING & MISSION PLANNING (L)"
 	left_col.add_child(_title_label)
+
+	_btn_operation = _make_btn(left_col, "Select Operation", func() -> void: cycle_operation())
 
 	_brief_label = Label.new()
 	_brief_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -183,6 +202,8 @@ func _refresh_board() -> void:
 	if m == null or b == null:
 		return
 	_title_label.text = "OP: %s (%s)" % [m.title.to_upper(), m.region_id]
+	if _btn_operation != null:
+		_btn_operation.text = "Operation: %s" % m.title
 	_brief_label.text = "%s\nObjectives: %d | POIs: %d" % [b.briefing_summary, m.objectives.size(), b.recon_pois.size()]
 
 	var rd: Dictionary = recon_planner.evaluate_readiness()

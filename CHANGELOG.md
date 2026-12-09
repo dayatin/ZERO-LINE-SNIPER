@@ -881,3 +881,15 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=564 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan `--smoke-boot` + visual capture [`proving_ground_hit_feedback.png`](file:///h:/sniper/tests/visual_baseline/subphase_19_2/proving_ground_hit_feedback.png) (`193` draw calls) verified cleanly.
 - `validate_enhancement_tracker.py` (`33` subphases Stages `11–24`), `validate_repo.py`, and `audit_security_licenses.py` (`724` text files, `0` secrets) all exited `0`.
+
+
+## [Stage 20 — Subphase 20.1] — 2026-12-09 (Main Menu Launch, Live Scene/Mission Switcher, Planning & Debrief Loop)
+### Added / Updated
+- Created [`scene_director.gd`](file:///h:/sniper/game/core/scene_director.gd) (`SceneDirector`) managing live level unload/load transitions (`proving_ground` <-> `boreal_outpost`), player spawn reset, world/navigation/planning/challenge service rebinding, and `EventBus.level_changed` dispatch ([`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd)); hardened [`service_registry.gd`](file:///h:/sniper/game/core/service_registry.gd) against freed instances during transitions.
+- Upgraded [`main_menu_controller.gd`](file:///h:/sniper/game/ui/main_menu_controller.gd) with a responsive 2-column Main/Pause Command Menu (`Deploy: Op Frostline Relay`, `Deploy: Proving Ground Range`, `Return to Main Menu`, `Exit Zero Line`) booting automatically on interactive launch in [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) (preserving `--skip-main-menu` & CLI test/benchmark flags).
+- Added operation cycling (`cycle_operation()`) and full loadout/weather return telemetry to [`mission_planning_overlay.gd`](file:///h:/sniper/game/ui/mission_planning_overlay.gd) and [`recon_planner.gd`](file:///h:/sniper/game/narrative/recon_planner.gd) wired directly into cross-level deployment.
+- Created [`mission_debrief_overlay.gd`](file:///h:/sniper/game/ui/mission_debrief_overlay.gd) (`MissionDebriefOverlay`), added live `WestRidgeExfilBeacon` activation to [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd), added left-side `ObjectivesTrackerPanel` (`update_mission_tracker`) to [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd), and wired `MissionManager.step_mission()` into `AppRoot._process` (`DEFECT-010` closed).
+- Added [`test_live_campaign_flow.gd`](file:///h:/sniper/tests/integration/test_live_campaign_flow.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=568 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan `--smoke-boot` + 3 visual QA captures under `tests/visual_baseline/subphase_20_1/` (`proving_ground_main_menu.png`, `boreal_outpost_live_op.png`, `boreal_outpost_debrief.png`) inspected cleanly.
+- `validate_enhancement_tracker.py` (`33` subphases Stages `11–24`), `validate_repo.py`, and `audit_security_licenses.py` (`730` text files, `0` secrets) all exited `0`.
