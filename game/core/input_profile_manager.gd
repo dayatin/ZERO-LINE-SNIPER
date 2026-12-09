@@ -33,6 +33,7 @@ const DEFAULT_KEYS := {
 	"select_slot_3": KEY_3,
 	"cycle_ammo": KEY_T,
 	"toggle_bipod": KEY_G,
+	"toggle_suppressor": KEY_Y,
 	"toggle_reticle_illum": KEY_N,
 	"windage_left": KEY_BRACKETLEFT,
 	"windage_right": KEY_BRACKETRIGHT,

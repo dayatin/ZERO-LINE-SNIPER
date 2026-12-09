@@ -869,3 +869,15 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=560 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan `--smoke-boot` + 3 visual QA captures under `tests/visual_baseline/subphase_19_1/` (`hipfire_hud`, `binoculars_hud` ranging `SteelTarget_300m` at `299.5 m`, `scoped_hud`) passed inspection.
 - `validate_enhancement_tracker.py` (`33` subphases Stages `11–24`), `validate_repo.py`, and `audit_security_licenses.py` (`723` text files, `0` secrets) all exited `0`.
+
+
+## [Stage 19 — Subphase 19.2] — 2026-12-09 (Stage 19 Complete — Hit/Miss Feedback, 3-Slot Switching & Target Reactions)
+### Added / Updated
+- Equipped full 3-slot live loadout (`["mr762_talon", "p9c_kestrel", "s90_whisper"]`) in [`player_controller.gd`](file:///h:/sniper/game/characters/player_controller.gd) and added detachable suppressor toggling (`KEY_Y` via [`input_profile_manager.gd`](file:///h:/sniper/game/core/input_profile_manager.gd)) in [`weapon_controller.gd`](file:///h:/sniper/game/weapons/weapon_controller.gd) (locking integral `s90_whisper` suppression, scaling noise/recoil on unsuppressed fire).
+- Enriched [`projectile_manager.gd`](file:///h:/sniper/game/ballistics/projectile_manager.gd) with target-hit classification, point scoring, `EventBus.projectile_missed` max-flight alerts ([`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd)), and extended [`hit_zone_target.gd`](file:///h:/sniper/game/gameplay/hit_zone_target.gd) with `eliminated` signaling.
+- Added `hit_confirm_tick` & `hit_confirm_crit` waveforms in [`procedural_audio_bank.gd`](file:///h:/sniper/game/audio/procedural_audio_bank.gd) and instant 2D hit-confirm dispatch in [`acoustic_ballistics_controller.gd`](file:///h:/sniper/game/audio/acoustic_ballistics_controller.gd).
+- Upgraded [`proving_ground.gd`](file:///h:/sniper/game/world/proving_ground.gd) with steel target hinge-knockdown animation, impact spotlight pulse, and live Range Scoreboard (`EventBus.range_stats_updated`), and upgraded [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd) with animated color-coded hitmarkers (`CRITICAL`/`VITAL`/`DEFLECT`/`HIT`), bottom shot-telemetry banner, and live scoreboard line (`DEFECT-009` closed).
+- Added [`test_combat_feedback_and_switching.gd`](file:///h:/sniper/tests/integration/test_combat_feedback_and_switching.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=564 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan `--smoke-boot` + visual capture [`proving_ground_hit_feedback.png`](file:///h:/sniper/tests/visual_baseline/subphase_19_2/proving_ground_hit_feedback.png) (`193` draw calls) verified cleanly.
+- `validate_enhancement_tracker.py` (`33` subphases Stages `11–24`), `validate_repo.py`, and `audit_security_licenses.py` (`724` text files, `0` secrets) all exited `0`.

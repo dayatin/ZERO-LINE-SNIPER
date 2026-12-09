@@ -22,6 +22,7 @@ class WeaponSlotInstance extends RefCounted:
 	var chambered: bool = true
 	var mag_rounds: int = 0
 	var reserve_rounds: int = 0
+	var suppressor_attached: bool = true
 
 	func _init(w_spec: WeaponSpec) -> void:
 		spec = w_spec
@@ -29,6 +30,7 @@ class WeaponSlotInstance extends RefCounted:
 		chambered = true
 		mag_rounds = w_spec.magazine_capacity
 		reserve_rounds = w_spec.default_reserve_rounds
+		suppressor_attached = w_spec.suppressed
 
 var database: WeaponDatabase
 var optic_controller: OpticController = OpticController.new()
@@ -137,9 +139,10 @@ func try_fire(stance_id: int = 0) -> Dictionary:
 
 	# Calculate stance & ammo-adjusted recoil kick (radians)
 	var stab_mult: float = get_recoil_stability_multiplier(stance_id)
+	var supp_rec: float = 1.0 if (not slot.spec.suppressed or slot.suppressor_attached) else 1.12
 	var ammo_rec: float = ammo.recoil_multiplier if ammo != null else 1.0
-	var pitch_kick_rad: float = deg_to_rad(slot.spec.recoil_pitch_deg * stab_mult * ammo_rec)
-	var yaw_kick_rad: float = deg_to_rad(slot.spec.recoil_yaw_deg * stab_mult * ammo_rec) * _rng.randf_range(-1.0, 1.0)
+	var pitch_kick_rad: float = deg_to_rad(slot.spec.recoil_pitch_deg * stab_mult * ammo_rec * supp_rec)
+	var yaw_kick_rad: float = deg_to_rad(slot.spec.recoil_yaw_deg * stab_mult * ammo_rec * supp_rec) * _rng.randf_range(-1.0, 1.0)
 	recoil_offset_rad += Vector2(yaw_kick_rad, pitch_kick_rad)
 
 	# Cycle bolt / semi-auto slide if rounds remain in magazine
@@ -154,13 +157,15 @@ func try_fire(stance_id: int = 0) -> Dictionary:
 	if EventBus != null:
 		EventBus.weapon_fired.emit(slot.spec.id, slot.ammo_id, shots_fired_total)
 
+	var supp_noise_mult: float = 1.0 if (not slot.spec.suppressed or slot.suppressor_attached) else 2.25
 	return {
 		"fired": true,
 		"weapon_id": slot.spec.id,
 		"ammo_id": slot.ammo_id,
+		"suppressed": slot.suppressor_attached,
 		"recoil_kick_rad": Vector2(yaw_kick_rad, pitch_kick_rad),
 		"muzzle_velocity_mps": ammo.muzzle_velocity_mps if ammo != null else 860.0,
-		"noise_m": slot.spec.base_noise_m * (ammo.noise_multiplier if ammo != null else 1.0),
+		"noise_m": slot.spec.base_noise_m * (ammo.noise_multiplier if ammo != null else 1.0) * supp_noise_mult,
 	}
 
 
@@ -256,6 +261,18 @@ func toggle_bipod() -> bool:
 		bipod_deployed = false
 		return false
 	bipod_deployed = not bipod_deployed
+	_emit_state_signal()
+	return true
+
+
+func toggle_suppressor() -> bool:
+	var slot: WeaponSlotInstance = get_active_slot()
+	if slot == null or slot.spec == null or not slot.spec.suppressed:
+		return false
+	if slot.spec.category == "integrally_suppressed_rifle":
+		return false
+	slot.suppressor_attached = not slot.suppressor_attached
+	_emit_state_signal()
 	return true
 
 

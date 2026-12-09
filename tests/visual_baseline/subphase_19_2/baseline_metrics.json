@@ -1,0 +1,22 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "proving_ground_hit_feedback": {
+      "avg_fps": 24.0,
+      "draw_calls": 193,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 3323,
+      "png_file": "proving_ground_hit_feedback.png",
+      "primitives_in_frame": 112511,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 35.36,
+      "static_ram_mb": 122.5,
+      "tag": "hit_feedback",
+      "video_mem_mb": 230.6
+    }
+  }
+}

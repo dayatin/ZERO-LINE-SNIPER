@@ -37,6 +37,8 @@ func build_all() -> void:
 	streams["music_stealth_pad"] = _synth_music_stem(1.0, 110.0, 0.25, 7404)
 	streams["music_tension_pulse"] = _synth_music_stem(1.0, 146.8, 0.52, 7405)
 	streams["music_combat_drive"] = _synth_music_stem(1.0, 196.0, 0.85, 7406)
+	streams["hit_confirm_tick"] = _synth_hit_confirm(0.045, 2150.0, 1.0)
+	streams["hit_confirm_crit"] = _synth_hit_confirm(0.065, 2950.0, 1.35)
 
 
 func get_stream(clip_id: String) -> AudioStreamWAV:
@@ -198,6 +200,18 @@ func _synth_ambient_loop(duration_s: float, base_hz: float, noise_mix: float, br
 		var tone: float = sin(TAU * roundf(base_hz * duration_s) * u) * 0.35
 		out[i] = clampf((tone + lp * noise_mix) * swell * 0.55, -1.0, 1.0)
 	return _make_loop_wav(out)
+
+
+func _synth_hit_confirm(duration_s: float, freq_hz: float, harmonic_scale: float) -> AudioStreamWAV:
+	var n: int = int(duration_s * float(SAMPLE_RATE))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var env: float = exp(-t * 78.0)
+		var s: float = sin(TAU * freq_hz * t) * 0.65 + sin(TAU * freq_hz * harmonic_scale * t) * 0.35
+		out[i] = clampf(s * env * 0.72, -1.0, 1.0)
+	return _make_wav(out)
 
 
 func _synth_music_stem(duration_s: float, root_hz: float, intensity: float, seed_val: int) -> AudioStreamWAV:

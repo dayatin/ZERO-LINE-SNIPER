@@ -5,6 +5,7 @@ extends Node3D
 ## Distinguishes HEAD (3.0x), VITAL_TORSO (1.5x), TORSO (1.0x), LIMB (0.65x), and ARMOR_PLATE.
 
 signal damaged(zone_name: String, damage: float, armor_defeated: bool, health_remaining: float)
+signal eliminated(target_name: String, zone_name: String, total_hits: int)
 
 enum Zone {
 	TORSO = 0,
@@ -32,13 +33,16 @@ const ZONE_MULTIPLIERS := {
 
 var health: float = 100.0
 var hit_count: int = 0
+var is_eliminated: bool = false
 var last_zone_name: String = ""
 var last_damage: float = 0.0
 var last_armor_defeated: bool = false
+var last_hit_impulse_pos: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
 	health = max_health
+	is_eliminated = false
 
 
 func classify_local_hit(local_pos: Vector3) -> Zone:
@@ -74,8 +78,12 @@ func apply_hit(world_hit_pos: Vector3, base_damage: float, bullet_penetration_mm
 	last_zone_name = zone_name
 	last_damage = snappedf(final_damage, 0.1)
 	last_armor_defeated = armor_defeated
+	last_hit_impulse_pos = world_hit_pos
 
 	damaged.emit(zone_name, last_damage, armor_defeated, health)
+	if not is_eliminated and health <= 0.0:
+		is_eliminated = true
+		eliminated.emit(name, zone_name, hit_count)
 	if EventBus != null:
 		EventBus.hit_zone_damaged.emit(name, zone_name, last_damage, armor_defeated, health)
 

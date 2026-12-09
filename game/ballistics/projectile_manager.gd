@@ -15,6 +15,8 @@ class ProjectileState extends RefCounted:
 	var age_s: float = 0.0
 	var ricochet_count: int = 0
 	var penetration_count: int = 0
+	var had_any_impact: bool = false
+	var had_target_hit: bool = false
 	var weapon_id: String = ""
 	var ammo: AmmoSpec = null
 	var tracer_mesh: MeshInstance3D = null
@@ -83,6 +85,8 @@ func spawn_projectile(
 	st.age_s = 0.0
 	st.ricochet_count = 0
 	st.penetration_count = 0
+	st.had_any_impact = false
+	st.had_target_hit = false
 	st.weapon_id = weapon_id
 	st.ammo = ammo
 	if st.tracer_mesh != null:
@@ -157,6 +161,13 @@ func step_projectiles(delta: float, space_state_override: PhysicsDirectSpaceStat
 						break
 
 		if hit_found or p.age_s >= MAX_FLIGHT_TIME_S:
+			if p.age_s >= MAX_FLIGHT_TIME_S and not p.had_any_impact and EventBus != null:
+				EventBus.projectile_missed.emit({
+					"weapon_id": p.weapon_id,
+					"ammo_id": p.ammo.id if p.ammo != null else "",
+					"distance_m": snappedf(p.origin.distance_to(p.pos), 0.1),
+					"reason": "NO_IMPACT_MAX_FLIGHT",
+				})
 			_recycle_projectile(i)
 		elif p.tracer_mesh != null:
 			p.tracer_mesh.position = p.pos
@@ -173,9 +184,11 @@ func _record_impact(p: ProjectileState, hit: Dictionary, term_res: Dictionary = 
 		collider_name = n.name
 		var cur: Node = n
 		while cur != null:
-			if "SteelTarget_" in cur.name or "Barrier" in cur.name or "Watchtower" in cur.name or "Bench" in cur.name:
+			if "SteelTarget_" in cur.name or "Barrier" in cur.name or "Watchtower" in cur.name or "Bench" in cur.name or "Enemy" in cur.name or "HVT" in cur.name or "Radar" in cur.name or "Truck" in cur.name:
 				collider_name = cur.name
 				break
+			if cur.get_parent() != null and (collider_name == "StaticBody3D" or collider_name == "CollisionBody" or collider_name.ends_with("_COL")):
+				collider_name = cur.get_parent().name
 			cur = cur.get_parent()
 
 	var mass: float = p.ammo.bullet_mass_kg if p.ammo != null else 0.01134
@@ -183,14 +196,35 @@ func _record_impact(p: ProjectileState, hit: Dictionary, term_res: Dictionary = 
 	var energy_j: float = 0.5 * mass * speed * speed
 	var dist_m: float = p.origin.distance_to(hit_pos)
 	var outcome_idx: int = int(term_res.get("outcome", TerminalBallistics.Outcome.STOP))
+	var hz: Dictionary = term_res.get("hit_zone", {}) as Dictionary
+	var is_target_hit: bool = (not hz.is_empty()) or ("SteelTarget" in collider_name) or ("Enemy" in collider_name) or ("HVT" in collider_name) or ("Radar" in collider_name)
+	var points: int = 0
+	if is_target_hit:
+		points = 100 + roundi(dist_m * 0.5)
+		var z_name: String = str(hz.get("zone", ""))
+		if z_name == "HEAD":
+			points += 200
+		elif z_name == "VITAL_TORSO":
+			points += 100
+		elif z_name == "ARMOR_PLATE" and not bool(hz.get("armor_defeated", true)):
+			points = 25
+		if outcome_idx == TerminalBallistics.Outcome.RICOCHET:
+			points += 25
+
+	p.had_any_impact = true
+	p.had_target_hit = p.had_target_hit or is_target_hit
 
 	last_impact = {
 		"weapon_id": p.weapon_id,
 		"ammo_id": p.ammo.id if p.ammo != null else "",
 		"collider_name": collider_name,
+		"target_name": collider_name,
 		"surface_material": term_res.get("surface_material", "concrete"),
 		"outcome": TerminalBallistics.OUTCOME_NAMES[outcome_idx],
-		"hit_zone": term_res.get("hit_zone", {}),
+		"hit_zone": hz,
+		"is_target_hit": is_target_hit,
+		"points": points,
+		"wind_at_impact": solver.wind_field.sample_wind_at(hit_pos, true),
 		"hit_pos": hit_pos,
 		"hit_normal": hit_normal,
 		"distance_m": snappedf(dist_m, 0.1),

@@ -33,6 +33,20 @@ var atmosphere_controller: AtmosphereController = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 var horizon_vista: HorizonVistaRing = null
 var foliage_field: FoliageField = null
+var auto_listen_events: bool = true
+var target_react_timers: Dictionary = {}
+var target_flash_timers: Dictionary = {}
+var _floodlights_on: bool = false
+var range_stats: Dictionary = {
+	"shots_fired": 0,
+	"target_hits": 0,
+	"misses": 0,
+	"total_score": 0,
+	"best_distance_m": 0.0,
+	"accuracy_pct": 0.0,
+	"last_target": "",
+	"last_zone": "",
+}
 
 
 func _ready() -> void:
@@ -40,6 +54,23 @@ func _ready() -> void:
 	_build_atmosphere_and_sun()
 	_build_range_terrain()
 	_spawn_production_assets()
+	if auto_listen_events and EventBus != null:
+		if not EventBus.weapon_fired.is_connected(_on_range_weapon_fired):
+			EventBus.weapon_fired.connect(_on_range_weapon_fired)
+		if not EventBus.projectile_impacted.is_connected(_on_range_projectile_impacted):
+			EventBus.projectile_impacted.connect(_on_range_projectile_impacted)
+		if not EventBus.projectile_missed.is_connected(_on_range_projectile_missed):
+			EventBus.projectile_missed.connect(_on_range_projectile_missed)
+
+
+func _exit_tree() -> void:
+	if EventBus != null:
+		if EventBus.weapon_fired.is_connected(_on_range_weapon_fired):
+			EventBus.weapon_fired.disconnect(_on_range_weapon_fired)
+		if EventBus.projectile_impacted.is_connected(_on_range_projectile_impacted):
+			EventBus.projectile_impacted.disconnect(_on_range_projectile_impacted)
+		if EventBus.projectile_missed.is_connected(_on_range_projectile_missed):
+			EventBus.projectile_missed.disconnect(_on_range_projectile_missed)
 
 
 func _setup_ballistics_and_wind() -> void:
@@ -276,6 +307,10 @@ func _spawn_production_assets() -> void:
 			var hz := HitZoneTarget.new()
 			hz.name = tspec["name"] + "_HitZone"
 			hz.max_health = 10000.0 # Reusable range steel plate
+			var tgt_ref: Node3D = t
+			hz.damaged.connect(func(zone_name: String, _dmg: float, _arm: bool, _hp: float) -> void:
+				trigger_target_reaction(tgt_ref, zone_name)
+			)
 			t.add_child(hz)
 			placed_targets.append(t)
 			# Target illumination spotlight controlled by RangeFloodlightSwitch
@@ -309,5 +344,89 @@ func _spawn_production_assets() -> void:
 
 
 func _on_floodlights_toggled(_actor: Node, new_state: bool) -> void:
+	_floodlights_on = new_state
 	for spot: SpotLight3D in range_floodlights:
 		spot.light_energy = 5.5 if new_state else 0.0
+
+
+func trigger_target_reaction(tgt: Node3D, zone_name: String = "TORSO") -> void:
+	if tgt == null or not is_instance_valid(tgt):
+		return
+	target_react_timers[tgt.name] = 2.4
+	for idx: int in range(placed_targets.size()):
+		if placed_targets[idx] == tgt and idx < range_floodlights.size():
+			target_flash_timers[idx] = 0.55
+			if is_instance_valid(range_floodlights[idx]):
+				range_floodlights[idx].light_energy = 14.0
+	range_stats["last_target"] = tgt.name
+	range_stats["last_zone"] = zone_name
+
+
+func _process(delta: float) -> void:
+	if not target_react_timers.is_empty():
+		var keys: Array = target_react_timers.keys()
+		for k: Variant in keys:
+			var rem: float = float(target_react_timers[k]) - delta
+			var tgt_node: Node3D = null
+			for pt: Node3D in placed_targets:
+				if is_instance_valid(pt) and pt.name == str(k):
+					tgt_node = pt
+					break
+			if rem <= 0.0:
+				target_react_timers.erase(k)
+				if tgt_node != null:
+					tgt_node.rotation_degrees.x = 0.0
+			else:
+				target_react_timers[k] = rem
+				if tgt_node != null:
+					# Snap back on impact then rebound smoothly over 2.4s
+					var u: float = rem / 2.4
+					var kick_deg: float = -28.0 * sin(clampf(u, 0.0, 1.0) * PI * 0.65)
+					tgt_node.rotation_degrees.x = kick_deg
+
+	if not target_flash_timers.is_empty():
+		var fkeys: Array = target_flash_timers.keys()
+		for fi: Variant in fkeys:
+			var idx: int = int(fi)
+			var rem_f: float = float(target_flash_timers[fi]) - delta
+			if rem_f <= 0.0:
+				target_flash_timers.erase(fi)
+				if idx >= 0 and idx < range_floodlights.size() and is_instance_valid(range_floodlights[idx]):
+					range_floodlights[idx].light_energy = 5.5 if _floodlights_on else 0.0
+			else:
+				target_flash_timers[fi] = rem_f
+				if idx >= 0 and idx < range_floodlights.size() and is_instance_valid(range_floodlights[idx]):
+					var base_e: float = 5.5 if _floodlights_on else 0.0
+					range_floodlights[idx].light_energy = lerpf(base_e, 14.0, clampf(rem_f / 0.55, 0.0, 1.0))
+
+
+func _on_range_weapon_fired(_weapon_id: String, _ammo_id: String, _shot_count: int) -> void:
+	range_stats["shots_fired"] = int(range_stats["shots_fired"]) + 1
+	_recompute_range_accuracy()
+
+
+func _on_range_projectile_impacted(impact: Dictionary) -> void:
+	if bool(impact.get("is_target_hit", false)):
+		range_stats["target_hits"] = int(range_stats["target_hits"]) + 1
+		range_stats["total_score"] = int(range_stats["total_score"]) + int(impact.get("points", 100))
+		var d: float = float(impact.get("distance_m", 0.0))
+		range_stats["best_distance_m"] = maxf(float(range_stats["best_distance_m"]), d)
+		range_stats["last_target"] = str(impact.get("target_name", impact.get("collider_name", "")))
+		var hz: Dictionary = impact.get("hit_zone", {}) as Dictionary
+		range_stats["last_zone"] = str(hz.get("zone", "PLATE"))
+	else:
+		range_stats["misses"] = int(range_stats["misses"]) + 1
+	_recompute_range_accuracy()
+
+
+func _on_range_projectile_missed(_miss_info: Dictionary) -> void:
+	range_stats["misses"] = int(range_stats["misses"]) + 1
+	_recompute_range_accuracy()
+
+
+func _recompute_range_accuracy() -> void:
+	var sf: int = int(range_stats["shots_fired"])
+	var th: int = int(range_stats["target_hits"])
+	range_stats["accuracy_pct"] = (float(th) / float(maxi(sf, 1))) * 100.0 if sf > 0 else 0.0
+	if EventBus != null:
+		EventBus.range_stats_updated.emit(range_stats.duplicate())

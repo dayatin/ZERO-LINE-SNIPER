@@ -103,7 +103,7 @@ func _ready() -> void:
 		_camera_rig = get_node(camera_rig_path) as PlayerCameraRig
 	if ServiceRegistry != null and ServiceRegistry.has_service(&"input_adapter"):
 		_input_adapter = ServiceRegistry.get_service(&"input_adapter") as InputAdapter
-	weapon_controller.equip_loadout(["mr762_talon", "p9c_kestrel"])
+	weapon_controller.equip_loadout(["mr762_talon", "p9c_kestrel", "s90_whisper"])
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"weapon_controller", weapon_controller)
 	_ensure_viewmodel_rig()
@@ -584,6 +584,8 @@ func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool
 		weapon_controller.cycle_ammo_type()
 	if input.consume_just_pressed(&"toggle_bipod"):
 		weapon_controller.toggle_bipod()
+	if input.consume_just_pressed(&"toggle_suppressor"):
+		weapon_controller.toggle_suppressor()
 	if input.consume_just_pressed(&"reload"):
 		weapon_controller.start_reload()
 	if input.consume_just_pressed(&"fire"):
@@ -627,7 +629,7 @@ func _spawn_ballistic_round(pre_fire_recoil: Vector2 = Vector2.ZERO) -> void:
 	var muzzle_origin: Vector3 = global_position + Vector3(0.0, get_eye_height(), 0.0) + forward_dir * 0.45
 	var slot: WeaponController.WeaponSlotInstance = weapon_controller.get_active_slot()
 	var wid: String = slot.spec.id if slot != null else ""
-	var is_suppressed: bool = slot.spec.suppressed if (slot != null and slot.spec != null) else true
+	var is_suppressed: bool = slot.suppressor_attached if slot != null else true
 	var proj := pm.spawn_projectile(muzzle_origin, bore_dir, ammo, wid, [get_rid()])
 	if ServiceRegistry != null:
 		if ServiceRegistry.has_service(&"impact_vfx_manager"):

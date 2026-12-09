@@ -1220,6 +1220,31 @@ func _apply_baseline_view_preset() -> void:
 		_player._camera_rig.camera.fov = _player._camera_rig.ads_fov
 		_visual_baseline_fov = _player._camera_rig.ads_fov
 		return
+	elif _visual_baseline_view == "hit_feedback" and _player != null and _proving_ground != null:
+		_player.weapon_controller.try_fire(0)
+		var hit_tgt: Node3D = _proving_ground.placed_targets[2] if _proving_ground.placed_targets.size() >= 3 else null
+		if hit_tgt != null:
+			_proving_ground.trigger_target_reaction(hit_tgt, "VITAL_TORSO")
+		if EventBus != null:
+			EventBus.projectile_impacted.emit({
+				"weapon_id": "mr762_talon",
+				"ammo_id": "762_match",
+				"collider_name": "SteelTarget_300m",
+				"target_name": "SteelTarget_300m",
+				"surface_material": "ar500_steel",
+				"outcome": "STOP",
+				"hit_zone": {"zone": "VITAL_TORSO", "damage": 180.0, "armor_defeated": true, "health_remaining": 9820.0},
+				"is_target_hit": true,
+				"points": 350,
+				"hit_pos": Vector3(0.0, 1.0, -300.0),
+				"hit_normal": Vector3(0.0, 0.0, 1.0),
+				"distance_m": 300.0,
+				"time_of_flight_s": 0.38,
+				"impact_speed_mps": 652.0,
+				"kinetic_energy_j": 2415.0,
+			})
+		_refresh_overlay()
+		return
 	if _player != null and _player.viewmodel_rig != null:
 		_player.viewmodel_rig.visible = false
 	if _player != null and _player._camera_rig != null and is_instance_valid(_player._camera_rig.camera):

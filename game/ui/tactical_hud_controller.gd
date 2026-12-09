@@ -28,12 +28,23 @@ var _hotbar_wrap: CenterContainer
 var _hotbar_panel: PanelContainer
 var _hotbar_label: Label
 var _crosshair_layer: Control
+var _hitmarker_layer: Control
+var _feedback_wrap: CenterContainer
+var _feedback_panel: PanelContainer
+var _feedback_label: Label
 
 var _cached_sig: String = ""
 var _crosshair_spread_px: float = 10.0
 var _crosshair_visible: bool = true
 var _crosshair_warning: bool = false
 var _is_touch_compact: bool = false
+var _hitmarker_timer_s: float = 0.0
+var _hitmarker_duration_s: float = 0.45
+var _hitmarker_color: Color = Color(0.98, 0.98, 0.98, 1.0)
+var _hitmarker_kind: String = ""
+var _feedback_timer_s: float = 0.0
+var _last_feedback_text: String = ""
+var _range_stats_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -53,6 +64,12 @@ func _ready() -> void:
 			EventBus.bullet_cam_started.connect(_on_bullet_cam_started)
 		if not EventBus.bullet_cam_finished.is_connected(_on_bullet_cam_finished):
 			EventBus.bullet_cam_finished.connect(_on_bullet_cam_finished)
+		if not EventBus.projectile_impacted.is_connected(_on_projectile_impacted):
+			EventBus.projectile_impacted.connect(_on_projectile_impacted)
+		if not EventBus.projectile_missed.is_connected(_on_projectile_missed):
+			EventBus.projectile_missed.connect(_on_projectile_missed)
+		if not EventBus.range_stats_updated.is_connected(_on_range_stats_updated):
+			EventBus.range_stats_updated.connect(_on_range_stats_updated)
 
 
 func _exit_tree() -> void:
@@ -69,6 +86,12 @@ func _exit_tree() -> void:
 			EventBus.bullet_cam_started.disconnect(_on_bullet_cam_started)
 		if EventBus.bullet_cam_finished.is_connected(_on_bullet_cam_finished):
 			EventBus.bullet_cam_finished.disconnect(_on_bullet_cam_finished)
+		if EventBus.projectile_impacted.is_connected(_on_projectile_impacted):
+			EventBus.projectile_impacted.disconnect(_on_projectile_impacted)
+		if EventBus.projectile_missed.is_connected(_on_projectile_missed):
+			EventBus.projectile_missed.disconnect(_on_projectile_missed)
+		if EventBus.range_stats_updated.is_connected(_on_range_stats_updated):
+			EventBus.range_stats_updated.disconnect(_on_range_stats_updated)
 
 
 func _build_clusters() -> void:
@@ -166,6 +189,32 @@ func _build_clusters() -> void:
 	_crosshair_layer.draw.connect(_draw_crosshair)
 	add_child(_crosshair_layer)
 
+	_hitmarker_layer = Control.new()
+	_hitmarker_layer.name = "HitmarkerLayer"
+	_hitmarker_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hitmarker_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hitmarker_layer.visible = false
+	_hitmarker_layer.draw.connect(_draw_hitmarker)
+	add_child(_hitmarker_layer)
+
+	_feedback_wrap = CenterContainer.new()
+	_feedback_wrap.name = "ShotFeedbackWrap"
+	_feedback_wrap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_feedback_wrap.offset_top = -86.0
+	_feedback_wrap.offset_bottom = -52.0
+	_feedback_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_feedback_wrap.visible = false
+	add_child(_feedback_wrap)
+
+	_feedback_panel = PanelContainer.new()
+	_feedback_panel.name = "ShotFeedbackPanel"
+	_feedback_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_feedback_wrap.add_child(_feedback_panel)
+	_feedback_label = Label.new()
+	_feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_feedback_label.add_theme_font_size_override("font_size", 13)
+	_feedback_panel.add_child(_feedback_label)
+
 
 func toggle_dope_card(force_visible: Variant = null) -> bool:
 	_build_clusters()
@@ -216,7 +265,7 @@ func update_state(
 			var mode_str: String = "BOLT" if slot.spec.action_type == "bolt_action" else "SEMI"
 			var gear_badges: String = ""
 			if slot.spec.suppressed:
-				gear_badges += " | SUPP"
+				gear_badges += " | SUPP" if slot.suppressor_attached else " | UNSUPP"
 			if wc.bipod_deployed or wc.is_braced:
 				gear_badges += " | BIPOD"
 			w_title = "%s [%s] — %s%s" % [slot.spec.display_name, slot.ammo_id.to_upper(), mode_str, gear_badges]
@@ -251,7 +300,7 @@ func update_state(
 			optic_str = "%.1fx | ZERO %.0fm | W %+d" % [oc.get_magnification(), zero_m, oc.windage_clicks]
 
 	var bino_tag: String = "[B*] BINO" if (player != null and player.binoculars_active) else "[B] BINO"
-	hotbar_parts.append("|  %s  [R] RELOAD  [HOME] RESET  [K] DOPE  [F7] DRILLS" % bino_tag)
+	hotbar_parts.append("|  %s  [T] AMMO  [G] BIPOD  [Y] SUPP  [HOME] RESET  [K] DOPE" % bino_tag)
 
 	var wind_vec := Vector3.ZERO
 	if wind_field != null and player != null:
@@ -259,8 +308,18 @@ func update_state(
 	elif wind_field != null:
 		wind_vec = wind_field.sample_wind_at(Vector3.ZERO, true)
 
+	var obj_text: String = mission_line
+	if mission_line == "PROVING GROUND" and int(_range_stats_cache.get("shots_fired", 0)) > 0:
+		obj_text = "RANGE %d/%d HITS (%.0f%%) | BEST %.0fm | %d PTS" % [
+			int(_range_stats_cache.get("target_hits", 0)),
+			int(_range_stats_cache.get("shots_fired", 0)),
+			float(_range_stats_cache.get("accuracy_pct", 0.0)),
+			float(_range_stats_cache.get("best_distance_m", 0.0)),
+			int(_range_stats_cache.get("total_score", 0)),
+		]
+
 	_weapon_label.text = "%s\n%s\n%s | %s" % [w_title, mag_str, fired_str, state_str]
-	_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, mission_line]
+	_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, obj_text]
 	_vitals_label.text = "%s | STAM %.0f%% | %.0f BPM\n%.1f FPS (%s)" % [
 		stance_str.to_upper(), stam, bpm, float(snap.get("avg_fps", 0.0)), tier_name
 	]
@@ -331,6 +390,109 @@ func is_crosshair_visible() -> bool:
 
 func get_crosshair_spread_px() -> float:
 	return _crosshair_spread_px
+
+
+func _process(delta: float) -> void:
+	if _hitmarker_timer_s > 0.0:
+		_hitmarker_timer_s = maxf(0.0, _hitmarker_timer_s - delta)
+		if _hitmarker_layer != null:
+			_hitmarker_layer.visible = _hitmarker_timer_s > 0.0 and not is_cutscene_hidden
+			if _hitmarker_layer.visible:
+				_hitmarker_layer.queue_redraw()
+	if _feedback_timer_s > 0.0:
+		_feedback_timer_s = maxf(0.0, _feedback_timer_s - delta)
+		if _feedback_wrap != null:
+			_feedback_wrap.visible = _feedback_timer_s > 0.0 and not is_cutscene_hidden
+
+
+func _draw_hitmarker() -> void:
+	if _hitmarker_timer_s <= 0.0 or _hitmarker_layer == null:
+		return
+	var vp_size: Vector2 = Vector2(1280.0, 720.0) if DisplayServer.get_name() == "headless" else _hitmarker_layer.get_viewport_rect().size
+	if vp_size.y <= 0.0:
+		vp_size = Vector2(1280.0, 720.0)
+	var c: Vector2 = vp_size * 0.5
+	var frac: float = clampf(_hitmarker_timer_s / _hitmarker_duration_s, 0.0, 1.0)
+	var col := Color(_hitmarker_color.r, _hitmarker_color.g, _hitmarker_color.b, frac)
+	var outline := Color(0.02, 0.02, 0.02, frac * 0.85)
+	var inner_r: float = lerpf(8.0, 15.0, frac)
+	var outer_r: float = inner_r + 10.0
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var d := Vector2(sx, sy).normalized()
+			_hitmarker_layer.draw_line(c + d * inner_r, c + d * outer_r, outline, 4.0)
+			_hitmarker_layer.draw_line(c + d * inner_r, c + d * outer_r, col, 2.2)
+
+
+func _on_projectile_impacted(impact: Dictionary) -> void:
+	_build_clusters()
+	var is_hit: bool = bool(impact.get("is_target_hit", false))
+	var dist_m: float = float(impact.get("distance_m", 0.0))
+	var energy_j: float = float(impact.get("kinetic_energy_j", 0.0))
+	var outcome_str: String = str(impact.get("outcome", "STOP"))
+	var target_name: String = str(impact.get("target_name", impact.get("collider_name", "Target")))
+	var hz: Dictionary = impact.get("hit_zone", {}) as Dictionary
+	var z_name: String = str(hz.get("zone", "PLATE" if is_hit else str(impact.get("surface_material", "surface")).to_upper()))
+	var pts: int = int(impact.get("points", 0))
+
+	if is_hit:
+		_hitmarker_timer_s = _hitmarker_duration_s
+		if outcome_str == "RICOCHET" or (z_name == "ARMOR_PLATE" and not bool(hz.get("armor_defeated", true))):
+			_hitmarker_kind = "DEFLECT"
+			_hitmarker_color = Color(0.25, 0.86, 0.98, 1.0)
+		elif z_name == "HEAD":
+			_hitmarker_kind = "CRITICAL"
+			_hitmarker_color = Color(0.98, 0.20, 0.18, 1.0)
+		elif z_name == "VITAL_TORSO" or dist_m >= 250.0:
+			_hitmarker_kind = "VITAL"
+			_hitmarker_color = Color(0.98, 0.78, 0.18, 1.0)
+		else:
+			_hitmarker_kind = "HIT"
+			_hitmarker_color = Color(0.98, 0.98, 0.98, 1.0)
+		if _hitmarker_layer != null:
+			_hitmarker_layer.visible = not is_cutscene_hidden
+			_hitmarker_layer.queue_redraw()
+		_last_feedback_text = "HIT [%s — %s]  |  %.1f m  |  %.0f J  |  +%d PTS" % [target_name, z_name, dist_m, energy_j, pts]
+		if _feedback_label != null:
+			_feedback_label.add_theme_color_override("font_color", _hitmarker_color)
+	else:
+		_last_feedback_text = "MISS [%s — %s]  |  %.1f m  |  +0 PTS" % [target_name, z_name, dist_m]
+		if _feedback_label != null:
+			_feedback_label.add_theme_color_override("font_color", Color(0.84, 0.86, 0.88, 0.92))
+
+	_feedback_timer_s = 3.2
+	if _feedback_label != null:
+		_feedback_label.text = _last_feedback_text
+	if _feedback_wrap != null:
+		_feedback_wrap.visible = not is_cutscene_hidden
+
+
+func _on_projectile_missed(miss_info: Dictionary) -> void:
+	_build_clusters()
+	var d: float = float(miss_info.get("distance_m", 0.0))
+	_last_feedback_text = "MISS [NO IMPACT]  |  %.0f m FLIGHT  |  OFF RANGE" % d
+	_feedback_timer_s = 3.2
+	if _feedback_label != null:
+		_feedback_label.text = _last_feedback_text
+		_feedback_label.add_theme_color_override("font_color", Color(0.95, 0.45, 0.35, 0.95))
+	if _feedback_wrap != null:
+		_feedback_wrap.visible = not is_cutscene_hidden
+
+
+func _on_range_stats_updated(stats: Dictionary) -> void:
+	_range_stats_cache = stats.duplicate()
+
+
+func get_hitmarker_state() -> Dictionary:
+	return {
+		"active": _hitmarker_timer_s > 0.0,
+		"kind": _hitmarker_kind,
+		"color": _hitmarker_color,
+	}
+
+
+func get_shot_feedback_text() -> String:
+	return _last_feedback_text
 
 
 func apply_accessibility_settings(prof: AccessibilityProfile) -> void:

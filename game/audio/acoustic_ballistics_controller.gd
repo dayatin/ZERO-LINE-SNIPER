@@ -16,6 +16,7 @@ var dispatched_events: Array[Dictionary] = []
 var last_event: Dictionary = {}
 var total_events_queued: int = 0
 var total_events_dispatched: int = 0
+var last_hit_confirm_clip: String = ""
 
 var _voices_3d: Array[AudioStreamPlayer3D] = []
 var _voices_2d: Array[AudioStreamPlayer] = []
@@ -251,6 +252,27 @@ func _dispatch_event(ev: Dictionary) -> void:
 
 func _on_projectile_impacted(impact: Dictionary) -> void:
 	queue_impact_acoustics(impact)
+	if bool(impact.get("is_target_hit", false)):
+		play_hit_confirm_sfx(impact)
+
+
+func play_hit_confirm_sfx(impact: Dictionary) -> String:
+	audio_bank.build_all()
+	var hz: Dictionary = impact.get("hit_zone", {}) as Dictionary
+	var z_name: String = str(hz.get("zone", ""))
+	var dist_m: float = float(impact.get("distance_m", 0.0))
+	var is_crit: bool = z_name == "HEAD" or z_name == "VITAL_TORSO" or dist_m >= 250.0
+	var clip_id: String = "hit_confirm_crit" if is_crit else "hit_confirm_tick"
+	last_hit_confirm_clip = clip_id
+	var wav: AudioStreamWAV = audio_bank.get_stream(clip_id)
+	if wav != null and DisplayServer.get_name() != "headless" and not _voices_2d.is_empty():
+		var p2: AudioStreamPlayer = _voices_2d[_next_2d_idx]
+		_next_2d_idx = (_next_2d_idx + 1) % _voices_2d.size()
+		if p2.get_parent() != null:
+			p2.stream = wav
+			p2.volume_db = -8.0 if is_crit else -11.0
+			p2.play()
+	return clip_id
 
 
 func _on_weapon_state_changed(state_name: String) -> void:

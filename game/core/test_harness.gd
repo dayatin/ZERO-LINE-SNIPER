@@ -110,6 +110,7 @@ func run_all(host_node: Node = null, override_tests_root: String = "") -> int:
 		repo_root.path_join("tests/integration/test_living_schedules_and_traffic_sim.gd"),
 		repo_root.path_join("tests/integration/test_reactive_world_details_sim.gd"),
 		repo_root.path_join("tests/integration/test_cinematic_and_spatial_audio_polish_sim.gd"),
+		repo_root.path_join("tests/integration/test_combat_feedback_and_switching.gd"),
 		repo_root.path_join("tests/gameplay/test_stage1_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage2_e2e.gd"),
 		repo_root.path_join("tests/gameplay/test_stage3_e2e.gd"),
