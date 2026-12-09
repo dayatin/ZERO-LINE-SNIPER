@@ -23,6 +23,7 @@ var skeleton: Skeleton3D = null
 var lod0_mesh: MeshInstance3D = null
 var lod1_mesh: MeshInstance3D = null
 var lod2_mesh: MeshInstance3D = null
+var lod3_mesh: MeshInstance3D = null
 var current_lod: int = 0
 
 var weapon_hand_attach: BoneAttachment3D = null
@@ -66,6 +67,7 @@ func ensure_loaded() -> void:
 	lod0_mesh = _find_lod_mesh(_character_root, "_LOD0")
 	lod1_mesh = _find_lod_mesh(_character_root, "_LOD1")
 	lod2_mesh = _find_lod_mesh(_character_root, "_LOD2")
+	lod3_mesh = _find_lod_mesh(_character_root, "_LOD3")
 	_hide_col_meshes(_character_root)
 
 	if skeleton != null:
@@ -156,8 +158,15 @@ func _find_lod_mesh(node: Node, suffix: String) -> MeshInstance3D:
 
 func _hide_col_meshes(node: Node) -> void:
 	var upper: String = node.name.to_upper()
-	if node is MeshInstance3D and "COL" in upper:
-		(node as MeshInstance3D).visible = false
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		var has_auto_col: bool = false
+		for c: Node in mi.get_children():
+			if c is StaticBody3D:
+				has_auto_col = true
+				break
+		if "COL" in upper or has_auto_col:
+			mi.visible = false
 	if node is CollisionObject3D and node.name != "HeadHitBody" and node.name != "ChestHitBody":
 		(node as CollisionObject3D).collision_layer = 0
 		(node as CollisionObject3D).collision_mask = 0
@@ -302,6 +311,8 @@ func _apply_visibility() -> void:
 		lod1_mesh.visible = (current_lod == 1)
 	if lod2_mesh != null:
 		lod2_mesh.visible = (current_lod == 2)
+	if lod3_mesh != null:
+		lod3_mesh.visible = (current_lod == 3)
 
 
 func update_locomotion(

@@ -169,6 +169,6 @@
 | **16** | 16C | **16.3** | Full-Body IK Slope Adaptation, Motion Warping, Breathing & Facial Expressions | 16.2 | `Completed` | `2.20 h` | `~1.65 h` | `27k` | Approved |
 | **17** | 17A | **17.1** | Daily Human Schedules, Occupations, Civilian Reactions & Ambient Traffic | 16.3 | `Completed` | `2.20 h` | `~1.60 h` | `26.5k` | Approved |
 | **17** | 17B | **17.2** | Persistent Snow/Mud Footprints, Disturbed Foliage & Environmental Damage | 17.1 | `Completed` | `2.00 h` | `~1.75 h` | `29.5k` | Approved |
-| **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `Completed` | `2.00 h` | `~1.65 h` | `27.5k` | Pending |
-| **18** | 18A | **18.1** | Macro-to-Minute Before/After Visual QA & Intel Arc `130T` / Mobile Profiling | 17.3 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
+| **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `Completed` | `2.00 h` | `~1.65 h` | `27.5k` | Approved |
+| **18** | 18A | **18.1** | Macro-to-Minute Before/After Visual QA & Intel Arc `130T` / Mobile Profiling | 17.3 | `Completed` | `2.00 h` | `~1.70 h` | `28.5k` | Pending |
 | **18** | 18B | **18.2** | Five-Platform Export, Provenance/Security Audit & Final Release Acceptance | 18.1 | `NOT_STARTED` | `1.80 h` | Pending | `44k` | Locked |

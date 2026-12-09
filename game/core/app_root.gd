@@ -46,7 +46,9 @@ var _visual_baseline_dir: String = ""
 var _visual_baseline_scene: String = "proving_ground"
 var _visual_baseline_tag: String = "forward_plus"
 var _visual_baseline_fov: float = 0.0
+var _visual_baseline_view: String = ""
 var _visual_baseline_frames: int = 0
+var _visual_baseline_cam: Camera3D = null
 var _bench_mode: bool = false
 var _bench_stage_label: String = "1.6"
 var _bench_out_path: String = ""
@@ -122,6 +124,8 @@ func _ready() -> void:
 			_visual_baseline_tag = a.substr("--baseline-tag=".length())
 		elif a.begins_with("--baseline-fov="):
 			_visual_baseline_fov = float(a.substr("--baseline-fov=".length()))
+		elif a.begins_with("--baseline-view="):
+			_visual_baseline_view = a.substr("--baseline-view=".length())
 
 	_bootstrap_services()
 	_build_bootstrap_world_and_player()
@@ -529,6 +533,8 @@ func _process(delta: float) -> void:
 		return
 
 	if not _visual_baseline_dir.is_empty():
+		if _visual_baseline_frames == 0 and not _visual_baseline_view.is_empty():
+			_apply_baseline_view_preset()
 		if _visual_baseline_fov > 0.5 and get_viewport() != null and get_viewport().get_camera_3d() != null:
 			get_viewport().get_camera_3d().fov = _visual_baseline_fov
 		_visual_baseline_frames += 1
@@ -1066,6 +1072,53 @@ func _notification(what: int) -> void:
 		var res: Dictionary = platform.storage.save_slot("autosave_meta", autosave)
 		if res.get("ok", false):
 			EventBus.save_completed.emit("autosave_meta", false)
+
+
+func _apply_baseline_view_preset() -> void:
+	if _visual_baseline_cam == null:
+		_visual_baseline_cam = Camera3D.new()
+		_visual_baseline_cam.name = "BaselinePresetCam"
+		_visual_baseline_cam.near = 0.05
+		_visual_baseline_cam.far = 2000.0
+		add_child(_visual_baseline_cam)
+	var pos := Vector3.ZERO
+	var tgt := Vector3(0.0, 2.0, -30.0)
+	var fov := 54.0
+	if _visual_baseline_view == "vista" and _boreal_outpost != null:
+		pos = Vector3(-28.0, 26.0, 20.0)
+		tgt = Vector3(-4.0, 6.0, -48.0)
+		fov = 56.0
+	elif _visual_baseline_view == "character" and _boreal_outpost != null and not _boreal_outpost.placed_civilians.is_empty():
+		var civ: Node3D = _boreal_outpost.placed_civilians[0]
+		var cy: float = civ.global_position.y
+		pos = Vector3(civ.global_position.x + 0.65, cy + 1.48, civ.global_position.z + 1.85)
+		tgt = Vector3(civ.global_position.x, cy + 1.32, civ.global_position.z)
+		fov = 38.0
+	elif _visual_baseline_view == "interior" and _boreal_outpost != null:
+		var oy: float = _boreal_outpost.terrain_chunk.sample_height_at(0.0, -45.0)
+		pos = Vector3(1.15, oy + 1.55, -43.3)
+		tgt = Vector3(-0.6, oy + 1.25, -45.8)
+		fov = 58.0
+	elif _visual_baseline_view == "water" and _boreal_outpost != null:
+		var ty: float = _boreal_outpost.terrain_chunk.sample_height_at(-19.5, -24.5)
+		pos = Vector3(-12.2, ty + 2.8, -20.2)
+		tgt = Vector3(-19.5, ty + 0.95, -24.5)
+		fov = 48.0
+	elif _visual_baseline_view == "closeup_rifle" and _player != null and _player._camera_rig != null:
+		_visual_baseline_fov = 32.0
+		_player._camera_rig.base_fov = 32.0
+		_player._camera_rig.camera.fov = 32.0
+		if _player.viewmodel_rig != null:
+			_player.viewmodel_rig.position = Vector3(0.08, -0.06, -0.08)
+		return
+	if _player != null and _player.viewmodel_rig != null:
+		_player.viewmodel_rig.visible = false
+	if _player != null and _player._camera_rig != null and is_instance_valid(_player._camera_rig.camera):
+		_player._camera_rig.camera.current = false
+	_visual_baseline_cam.position = pos
+	_visual_baseline_cam.fov = fov
+	_visual_baseline_cam.look_at(tgt, Vector3.UP)
+	_visual_baseline_cam.current = true
 
 
 func _capture_visual_baseline_and_quit() -> void:

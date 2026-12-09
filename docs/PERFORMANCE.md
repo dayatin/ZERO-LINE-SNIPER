@@ -189,6 +189,25 @@ Captured via `--benchmark-stage10` stress loop (`BorealOutpostLevel` + `240` fol
 
 ---
 
+### 1.15 Verified v2.0.0 Macro-to-Minute Visual QA & Intel Arc 130T Profiling (Subphase 18.1 — 2026-12-09)
+
+Captured after all Stages 11–17 visual/asset/world/AI/cinematic enhancements (`960` grass clumps, `90` ferns, `42` alpine bushes, `110` forest debris, `28` multi-tiered pines, `20` birches, `6` logs, `40` `.glb` assets, `51` PBR maps, dynamic water, utility corridor + highway + bridge + patrol traffic + hero anatomical characters & weapons + `12` LOD AI agents) via `--benchmark-stage10` and `tests/visual_baseline/after_v2_0_0/` on **Intel(R) Arc(TM) 130T GPU (8GB)**:
+
+| Run Mode | Backend / VSync | Final Tier | Avg FPS | Avg Frame (ms) | p95 Frame (ms) | p99 Frame (ms) | Warmup (ms) | Peak RAM (MB) | Video Mem (MB) | Draw Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Editor (`bench_v2_forward_plus.json`) | `Forward+` / VSync Enabled | `Low` (`0.78`) | 31.2 | 32.02 | 31.98 | 130.19 | 38.96 | 151.1 | 804.6 | 913 |
+| Editor (`bench_v2_uncapped.json`) | `Forward+` / `--no-vsync` | `Medium` (`0.90`) | **106.8** | **9.37** | **9.52** | **16.67** | **40.77** | **152.5** | **822.6** | 921 |
+| Editor (`bench_v2_mobile.json`) | `Forward Mobile` / VSync Enabled | `Low` (`0.78`) | 31.1 | 32.14 | 31.19 | 135.39 | 53.06 | **126.1** | **485.2** | **212** |
+| Scene Capture (`after_v2_0_0/boreal_outpost_mobile.png`) | `Forward Mobile` (Gameplay) | `Medium` (`1.00`) | 24.9 | N/A | N/A | N/A | 52.40 | 117.4 | 490.4 | **134** |
+| Scene Capture (`after_v2_0_0/proving_ground_mobile.png`) | `Forward Mobile` (Gameplay) | `Medium` (`1.00`) | 27.9 | N/A | N/A | N/A | 48.38 | 98.2 | 162.7 | **47** |
+
+### Profiling & Visual QA Observations (Subphase 18.1)
+1. **Desktop `60 FPS` Integrated GPU Target Cleared (`106.8 FPS`):** Even under full `12`-agent AI LOD stress (`ai_step_ms_avg: 0.621 ms`), `960` animated grass blades, reflective tarn water, and full Blender environmental kits, uncapped `Forward+` (`Medium` tier) sustained **`106.8 FPS`** (`9.37 ms` avg, `9.52 ms` p95, `16.67 ms` p99 <= `22.0 ms`, `152.5 MB` peak RAM <= `3,500 MB`).
+2. **Mobile Draw-Call & Memory Parity Cleared (`134–212 <= 250`):** `Forward Mobile` held **`134` draw calls** in standard `BorealOutpost` gameplay (**`47`** in `ProvingGround`) and **`212` draw calls** under full 12-agent combat stress (`<= 250` mobile limit) at **`126.1 MB` peak RAM** (`<= 1,800 MB` budget).
+3. **Side-by-Side Before/After Visual QA Fix (`DEFECT-001`..`DEFECT-006` Closed):** Visual inspection across all 9 `tests/visual_baseline/after_v2_0_0/` views vs `before_v1_0_0/` caught and resolved one final hidden defect where Godot's glTF importer stripped `_COL` suffixes from character collider cubes (`CivilianWorker_COL` -> `CivilianWorker` with `StaticBody3D` child) in `character_visual_rig.gd`; adding `has_auto_col` detection and `lod3_mesh` tracking exposed clean sculpted human faces, knit wear, articulated hands, and clothing across all 3 character assets.
+
+---
+
 ## 2. Measurable Target Budgets by Platform & Tier
 
 | Target Class | Quality Tier | Target FPS | Avg Frame Budget | p99 Frame Budget | Peak RAM Budget | Max Draw Calls |

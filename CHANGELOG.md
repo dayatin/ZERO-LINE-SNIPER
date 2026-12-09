@@ -838,3 +838,12 @@
 - Added 5 procedural acoustic streams (`amb_forest_pines`, `amb_river_flow`, `amb_ridge_howl`, `amb_roof_rain`, `bird_songbird`) in [`procedural_audio_bank.gd`](file:///h:/sniper/game/audio/procedural_audio_bank.gd) and upgraded [`environmental_ambience_controller.gd`](file:///h:/sniper/game/audio/environmental_ambience_controller.gd) & [`atmosphere_controller.gd`](file:///h:/sniper/game/world/atmosphere_controller.gd) with location-aware `update_listener_zone` blending; registered [`test_cinematic_and_spatial_audio_polish_sim.gd`](file:///h:/sniper/tests/integration/test_cinematic_and_spatial_audio_polish_sim.gd) in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=555 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan captures visually inspected under `tests/visual_baseline/subphase_17_3/` (`BorealOutpost` `602` draw calls `forward_plus` / `134` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `185` / `47` draw calls).
+
+
+## [Stage 18 — Subphase 18.1] — 2026-12-09 (Macro-to-Minute Visual QA & Intel Arc 130T / Forward Mobile Profiling)
+### Added / Updated
+- Added `--baseline-view=` inspection presets (`vista`, `character`, `interior`, `water`, `closeup_rifle`) to [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) and captured the 9-shot `after_v2_0_0/` Vulkan baseline under [`tests/visual_baseline/after_v2_0_0/`](file:///h:/sniper/tests/visual_baseline/after_v2_0_0/baseline_metrics.json).
+- Fixed a visual QA defect in [`character_visual_rig.gd`](file:///h:/sniper/game/characters/character_visual_rig.gd) where Godot's glTF importer stripped `_COL` suffixes from character collider meshes (`_hide_col_meshes` now hides `StaticBody3D`-bearing meshes and tracks `lod3_mesh`), confirming `DEFECT-001`–`DEFECT-006` resolved side-by-side against `before_v1_0_0/`.
+- Executed full 12-agent `--benchmark-stage10` profiling on Intel Arc `130T` and recorded v2.0.0 telemetry in [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md): `Forward+` uncapped `106.8 FPS` (`9.37 ms` avg, `16.67 ms` p99, `152.5 MB` peak RAM, `0.621 ms` AI step) and `Forward Mobile` `212` stress / `134` gameplay / `47` range draw calls (`<= 250` cap) at `126.1 MB` peak RAM.
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=555 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings) after final edits.

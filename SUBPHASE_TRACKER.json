@@ -701,7 +701,7 @@
       ],
       "risks": ["RISK-002"],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "18.1",
@@ -712,13 +712,23 @@
       "objective": "Capture after-state screenshots across all enhanced scenes/biomes, compare side-by-side against tests/visual_baseline/before_v1_0_0/, verify zero visual defects, and re-profile FPS/p99/RAM/VRAM/draw calls within budgets.",
       "dependencies": ["17.3"],
       "agents": ["qa-performance-engineer", "technical-artist-pipeline", "graphics-rendering-engineer"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
-      "actuals": {},
-      "deliverables": ["tests/visual_baseline/after_v2_0_0/", "docs/PERFORMANCE.md"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.70, "elapsed_hours": 0.65, "tokens_used": 28500},
+      "deliverables": [
+        "game/characters/character_visual_rig.gd",
+        "game/core/app_root.gd",
+        "docs/PERFORMANCE.md",
+        "tests/visual_baseline/after_v2_0_0/"
+      ],
+      "evidence": [
+        "9-shot after_v2_0_0 Vulkan visual QA suite (Forward+, Forward Mobile, vista, character portrait, cabin/outpost interior, alpine tarn water, closeup hero rifle) visually inspected side-by-side against before_v1_0_0/",
+        "Visual QA caught and fixed CharacterVisualRig._hide_col_meshes missing glTF auto-stripped *_COL StaticBody3D proxy cubes + LOD3 hiding across all 3 hero characters",
+        "Intel Arc 130T 12-agent AI LOD stress benchmark (--benchmark-stage10): Forward+ uncapped 106.8 FPS (9.37 ms avg, 9.52 ms p95, 16.67 ms p99, 152.5 MB peak RAM, 822.6 MB VRAM); Forward Mobile 212 draw calls (134 gameplay / 47 range <= 250 cap), 126.1 MB peak RAM",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=555 Failed=0 twice consecutively (exit 0)"
+      ],
       "risks": ["RISK-002", "RISK-004"],
-      "defects": [],
+      "defects": ["DEFECT-001..DEFECT-006 ALL VERIFIED CLOSED via side-by-side before/after Visual QA"],
       "approval": "PENDING"
     },
     {
