@@ -1,0 +1,56 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "proving_ground_main_menu": {
+      "avg_fps": 23.8,
+      "draw_calls": 290,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 4239,
+      "png_file": "proving_ground_main_menu.png",
+      "primitives_in_frame": 204427,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 35.25,
+      "static_ram_mb": 145.2,
+      "tag": "main_menu",
+      "video_mem_mb": 255.3
+    },
+    "proving_ground_settings_overlay": {
+      "avg_fps": 23.8,
+      "draw_calls": 317.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 4238.0,
+      "png_file": "proving_ground_settings_overlay.png",
+      "primitives_in_frame": 205797.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 36.29,
+      "static_ram_mb": 145.4,
+      "tag": "settings_overlay",
+      "video_mem_mb": 251.4
+    },
+    "proving_ground_tutorial": {
+      "avg_fps": 23.8,
+      "draw_calls": 248.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 4238.0,
+      "png_file": "proving_ground_tutorial.png",
+      "primitives_in_frame": 195997.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 36.29,
+      "static_ram_mb": 145.0,
+      "tag": "tutorial",
+      "video_mem_mb": 251.6
+    }
+  }
+}

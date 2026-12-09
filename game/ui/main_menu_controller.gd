@@ -7,6 +7,7 @@ extends PanelContainer
 ## ADS Gyro sensitivity, and persistent Touch HUD opacity/scale tuning via InputProfileManager.
 
 signal launch_proving_ground_requested
+signal launch_tutorial_requested
 signal launch_campaign_op_requested(mission_id: String)
 signal return_to_main_menu_requested
 signal quit_game_requested
@@ -25,6 +26,7 @@ var freeroam_overlay: FreeRoamOpsOverlay = null
 var challenge_panel: RangeChallengePanel = null
 var scenario_editor: ScenarioEditorPanel = null
 var armory_overlay: LoadoutCustomizationOverlay = null
+var settings_overlay: SettingsControlsOverlay = null
 var player_ref: PlayerController = null
 var progression: ProgressionManager = null
 
@@ -37,6 +39,7 @@ var sfx_volume_db: float = 0.0
 var btn_launch_campaign: Button
 var btn_launch_canyon: Button
 var btn_launch_range: Button
+var btn_launch_tutorial: Button
 var btn_resume: Button
 var btn_main_menu: Button
 var btn_quit: Button
@@ -46,6 +49,7 @@ var btn_palette: Button
 var btn_dope: Button
 var btn_planning: Button
 var btn_accessibility: Button
+var btn_settings: Button
 var btn_replay: Button
 var btn_photo: Button
 var btn_freeroam: Button
@@ -90,7 +94,8 @@ func bind_systems(
 	p_freeroam: FreeRoamOpsOverlay = null,
 	p_challenges: RangeChallengePanel = null,
 	p_editor: ScenarioEditorPanel = null,
-	p_armory: LoadoutCustomizationOverlay = null
+	p_armory: LoadoutCustomizationOverlay = null,
+	p_settings: SettingsControlsOverlay = null
 ) -> void:
 	platform = p_platform
 	input_profiles = p_profiles
@@ -107,6 +112,7 @@ func bind_systems(
 	challenge_panel = p_challenges
 	scenario_editor = p_editor
 	armory_overlay = p_armory
+	settings_overlay = p_settings
 	if DisplayServer.get_name() != "headless":
 		vsync_enabled = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	if ui_breakpoints != null:
@@ -277,6 +283,11 @@ func _build_menu() -> void:
 		toggle_menu(false)
 		launch_proving_ground_requested.emit()
 	, 320.0)
+	btn_launch_tutorial = _make_btn(left_col, "Guided Sniper Tutorial (Training)", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+		launch_tutorial_requested.emit()
+	, 320.0)
 	btn_planning = _make_btn(left_col, "Loadout & Mission Planning (L)", func() -> void:
 		if planning_overlay != null:
 			toggle_menu(false)
@@ -317,6 +328,11 @@ func _build_menu() -> void:
 			get_tree().quit(0)
 	, 320.0)
 
+	btn_settings = _make_btn(vb, "Settings & Keybind Remapping (F5)", func() -> void:
+		if settings_overlay != null:
+			toggle_menu(false)
+			settings_overlay.toggle_overlay(true)
+	, 320.0)
 	btn_quality = _make_btn(vb, "Quality Tier", func() -> void: cycle_quality_tier(), 320.0)
 	btn_vsync = _make_btn(vb, "VSync: ON", func() -> void: set_vsync_enabled(not vsync_enabled), 320.0)
 	btn_palette = _make_btn(vb, "Theme Palette", func() -> void: cycle_palette(), 320.0)

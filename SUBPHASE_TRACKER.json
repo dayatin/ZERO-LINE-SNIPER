@@ -1910,7 +1910,7 @@
         "documentation-agent",
         "qa-performance-engineer"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.40,
         "elapsed_hours": 0.90,
@@ -1924,7 +1924,12 @@
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 1.95,
+        "elapsed_hours": 0.72,
+        "tokens_actual": 30200,
+        "notes": "SettingsControlsOverlay (conflict-safe KB+M remapping, sensitivity/FOV/audio/quality/bullet-cam/accessibility + user_settings & input_profile persistence), 6-stage SniperTutorialController, MainMenu/AppRoot wiring, updated v3.0.0 USER_GUIDE.md; Passed=594 Failed=0 x2."
+      },
       "deliverables": [
         "game/ui/settings_controls_overlay.gd",
         "game/ui/main_menu_controller.gd",
@@ -1932,14 +1937,19 @@
         "docs/USER_GUIDE.md",
         "tests/integration/test_settings_remapping_and_tutorial.gd"
       ],
-      "evidence": [],
+      "evidence": [
+        "godot --headless --path game -- --run-tests (x2) -> Passed=594 Failed=0",
+        "tests/visual_baseline/subphase_23_2/proving_ground_settings_overlay.png (draw_calls=317)",
+        "tests/visual_baseline/subphase_23_2/proving_ground_tutorial.png (draw_calls=248)",
+        "tests/visual_baseline/subphase_23_2/proving_ground_main_menu.png (draw_calls=290)"
+      ],
       "risks": [
         "RISK-001"
       ],
       "defects": [
         "DEFECT-013"
       ],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "24.1",
@@ -1960,7 +1970,7 @@
         "technical-artist-pipeline",
         "graphics-rendering-engineer"
       ],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,

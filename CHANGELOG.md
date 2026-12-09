@@ -960,3 +960,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=590 Failed=0` twice consecutively (`exit 0`, zero script errors or leaks).
 - Python asset pipeline (`tests/asset/test_asset_pipeline.py`): `95/95` assets verified with Godot `4.7.2-stable` import.
 - Intel Arc `130T` Vulkan `Forward+` (`242` / `164` draw calls) and `Forward Mobile` (`83` / `52` draw calls `<= 250` cap) captures visually verified under [`tests/visual_baseline/subphase_23_1/`](file:///h:/sniper/tests/visual_baseline/subphase_23_1/arid_canyon_forward_plus.png); `--smoke-boot`, `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` all exited `0`.
+
+
+## [Stage 23 — Subphase 23.2] — 2026-12-09 (Stage 23 Complete — Settings, Keybind Remapping & Guided Tutorial)
+### Added / Updated
+- Created [`settings_controls_overlay.gd`](file:///h:/sniper/game/ui/settings_controls_overlay.gd) (`SettingsControlsOverlay`, `F5`) with interactive conflict-safe keybind capture (`InputProfileManager`), live Look/ADS/Gamepad sensitivities, Invert-Y, Gyro ADS, Base FOV (`60–95 deg`), `SpatialAudioBusManager` bus volumes, Quality Tier, VSync, `BulletFollowCamera` policy, and Accessibility options persisted in `input_profile` and `user_settings`.
+- Created [`sniper_tutorial_controller.gd`](file:///h:/sniper/game/missions/sniper_tutorial_controller.gd) (`SniperTutorialController`) implementing the 6-stage Guided Sniper Tutorial in `ProvingGroundLevel` with dynamic `InputMap` keybind prompts and progression XP reward.
+- Wired `SettingsControlsOverlay`, `SniperTutorialController`, and shared `SpatialAudioBusManager` across [`main_menu_controller.gd`](file:///h:/sniper/game/ui/main_menu_controller.gd) and [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd), updated [`USER_GUIDE.md`](file:///h:/sniper/docs/USER_GUIDE.md) (`v3.0.0`), and added [`test_settings_remapping_and_tutorial.gd`](file:///h:/sniper/tests/integration/test_settings_remapping_and_tutorial.gd) in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=594 Failed=0` twice consecutively (`exit 0`, zero script errors or leaks).
+- Intel Arc `130T` Vulkan `Forward+` UI captures verified under [`tests/visual_baseline/subphase_23_2/`](file:///h:/sniper/tests/visual_baseline/subphase_23_2/proving_ground_settings_overlay.png); `--smoke-boot`, `validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `tests/asset/test_asset_pipeline.py` all exited `0`.

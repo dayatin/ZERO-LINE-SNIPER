@@ -49,6 +49,9 @@ var _boreal_outpost: BorealOutpostLevel
 var _arid_canyon: AridCanyonLevel
 var _ambience_ctrl: EnvironmentalAmbienceController = null
 var _music_director: AdaptiveMusicDirector = null
+var _audio_bus_mgr: SpatialAudioBusManager = null
+var _settings_overlay: SettingsControlsOverlay = null
+var _tutorial_ctrl: SniperTutorialController = null
 var _cin_rig: CinematicCameraRig = null
 var _cin_sequencer: CinematicSequencer = null
 var _cutscene_director: CutsceneDirector = null
@@ -196,13 +199,19 @@ func _bootstrap_services() -> void:
 	if not EventBus.mission_outcome_recorded.is_connected(_on_app_mission_outcome_recorded):
 		EventBus.mission_outcome_recorded.connect(_on_app_mission_outcome_recorded)
 
+	_audio_bus_mgr = SpatialAudioBusManager.new()
+	_audio_bus_mgr.ensure_buses()
+	ServiceRegistry.register_service(&"spatial_audio_bus_manager", _audio_bus_mgr)
+
 	_ambience_ctrl = EnvironmentalAmbienceController.new()
 	_ambience_ctrl.name = "AppAmbienceController"
+	_ambience_ctrl.bus_manager = _audio_bus_mgr
 	add_child(_ambience_ctrl)
 	ServiceRegistry.register_service(&"environmental_ambience", _ambience_ctrl)
 
 	_music_director = AdaptiveMusicDirector.new()
 	_music_director.name = "AppMusicDirector"
+	_music_director.bus_manager = _audio_bus_mgr
 	add_child(_music_director)
 	ServiceRegistry.register_service(&"adaptive_music", _music_director)
 
@@ -411,17 +420,6 @@ func _build_bootstrap_overlay() -> void:
 
 	_pause_menu = MainMenuAndPauseController.new()
 	canvas.add_child(_pause_menu)
-	_pause_menu.bind_systems(platform, input_profiles, null, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel, _armory_overlay)
-	_pause_menu.bind_progression(_app_progression)
-	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
-
-	_mission_debrief = MissionDebriefOverlay.new()
-	_mission_debrief.auto_listen_events = false
-	_mission_debrief.bind_progression(_app_progression)
-	if ui_breakpoints != null and ui_breakpoints.tokens != null:
-		_mission_debrief.theme = ui_breakpoints.tokens.build_godot_theme()
-	canvas.add_child(_mission_debrief)
-	ServiceRegistry.register_service(&"mission_debrief", _mission_debrief)
 
 	_cin_rig = CinematicCameraRig.new()
 	_cin_rig.name = "AppCinCameraRig"
@@ -443,8 +441,38 @@ func _build_bootstrap_overlay() -> void:
 	_bullet_follow_cam.min_qualify_distance_m = 85.0
 	_bullet_follow_cam.cin_rig = _cin_rig
 	_bullet_follow_cam.player_rig = _player._camera_rig if _player != null else null
+	_bullet_follow_cam.bus_manager = _audio_bus_mgr
 	add_child(_bullet_follow_cam)
 	ServiceRegistry.register_service(&"bullet_follow_camera", _bullet_follow_cam)
+
+	_settings_overlay = SettingsControlsOverlay.new()
+	canvas.add_child(_settings_overlay)
+	_settings_overlay.bind_systems(platform, input_profiles, _audio_bus_mgr, ui_breakpoints, _player, _scope_overlay, _tactical_hud, _accessibility_profile, _bullet_follow_cam)
+	_settings_overlay.load_and_apply_saved_settings()
+	_settings_overlay.overlay_closed.connect(func() -> void: sync_mouse_capture_mode())
+	_settings_overlay.settings_changed.connect(func(_snap: Dictionary) -> void:
+		if _pause_menu != null:
+			_pause_menu._sync_labels()
+	)
+	ServiceRegistry.register_service(&"settings_overlay", _settings_overlay)
+
+	_tutorial_ctrl = SniperTutorialController.new()
+	_tutorial_ctrl.name = "AppSniperTutorial"
+	add_child(_tutorial_ctrl)
+	_tutorial_ctrl.attach_ui_parent(canvas, _tactical_hud)
+	ServiceRegistry.register_service(&"sniper_tutorial", _tutorial_ctrl)
+
+	_pause_menu.bind_systems(platform, input_profiles, _audio_bus_mgr, _tactical_hud, ui_breakpoints, _touch_overlay, _mission_planning, _accessibility_panel, _shot_telemetry, _photo_mode, _player, _freeroam_overlay, _challenge_panel, _scenario_editor_panel, _armory_overlay, _settings_overlay)
+	_pause_menu.bind_progression(_app_progression)
+	ServiceRegistry.register_service(&"pause_menu", _pause_menu)
+
+	_mission_debrief = MissionDebriefOverlay.new()
+	_mission_debrief.auto_listen_events = false
+	_mission_debrief.bind_progression(_app_progression)
+	if ui_breakpoints != null and ui_breakpoints.tokens != null:
+		_mission_debrief.theme = ui_breakpoints.tokens.build_godot_theme()
+	canvas.add_child(_mission_debrief)
+	ServiceRegistry.register_service(&"mission_debrief", _mission_debrief)
 
 	_cinematic_fade_rect = ColorRect.new()
 	_cinematic_fade_rect.name = "AppCinematicFadeRect"
@@ -454,6 +482,7 @@ func _build_bootstrap_overlay() -> void:
 	canvas.add_child(_cinematic_fade_rect)
 
 	_pause_menu.launch_proving_ground_requested.connect(func() -> void: switch_to_proving_ground())
+	_pause_menu.launch_tutorial_requested.connect(func() -> void: start_guided_tutorial())
 	_pause_menu.launch_campaign_op_requested.connect(func(mid: String) -> void: deploy_to_campaign_op(mid))
 	_pause_menu.return_to_main_menu_requested.connect(func() -> void: sync_mouse_capture_mode())
 	_mission_planning.deployment_confirmed.connect(_on_planning_deployment_confirmed)
@@ -555,8 +584,22 @@ func switch_to_proving_ground() -> Dictionary:
 	return res
 
 
+func start_guided_tutorial() -> bool:
+	if _proving_ground == null:
+		switch_to_proving_ground()
+	if _player != null:
+		_player.position = Vector3(0.0, 0.08, 0.0)
+	if _tutorial_ctrl == null:
+		return false
+	var ok: bool = _tutorial_ctrl.start_tutorial(_player, _tactical_hud)
+	sync_mouse_capture_mode()
+	return ok
+
+
 func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_env: Dictionary = {}) -> Dictionary:
 	_cancel_active_cinematics()
+	if _tutorial_ctrl != null and _tutorial_ctrl.tutorial_active:
+		_tutorial_ctrl.cancel_tutorial()
 	var tgt_level: String = "arid_canyon" if mission_id == "op_glass_watchtower" else "boreal_outpost"
 	var res: Dictionary = _scene_director.switch_level(
 		self,
@@ -635,6 +678,8 @@ func is_any_modal_open() -> bool:
 	if _armory_overlay != null and _armory_overlay.overlay_open:
 		return true
 	if _accessibility_panel != null and _accessibility_panel.panel_open:
+		return true
+	if _settings_overlay != null and _settings_overlay.overlay_open:
 		return true
 	if _shot_telemetry != null and _shot_telemetry.debrief_open:
 		return true
@@ -847,6 +892,8 @@ func _refresh_overlay() -> void:
 func _input(event: InputEvent) -> void:
 	if platform == null:
 		return
+	if _settings_overlay != null and _settings_overlay.overlay_open and not _settings_overlay.listening_action.is_empty():
+		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -866,7 +913,10 @@ func _input(event: InputEvent) -> void:
 				_cutscene_director.skip_cutscene()
 				get_viewport().set_input_as_handled()
 				return
-		if kc == KEY_F6:
+		if kc == KEY_F5 and _settings_overlay != null:
+			_settings_overlay.toggle_overlay()
+			sync_mouse_capture_mode()
+		elif kc == KEY_F6:
 			cycle_bullet_cam_policy()
 		elif kc == KEY_F9:
 			_touch_preview_forced = not _touch_preview_forced
@@ -898,6 +948,10 @@ func _input(event: InputEvent) -> void:
 			_scenario_editor_panel.toggle_panel()
 			sync_mouse_capture_mode()
 		elif kc == KEY_ESCAPE and _pause_menu != null:
+			if _settings_overlay != null and _settings_overlay.overlay_open:
+				_settings_overlay.toggle_overlay(false)
+				sync_mouse_capture_mode()
+				return
 			_pause_menu.toggle_menu()
 			sync_mouse_capture_mode()
 	platform.input.process_input_event(event)
@@ -946,6 +1000,8 @@ func _process(delta: float) -> void:
 	telemetry.record_frame(delta)
 	if _range_director != null:
 		_range_director.step_drill(delta)
+	if _tutorial_ctrl != null:
+		_tutorial_ctrl.step_tutorial(delta, _player)
 	if _app_mission_mgr != null and _player != null:
 		_app_mission_mgr.step_mission(delta, _player.global_position, true)
 	if _tactical_hud != null:
@@ -1606,6 +1662,13 @@ func _apply_baseline_view_preset() -> void:
 	elif _visual_baseline_view == "armory" and _armory_overlay != null:
 		_armory_overlay.toggle_overlay(true)
 		sync_mouse_capture_mode()
+		return
+	elif _visual_baseline_view == "settings_overlay" and _settings_overlay != null:
+		_settings_overlay.toggle_overlay(true)
+		sync_mouse_capture_mode()
+		return
+	elif _visual_baseline_view == "tutorial" and _tutorial_ctrl != null:
+		start_guided_tutorial()
 		return
 	elif _visual_baseline_view == "live_op" and _boreal_outpost != null:
 		deploy_to_campaign_op("op_frostline_relay")
