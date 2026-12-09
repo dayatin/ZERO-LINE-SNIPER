@@ -1,0 +1,27 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\weapons\\wpn_s90_whisper_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 6,
+  "materials_checked": [
+    "MAT_S90_BronzeHardware",
+    "MAT_S90_CoatedLens",
+    "MAT_S90_CompositeSlate",
+    "MAT_S90_NitrideSteel",
+    "MAT_S90_OpticMatte",
+    "MAT_S90_ThermalWrap"
+  ],
+  "triangles": {
+    "LOD0": 5844,
+    "LOD1": 84,
+    "LOD2": 0,
+    "LOD3": 0,
+    "COLLISION": 0,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 12000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": [
+    "No dedicated collision mesh (*_COL) found"
+  ]
+}

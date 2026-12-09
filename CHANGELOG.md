@@ -791,3 +791,14 @@
 ### Validated
 - Inspected all 9 Blender `4.5.10 LTS` Cycles renders (`art-source/characters/previews/`: turntable, crouch ROM & front face close-ups), `validate_asset.py --require-humanoid-rig` `PASS`, and `validate_rig_rom.py` `PASS` (`0` invalid vertices); verified `90/90` assets (`60,362,414` bytes SHA-256) via `audit_provenance_and_deps.py` & `test_asset_pipeline.py`.
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=540 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan captures visually inspected under `tests/visual_baseline/subphase_16_1/` (`BorealOutpost` `572` draw calls `forward_plus` / `128` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `175` / `47` draw calls).
+
+
+
+## [Stage 16 — Subphase 16.2] — 2026-12-09 (Hero Weapons & Multi-Coated Optical Lenses)
+### Added / Updated
+- Overhauled [`build_mr762_talon_weapon.py`](file:///h:/sniper/tools/blender/build_mr762_talon_weapon.py) (`wpn_mr762_talon_v1.glb`, `LOD0=9,036` tris: 8-flute precision barrel, M-LOK handguard, 22-slot Picatinny rail, knurled suppressor, knurled FFP optic turrets, throw lever & telescopic bipod) and [`build_p9c_kestrel_weapon.py`](file:///h:/sniper/tools/blender/build_p9c_kestrel_weapon.py) (`wpn_p9c_kestrel_v1.glb`, `LOD0=3,332` tris: milled slide serrations, 3-dot tritium sights, stippled finger-groove frame & knurled suppressor).
+- Created [`build_s90_whisper_weapon.py`](file:///h:/sniper/tools/blender/build_s90_whisper_weapon.py) (`wpn_s90_whisper_v1.glb`, `LOD0=5,844` tris: integrally suppressed shrouded barrel + thermal wrap, folding chassis stock, 1-8x24 LPVO & bipod) wired into [`weapon_viewmodel_rig.gd`](file:///h:/sniper/game/weapons/weapon_viewmodel_rig.gd) and [`character_visual_rig.gd`](file:///h:/sniper/game/characters/character_visual_rig.gd).
+- Created [`optic_coated_glass.gdshader`](file:///h:/sniper/game/world/shaders/optic_coated_glass.gdshader) and upgraded [`scope_lens.gdshader`](file:///h:/sniper/game/world/shaders/scope_lens.gdshader) with dark multi-coated Fresnel AR lens optics (resolving the `DEFECT-005` cyan scope lens issue), and extended [`test_weapon_viewmodel_rig.gd`](file:///h:/sniper/tests/integration/test_weapon_viewmodel_rig.gd).
+### Validated
+- Inspected all 3 Blender `4.5.10 LTS` Cycles studio renders & `validate_asset.py` `PASS` reports; verified `91/91` assets (`61,232,678` bytes SHA-256) via `audit_provenance_and_deps.py` & `test_asset_pipeline.py`.
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=541 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings); Intel Arc `130T` Vulkan first-person captures visually verified under `tests/visual_baseline/subphase_16_2/` (`BorealOutpost` `591` draw calls `forward_plus` / `128` draw calls `mobile` tag `<= 250` cap; `ProvingGround` `185` / `47` draw calls).

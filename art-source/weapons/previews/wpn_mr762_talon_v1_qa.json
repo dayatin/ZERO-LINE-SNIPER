@@ -11,13 +11,14 @@
     "MAT_Talon_ScopeAnodized"
   ],
   "triangles": {
-    "LOD0": 1148,
-    "LOD1": 68,
+    "LOD0": 9036,
+    "LOD1": 84,
     "LOD2": 0,
+    "LOD3": 0,
     "COLLISION": 0,
     "OTHER": 0
   },
-  "max_lod0_tris": 32000,
+  "max_lod0_tris": 12000,
   "status": "PASS",
   "errors": [],
   "warnings": [

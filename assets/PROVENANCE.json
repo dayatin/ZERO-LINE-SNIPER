@@ -87,9 +87,9 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
       "author": "Zero Line Weapons Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified grip angle and lower stock strut alignment)",
-      "asset_sha256": "b92335c4139b238f584072d329b596d95cfc680219d52cbdd5a1cd87c9db47d9",
-      "size_bytes": 88912
+      "visual_qa_status": "Approved (Subphase 16.2 hero overhaul: LOD0=9036 tris, fluted barrel, M-LOK handguard, Picatinny rail, knurled optic turrets & dark coated glass)",
+      "asset_sha256": "8dc261545dca5b793a0429093d145d39923fc0e710196697e5944c13ce7858c2",
+      "size_bytes": 472848
     },
     {
       "id": "wpn_p9c_kestrel_v1",
@@ -103,9 +103,25 @@
       "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
       "author": "Zero Line Weapons Artist / Chief Orchestrator",
       "license": "Project-Original",
-      "visual_qa_status": "Approved (re-rendered & verified flush magazine basepad and grip alignment)",
-      "asset_sha256": "aa1f7b4e67f9c838c12348f703425a940d6419b834d0ccf9116ceffede9a8bf4",
-      "size_bytes": 19536
+      "visual_qa_status": "Approved (Subphase 16.2 hero overhaul: LOD0=3332 tris, slide serrations, 3-dot tritium sights, stippled frame & knurled suppressor)",
+      "asset_sha256": "8010127007e13c39c165ea95603e8376e14a7e259f9c82d9d7fb0de3665ca76d",
+      "size_bytes": 205600
+    },
+    {
+      "id": "wpn_s90_whisper_v1",
+      "category": "weapons",
+      "asset_path": "assets/weapons/wpn_s90_whisper_v1.glb",
+      "source_file": "art-source/weapons/wpn_s90_whisper_v1.blend",
+      "generator_script": "tools/blender/build_s90_whisper_weapon.py",
+      "preview_render": "art-source/weapons/previews/wpn_s90_whisper_v1_preview.png",
+      "qa_report": "art-source/weapons/previews/wpn_s90_whisper_v1_qa.json",
+      "tool": "Blender 4.5.10 LTS",
+      "export_preset": "glTF 2.0 Binary (.glb, Y-up, applied transforms, articulated LOD0 parts + LOD1)",
+      "author": "Zero Line Weapons Artist / Chief Orchestrator",
+      "license": "Project-Original",
+      "visual_qa_status": "Approved (Subphase 16.2 new integrally suppressed subsonic tactical rifle with thermal wrap, compact 1-8x24 LPVO & dark coated glass, LOD0=5844 tris)",
+      "asset_sha256": "49e508e64658a6896e7e743afb1c8d10d7edb6203a79c7f88b664d1d251542e9",
+      "size_bytes": 300264
     },
     {
       "id": "chr_humanoid_ref_v1",

@@ -177,6 +177,28 @@ func run_tests_with_host(host: Node) -> Dictionary:
 			rig.active_weapon_id, slide_after_shot_z, slide_rest_pos.z, str(hidden_under_scope), str(rig.visible)
 		])
 
+	# 6. Verify S90 Whisper .glb articulated parts + multi-coated optic ShaderMaterial binding
+	var s90_bolt := rig.get_part_node("s90_whisper", "S90_Bolt_LOD0") if rig != null else null
+	var s90_mag := rig.get_part_node("s90_whisper", "S90_Magazine_LOD0") if rig != null else null
+	var s90_bipod := rig.get_part_node("s90_whisper", "S90_Bipod_LOD0") if rig != null else null
+	var s90_optic := rig.get_part_node("s90_whisper", "S90_Optic_LOD0") if rig != null else null
+	var s90_lod1 := rig.get_part_node("s90_whisper", "S90_Body_LOD1") if rig != null else null
+	var lens_shader_ok: bool = false
+	for opt_n: Node3D in [rig.get_part_node("mr762_talon", "Talon_Optic_LOD0"), s90_optic]:
+		if opt_n is MeshInstance3D and (opt_n as MeshInstance3D).mesh != null:
+			var omi := opt_n as MeshInstance3D
+			for si: int in range(omi.mesh.get_surface_count()):
+				var ov: Material = omi.get_surface_override_material(si)
+				if ov is ShaderMaterial:
+					lens_shader_ok = true
+	if s90_bolt != null and s90_mag != null and s90_bipod != null and s90_optic != null and s90_lod1 != null and not s90_lod1.visible and lens_shader_ok:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("S90 Whisper parts or coated optic ShaderMaterial failed (s90_ok=%s lens_shader=%s)" % [
+			str(s90_bolt != null and s90_optic != null), str(lens_shader_ok)
+		])
+
 	pg.queue_free()
 	await tree.process_frame
 	await tree.process_frame

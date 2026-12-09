@@ -539,7 +539,7 @@
       ],
       "risks": ["RISK-003"],
       "defects": ["DEFECT-005 (character anatomical & facial half RESOLVED; hero weapon/optics targeted in 16.2)"],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "16.2",
@@ -550,13 +550,29 @@
       "objective": "Overhaul MR-762 Talon and P9C Kestrel to hero fidelity (knurled turrets, picatinny rails, fasteners, dark coated optical lens shader, bipod/suppressor) and create the missing S90 Whisper .glb (DEFECT-005).",
       "dependencies": ["16.1"],
       "agents": ["character-artist-3d", "material-texture-artist", "technical-artist-pipeline"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.90, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {},
-      "deliverables": ["tools/blender/build_mr762_talon_weapon.py", "tools/blender/build_p9c_kestrel_weapon.py", "tools/blender/build_s90_whisper_weapon.py", "game/weapons/weapon_viewmodel_rig.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 2.05, "elapsed_hours": 0.78, "tokens_used": 41000},
+      "deliverables": [
+        "tools/blender/build_mr762_talon_weapon.py",
+        "tools/blender/build_p9c_kestrel_weapon.py",
+        "tools/blender/build_s90_whisper_weapon.py",
+        "game/world/shaders/optic_coated_glass.gdshader",
+        "game/world/shaders/scope_lens.gdshader",
+        "game/weapons/weapon_viewmodel_rig.gd",
+        "game/characters/character_visual_rig.gd",
+        "tests/integration/test_weapon_viewmodel_rig.gd",
+        "assets/PROVENANCE.json",
+        "tests/visual_baseline/subphase_16_2/"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validation PASS + Cycles QA previews (wpn_mr762_talon_v1 LOD0=9036 tris, wpn_p9c_kestrel_v1 LOD0=3332 tris, wpn_s90_whisper_v1 LOD0=5844 tris)",
+        "91/91 SHA-256 registered assets (61,232,678 bytes) verified across assets/PROVENANCE.json & test_asset_pipeline.py",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=541 Failed=0 twice consecutively (exit 0)",
+        "Intel Arc 130T Vulkan captures visually verified (cyan scope lens eliminated via optic_coated_glass.gdshader; BorealOutpost 128 mobile draw calls <= 250 cap, ProvingGround 47 mobile draw calls)"
+      ],
       "risks": ["RISK-003"],
-      "defects": ["DEFECT-005"],
+      "defects": ["DEFECT-005 FULLY RESOLVED: hero anatomical characters + hero weapons & multi-coated optical lenses"],
       "approval": "PENDING"
     },
     {
@@ -568,7 +584,7 @@
       "objective": "Upgrade locomotion blending, slope/stair foot placement IK, prone terrain conformity, weapon bracing transitions, breathing cycles, and facial expression/eye-look drivers to eliminate foot sliding and clipping.",
       "dependencies": ["16.2"],
       "agents": ["rigging-animation-specialist", "gameplay-engine-engineer"],
-      "status": "NOT_STARTED",
+      "status": "PLANNED",
       "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
       "actuals": {},
       "deliverables": ["game/characters/full_body_ik_solver.gd", "game/characters/locomotion_anim_controller.gd", "game/characters/motion_warper.gd"],

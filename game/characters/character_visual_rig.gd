@@ -9,6 +9,7 @@ extends Node3D
 const WEAPON_PATHS := {
 	"mr762_talon": "res://assets/weapons/wpn_mr762_talon_v1.glb",
 	"p9c_kestrel": "res://assets/weapons/wpn_p9c_kestrel_v1.glb",
+	"s90_whisper": "res://assets/weapons/wpn_s90_whisper_v1.glb",
 }
 
 @export var character_glb_path: String = "res://assets/characters/chr_operator_sniper_v1.glb"

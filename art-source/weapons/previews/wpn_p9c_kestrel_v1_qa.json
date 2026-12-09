@@ -3,18 +3,21 @@
   "blender_version": "4.5.10 LTS",
   "mesh_objects": 4,
   "materials_checked": [
+    "MAT_Kestrel_MatchBarrel",
     "MAT_Kestrel_NitrideSteel",
     "MAT_Kestrel_PolymerFrame",
+    "MAT_Kestrel_StippledGrip",
     "MAT_Kestrel_TritiumSight"
   ],
   "triangles": {
-    "LOD0": 164,
-    "LOD1": 40,
+    "LOD0": 3332,
+    "LOD1": 60,
     "LOD2": 0,
+    "LOD3": 0,
     "COLLISION": 0,
     "OTHER": 0
   },
-  "max_lod0_tris": 12000,
+  "max_lod0_tris": 7000,
   "status": "PASS",
   "errors": [],
   "warnings": [

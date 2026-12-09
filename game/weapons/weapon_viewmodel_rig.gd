@@ -9,7 +9,9 @@ extends Node3D
 const WEAPON_SCENE_PATHS := {
 	"mr762_talon": "res://assets/weapons/wpn_mr762_talon_v1.glb",
 	"p9c_kestrel": "res://assets/weapons/wpn_p9c_kestrel_v1.glb",
+	"s90_whisper": "res://assets/weapons/wpn_s90_whisper_v1.glb",
 }
+const OPTIC_COATED_GLASS_SHADER := "res://world/shaders/optic_coated_glass.gdshader"
 
 const RIFLE_HIP_POS := Vector3(0.20, -0.21, -0.44)
 const RIFLE_ADS_POS := Vector3(0.0, -0.088, -0.30)
@@ -56,7 +58,30 @@ func ensure_weapons_loaded() -> void:
 		inst.visible = false
 		add_child(inst)
 		_models[wid] = inst
+		_apply_coated_optics_shader(inst)
 		_register_articulated_parts(wid, inst)
+
+
+func _apply_coated_optics_shader(root: Node3D) -> void:
+	if not ResourceLoader.exists(OPTIC_COATED_GLASS_SHADER):
+		return
+	var sh := ResourceLoader.load(OPTIC_COATED_GLASS_SHADER) as Shader
+	if sh == null:
+		return
+	var glass_mat := ShaderMaterial.new()
+	glass_mat.shader = sh
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c: Node in n.get_children():
+			stack.append(c)
+		if n is MeshInstance3D:
+			var mi := n as MeshInstance3D
+			if mi.mesh != null:
+				for si: int in range(mi.mesh.get_surface_count()):
+					var sm: Material = mi.mesh.surface_get_material(si)
+					if sm != null and "CoatedLens" in sm.resource_name:
+						mi.set_surface_override_material(si, glass_mat)
 
 
 func _register_articulated_parts(wid: String, root: Node3D) -> void:
@@ -64,6 +89,8 @@ func _register_articulated_parts(wid: String, root: Node3D) -> void:
 	var part_names: Array[String] = []
 	if wid == "mr762_talon":
 		part_names = ["Talon_Body_LOD0", "Talon_Optic_LOD0", "Talon_Bolt_LOD0", "Talon_Magazine_LOD0", "Talon_Bipod_LOD0", "Talon_Body_LOD1"]
+	elif wid == "s90_whisper":
+		part_names = ["S90_Body_LOD0", "S90_Optic_LOD0", "S90_Bolt_LOD0", "S90_Magazine_LOD0", "S90_Bipod_LOD0", "S90_Body_LOD1"]
 	else:
 		part_names = ["Kestrel_Frame_LOD0", "Kestrel_Slide_LOD0", "Kestrel_Magazine_LOD0", "Kestrel_Frame_LOD1"]
 
@@ -169,7 +196,7 @@ func update_rig(
 	# Hide full 3D viewmodel when full-screen magnified optic overlay occupies viewport
 	visible = is_first_person and not (optic_overlay_visible and not pip_scope_active)
 
-	var is_rifle: bool = (slot.spec.category == "bolt_action_rifle")
+	var is_rifle: bool = (slot.spec.slot == "primary" or "rifle" in slot.spec.category)
 	if wc.shots_fired_total != _last_shots_fired_total:
 		if wc.shots_fired_total > _last_shots_fired_total:
 			trigger_shot_impulse(is_rifle)
@@ -241,10 +268,11 @@ func _update_articulated_parts(
 		return
 	var pmap: Dictionary = _parts[wid]
 
-	if wid == "mr762_talon":
+	if wid == "mr762_talon" or wid == "s90_whisper":
+		var pfx: String = "Talon" if wid == "mr762_talon" else "S90"
 		bolt_cycle_progress = 0.0
-		if pmap.has("Talon_Bolt_LOD0"):
-			var b_entry: Dictionary = pmap["Talon_Bolt_LOD0"]
+		if pmap.has(pfx + "_Bolt_LOD0"):
+			var b_entry: Dictionary = pmap[pfx + "_Bolt_LOD0"]
 			var bolt := b_entry["node"] as Node3D
 			var rest_pos: Vector3 = b_entry["rest_pos"]
 			var rest_rot: Vector3 = b_entry["rest_rot"]
@@ -265,20 +293,23 @@ func _update_articulated_parts(
 					lift = 1.0 - ((bp - 0.80) / 0.20)
 				bolt.position = rest_pos + Vector3(0.0, 0.0, 0.095 * pull)
 				bolt.rotation = rest_rot + Vector3(0.0, 0.0, deg_to_rad(58.0) * lift)
+			elif wid == "s90_whisper" and slide_blowback_amount > 0.01:
+				bolt.position = rest_pos + Vector3(0.0, 0.0, 0.065 * slide_blowback_amount)
+				bolt.rotation = rest_rot
 			else:
 				bolt.position = rest_pos
 				bolt.rotation = rest_rot
 
-		if pmap.has("Talon_Magazine_LOD0"):
-			var m_entry: Dictionary = pmap["Talon_Magazine_LOD0"]
+		if pmap.has(pfx + "_Magazine_LOD0"):
+			var m_entry: Dictionary = pmap[pfx + "_Magazine_LOD0"]
 			var mag := m_entry["node"] as Node3D
 			var m_rest_pos: Vector3 = m_entry["rest_pos"]
 			var m_rest_rot: Vector3 = m_entry["rest_rot"]
 			mag.position = m_rest_pos + Vector3(0.0, -0.145 * magazine_drop_amount, 0.015 * magazine_drop_amount)
 			mag.rotation = m_rest_rot + Vector3(deg_to_rad(-10.0) * magazine_drop_amount, 0.0, 0.0)
 
-		if pmap.has("Talon_Bipod_LOD0"):
-			var bp_entry: Dictionary = pmap["Talon_Bipod_LOD0"]
+		if pmap.has(pfx + "_Bipod_LOD0"):
+			var bp_entry: Dictionary = pmap[pfx + "_Bipod_LOD0"]
 			var bipod := bp_entry["node"] as Node3D
 			var bp_rest_rot: Vector3 = bp_entry["rest_rot"]
 			var target_deploy: float = 1.0 if wc.bipod_deployed else 0.0

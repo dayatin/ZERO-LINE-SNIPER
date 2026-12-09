@@ -164,9 +164,9 @@
 | **15** | 15A | **15.1** | Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors | 14.3 | `Completed` | `2.60 h` | `~1.95 h` | `56k` | Approved |
 | **15** | 15B | **15.2** | Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines & Signs | 15.1 | `Completed` | `2.20 h` | `~1.85 h` | `44k` | Approved |
 | **15** | 15C | **15.3** | Blender Vehicles, Storytelling Props & Zero-Primitive Runtime Audit | 15.2 | `Completed` | `2.00 h` | `~1.65 h` | `36k` | Approved |
-| **16** | 16A | **16.1** | High-Detail Anatomical Characters (`8k–15k` LOD0), Faces, Eyes, Hair & NPC Variation | 15.3 | `Completed` | `2.80 h` | `~2.45 h` | `45k` | Pending |
-| **16** | 16B | **16.2** | High-Detail Hero Rifles (`MR-762`, `P9C`, New `S90 Whisper` `.glb`) & Optics | 16.1 | `Planned` | `2.40 h` | Pending | `54k` | Pending |
-| **16** | 16C | **16.3** | Full-Body IK Slope Adaptation, Motion Warping, Breathing & Facial Expressions | 16.2 | `NOT_STARTED` | `2.20 h` | Pending | `50k` | Locked |
+| **16** | 16A | **16.1** | High-Detail Anatomical Characters (`8k–15k` LOD0), Faces, Eyes, Hair & NPC Variation | 15.3 | `Completed` | `2.80 h` | `~2.45 h` | `45k` | Approved |
+| **16** | 16B | **16.2** | High-Detail Hero Rifles (`MR-762`, `P9C`, New `S90 Whisper` `.glb`) & Optics | 16.1 | `Completed` | `2.40 h` | `~2.05 h` | `41k` | Pending |
+| **16** | 16C | **16.3** | Full-Body IK Slope Adaptation, Motion Warping, Breathing & Facial Expressions | 16.2 | `Planned` | `2.20 h` | Pending | `50k` | Pending |
 | **17** | 17A | **17.1** | Daily Human Schedules, Occupations, Civilian Reactions & Ambient Traffic | 16.3 | `NOT_STARTED` | `2.20 h` | Pending | `50k` | Locked |
 | **17** | 17B | **17.2** | Persistent Snow/Mud Footprints, Disturbed Foliage & Environmental Damage | 17.1 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
 | **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
