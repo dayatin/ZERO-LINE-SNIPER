@@ -13,6 +13,7 @@ const MAX_LEAN_ROLL_RAD := deg_to_rad(10.0)
 
 @export var base_fov: float = 70.0
 @export var ads_fov: float = 42.0
+@export var binoculars_fov: float = 12.9
 @export var camera_shake_enabled: bool = true
 
 var yaw: float = 0.0
@@ -20,6 +21,7 @@ var pitch: float = 0.0
 var third_person_requested: bool = false
 var is_first_person_active: bool = true
 var pip_scope_active: bool = false
+var binoculars_active: bool = false
 var current_lean_amount: float = 0.0
 
 var fp_pivot: Node3D
@@ -57,6 +59,28 @@ func _ensure_nodes() -> void:
 func apply_aim_delta(aim_delta: Vector2) -> void:
 	yaw -= aim_delta.x
 	pitch = clampf(pitch - aim_delta.y, PITCH_MIN_RAD, PITCH_MAX_RAD)
+
+
+func reset_camera(target_yaw: Variant = null) -> void:
+	pitch = 0.0
+	if target_yaw != null:
+		yaw = float(target_yaw)
+	_lean_smooth = 0.0
+	current_lean_amount = 0.0
+	_bob_time = 0.0
+	_sway_time = 0.0
+	if camera != null:
+		var target_rot := Vector3(0.0, yaw, 0.0)
+		if is_inside_tree():
+			camera.global_rotation = target_rot
+		else:
+			camera.rotation = target_rot
+		if not ads_or_bino_active_check():
+			camera.fov = base_fov
+
+
+func ads_or_bino_active_check() -> bool:
+	return binoculars_active
 
 
 func compute_tp_desired_position(eye_world_pos: Vector3) -> Vector3:
@@ -131,8 +155,8 @@ func update_camera(
 		_bob_time += delta * (4.5 + speed_mps * 1.1)
 		bob_y = sin(_bob_time) * clampf(speed_mps * 0.004, 0.0, 0.024)
 
-	# Auto-return to First-Person when aiming down sights (GDD §1.2)
-	var want_tp: bool = third_person_requested and not ads_active
+	# Auto-return to First-Person when aiming down sights or looking through binoculars
+	var want_tp: bool = third_person_requested and not ads_active and not binoculars_active
 	is_first_person_active = not want_tp
 	_tp_blend = move_toward(_tp_blend, 1.0 if want_tp else 0.0, delta * 7.0)
 
@@ -162,5 +186,9 @@ func update_camera(
 	else:
 		camera.position = final_world
 		camera.rotation = target_rot
-	var target_fov: float = ads_fov if (ads_active and not pip_scope_active) else base_fov
+	var target_fov: float = base_fov
+	if ads_active and not pip_scope_active:
+		target_fov = ads_fov
+	elif binoculars_active and not ads_active:
+		target_fov = binoculars_fov
 	camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 12.0, 0.0, 1.0))

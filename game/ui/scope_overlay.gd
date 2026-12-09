@@ -25,7 +25,7 @@ var _pip_display: TextureRect
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_build_layers()
@@ -34,6 +34,7 @@ func _ready() -> void:
 func _build_layers() -> void:
 	if _lens_rect != null:
 		return
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_pip_display = TextureRect.new()
 	_pip_display.name = "PiPLensDisplay"
@@ -45,7 +46,7 @@ func _build_layers() -> void:
 
 	_lens_rect = ColorRect.new()
 	_lens_rect.name = "ScopeLensShaderRect"
-	_lens_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lens_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_lens_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shader: Shader = load(LENS_SHADER_PATH) as Shader
 	if shader != null:
@@ -56,19 +57,20 @@ func _build_layers() -> void:
 
 	_reticle_layer = Control.new()
 	_reticle_layer.name = "ReticleVectorLayer"
-	_reticle_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_reticle_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_reticle_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_reticle_layer.draw.connect(_draw_reticle)
 	add_child(_reticle_layer)
 
 	_turret_label = Label.new()
 	_turret_label.name = "TurretReadoutLabel"
-	_turret_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_turret_label.offset_left = -220.0
-	_turret_label.offset_right = 220.0
-	_turret_label.offset_top = 28.0
-	_turret_label.offset_bottom = 58.0
+	_turret_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_turret_label.offset_top = 66.0
+	_turret_label.offset_bottom = 92.0
 	_turret_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_turret_label.add_theme_font_size_override("font_size", 15)
+	_turret_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	_turret_label.add_theme_constant_override("outline_size", 3)
 	add_child(_turret_label)
 
 
@@ -117,6 +119,15 @@ func update_overlay(
 	var vp_size: Vector2 = Vector2(1280.0, 720.0) if DisplayServer.get_name() == "headless" else get_viewport_rect().size
 	if vp_size.y <= 0.0:
 		vp_size = Vector2(1280.0, 720.0)
+	if size.x < 10.0 or size.y < 10.0:
+		position = Vector2.ZERO
+		size = vp_size
+	if _lens_rect != null and _lens_rect.size.x < 10.0:
+		_lens_rect.position = Vector2.ZERO
+		_lens_rect.size = vp_size
+	if _reticle_layer != null and _reticle_layer.size.x < 10.0:
+		_reticle_layer.position = Vector2.ZERO
+		_reticle_layer.size = vp_size
 
 	if _lens_mat != null:
 		_lens_mat.set_shader_parameter("aspect_scale", Vector2(vp_size.x / vp_size.y, 1.0))

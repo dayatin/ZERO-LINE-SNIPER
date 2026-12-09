@@ -830,7 +830,7 @@
       "objective": "Implement deterministic MOUSE_MODE_CAPTURED arbitration, camera_reset action, functional KEY_B Binoculars with 6x-12x scroll zoom and laser rangefinder/spotting (moving ChallengePanel to F7), mouse-wheel optic magnification, and complete weapon/ammo/fire-mode/equipment HUD with dynamic hipfire crosshair.",
       "dependencies": ["18.2"],
       "agents": ["gameplay-controls-engineer", "weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.40,
         "elapsed_hours": 0.90,
@@ -838,7 +838,7 @@
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
-      "actuals": {},
+      "actuals": {"effort_hours": 1.85, "elapsed_hours": 0.65, "tokens_used": 27500},
       "deliverables": [
         "game/core/app_root.gd",
         "game/core/input_profile_manager.gd",
@@ -847,13 +847,24 @@
         "game/weapons/weapon_controller.gd",
         "game/ui/binoculars_overlay.gd",
         "game/ui/tactical_hud_controller.gd",
+        "game/ui/scope_overlay.gd",
+        "game/ui/responsive_safe_container.gd",
+        "game/ui/range_challenge_panel.gd",
+        "game/characters/player_controller.gd",
         "game/core/event_bus.gd",
-        "tests/unit/test_camera_binoculars_and_hud.gd"
+        "game/core/test_harness.gd",
+        "tests/unit/test_camera_binoculars_and_hud.gd",
+        "tests/visual_baseline/subphase_19_1/"
       ],
-      "evidence": [],
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=560 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
+        "Intel Arc 130T Vulkan Forward+ --smoke-boot (10 frames) + visual captures inspected under tests/visual_baseline/subphase_19_1/ (hipfire_hud 190 draw calls, binoculars_hud 100 draw calls LASER RNG 299.5m, scoped_hud 100 draw calls)",
+        "Visual QA caught and fixed ResponsiveSafeContainer CanvasLayer MarginContainer height collapse + ScopeOverlay/BinocularsOverlay PRESET_FULL_RECT sizing and scoped_hud touch-mode leak",
+        "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (723 text files, 0 secrets) all exited 0"
+      ],
       "risks": ["RISK-001", "RISK-002"],
-      "defects": ["DEFECT-007", "DEFECT-008", "DEFECT-009"],
-      "approval": "PENDING"
+      "defects": ["DEFECT-007 FIXED", "DEFECT-008 FIXED", "DEFECT-009 HUD+CROSSHAIR FIXED"],
+      "approval": "APPROVED"
     },
     {
       "id": "19.2",

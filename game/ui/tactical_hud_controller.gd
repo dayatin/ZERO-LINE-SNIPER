@@ -24,8 +24,16 @@ var _vitals_panel: PanelContainer
 var _vitals_label: Label
 var _subtitle_panel: PanelContainer
 var _subtitle_label: Label
+var _hotbar_wrap: CenterContainer
+var _hotbar_panel: PanelContainer
+var _hotbar_label: Label
+var _crosshair_layer: Control
 
 var _cached_sig: String = ""
+var _crosshair_spread_px: float = 10.0
+var _crosshair_visible: bool = true
+var _crosshair_warning: bool = false
+var _is_touch_compact: bool = false
 
 
 func _ready() -> void:
@@ -66,6 +74,7 @@ func _exit_tree() -> void:
 func _build_clusters() -> void:
 	if _weapon_panel != null:
 		return
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_top_bar = HBoxContainer.new()
 	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -120,9 +129,9 @@ func _build_clusters() -> void:
 	add_child(dope_card)
 
 	_subtitle_panel = PanelContainer.new()
-	_subtitle_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_subtitle_panel.offset_left = -280.0
-	_subtitle_panel.offset_right = 280.0
+	_subtitle_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_subtitle_panel.offset_left = 180.0
+	_subtitle_panel.offset_right = -180.0
 	_subtitle_panel.offset_top = -156.0
 	_subtitle_panel.offset_bottom = -104.0
 	_subtitle_panel.visible = false
@@ -131,6 +140,31 @@ func _build_clusters() -> void:
 	_subtitle_label = Label.new()
 	_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle_panel.add_child(_subtitle_label)
+
+	_hotbar_wrap = CenterContainer.new()
+	_hotbar_wrap.name = "EquipmentHotbarWrap"
+	_hotbar_wrap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_hotbar_wrap.offset_top = -46.0
+	_hotbar_wrap.offset_bottom = -8.0
+	_hotbar_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hotbar_wrap)
+
+	_hotbar_panel = PanelContainer.new()
+	_hotbar_panel.name = "EquipmentHotbarPanel"
+	_hotbar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hotbar_wrap.add_child(_hotbar_panel)
+	_hotbar_label = Label.new()
+	_hotbar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hotbar_label.add_theme_font_size_override("font_size", 12)
+	_hotbar_label.text = "[1*] MR-762  [2] P-9C  |  [B] BINO  [R] RELOAD  [HOME] RESET  [K] DOPE"
+	_hotbar_panel.add_child(_hotbar_label)
+
+	_crosshair_layer = Control.new()
+	_crosshair_layer.name = "HipfireCrosshairLayer"
+	_crosshair_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_crosshair_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crosshair_layer.draw.connect(_draw_crosshair)
+	add_child(_crosshair_layer)
 
 
 func toggle_dope_card(force_visible: Variant = null) -> bool:
@@ -146,7 +180,10 @@ func apply_responsive_layout(layout_snap: Dictionary, p_tokens: UiDesignTokens =
 	if tokens != null:
 		theme = tokens.build_godot_theme()
 	var is_compact: bool = bool(layout_snap.get("is_touch_layout", false)) or int(layout_snap.get("hud_columns", 3)) == 1
+	_is_touch_compact = bool(layout_snap.get("is_touch_layout", false))
 	dope_card.set_compact_mode(is_compact)
+	if _hotbar_wrap != null:
+		_hotbar_wrap.visible = not is_cutscene_hidden and not _is_touch_compact
 
 
 func update_state(
@@ -164,24 +201,57 @@ func update_state(
 
 	var w_title: String = "UNARMED"
 	var ammo_spec: AmmoSpec = null
-	var mag_str: String = "0/0"
+	var mag_str: String = "0+0 / 0 | RES: 0 | REM: 0"
+	var fired_str: String = "FIRED: 0"
 	var state_str: String = "READY"
 	var optic_str: String = "1.0x | ZERO 300m"
 	var zero_m: float = 300.0
+	var hotbar_parts: Array[String] = []
+	var empty_or_blocked: bool = false
 
 	if player != null and player.weapon_controller != null:
-		var slot: WeaponController.WeaponSlotInstance = player.weapon_controller.get_active_slot()
-		if slot != null:
-			w_title = "%s [%s]" % [slot.spec.display_name, slot.ammo_id.to_upper()]
-			mag_str = "%s%d / %d" % ["1+" if slot.chambered else "0+", slot.mag_rounds, slot.reserve_rounds]
-			state_str = WeaponController.STATE_NAMES[int(player.weapon_controller.state)]
-			if player.weapon_controller.is_braced:
-				state_str += " BRACED"
-			ammo_spec = player.weapon_controller.database.get_ammo(slot.ammo_id) if player.weapon_controller.database != null else null
-		if player.weapon_controller.optic_controller != null:
-			var oc: OpticController = player.weapon_controller.optic_controller
+		var wc: WeaponController = player.weapon_controller
+		var slot: WeaponController.WeaponSlotInstance = wc.get_active_slot()
+		if slot != null and slot.spec != null:
+			var mode_str: String = "BOLT" if slot.spec.action_type == "bolt_action" else "SEMI"
+			var gear_badges: String = ""
+			if slot.spec.suppressed:
+				gear_badges += " | SUPP"
+			if wc.bipod_deployed or wc.is_braced:
+				gear_badges += " | BIPOD"
+			w_title = "%s [%s] — %s%s" % [slot.spec.display_name, slot.ammo_id.to_upper(), mode_str, gear_badges]
+			var rem_total: int = (1 if slot.chambered else 0) + slot.mag_rounds + slot.reserve_rounds
+			mag_str = "MAG: %s%d/%d  RES: %d  REM: %d" % [
+				"1+" if slot.chambered else "0+",
+				slot.mag_rounds,
+				slot.spec.magazine_capacity,
+				slot.reserve_rounds,
+				rem_total,
+			]
+			fired_str = "FIRED: %d" % wc.shots_fired_total
+			state_str = WeaponController.STATE_NAMES[int(wc.state)]
+			if wc.is_braced:
+				state_str += " [BRACED]"
+			empty_or_blocked = wc.is_barrel_obstructed or (not slot.chambered and slot.mag_rounds == 0)
+			ammo_spec = wc.database.get_ammo(slot.ammo_id) if wc.database != null else null
+
+		for idx: int in range(wc.slots.size()):
+			var s_item: WeaponController.WeaponSlotInstance = wc.slots[idx]
+			if s_item == null or s_item.spec == null:
+				continue
+			var active_mark: String = "*" if idx == wc.active_slot_idx else ""
+			var short_name: String = s_item.spec.display_name.split(" ")[0]
+			hotbar_parts.append("[%d%s] %s" % [idx + 1, active_mark, short_name])
+
+		if player.binoculars_active:
+			optic_str = "BINOCULARS %.0fx" % player.get_binocular_magnification()
+		elif wc.optic_controller != null:
+			var oc: OpticController = wc.optic_controller
 			zero_m = oc.get_zero_distance_m()
 			optic_str = "%.1fx | ZERO %.0fm | W %+d" % [oc.get_magnification(), zero_m, oc.windage_clicks]
+
+	var bino_tag: String = "[B*] BINO" if (player != null and player.binoculars_active) else "[B] BINO"
+	hotbar_parts.append("|  %s  [R] RELOAD  [HOME] RESET  [K] DOPE  [F7] DRILLS" % bino_tag)
 
 	var wind_vec := Vector3.ZERO
 	if wind_field != null and player != null:
@@ -189,11 +259,15 @@ func update_state(
 	elif wind_field != null:
 		wind_vec = wind_field.sample_wind_at(Vector3.ZERO, true)
 
-	_weapon_label.text = "%s\nAMMO: %s | %s" % [w_title, mag_str, state_str]
+	_weapon_label.text = "%s\n%s\n%s | %s" % [w_title, mag_str, fired_str, state_str]
 	_top_center_label.text = "%s | WIND (%.1f, %.1f) m/s\nOBJ: %s" % [optic_str, wind_vec.x, wind_vec.z, mission_line]
 	_vitals_label.text = "%s | STAM %.0f%% | %.0f BPM\n%.1f FPS (%s)" % [
 		stance_str.to_upper(), stam, bpm, float(snap.get("avg_fps", 0.0)), tier_name
 	]
+	if _hotbar_label != null:
+		_hotbar_label.text = "  ".join(hotbar_parts)
+
+	update_crosshair_state(player, empty_or_blocked)
 
 	# Recompute DOPE table strictly when weapon/ammo/zero or wind changes (> 0.25 m/s delta)
 	var wind_bucket: int = roundi(wind_vec.x * 4.0)
@@ -201,6 +275,62 @@ func update_state(
 	if sig != _cached_sig and solver != null and ammo_spec != null:
 		_cached_sig = sig
 		dope_card.recompute_table(solver, ammo_spec, zero_m, wind_vec.x)
+
+
+func update_crosshair_state(player: PlayerController, empty_or_blocked: bool = false, modal_open: bool = false) -> void:
+	_build_clusters()
+	var hide_x: bool = is_cutscene_hidden or modal_open or player == null or player.optic_overlay_active or player.binoculars_active
+	_crosshair_visible = not hide_x
+	_crosshair_warning = empty_or_blocked
+	if player != null:
+		var stance_base: float = 11.0 if player.stance == PlayerController.Stance.STANDING else (8.0 if player.stance == PlayerController.Stance.CROUCHING else 5.5)
+		var spd_add: float = clampf(player.current_speed_mps * 3.8, 0.0, 24.0)
+		var rec_add: float = 0.0
+		if player.weapon_controller != null:
+			rec_add = clampf(player.weapon_controller.recoil_offset_rad.length() * 480.0, 0.0, 22.0)
+		_crosshair_spread_px = stance_base + spd_add + rec_add
+	if _crosshair_layer != null:
+		_crosshair_layer.visible = _crosshair_visible
+		if _crosshair_visible:
+			_crosshair_layer.queue_redraw()
+
+
+func _draw_crosshair() -> void:
+	if not _crosshair_visible or _crosshair_layer == null:
+		return
+	var vp_size: Vector2 = Vector2(1280.0, 720.0) if DisplayServer.get_name() == "headless" else _crosshair_layer.get_viewport_rect().size
+	if vp_size.y <= 0.0:
+		vp_size = Vector2(1280.0, 720.0)
+	var c: Vector2 = vp_size * 0.5
+	var g: float = _crosshair_spread_px
+	var tick_len: float = 8.0
+	var fg := Color(0.96, 0.62, 0.20, 0.90) if _crosshair_warning else Color(0.86, 0.94, 0.88, 0.86)
+	var bg := Color(0.04, 0.05, 0.05, 0.65)
+	for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var p0: Vector2 = c + dir * g
+		var p1: Vector2 = c + dir * (g + tick_len)
+		_crosshair_layer.draw_line(p0, p1, bg, 3.0)
+		_crosshair_layer.draw_line(p0, p1, fg, 1.4)
+	_crosshair_layer.draw_circle(c, 2.2, bg)
+	_crosshair_layer.draw_circle(c, 1.3, fg)
+
+
+func get_weapon_text() -> String:
+	_build_clusters()
+	return _weapon_label.text if _weapon_label != null else ""
+
+
+func get_hotbar_text() -> String:
+	_build_clusters()
+	return _hotbar_label.text if _hotbar_label != null else ""
+
+
+func is_crosshair_visible() -> bool:
+	return _crosshair_visible
+
+
+func get_crosshair_spread_px() -> float:
+	return _crosshair_spread_px
 
 
 func apply_accessibility_settings(prof: AccessibilityProfile) -> void:
@@ -223,6 +353,10 @@ func set_cutscene_hidden(hidden: bool) -> void:
 	_weapon_panel.visible = not hidden
 	_top_center_panel.visible = not hidden
 	_vitals_panel.visible = not hidden
+	if _hotbar_wrap != null:
+		_hotbar_wrap.visible = not hidden and not _is_touch_compact
+	if _crosshair_layer != null:
+		_crosshair_layer.visible = _crosshair_visible and not hidden
 	dope_card.visible = dope_visible and not hidden
 
 

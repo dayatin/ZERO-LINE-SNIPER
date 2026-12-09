@@ -461,3 +461,9 @@
   - `TODO-043` [Subphase 24.1 — `NOT_STARTED`] Sustained 60s Intel Arc `130T` profiling, `650+` E2E gameplay regression suite, and `after_v3_0_0` side-by-side Visual QA.
   - `TODO-044` [Subphase 24.2 — `NOT_STARTED`] Five-platform `v3.0.0` release pipeline (`dist/release-v3.0.0/`), Windows + Linux WSL2 standalone validation, provenance/security audits & final acceptance.
 - Awaiting explicit user approval before starting Subphase `19.1`.
+
+
+---
+
+## [2026-12-09] Subphase 19.1 Completion Update
+- **COMPLETED** `TODO-033` (Subphase `19.1`): Implemented deterministic `Input.MOUSE_MODE_CAPTURED` vs `MOUSE_MODE_VISIBLE` arbitration + modal gameplay lock (`InputAdapter.set_gameplay_input_locked`, `AppRoot.sync_mouse_capture_mode` + focus-loss/click recapture without accidental shot), added `camera_reset` (`KEY_HOME` / `R3` -> `PlayerCameraRig.reset_camera()` clearing pitch, lean, and recoil drift), built `BinocularsOverlay` (`game/ui/binoculars_overlay.gd` dual-barrel SDF optical shader mask, `6x–12x` scroll-wheel/key zoom, `PhysicsServer3D` laser rangefinder readout + MIL drop/wind holdover, and `LMB`/`F` spotter target tagging via `KEY_B`, moving `RangeChallengePanel` cleanly to `KEY_F7`), wired `select_slot_1`/`2`/`3` & mouse-wheel zoom across optics/binoculars, upgraded `TacticalHudController` with full weapon/cartridge/fire-mode/`MAG: chamber+mag/capacity  RES  REM  FIRED  STATE`, centered bottom equipment hotbar, and dynamic hipfire crosshair, and fixed `ResponsiveSafeContainer`/`ScopeOverlay`/`BinocularsOverlay` `PRESET_FULL_RECT` sizing caught by Vulkan Visual QA. Verified `Passed=560 Failed=0` twice consecutively (`test_camera_binoculars_and_hud.gd` included, `exit 0`), GPU `--smoke-boot` + 3 Vulkan `Forward+` QA captures (`hipfire_hud`, `binoculars_hud` `LASER RNG: 299.5m`, `scoped_hud`), and all repo/tracker/security audits (`0` secrets). Awaiting explicit user approval before starting Subphase `19.2`.

@@ -50,6 +50,7 @@ const SPEED_CROUCH_SPRINT := 3.2
 const SPEED_PRONE := 0.95
 const JUMP_VELOCITY := 4.4
 const GRAVITY := 9.80665
+const BINOCULAR_ZOOM_STEPS := [6.0, 8.0, 10.0, 12.0]
 
 @export var camera_rig_path: NodePath = NodePath("PlayerCameraRig")
 @export var collider_path: NodePath = NodePath("CollisionShape3D")
@@ -77,6 +78,10 @@ var viewmodel_rig: WeaponViewmodelRig = null
 var character_rig: CharacterVisualRig = null
 var motion_warper: MotionWarper = MotionWarper.new()
 var optic_overlay_active: bool = false
+var binoculars_active: bool = false
+var binocular_zoom_idx: int = 1
+var last_rangefinder_hit: Dictionary = {}
+var spotted_targets: Array[Dictionary] = []
 
 var _collider: CollisionShape3D
 var _capsule: CapsuleShape3D
@@ -230,17 +235,117 @@ func _resolve_desired_stance(input: InputAdapter) -> void:
 			request_stance(Stance.CROUCHING)
 
 
+func get_binocular_magnification() -> float:
+	return float(BINOCULAR_ZOOM_STEPS[clampi(binocular_zoom_idx, 0, BINOCULAR_ZOOM_STEPS.size() - 1)])
+
+
+func compute_binocular_fov_deg(base_fov_deg: float = 70.0) -> float:
+	var mag: float = maxf(get_binocular_magnification(), 1.0)
+	var half_rad: float = atan(tan(deg_to_rad(base_fov_deg * 0.5)) / mag)
+	return clampf(rad_to_deg(half_rad * 2.0), 2.5, base_fov_deg)
+
+
+func cycle_binocular_zoom(direction: int) -> float:
+	binocular_zoom_idx = clampi(binocular_zoom_idx + signi(direction), 0, BINOCULAR_ZOOM_STEPS.size() - 1)
+	if _camera_rig != null:
+		_camera_rig.binoculars_fov = compute_binocular_fov_deg(_camera_rig.base_fov)
+	if EventBus != null and binoculars_active:
+		EventBus.binoculars_toggled.emit(true, get_binocular_magnification())
+	return get_binocular_magnification()
+
+
+func sample_laser_rangefinder(max_range_m: float = 2000.0) -> Dictionary:
+	var fallback := {"hit": false, "distance_m": -1.0, "world_pos": Vector3.ZERO, "target_name": ""}
+	if not is_inside_tree() or get_world_3d() == null or _camera_rig == null:
+		last_rangefinder_hit = fallback
+		return fallback
+	var space_state := get_world_3d().direct_space_state
+	if space_state == null:
+		last_rangefinder_hit = fallback
+		return fallback
+	var eye_origin: Vector3 = global_position + Vector3(0.0, get_eye_height(), 0.0)
+	var look_dir: Vector3 = (Basis.from_euler(Vector3(_camera_rig.pitch, _camera_rig.yaw, 0.0)) * Vector3.FORWARD).normalized()
+	var query := PhysicsRayQueryParameters3D.create(eye_origin, eye_origin + look_dir * max_range_m)
+	query.exclude = [get_rid()]
+	var hit: Dictionary = space_state.intersect_ray(query)
+	if hit.is_empty():
+		last_rangefinder_hit = fallback
+		return fallback
+	var hit_pos: Vector3 = hit["position"]
+	var dist_m: float = eye_origin.distance_to(hit_pos)
+	var col: Variant = hit.get("collider", null)
+	var col_name: String = "Terrain"
+	if col is Node:
+		var node := col as Node
+		for _step: int in range(4):
+			col_name = node.name
+			var low := col_name.to_lower()
+			if low != "staticbody3d" and low != "collisionbody" and low != "col" and not low.ends_with("_col") and node.get_parent() != null:
+				break
+			if node.get_parent() == null:
+				break
+			node = node.get_parent()
+	last_rangefinder_hit = {
+		"hit": true,
+		"distance_m": dist_m,
+		"world_pos": hit_pos,
+		"target_name": col_name,
+		"normal": hit.get("normal", Vector3.UP),
+	}
+	return last_rangefinder_hit
+
+
+func spot_current_binocular_target() -> Dictionary:
+	var res: Dictionary = sample_laser_rangefinder(2000.0)
+	if not bool(res.get("hit", false)):
+		return {}
+	var t_name: String = str(res.get("target_name", "Target"))
+	var dist_m: float = float(res.get("distance_m", 0.0))
+	var w_pos: Vector3 = res.get("world_pos", Vector3.ZERO)
+	var entry := {
+		"target_name": t_name,
+		"distance_m": dist_m,
+		"world_pos": w_pos,
+	}
+	spotted_targets.append(entry)
+	if spotted_targets.size() > 16:
+		spotted_targets.remove_at(0)
+	if EventBus != null:
+		EventBus.target_spotted.emit(t_name, w_pos, dist_m)
+		EventBus.spotter_callout_received.emit("RECON", dist_m, 0.0, 0.0, "Tagged %s @ %.1f m" % [t_name, dist_m])
+	return entry
+
+
 func step_simulation(delta: float, input: InputAdapter) -> void:
 	if input == null:
 		return
 
+	if input.consume_just_pressed(&"camera_reset") and _camera_rig != null:
+		weapon_controller.recoil_offset_rad = Vector2.ZERO
+		_camera_rig.reset_camera()
+
 	if input.consume_just_pressed(&"toggle_camera_view") and _camera_rig != null:
 		_camera_rig.third_person_requested = not _camera_rig.third_person_requested
 
-	var aim_delta: Vector2 = input.consume_aim_delta(delta)
 	var ads_active: bool = input.is_action_active(&"ads")
+	if ads_active and binoculars_active:
+		binoculars_active = false
+		if EventBus != null:
+			EventBus.binoculars_toggled.emit(false, get_binocular_magnification())
+	elif input.consume_just_pressed(&"binoculars") and not ads_active:
+		binoculars_active = not binoculars_active
+		if EventBus != null:
+			EventBus.binoculars_toggled.emit(binoculars_active, get_binocular_magnification())
+
+	var aim_delta: Vector2 = input.consume_aim_delta(delta)
 	if _camera_rig != null:
-		var zoom_sens: float = weapon_controller.optic_controller.get_aim_sensitivity_scale() if ads_active else 1.0
+		_camera_rig.binoculars_active = binoculars_active and not ads_active
+		_camera_rig.binoculars_fov = compute_binocular_fov_deg(_camera_rig.base_fov)
+		var zoom_sens: float = 1.0
+		if ads_active:
+			zoom_sens = weapon_controller.optic_controller.get_aim_sensitivity_scale()
+		elif binoculars_active:
+			zoom_sens = 1.0 / sqrt(maxf(get_binocular_magnification(), 1.0))
 		_camera_rig.apply_aim_delta(aim_delta * zoom_sens)
 
 	current_lean_input = 0.0
@@ -390,7 +495,7 @@ func _update_viewmodel_rig(delta: float, ads_active: bool) -> void:
 		delta,
 		weapon_controller,
 		ads_active,
-		optic_overlay_active,
+		optic_overlay_active or binoculars_active,
 		current_speed_mps,
 		get_sway_amplitude() * weapon_controller.get_effective_sway_multiplier(),
 		_camera_rig.is_first_person_active,
@@ -438,6 +543,17 @@ func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool
 		)
 
 	var opt: OpticController = weapon_controller.optic_controller
+	if binoculars_active:
+		if input.consume_just_pressed(&"zoom_in"):
+			cycle_binocular_zoom(1)
+		if input.consume_just_pressed(&"zoom_out"):
+			cycle_binocular_zoom(-1)
+		if input.consume_just_pressed(&"fire"):
+			spot_current_binocular_target()
+		if _camera_rig != null:
+			_camera_rig.binoculars_fov = compute_binocular_fov_deg(_camera_rig.base_fov)
+		return
+
 	if opt != null:
 		if input.consume_just_pressed(&"zoom_in"):
 			opt.cycle_zoom(1)
@@ -456,6 +572,12 @@ func _update_weapon_handling(delta: float, input: InputAdapter, ads_active: bool
 		if _camera_rig != null:
 			_camera_rig.ads_fov = opt.compute_optical_fov_deg(_camera_rig.base_fov)
 
+	if input.consume_just_pressed(&"select_slot_1"):
+		weapon_controller.switch_slot(0)
+	if input.consume_just_pressed(&"select_slot_2"):
+		weapon_controller.switch_slot(1)
+	if input.consume_just_pressed(&"select_slot_3"):
+		weapon_controller.switch_slot(2)
 	if input.consume_just_pressed(&"switch_weapon"):
 		weapon_controller.switch_slot()
 	if input.consume_just_pressed(&"cycle_ammo"):
@@ -527,7 +649,10 @@ func _update_interaction(input: InputAdapter) -> void:
 	var look_dir: Vector3 = (Basis.from_euler(Vector3(_camera_rig.pitch, _camera_rig.yaw, 0.0)) * Vector3.FORWARD).normalized()
 	interaction_scanner.scan(space_state, eye_origin, look_dir, self, [get_rid()])
 	if input.consume_just_pressed(&"interact"):
-		interaction_scanner.trigger_current(self)
+		if binoculars_active:
+			spot_current_binocular_target()
+		else:
+			interaction_scanner.trigger_current(self)
 
 
 func _try_start_vault_or_mantle() -> bool:

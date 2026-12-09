@@ -58,6 +58,8 @@ var _touch_move_vec: Vector2 = Vector2.ZERO
 var _touch_held_actions: Dictionary = {}
 var _touch_just_pressed: Dictionary = {}
 var _pinch_zoom_steps: int = 0
+var _scroll_zoom_steps: int = 0
+var gameplay_input_locked: bool = false
 
 
 func detect_glyph_family(joy_id: int) -> String:
@@ -77,6 +79,21 @@ func _set_active_device(dev: DeviceType, glyph: String) -> void:
 			EventBus.input_device_changed.emit(DEVICE_NAMES[int(dev)], glyph)
 
 
+func set_gameplay_input_locked(locked: bool) -> void:
+	gameplay_input_locked = locked
+	if locked:
+		_mouse_aim_accum = Vector2.ZERO
+		_touch_aim_accum = Vector2.ZERO
+		_gyro_aim_accum = Vector2.ZERO
+		_touch_move_vec = Vector2.ZERO
+		_pinch_zoom_steps = 0
+		_scroll_zoom_steps = 0
+		_touch_held_actions.clear()
+		_touch_just_pressed.clear()
+		_toggle_states[&"ads"] = false
+		_toggle_states[&"hold_breath"] = false
+
+
 func process_input_event(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var kev: InputEventKey = event
@@ -86,10 +103,16 @@ func process_input_event(event: InputEvent) -> void:
 		var mb: InputEventMouseButton = event
 		if mb.pressed:
 			_set_active_device(DeviceType.KEYBOARD_MOUSE, "kb_mouse")
+			if not gameplay_input_locked:
+				if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+					_scroll_zoom_steps += 1
+				elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					_scroll_zoom_steps -= 1
 	elif event is InputEventMouseMotion:
 		var mm: InputEventMouseMotion = event
 		_set_active_device(DeviceType.KEYBOARD_MOUSE, "kb_mouse")
-		_mouse_aim_accum += mm.relative
+		if not gameplay_input_locked:
+			_mouse_aim_accum += mm.relative
 	elif event is InputEventJoypadButton:
 		var jb: InputEventJoypadButton = event
 		if jb.pressed:
@@ -100,6 +123,9 @@ func process_input_event(event: InputEvent) -> void:
 			_set_active_device(DeviceType.GAMEPAD, detect_glyph_family(jm.device))
 	elif event is InputEventScreenTouch or event is InputEventScreenDrag:
 		_set_active_device(DeviceType.TOUCH, "touch")
+
+	if gameplay_input_locked:
+		return
 
 	# Handle Hold vs Toggle state transitions for configured actions
 	for action: StringName in TOGGLEABLE_ACTIONS:
@@ -114,18 +140,25 @@ func process_input_event(event: InputEvent) -> void:
 
 
 func set_touch_move_vector(vec: Vector2) -> void:
+	if gameplay_input_locked:
+		_touch_move_vec = Vector2.ZERO
+		return
 	_touch_move_vec = vec.limit_length(1.0)
 	if vec.length_squared() > 0.01:
 		_set_active_device(DeviceType.TOUCH, "touch")
 
 
 func feed_touch_aim_delta(delta_px: Vector2) -> void:
+	if gameplay_input_locked:
+		return
 	_touch_aim_accum += delta_px
 	if delta_px.length_squared() > 0.01:
 		_set_active_device(DeviceType.TOUCH, "touch")
 
 
 func feed_touch_action(action: StringName, pressed: bool) -> void:
+	if gameplay_input_locked:
+		return
 	_set_active_device(DeviceType.TOUCH, "touch")
 	var was_held: bool = bool(_touch_held_actions.get(action, false))
 	_touch_held_actions[action] = pressed
@@ -142,6 +175,8 @@ func feed_touch_action(action: StringName, pressed: bool) -> void:
 
 
 func feed_pinch_delta(magnify_factor: float) -> void:
+	if gameplay_input_locked:
+		return
 	_set_active_device(DeviceType.TOUCH, "touch")
 	if magnify_factor > 1.03:
 		_pinch_zoom_steps += 1
@@ -150,7 +185,7 @@ func feed_pinch_delta(magnify_factor: float) -> void:
 
 
 func feed_gyro_sample(gyro_rad_per_sec: Vector3, delta_s: float) -> void:
-	if not gyro_enabled:
+	if gameplay_input_locked or not gyro_enabled:
 		return
 	if gyro_ads_only and not is_action_active(&"ads"):
 		return
@@ -171,6 +206,8 @@ func compute_radial_stick(raw: Vector2, deadzone: float = -1.0, power: float = -
 
 
 func get_move_vector() -> Vector2:
+	if gameplay_input_locked:
+		return Vector2.ZERO
 	var kb := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_backward") - Input.get_action_strength("move_forward")
@@ -182,6 +219,11 @@ func get_move_vector() -> Vector2:
 
 
 func consume_aim_delta(delta_s: float) -> Vector2:
+	if gameplay_input_locked:
+		_mouse_aim_accum = Vector2.ZERO
+		_touch_aim_accum = Vector2.ZERO
+		_gyro_aim_accum = Vector2.ZERO
+		return Vector2.ZERO
 	var ads_mult: float = ads_sensitivity_multiplier if is_action_active(&"ads") else 1.0
 	var mouse_delta: Vector2 = _mouse_aim_accum * mouse_sensitivity * ads_mult
 	var touch_delta: Vector2 = _touch_aim_accum * (mouse_sensitivity * 1.45) * ads_mult
@@ -205,21 +247,33 @@ func consume_aim_delta(delta_s: float) -> Vector2:
 
 
 func is_action_active(action: StringName) -> bool:
+	if gameplay_input_locked:
+		return false
 	if action in TOGGLEABLE_ACTIONS:
 		return bool(_toggle_states.get(action, false))
 	return Input.is_action_pressed(String(action)) or bool(_touch_held_actions.get(action, false))
 
 
 func consume_just_pressed(action: StringName) -> bool:
+	if gameplay_input_locked:
+		return false
 	if bool(_touch_just_pressed.get(action, false)):
 		_touch_just_pressed[action] = false
 		return true
-	if action == &"zoom_in" and _pinch_zoom_steps > 0:
-		_pinch_zoom_steps -= 1
-		return true
-	if action == &"zoom_out" and _pinch_zoom_steps < 0:
-		_pinch_zoom_steps += 1
-		return true
+	if action == &"zoom_in":
+		if _pinch_zoom_steps > 0:
+			_pinch_zoom_steps -= 1
+			return true
+		if _scroll_zoom_steps > 0:
+			_scroll_zoom_steps -= 1
+			return true
+	if action == &"zoom_out":
+		if _pinch_zoom_steps < 0:
+			_pinch_zoom_steps += 1
+			return true
+		if _scroll_zoom_steps < 0:
+			_scroll_zoom_steps += 1
+			return true
 	return Input.is_action_just_pressed(String(action))
 
 

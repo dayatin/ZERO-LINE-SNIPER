@@ -11,7 +11,7 @@ var current_ui_scale: float = 1.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if auto_listen_events and EventBus != null:
 		if not EventBus.ui_layout_changed.is_connected(_on_ui_layout_changed):

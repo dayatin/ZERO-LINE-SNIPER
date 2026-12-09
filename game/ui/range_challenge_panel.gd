@@ -86,7 +86,7 @@ func _build_ui() -> void:
 	add_child(vb)
 
 	_header = Label.new()
-	_header.text = "PROVING GROUND CHALLENGES (B)"
+	_header.text = "PROVING GROUND CHALLENGES (F7)"
 	_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_header)
 

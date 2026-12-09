@@ -1,0 +1,56 @@
+{
+  "baseline_version": "1.0.0",
+  "captures": {
+    "proving_ground_binoculars_hud": {
+      "avg_fps": 23.3,
+      "draw_calls": 100.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3314.0,
+      "png_file": "proving_ground_binoculars_hud.png",
+      "primitives_in_frame": 79689.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 36.01,
+      "static_ram_mb": 121.9,
+      "tag": "binoculars_hud",
+      "video_mem_mb": 252.0
+    },
+    "proving_ground_hipfire_hud": {
+      "avg_fps": 23.5,
+      "draw_calls": 190,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720,
+      "image_width": 1280,
+      "object_count": 3308,
+      "png_file": "proving_ground_hipfire_hud.png",
+      "primitives_in_frame": 111377,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 41.8,
+      "static_ram_mb": 121.6,
+      "tag": "hipfire_hud",
+      "video_mem_mb": 224.8
+    },
+    "proving_ground_scoped_hud": {
+      "avg_fps": 23.7,
+      "draw_calls": 100.0,
+      "gpu_adapter": "Intel(R) Arc(TM) 130T GPU (8GB)",
+      "image_height": 720.0,
+      "image_width": 1280.0,
+      "object_count": 3314.0,
+      "png_file": "proving_ground_scoped_hud.png",
+      "primitives_in_frame": 80731.0,
+      "quality_tier": "Medium",
+      "rendering_method": "forward_plus",
+      "scene": "proving_ground",
+      "shader_warmup_ms": 37.37,
+      "static_ram_mb": 121.8,
+      "tag": "scoped_hud",
+      "video_mem_mb": 236.3
+    }
+  }
+}

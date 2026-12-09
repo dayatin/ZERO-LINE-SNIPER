@@ -35,6 +35,8 @@ var _spotter_relay: SpotterCoopRelay
 var _bench_stage8_photo_ok: bool = false
 var _bench_stage9_ghost_ok: bool = false
 var _scope_overlay: ScopeOverlay
+var _binoculars_overlay: BinocularsOverlay
+var _last_modal_open: bool = false
 var _touch_preview_forced: bool = false
 var _player: PlayerController
 var _proving_ground: ProvingGroundLevel
@@ -249,6 +251,12 @@ func _build_bootstrap_overlay() -> void:
 	_scope_overlay.configure_pip_mode(platform.quality.pip_scope_enabled, self)
 	canvas.add_child(_scope_overlay)
 
+	_binoculars_overlay = BinocularsOverlay.new()
+	canvas.add_child(_binoculars_overlay)
+	ServiceRegistry.register_service(&"binoculars_overlay", _binoculars_overlay)
+	if EventBus != null and not EventBus.target_spotted.is_connected(_on_target_spotted):
+		EventBus.target_spotted.connect(_on_target_spotted)
+
 	_touch_overlay = TouchControlsOverlay.new()
 	_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
 	canvas.add_child(_touch_overlay)
@@ -324,6 +332,51 @@ func _build_bootstrap_overlay() -> void:
 
 	_update_responsive_layout()
 	_refresh_overlay()
+	sync_mouse_capture_mode()
+
+
+func is_cli_automated_mode() -> bool:
+	return _smoke_boot or _bench_mode or not _visual_baseline_dir.is_empty() or DisplayServer.get_name() == "headless"
+
+
+func is_any_modal_open() -> bool:
+	if _pause_menu != null and _pause_menu.menu_open:
+		return true
+	if _mission_planning != null and _mission_planning.planning_open:
+		return true
+	if _accessibility_panel != null and _accessibility_panel.panel_open:
+		return true
+	if _shot_telemetry != null and _shot_telemetry.debrief_open:
+		return true
+	if _freeroam_overlay != null and _freeroam_overlay.overlay_open:
+		return true
+	if _challenge_panel != null and _challenge_panel.panel_open:
+		return true
+	if _scenario_editor_panel != null and _scenario_editor_panel.panel_open:
+		return true
+	if _photo_mode != null and _photo_mode.active:
+		return true
+	return false
+
+
+func sync_mouse_capture_mode(force_release: bool = false) -> void:
+	if platform == null:
+		return
+	var modal_open: bool = force_release or is_any_modal_open()
+	_last_modal_open = modal_open
+	platform.input.set_gameplay_input_locked(modal_open)
+	if is_cli_automated_mode():
+		return
+	var is_touch_mode: bool = platform.supports_touch or _touch_preview_forced or platform.input.active_device == InputAdapter.DeviceType.TOUCH
+	if modal_open or is_touch_mode:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _on_target_spotted(target_name: String, _world_pos: Vector3, distance_m: float) -> void:
+	if _binoculars_overlay != null:
+		_binoculars_overlay.notify_target_spotted(target_name, distance_m)
 
 
 func _update_responsive_layout() -> void:
@@ -435,6 +488,14 @@ func _refresh_overlay() -> void:
 func _input(event: InputEvent) -> void:
 	if platform == null:
 		return
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			var is_touch_mode: bool = platform.supports_touch or _touch_preview_forced
+			if not is_cli_automated_mode() and not is_any_modal_open() and not is_touch_mode and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+				get_viewport().set_input_as_handled()
+				return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc: int = (event as InputEventKey).keycode
 		if kc == KEY_F9:
@@ -442,22 +503,30 @@ func _input(event: InputEvent) -> void:
 			if _touch_overlay != null:
 				_touch_overlay.visible = platform.supports_touch or _touch_preview_forced
 			_update_responsive_layout()
+			sync_mouse_capture_mode()
 		elif kc == KEY_K and _tactical_hud != null:
 			_tactical_hud.toggle_dope_card()
 		elif kc == KEY_L and _mission_planning != null:
 			_mission_planning.toggle_board()
+			sync_mouse_capture_mode()
 		elif kc == KEY_U and _shot_telemetry != null:
 			_shot_telemetry.toggle_debrief()
+			sync_mouse_capture_mode()
 		elif kc == KEY_P and _photo_mode != null and _player != null:
 			_photo_mode.toggle_photo_mode(_player._camera_rig, _tactical_hud, _player.global_position)
+			sync_mouse_capture_mode()
 		elif kc == KEY_M and _freeroam_overlay != null:
 			_freeroam_overlay.toggle_overlay()
-		elif kc == KEY_B and _challenge_panel != null:
+			sync_mouse_capture_mode()
+		elif kc == KEY_F7 and _challenge_panel != null:
 			_challenge_panel.toggle_panel()
+			sync_mouse_capture_mode()
 		elif kc == KEY_F10 and _scenario_editor_panel != null:
 			_scenario_editor_panel.toggle_panel()
+			sync_mouse_capture_mode()
 		elif kc == KEY_ESCAPE and _pause_menu != null:
 			_pause_menu.toggle_menu()
+			sync_mouse_capture_mode()
 	platform.input.process_input_event(event)
 
 
@@ -466,6 +535,7 @@ func _on_input_device_changed(_dev_name: String, _glyph: String) -> void:
 		_touch_overlay.visible = platform.supports_touch or _touch_preview_forced or platform.input.active_device == InputAdapter.DeviceType.TOUCH
 	_update_responsive_layout()
 	_refresh_overlay()
+	sync_mouse_capture_mode()
 
 
 func _on_interaction_prompt_changed(is_visible: bool, prompt_text: String) -> void:
@@ -505,6 +575,14 @@ func _process(delta: float) -> void:
 		var t_idx: int = int(platform.quality.current_tier)
 		EventBus.quality_tier_changed.emit(t_idx, QualityAdapter.TIER_NAMES[t_idx], platform.quality.render_scale)
 
+	var modal_now: bool = is_any_modal_open()
+	if modal_now != _last_modal_open:
+		sync_mouse_capture_mode()
+
+	var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_proving_ground.projectile_manager if _proving_ground != null else null)
+	var act_solver: BallisticsSolver = act_pm.solver if act_pm != null else null
+	var act_wind: WindField3D = act_solver.wind_field if act_solver != null else null
+
 	if _scope_overlay != null and _player != null and _player._camera_rig != null:
 		_scope_overlay.update_overlay(
 			platform.input.is_action_active(&"ads"),
@@ -514,8 +592,15 @@ func _process(delta: float) -> void:
 			_player._camera_rig.base_fov
 		)
 		_player.optic_overlay_active = _scope_overlay.visible
+		if _binoculars_overlay != null:
+			_binoculars_overlay.update_overlay(_player, act_wind, act_solver, delta)
 		if _player.viewmodel_rig != null:
-			_player.viewmodel_rig.visible = _player._camera_rig.is_first_person_active and not (_scope_overlay.visible and not _player._camera_rig.pip_scope_active)
+			var hide_vm: bool = (_scope_overlay.visible and not _player._camera_rig.pip_scope_active) or (_binoculars_overlay != null and _binoculars_overlay.visible)
+			_player.viewmodel_rig.visible = _player._camera_rig.is_first_person_active and not hide_vm
+		if _tactical_hud != null:
+			var slot: WeaponController.WeaponSlotInstance = _player.weapon_controller.get_active_slot() if _player.weapon_controller != null else null
+			var blocked_or_empty: bool = (_player.weapon_controller != null and _player.weapon_controller.is_barrel_obstructed) or (slot != null and not slot.chambered and slot.mag_rounds == 0)
+			_tactical_hud.update_crosshair_state(_player, blocked_or_empty, modal_now)
 
 	_telemetry_accum += delta
 	if _telemetry_accum >= 0.25:
@@ -1059,6 +1144,10 @@ func _step_stage10_benchmark(delta: float) -> void:
 func _notification(what: int) -> void:
 	if platform == null:
 		return
+	if what == MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT:
+		sync_mouse_capture_mode(true)
+	elif what == MainLoop.NOTIFICATION_APPLICATION_FOCUS_IN:
+		sync_mouse_capture_mode(false)
 	var state_str: String = platform.lifecycle.handle_notification(what)
 	if not state_str.is_empty():
 		EventBus.lifecycle_state_changed.emit(state_str)
@@ -1110,6 +1199,26 @@ func _apply_baseline_view_preset() -> void:
 		_player._camera_rig.camera.fov = 32.0
 		if _player.viewmodel_rig != null:
 			_player.viewmodel_rig.position = Vector3(0.08, -0.06, -0.08)
+		return
+	elif _visual_baseline_view == "binoculars_hud" and _player != null and _player._camera_rig != null:
+		_player.binoculars_active = true
+		_player.binocular_zoom_idx = 1
+		_player._camera_rig.pitch = -0.0025
+		_player._camera_rig.binoculars_active = true
+		_player._camera_rig.binoculars_fov = _player.compute_binocular_fov_deg(_player._camera_rig.base_fov)
+		_player._camera_rig.camera.fov = _player._camera_rig.binoculars_fov
+		_visual_baseline_fov = _player._camera_rig.binoculars_fov
+		return
+	elif _visual_baseline_view == "scoped_hud" and _player != null and _player._camera_rig != null and platform != null:
+		_player._camera_rig.pitch = -0.0025
+		platform.input.set_toggle_mode(&"ads", true)
+		var rmb := InputEventMouseButton.new()
+		rmb.button_index = MOUSE_BUTTON_RIGHT
+		rmb.pressed = true
+		platform.input.process_input_event(rmb)
+		_player._camera_rig.ads_fov = _player.weapon_controller.optic_controller.compute_optical_fov_deg(_player._camera_rig.base_fov)
+		_player._camera_rig.camera.fov = _player._camera_rig.ads_fov
+		_visual_baseline_fov = _player._camera_rig.ads_fov
 		return
 	if _player != null and _player.viewmodel_rig != null:
 		_player.viewmodel_rig.visible = false
