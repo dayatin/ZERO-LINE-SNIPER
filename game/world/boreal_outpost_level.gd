@@ -77,6 +77,8 @@ var cave_interior_zone: InteriorExposureZone = null
 var water_body_controller: WaterBodyController = null
 var horizon_vista: HorizonVistaRing = null
 var perimeter_chunks: Array[TerrainChunkBuilder] = []
+var daily_schedule_director: DailyScheduleDirector = null
+var road_traffic_controller: RoadTrafficController = null
 
 var _patrol_phase: float = 0.0
 var _patrol_center: Vector3 = Vector3.ZERO
@@ -630,8 +632,45 @@ func _spawn_enemy_patrol() -> void:
 		add_child(civ)
 		placed_civilians.append(civ)
 
+	daily_schedule_director = DailyScheduleDirector.new()
+	daily_schedule_director.name = "BorealDailyScheduleDirector"
+	daily_schedule_director.bind_world(atmosphere_controller, terrain_chunk)
+	add_child(daily_schedule_director)
+
+	var outpost_shelter := Vector3(OUTPOST_PAD_XZ.x - 1.2, terrain_chunk.sample_height_at(OUTPOST_PAD_XZ.x - 1.2, OUTPOST_PAD_XZ.y), OUTPOST_PAD_XZ.y)
+	var cabin_shelter := Vector3(CABIN_PAD_XZ.x, terrain_chunk.sample_height_at(CABIN_PAD_XZ.x, CABIN_PAD_XZ.y), CABIN_PAD_XZ.y)
+	if placed_civilians.size() >= 1:
+		var m_work := placed_civilians[0].position
+		var m_alt := Vector3(-4.0, terrain_chunk.sample_height_at(-4.0, -39.0), -39.0)
+		daily_schedule_director.register_civilian(placed_civilians[0], "OutpostFieldSpecialist", "mechanic", {
+			"work_pos": m_work,
+			"shift_pos": m_alt,
+			"night_pos": outpost_shelter,
+			"shelter_pos": outpost_shelter,
+			"work_points": [m_work, m_alt],
+		}, -0.22)
+	if placed_civilians.size() >= 2:
+		var w_work := placed_civilians[1].position
+		var w_alt := Vector3(-19.0, terrain_chunk.sample_height_at(-19.0, -47.0), -47.0)
+		daily_schedule_director.register_civilian(placed_civilians[1], "CabinRangerTechnician", "woodcutter", {
+			"work_pos": w_work,
+			"shift_pos": w_alt,
+			"night_pos": cabin_shelter,
+			"shelter_pos": cabin_shelter,
+			"work_points": [w_work, w_alt],
+		}, 0.26)
+	if road_traffic_controller != null:
+		for cv: CharacterVisualRig in placed_civilians:
+			road_traffic_controller.register_tracked_actor(cv)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"daily_schedules", daily_schedule_director)
+
 
 func _physics_process(delta: float) -> void:
+	if daily_schedule_director != null:
+		daily_schedule_director.step_schedules(delta)
+	if road_traffic_controller != null:
+		road_traffic_controller.step_traffic(delta)
 	if not is_instance_valid(enemy_rifleman) or terrain_chunk == null:
 		return
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if get_world_3d() != null else null
@@ -683,6 +722,29 @@ func _setup_road_and_utility_corridor() -> void:
 	road_network.place_culvert_drain("NorthHollowCulvert", Vector2(-13.6, -62.0), 82.0, terrain_chunk)
 
 	_spawn_vehicles_and_story_props()
+
+	road_traffic_controller = RoadTrafficController.new()
+	road_traffic_controller.name = "BorealRoadTraffic"
+	road_traffic_controller.bind_world(terrain_chunk, atmosphere_controller)
+	add_child(road_traffic_controller)
+	var hwy_pts: Array[Vector3] = RoadTrafficController.extract_road_waypoints(road_network, "MountainSupplyHighway")
+	if hwy_pts.size() >= 2:
+		var patrol_truck: RoadTrafficController.TrafficVehicle = road_traffic_controller.spawn_vehicle(
+			"HighwayPatrolConvoyTruck",
+			"patrol",
+			hwy_pts,
+			4.2,
+			"ping_pong",
+			0.36,
+			false
+		)
+		if patrol_truck != null and patrol_truck.root_node != null:
+			placed_vehicles.append(patrol_truck.root_node)
+	for tm: Material in road_traffic_controller.warmup_materials:
+		if not warmup_materials.has(tm):
+			warmup_materials.append(tm)
+	if ServiceRegistry != null:
+		ServiceRegistry.register_service(&"road_traffic", road_traffic_controller)
 
 	for rm: Material in road_network.warmup_materials:
 		if not warmup_materials.has(rm):

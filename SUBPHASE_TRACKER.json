@@ -604,7 +604,7 @@
       ],
       "risks": ["RISK-003"],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "17.1",
@@ -615,11 +615,23 @@
       "objective": "Add time-of-day and weather-driven NPC schedules (guards, mechanics, scouts, civilians), varied interactions, and spline-following road patrol/civilian vehicles reacting to threats.",
       "dependencies": ["16.3"],
       "agents": ["npc-ai-simulation-engineer", "gameplay-engine-engineer"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
-      "actuals": {},
-      "deliverables": ["game/ai/daily_schedule_director.gd", "game/ai/road_traffic_controller.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.60, "elapsed_hours": 0.65, "tokens_used": 26500},
+      "deliverables": [
+        "game/ai/daily_schedule_director.gd",
+        "game/ai/road_traffic_controller.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_living_schedules_and_traffic_sim.gd",
+        "tests/visual_baseline/subphase_17_1/"
+      ],
+      "evidence": [
+        "Non-synchronized daily occupation schedules (guard, radio_tech, mechanic, woodcutter, scout) with per-actor phase offsets, weather shelter shifts & civilian gunfire flee/shelter reactions verified",
+        "Spline-following HighwayPatrolConvoyTruck & civilian vehicles along RoadNetworkBuilder splines with 4-wheel displacement rotation, night/fog headlights, obstacle braking & ambush stop-and-dismount verified",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=548 Failed=0 twice consecutively (exit 0); AiLodScheduler/DailyScheduleDirector/RoadTrafficController step times well within <= 1.5 ms budget",
+        "Intel Arc 130T Vulkan captures visually verified under tests/visual_baseline/subphase_17_1/ showing HighwayPatrolConvoyTruck crossing ValleySupplyBridge (BorealOutpost 601 forward_plus / 133 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
+      ],
       "risks": ["RISK-008"],
       "defects": [],
       "approval": "PENDING"
