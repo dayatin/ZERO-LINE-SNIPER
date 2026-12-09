@@ -7,6 +7,10 @@ uniform vec4 backlight_color : source_color = vec4(0.24, 0.34, 0.14, 1.0);
 uniform vec3 wind_velocity = vec3(3.2, 0.0, -1.1);
 uniform vec3 trample_pos = vec3(9999.0, 0.0, 9999.0);
 uniform float trample_radius = 1.45;
+uniform vec3 u_actor_trample_pos = vec3(9999.0, 0.0, 9999.0);
+uniform float u_actor_trample_radius = 1.55;
+uniform vec3 u_secondary_trample_pos = vec3(9999.0, 0.0, 9999.0);
+uniform vec3 u_trail_trample_pos = vec3(9999.0, 0.0, 9999.0);
 uniform float sway_strength = 0.065;
 
 uniform float is_tree_mode = 0.0;
@@ -49,17 +53,38 @@ void vertex() {
 		flutter = sin(leaf_phase) * (0.022 + wind_spd * 0.007) * flutter_w;
 	}
 
-	// Radial player/NPC trample bend & flatten (grass & undergrowth mode)
+	// Multi-actor & lingering trail trample bend & flatten (grass & undergrowth mode)
 	float crush = 0.0;
 	vec2 push_xz = vec2(0.0);
 	if (is_tree_mode < 0.5) {
-		vec2 from_actor = inst_origin.xz - trample_pos.xz;
-		float actor_dist = length(from_actor);
-		float y_dist = abs(inst_origin.y - trample_pos.y);
-		if (actor_dist < trample_radius && y_dist < 1.8) {
-			crush = smoothstep(trample_radius, 0.25, actor_dist);
-			vec2 push_dir = actor_dist > 0.02 ? normalize(from_actor) : wind_dir;
-			push_xz = push_dir * (crush * 0.42 * h_norm);
+		vec3 pts[4];
+		pts[0] = u_actor_trample_pos;
+		pts[1] = trample_pos;
+		pts[2] = u_secondary_trample_pos;
+		pts[3] = u_trail_trample_pos;
+		float rads[4];
+		rads[0] = u_actor_trample_radius;
+		rads[1] = trample_radius;
+		rads[2] = 1.35;
+		rads[3] = u_actor_trample_radius * 0.85;
+		float weights[4];
+		weights[0] = 1.0;
+		weights[1] = 1.0;
+		weights[2] = 0.90;
+		weights[3] = 0.62;
+
+		for (int i = 0; i < 4; i++) {
+			vec2 from_actor = inst_origin.xz - pts[i].xz;
+			float actor_dist = length(from_actor);
+			float y_dist = abs(inst_origin.y - pts[i].y);
+			if (actor_dist < rads[i] && y_dist < 1.8) {
+				float c_i = smoothstep(rads[i], 0.25, actor_dist) * weights[i];
+				if (c_i > crush) {
+					crush = c_i;
+					vec2 push_dir = actor_dist > 0.02 ? normalize(from_actor) : wind_dir;
+					push_xz = push_dir * (crush * 0.45 * h_norm);
+				}
+			}
 		}
 	}
 

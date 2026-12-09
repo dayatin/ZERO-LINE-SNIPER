@@ -15,6 +15,7 @@ const LANE_CLEARANCE_M := 2.6
 class TrafficVehicle extends RefCounted:
 	var vehicle_id: String = ""
 	var kind: String = "patrol" # "patrol" or "civilian"
+	var trail_dist_m: float = 0.0
 	var root_node: Node3D = null
 	var visual_instance: Node3D = null
 	var wheels: Array[Node3D] = []
@@ -50,6 +51,7 @@ var dynamic_obstacles: Array[Dictionary] = [] # {"pos": Vector3, "radius": float
 var tracked_actors: Array[Node3D] = []
 var terrain_chunk: TerrainChunkBuilder = null
 var atmosphere: AtmosphereController = null
+var forensic_traces: ForensicTraceManager = null
 var disturbance_source: Node3D = null
 var auto_listen_events: bool = true
 var warmup_materials: Array[Material] = []
@@ -263,6 +265,15 @@ func step_traffic(delta_s: float, hour_override: float = -1.0, vis_override: flo
 			for fw: Node3D in tv.front_wheels:
 				if is_instance_valid(fw):
 					fw.rotation.y = tv.front_steer_rad
+
+			if forensic_traces != null:
+				tv.trail_dist_m += ds
+				if tv.trail_dist_m >= 1.25:
+					tv.trail_dist_m = 0.0
+					var snow_cov: float = atmosphere.current_snow_cover if atmosphere != null else 0.0
+					var wet_v: float = atmosphere.current_wetness if atmosphere != null else 0.0
+					var track_mat: String = "snow" if snow_cov >= 0.4 else ("mud" if wet_v >= 0.25 else "soil")
+					forensic_traces.record_tire_track(tv.root_node.position, tv.root_node.rotation.y, track_mat)
 
 			for p_idx: int in range(tv.passengers.size()):
 				var p_ag: TacticalNpcAgent = tv.passengers[p_idx]

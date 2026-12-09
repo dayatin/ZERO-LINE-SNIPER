@@ -634,7 +634,7 @@
       ],
       "risks": ["RISK-008"],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     },
     {
       "id": "17.2",
@@ -645,11 +645,27 @@
       "objective": "Upgrade forensic traces to textured surface decals, snow/mud footprint indentations, grass bending under actors, persistent bullet/masonry chips, and dynamic wind cloth/debris particles.",
       "dependencies": ["17.1"],
       "agents": ["graphics-rendering-engineer", "audio-vfx-specialist", "gameplay-engine-engineer"],
-      "status": "NOT_STARTED",
+      "status": "COMPLETED",
       "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {},
-      "deliverables": ["game/world/forensic_trace_manager.gd", "game/vfx/impact_vfx_manager.gd"],
-      "evidence": [],
+      "actuals": {"effort_hours": 1.75, "elapsed_hours": 0.70, "tokens_used": 29500},
+      "deliverables": [
+        "game/world/forensic_trace_manager.gd",
+        "game/world/shaders/foliage_wind_sway.gdshader",
+        "game/world/foliage_field.gd",
+        "game/vfx/impact_vfx_manager.gd",
+        "game/ai/road_traffic_controller.gd",
+        "game/characters/player_controller.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/core/test_harness.gd",
+        "tests/integration/test_reactive_world_details_sim.gd",
+        "tests/visual_baseline/subphase_17_2/"
+      ],
+      "evidence": [
+        "ForensicTraceManager upgraded with procedural boot-lug, herringbone tire-tread & radial crater PBR Decal textures plus surface-matched snow/mud/soil footprints, tire tracks & concrete/wood/metal/snow scars under bounded PoolManager caps",
+        "foliage_wind_sway.gdshader & FoliageField wired with u_actor_trample_pos, u_actor_trample_radius, u_secondary_trample_pos & lagged u_trail_trample_pos springback wake",
+        "ImpactVfxManager upgraded with companion masonry/wood debris chips on VfxSlot, snow_puff preset, wind-drifting aerosol hang-time & dedicated brass casing ejection arc pool",
+        "Godot 4.7.2-stable --headless --run-tests: Passed=552 Failed=0 twice consecutively (exit 0); Vulkan captures visually inspected under tests/visual_baseline/subphase_17_2/ (BorealOutpost 602 forward_plus / 134 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
+      ],
       "risks": ["RISK-004"],
       "defects": [],
       "approval": "PENDING"

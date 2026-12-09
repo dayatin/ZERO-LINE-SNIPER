@@ -177,4 +177,6 @@ func run_tests_with_host(host: Node) -> Dictionary:
 			str(ambush_ok), sched.get_avg_step_ms(), dir.get_avg_step_ms(), traffic.get_avg_step_ms()
 		])
 
+	level.queue_free()
+	await tree.process_frame
 	return {"passed": passed, "failed": failed, "errors": errors}

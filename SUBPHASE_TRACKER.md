@@ -167,8 +167,8 @@
 | **16** | 16A | **16.1** | High-Detail Anatomical Characters (`8k–15k` LOD0), Faces, Eyes, Hair & NPC Variation | 15.3 | `Completed` | `2.80 h` | `~2.45 h` | `45k` | Approved |
 | **16** | 16B | **16.2** | High-Detail Hero Rifles (`MR-762`, `P9C`, New `S90 Whisper` `.glb`) & Optics | 16.1 | `Completed` | `2.40 h` | `~2.05 h` | `41k` | Approved |
 | **16** | 16C | **16.3** | Full-Body IK Slope Adaptation, Motion Warping, Breathing & Facial Expressions | 16.2 | `Completed` | `2.20 h` | `~1.65 h` | `27k` | Approved |
-| **17** | 17A | **17.1** | Daily Human Schedules, Occupations, Civilian Reactions & Ambient Traffic | 16.3 | `Completed` | `2.20 h` | `~1.60 h` | `26.5k` | Pending |
-| **17** | 17B | **17.2** | Persistent Snow/Mud Footprints, Disturbed Foliage & Environmental Damage | 17.1 | `NOT_STARTED` | `2.00 h` | Pending | `48k` | Locked |
+| **17** | 17A | **17.1** | Daily Human Schedules, Occupations, Civilian Reactions & Ambient Traffic | 16.3 | `Completed` | `2.20 h` | `~1.60 h` | `26.5k` | Approved |
+| **17** | 17B | **17.2** | Persistent Snow/Mud Footprints, Disturbed Foliage & Environmental Damage | 17.1 | `Completed` | `2.00 h` | `~1.75 h` | `29.5k` | Pending |
 | **17** | 17C | **17.3** | Enhanced Bullet-Cam Framing/DOF, Establishing Shots & Spatial Audio Polish | 17.2 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
 | **18** | 18A | **18.1** | Macro-to-Minute Before/After Visual QA & Intel Arc `130T` / Mobile Profiling | 17.3 | `NOT_STARTED` | `2.00 h` | Pending | `46k` | Locked |
 | **18** | 18B | **18.2** | Five-Platform Export, Provenance/Security Audit & Final Release Acceptance | 18.1 | `NOT_STARTED` | `1.80 h` | Pending | `44k` | Locked |

@@ -88,6 +88,7 @@ var _trav_apex: Vector3 = Vector3.ZERO
 var _trav_target: Vector3 = Vector3.ZERO
 var _trav_duration: float = 0.45
 var _trav_elapsed: float = 0.0
+var _footstep_phase_acc: float = 0.0
 
 
 func _ready() -> void:
@@ -343,6 +344,12 @@ func step_simulation(delta: float, input: InputAdapter) -> void:
 
 	move_and_slide()
 	current_speed_mps = Vector2(velocity.x, velocity.z).length()
+	if current_speed_mps > 0.35 and is_on_floor() and ServiceRegistry != null and ServiceRegistry.has_service(&"forensic_trace_manager"):
+		var ftm := ServiceRegistry.get_service(&"forensic_trace_manager") as ForensicTraceManager
+		if ftm != null:
+			_footstep_phase_acc += delta * (current_speed_mps / 0.52) * PI
+			var step_yaw: float = _camera_rig.yaw if _camera_rig != null else rotation.y
+			ftm.record_footstep_phase("player", global_position, step_yaw, current_speed_mps, _footstep_phase_acc, "soil")
 
 	# Acoustic noise radius coupling (meters)
 	if current_speed_mps < 0.2:
@@ -505,6 +512,7 @@ func _spawn_ballistic_round(pre_fire_recoil: Vector2 = Vector2.ZERO) -> void:
 			var vfx := ServiceRegistry.get_service(&"impact_vfx_manager") as ImpactVfxManager
 			if vfx != null:
 				vfx.spawn_muzzle_flash(muzzle_origin, bore_dir, is_suppressed)
+				vfx.spawn_casing_ejection_arc(muzzle_origin - bore_dir * 0.32 + right_dir * 0.08, right_dir, up_dir, bore_dir)
 		if ServiceRegistry.has_service(&"acoustic_controller"):
 			var ac := ServiceRegistry.get_service(&"acoustic_controller") as AcousticBallisticsController
 			if ac != null and proj != null:

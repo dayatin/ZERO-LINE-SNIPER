@@ -612,6 +612,8 @@ func _spawn_enemy_patrol() -> void:
 	enemy_rifleman.position = Vector3(patrol_xz.x, py, patrol_xz.y)
 	add_child(enemy_rifleman)
 	enemy_rifleman.set_equipped_weapon("mr762_talon", "")
+	if foliage_field != null:
+		foliage_field.secondary_trample_target = enemy_rifleman
 
 	var civ_specs := [
 		{"name": "OutpostFieldSpecialist", "xz": Vector2(-3.2, -41.2), "rot": 155.0, "skin": 0, "hair": 2, "tint": Color(1.0, 0.96, 0.90)},
@@ -823,6 +825,10 @@ func _setup_living_details() -> void:
 	forensic_traces = ForensicTraceManager.new()
 	forensic_traces.name = "ForensicTraceManager"
 	add_child(forensic_traces)
+	if road_traffic_controller != null:
+		road_traffic_controller.forensic_traces = forensic_traces
+	if impact_vfx_manager != null and atmosphere_controller != null:
+		impact_vfx_manager.set_wind_velocity(atmosphere_controller.base_wind_mps)
 	for tm: Material in forensic_traces.collect_materials():
 		if not warmup_materials.has(tm):
 			warmup_materials.append(tm)

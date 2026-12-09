@@ -37,8 +37,12 @@ var bush_positions: Array[Vector3] = []
 var fern_positions: Array[Vector3] = []
 var wind_field: WindField3D = null
 var trample_target: Node3D = null
+var secondary_trample_target: Node3D = null
 var current_wind_mps: Vector3 = Vector3(3.2, 0.0, -1.1)
 var current_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
+var current_trample_radius: float = 1.55
+var current_secondary_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
+var current_trail_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
 
 
 func _ready() -> void:
@@ -700,25 +704,49 @@ func _is_excluded(wx: float, wz: float, exclude_pads: Array[Dictionary]) -> bool
 	return false
 
 
-func update_environment_inputs(wind_mps: Vector3, actor_trample_pos: Vector3) -> void:
+func update_environment_inputs(
+	wind_mps: Vector3,
+	actor_trample_pos: Vector3,
+	actor_radius_m: float = 1.55,
+	secondary_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0),
+	trail_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
+) -> void:
 	current_wind_mps = wind_mps
 	current_trample_pos = actor_trample_pos
+	current_trample_radius = actor_radius_m
+	current_secondary_trample_pos = secondary_pos
+	current_trail_trample_pos = trail_pos
+	var push_mats: Array[ShaderMaterial] = []
 	if shader_material != null:
-		shader_material.set_shader_parameter("wind_velocity", current_wind_mps)
-		shader_material.set_shader_parameter("trample_pos", current_trample_pos)
+		push_mats.append(shader_material)
+	for umat: ShaderMaterial in undergrowth_shader_materials:
+		if is_instance_valid(umat):
+			push_mats.append(umat)
+	for gmat: ShaderMaterial in push_mats:
+		gmat.set_shader_parameter("wind_velocity", current_wind_mps)
+		gmat.set_shader_parameter("trample_pos", current_trample_pos)
+		gmat.set_shader_parameter("u_actor_trample_pos", current_trample_pos)
+		gmat.set_shader_parameter("u_actor_trample_radius", current_trample_radius)
+		gmat.set_shader_parameter("u_secondary_trample_pos", current_secondary_trample_pos)
+		gmat.set_shader_parameter("u_trail_trample_pos", current_trail_trample_pos)
 	for fmat: ShaderMaterial in forest_shader_materials:
 		if is_instance_valid(fmat):
 			fmat.set_shader_parameter("wind_velocity", current_wind_mps)
-	for umat: ShaderMaterial in undergrowth_shader_materials:
-		if is_instance_valid(umat):
-			umat.set_shader_parameter("wind_velocity", current_wind_mps)
-			umat.set_shader_parameter("trample_pos", current_trample_pos)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var w: Vector3 = wind_field.sample_wind_at(global_position) if wind_field != null else current_wind_mps
 	var t_pos: Vector3 = trample_target.global_position if is_instance_valid(trample_target) else current_trample_pos
-	update_environment_inputs(w, t_pos)
+	var sec_pos: Vector3 = secondary_trample_target.global_position if is_instance_valid(secondary_trample_target) else current_secondary_trample_pos
+	if current_trail_trample_pos.x > 9000.0 and t_pos.x < 9000.0:
+		current_trail_trample_pos = t_pos
+	elif t_pos.x < 9000.0:
+		current_trail_trample_pos = current_trail_trample_pos.lerp(t_pos, minf(delta * 1.4, 1.0))
+	var rad_m: float = current_trample_radius
+	if is_instance_valid(trample_target) and trample_target.get("stance") != null:
+		if int(trample_target.get("stance")) == 2: # Prone crawl widens crush envelope
+			rad_m = 2.05
+	update_environment_inputs(w, t_pos, rad_m, sec_pos, current_trail_trample_pos)
 
 
 static func compute_trample_crush(clump_pos: Vector3, actor_pos: Vector3, radius_m: float = 1.45) -> float:
