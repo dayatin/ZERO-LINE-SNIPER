@@ -927,3 +927,14 @@
 ### Validated
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=580 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings).
 - Intel Arc `130T` Vulkan `Forward+` `--smoke-boot` and inspected visual captures [`proving_ground_armory.png`](file:///h:/sniper/tests/visual_baseline/subphase_21_2/proving_ground_armory.png) (`212` draw calls) and [`proving_ground_main_menu.png`](file:///h:/sniper/tests/visual_baseline/subphase_21_2/proving_ground_main_menu.png) (`235` draw calls); `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` all exited `0`.
+
+
+## [Stage 22 — Subphase 22.1] — 2026-12-09 (Photorealistic Alpine Horizons, Contoured Proving Ground & Wind Flags)
+### Added / Updated
+- Created [`horizon_mountain.gdshader`](file:///h:/sniper/game/world/shaders/horizon_mountain.gdshader) (`shader_type spatial`) blending FBM granite rock strata, forest-skirt foothills, slope-gated snowlines, sun-directional rim light, and exponential aerial perspective depth fog.
+- Overhauled [`horizon_vista_ring.gd`](file:///h:/sniper/game/world/horizon_vista_ring.gd) (`HorizonVistaRing`) to a `256 x 24` indexed smooth-normal multi-ridge massif (`SurfaceTool.generate_normals()`) with `sync_atmosphere()` integration across [`atmosphere_controller.gd`](file:///h:/sniper/game/world/atmosphere_controller.gd), [`proving_ground.gd`](file:///h:/sniper/game/world/proving_ground.gd), and [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd).
+- Overhauled [`proving_ground.gd`](file:///h:/sniper/game/world/proving_ground.gd) (`ProvingGroundLevel`) with `54 x 116` contoured valley terrain shaded via PBR `terrain_biome_splat.gdshader` + trimesh physics (`sample_range_height_at`), 5 range distance boards (`100 M–500 M`), 4 live `WindField3D`-reactive range flags, and slope-perched perimeter forest/grass scatter via [`foliage_field.gd`](file:///h:/sniper/game/world/foliage_field.gd) (`custom_height_sampler`).
+- Added [`test_horizon_and_range_realism.gd`](file:///h:/sniper/tests/unit/test_horizon_and_range_realism.gd) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=583 Failed=0` twice consecutively (`exit 0`, zero script errors/warnings).
+- Intel Arc `130T` Vulkan `Forward+` (`239` draw calls) and `Forward Mobile` (`81` draw calls `<= 250` cap) captures visually verified under [`tests/visual_baseline/subphase_22_1/`](file:///h:/sniper/tests/visual_baseline/subphase_22_1/proving_ground_forward_plus.png); `--smoke-boot`, `validate_enhancement_tracker.py`, `validate_repo.py`, and `audit_security_licenses.py` all exited `0`.

@@ -17,6 +17,7 @@ const SUPPLY_CRATES_SCENE_PATH := "res://assets/props/prop_supply_crates_v1.glb"
 const FUEL_DRUM_SCENE_PATH := "res://assets/props/prop_fuel_drum_v1.glb"
 const SANDBAG_WALL_SCENE_PATH := "res://assets/props/prop_sandbag_wall_v1.glb"
 const AMMO_CASE_SCENE_PATH := "res://assets/props/prop_ammo_case_v1.glb"
+const TERRAIN_SPLAT_SHADER_PATH := "res://world/shaders/terrain_biome_splat.gdshader"
 
 var warmup_materials: Array[Material] = []
 var watchtower_climb_volume: ClimbableVolume
@@ -26,6 +27,8 @@ var placed_barriers: Array[Node3D] = []
 var placed_targets: Array[Node3D] = []
 var placed_vehicles: Array[Node3D] = []
 var placed_story_props: Array[Node3D] = []
+var distance_markers: Array[Node3D] = []
+var wind_flags: Array[Dictionary] = []
 var projectile_manager: ProjectileManager
 var impact_vfx_manager: ImpactVfxManager
 var acoustic_controller: AcousticBallisticsController
@@ -33,10 +36,13 @@ var atmosphere_controller: AtmosphereController = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 var horizon_vista: HorizonVistaRing = null
 var foliage_field: FoliageField = null
+var terrain_shader_material: ShaderMaterial = null
 var auto_listen_events: bool = true
 var target_react_timers: Dictionary = {}
 var target_flash_timers: Dictionary = {}
 var _floodlights_on: bool = false
+var _wind_flag_phase: float = 0.0
+var _terrain_noise: FastNoiseLite = null
 var range_stats: Dictionary = {
 	"shots_fired": 0,
 	"target_hits": 0,
@@ -125,48 +131,125 @@ func _build_atmosphere_and_sun() -> void:
 	sun.directional_shadow_max_distance = 450.0
 	add_child(sun)
 
-	atmosphere_controller = AtmosphereController.new()
-	atmosphere_controller.name = "RangeAtmosphereController"
-	atmosphere_controller.time_of_day_hours = 10.5
-	atmosphere_controller.pbr_library = pbr_library
-	add_child(atmosphere_controller)
-	atmosphere_controller.bind_world(world_env, sun, projectile_manager.solver, null)
-	for p_mat: Material in atmosphere_controller.collect_materials():
-		if not warmup_materials.has(p_mat):
-			warmup_materials.append(p_mat)
-
 	horizon_vista = HorizonVistaRing.new()
 	horizon_vista.name = "RangeHorizonVista"
 	horizon_vista.inner_radius_m = 560.0
 	horizon_vista.outer_radius_m = 3400.0
 	horizon_vista.base_elevation_m = -16.0
-	horizon_vista.max_ridge_height_m = 420.0
+	horizon_vista.max_ridge_height_m = 450.0
 	horizon_vista.snowline_m = 210.0
 	add_child(horizon_vista)
+	if horizon_vista.ridge_material != null and not warmup_materials.has(horizon_vista.ridge_material):
+		warmup_materials.append(horizon_vista.ridge_material)
+
+	atmosphere_controller = AtmosphereController.new()
+	atmosphere_controller.name = "RangeAtmosphereController"
+	atmosphere_controller.time_of_day_hours = 10.5
+	atmosphere_controller.pbr_library = pbr_library
+	add_child(atmosphere_controller)
+	atmosphere_controller.bind_world(world_env, sun, projectile_manager.solver, null, horizon_vista)
+	for p_mat: Material in atmosphere_controller.collect_materials():
+		if not warmup_materials.has(p_mat):
+			warmup_materials.append(p_mat)
+
+
+func sample_range_height_at(wx: float, wz: float) -> float:
+	if _terrain_noise == null:
+		_terrain_noise = FastNoiseLite.new()
+		_terrain_noise.seed = 20262201
+		_terrain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_terrain_noise.frequency = 0.018
+		_terrain_noise.fractal_octaves = 4
+	# Keep central shooting lane (-16..+16 m, z=+24..-512 m) dead flat at y = 0.0
+	var flank_t: float = smoothstep(16.0, 74.0, absf(wx))
+	var back_t: float = smoothstep(-512.0, -560.0, wz) if wz < -512.0 else 0.0
+	var front_t: float = smoothstep(22.0, 52.0, wz) if wz > 22.0 else 0.0
+	var mask: float = clampf(maxf(flank_t, maxf(back_t, front_t)), 0.0, 1.0)
+	if mask <= 0.0001:
+		return 0.0
+	var n01: float = clampf((_terrain_noise.get_noise_2d(wx, wz) + 1.0) * 0.5, 0.0, 1.0)
+	var hill: float = pow(n01, 1.25) * 14.5 + 3.2
+	return (hill * flank_t) + (back_t * (8.5 + n01 * 5.0)) + (front_t * (4.0 + n01 * 3.0))
 
 
 func _build_range_terrain() -> void:
-	# Main 700 m x 180 m terrain floor
+	# Contoured 190 m x 660 m shooting valley with Biome-Splat PBR shader + exact trimesh collider
 	var ground := StaticBody3D.new()
 	ground.name = "RangeTerrain"
 	ground.set_meta("ballistic_material", "soil")
 	var g_col := CollisionShape3D.new()
 	var g_box := BoxShape3D.new()
-	g_box.size = Vector3(180.0, 1.0, 700.0)
+	g_box.size = Vector3(190.0, 1.0, 680.0)
 	g_col.shape = g_box
 	g_col.position = Vector3(0.0, -0.5, -280.0)
 	ground.add_child(g_col)
 
+	var nx: int = 54
+	var nz: int = 116
+	var x_min: float = -95.0
+	var x_max: float = 95.0
+	var z_max: float = 55.0
+	var z_min: float = -605.0
+	var stride: int = nx + 1
+
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	verts.resize((nz + 1) * stride)
+	uvs.resize((nz + 1) * stride)
+	for gz: int in range(nz + 1):
+		var tz: float = float(gz) / float(nz)
+		var wz: float = lerpf(z_max, z_min, tz)
+		for gx: int in range(nx + 1):
+			var tx: float = float(gx) / float(nx)
+			var wx: float = lerpf(x_min, x_max, tx)
+			var wy: float = sample_range_height_at(wx, wz)
+			var idx: int = gz * stride + gx
+			verts[idx] = Vector3(wx, wy, wz)
+			uvs[idx] = Vector2(wx * 0.08, wz * 0.08)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(verts.size()):
+		st.set_uv(uvs[i])
+		st.add_vertex(verts[i])
+	for gz: int in range(nz):
+		for gx: int in range(nx):
+			var i00: int = gz * stride + gx
+			var i10: int = i00 + 1
+			var i01: int = (gz + 1) * stride + gx
+			var i11: int = i01 + 1
+			st.add_index(i00); st.add_index(i11); st.add_index(i10)
+			st.add_index(i00); st.add_index(i01); st.add_index(i11)
+	st.generate_normals()
+	var valley_mesh: ArrayMesh = st.commit()
+
 	var g_mesh := MeshInstance3D.new()
-	g_mesh.mesh = ProceduralMeshLibrary.create_contoured_terrain_mesh(Vector2(180.0, 700.0), 18, 48, 8.0)
-	g_mesh.position = Vector3(0.0, 0.0, -280.0)
-	var ground_mat: Material = pbr_library.get_standard_material("mat_boreal_soil") if pbr_library != null else StandardMaterial3D.new()
-	if pbr_library == null:
-		(ground_mat as StandardMaterial3D).albedo_color = Color(0.22, 0.25, 0.19)
-		(ground_mat as StandardMaterial3D).roughness = 0.92
-	g_mesh.material_override = ground_mat
-	warmup_materials.append(ground_mat)
+	g_mesh.name = "ContouredRangeValley"
+	g_mesh.mesh = valley_mesh
+	if ResourceLoader.exists(TERRAIN_SPLAT_SHADER_PATH):
+		terrain_shader_material = ShaderMaterial.new()
+		terrain_shader_material.shader = ResourceLoader.load(TERRAIN_SPLAT_SHADER_PATH) as Shader
+		terrain_shader_material.set_shader_parameter("color_ground", Color(0.18, 0.24, 0.14))
+		terrain_shader_material.set_shader_parameter("color_rock", Color(0.28, 0.27, 0.25))
+		terrain_shader_material.set_shader_parameter("color_peak", Color(0.70, 0.74, 0.78))
+		terrain_shader_material.set_shader_parameter("cliff_slope_threshold", 0.86)
+		terrain_shader_material.set_shader_parameter("peak_elevation_m", 16.5)
+		terrain_shader_material.set_shader_parameter("uv_world_scale", 0.22)
+		if pbr_library != null:
+			pbr_library.apply_to_terrain_shader(terrain_shader_material, "boreal_alpine")
+		g_mesh.material_override = terrain_shader_material
+		warmup_materials.append(terrain_shader_material)
+		if atmosphere_controller != null:
+			atmosphere_controller.register_terrain_material(terrain_shader_material)
+	else:
+		var ground_mat: Material = pbr_library.get_standard_material("mat_boreal_soil") if pbr_library != null else StandardMaterial3D.new()
+		g_mesh.material_override = ground_mat
+		warmup_materials.append(ground_mat)
 	ground.add_child(g_mesh)
+
+	var valley_col := CollisionShape3D.new()
+	valley_col.shape = valley_mesh.create_trimesh_shape()
+	ground.add_child(valley_col)
 
 	# Concrete shooting firing pad at player spawn (0, 0, 0)
 	var pad_mesh := MeshInstance3D.new()
@@ -325,18 +408,74 @@ func _spawn_production_assets() -> void:
 			add_child(spot)
 			range_floodlights.append(spot)
 
-	# 5. Ecological perimeter Boreal Pine, Silver Birch & Fallen Log forest flanks (outside |X| < 20m firing lanes)
+	# 5. Range Distance Marker Boards (100m - 500m) & Live Wind-Reactive Range Flags
+	var sign_mat := StandardMaterial3D.new()
+	sign_mat.albedo_color = Color(0.16, 0.19, 0.16)
+	sign_mat.roughness = 0.82
+	var post_mat: Material = pbr_library.get_standard_material("mat_brushed_gunmetal") if pbr_library != null else sign_mat
+	var flag_mat := StandardMaterial3D.new()
+	flag_mat.albedo_color = Color(0.95, 0.34, 0.08)
+	flag_mat.roughness = 0.72
+	flag_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	warmup_materials.append(sign_mat)
+	warmup_materials.append(flag_mat)
+
+	for d_m: int in [100, 200, 300, 400, 500]:
+		var mk := Node3D.new()
+		mk.name = "DistanceMarker_%dm" % d_m
+		mk.position = Vector3(-11.5, 0.0, -float(d_m))
+		var plate := MeshInstance3D.new()
+		plate.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(1.25, 1.45, 0.08), 0.015)
+		plate.position = Vector3(0.0, 0.725, 0.0)
+		plate.material_override = sign_mat
+		mk.add_child(plate)
+		var lbl := Label3D.new()
+		lbl.text = "%d M" % d_m
+		lbl.font_size = 56
+		lbl.modulate = Color(0.98, 0.84, 0.28)
+		lbl.position = Vector3(0.0, 1.15, 0.05)
+		mk.add_child(lbl)
+		add_child(mk)
+		distance_markers.append(mk)
+
+	for f_dist: float in [100.0, 200.0, 300.0, 400.0]:
+		var f_pos := Vector3(11.0, 0.0, -f_dist)
+		var fp := Node3D.new()
+		fp.name = "RangeWindFlag_%.0fm" % f_dist
+		fp.position = f_pos
+		var pole := MeshInstance3D.new()
+		pole.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(0.08, 3.6, 0.08), 0.01)
+		pole.position = Vector3(0.0, 1.8, 0.0)
+		pole.material_override = post_mat
+		fp.add_child(pole)
+
+		var pivot := Node3D.new()
+		pivot.name = "FlagPivot"
+		pivot.position = Vector3(0.0, 3.35, 0.0)
+		fp.add_child(pivot)
+
+		var cloth := MeshInstance3D.new()
+		cloth.name = "FlagBanner"
+		cloth.mesh = ProceduralMeshLibrary.create_beveled_box_mesh(Vector3(1.45, 0.42, 0.03), 0.008)
+		cloth.position = Vector3(0.74, -0.04, 0.0)
+		cloth.material_override = flag_mat
+		pivot.add_child(cloth)
+		add_child(fp)
+		wind_flags.append({"root": fp, "pivot": pivot, "cloth": cloth, "world_pos": f_pos})
+
+	# 6. Ecological valley-slope Boreal Pine, Silver Birch & Fallen Log forest flanks (outside |X| < 13.8m firing lanes)
 	foliage_field = FoliageField.new()
 	foliage_field.name = "RangePerimeterForest"
 	foliage_field.wind_field = projectile_manager.solver.wind_field
+	foliage_field.custom_height_sampler = Callable(self, "sample_range_height_at")
 	var range_excludes: Array[Dictionary] = [
 		{"center": Vector2(-6.2, -3.5), "radius": 6.0},
 		{"center": Vector2(1.8, -3.0), "radius": 5.0},
 		{"center": Vector2(0.0, 0.0), "radius": 10.0},
 	]
-	foliage_field.populate_forest_groves(null, 26, 18, 4, range_excludes, 68.0, -240.0, 12.0, 14205, 22.0, 0.0)
-	foliage_field.populate_on_terrain(null, 320, range_excludes, 66.0, 4602, -999.0, 21.0, 0.0)
-	foliage_field.populate_undergrowth(null, 55, 28, 70, range_excludes, Vector2(999.0, 999.0), 0.0, -999.0, 66.0, -230.0, 10.0, 21.0, 0.0, 14260)
+	foliage_field.populate_forest_groves(null, 38, 26, 6, range_excludes, 82.0, -320.0, 14.0, 14205, 22.0, NAN)
+	foliage_field.populate_on_terrain(null, 440, range_excludes, 82.0, 4602, -999.0, 21.0, NAN)
+	foliage_field.populate_undergrowth(null, 110, 48, 95, range_excludes, Vector2(999.0, 999.0), 0.0, -999.0, 80.0, -290.0, 12.0, 21.0, NAN, 14260)
 	add_child(foliage_field)
 	for fm: Material in foliage_field.warmup_materials:
 		if not warmup_materials.has(fm):
@@ -363,6 +502,23 @@ func trigger_target_reaction(tgt: Node3D, zone_name: String = "TORSO") -> void:
 
 
 func _process(delta: float) -> void:
+	_wind_flag_phase += delta
+	if projectile_manager != null and projectile_manager.solver != null and projectile_manager.solver.wind_field != null:
+		var wf: WindField3D = projectile_manager.solver.wind_field
+		for idx_f: int in range(wind_flags.size()):
+			var fentry: Dictionary = wind_flags[idx_f]
+			var pivot := fentry.get("pivot", null) as Node3D
+			var cloth := fentry.get("cloth", null) as Node3D
+			if not is_instance_valid(pivot):
+				continue
+			var w_vec: Vector3 = wf.sample_wind_at(fentry.get("world_pos", Vector3.ZERO) as Vector3, true)
+			var w_spd: float = Vector2(w_vec.x, w_vec.z).length()
+			var yaw_target: float = atan2(-w_vec.z, w_vec.x) if w_spd > 0.05 else 0.0
+			var flutter: float = sin(_wind_flag_phase * (3.5 + w_spd * 1.4) + float(idx_f) * 1.7) * clampf(w_spd * 0.04, 0.03, 0.24)
+			pivot.rotation.y = lerp_angle(pivot.rotation.y, yaw_target + flutter, minf(delta * 8.0, 1.0))
+			if is_instance_valid(cloth):
+				cloth.rotation.z = lerpf(-0.62, -0.04, clampf(w_spd / 7.5, 0.0, 1.0))
+
 	if not target_react_timers.is_empty():
 		var keys: Array = target_react_timers.keys()
 		for k: Variant in keys:

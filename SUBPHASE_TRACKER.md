@@ -188,8 +188,8 @@
 | **20** | 20B | **20.2** | Live Tactical Enemy Garrison, Perception/Suspicion HUD, Squad Coordination & Counter-Sniper Combat | 20.1 | `COMPLETED` | `2.60 h / 1.00 h` | `~2.15 h / 0.78 h` | `30k / 48k` (`~32.5k`) | Approved |
 | **21** | 21A | **21.1** | Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief Economy | 20.2 | `COMPLETED` | `2.25 h / 0.85 h` | `~1.90 h / 0.72 h` | `26k / 44k` (`~26.5k`) | Approved |
 | **21** | 21B | **21.2** | Interactive Armory Customization, Loadout Workbench, Tactical Contracts & Branching Consequences | 21.1 | `COMPLETED` | `2.30 h / 0.90 h` | `~2.00 h / 0.75 h` | `26k / 44k` (`~27.5k`) | Approved |
-| **22** | 22A | **22.1** | Photorealistic Alpine Mountain Horizons, Terrain/Proving Ground Overhaul & Volumetric Depth | 21.2 | `PLANNED` | `2.70 h / 1.00 h` | — | `30k / 48k` | Pending |
-| **22** | 22B | **22.2** | Second Playable Biome Operation (`Arid Highland Canyon` / `Op Glass Watchtower`) & Dynamic World Systems | 22.1 | `NOT_STARTED` | `2.80 h / 1.05 h` | — | `30k / 48k` | Pending |
+| **22** | 22A | **22.1** | Photorealistic Alpine Mountain Horizons, Terrain/Proving Ground Overhaul & Volumetric Depth | 21.2 | `COMPLETED` | `2.70 h / 1.00 h` | `~2.15 h / 0.80 h` | `30k / 48k` (`~29.5k`) | Approved |
+| **22** | 22B | **22.2** | Second Playable Biome Operation (`Arid Highland Canyon` / `Op Glass Watchtower`) & Dynamic World Systems | 22.1 | `PLANNED` | `2.80 h / 1.05 h` | — | `30k / 48k` | Pending |
 | **23** | 23A | **23.1** | Blender 3D Binoculars/Rangefinder & Biome Assets + Live Bullet-Cam & Cutscene Integration | 22.2 | `NOT_STARTED` | `3.00 h / 1.10 h` | — | `32k / 50k` | Pending |
 | **23** | 23B | **23.2** | Interactive Keybind Remapping UI, Sensitivity/FOV/Audio/Graphics Settings & Guided Sniper Tutorial | 23.1 | `NOT_STARTED` | `2.40 h / 0.90 h` | — | `28k / 46k` | Pending |
 | **24** | 24A | **24.1** | Sustained Intel Arc `130T` Profiling, Automated E2E Gameplay Regression Suite & Macro-to-Minute Visual QA | 23.2 | `NOT_STARTED` | `2.30 h / 0.90 h` | — | `28k / 46k` | Pending |

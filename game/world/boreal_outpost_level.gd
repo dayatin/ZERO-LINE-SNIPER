@@ -256,7 +256,7 @@ func _build_atmosphere_and_sun() -> void:
 		if pchunk != null and pchunk.shader_material != null:
 			atmosphere_controller.register_terrain_material(pchunk.shader_material)
 	add_child(atmosphere_controller)
-	atmosphere_controller.bind_world(world_environment, sun_light, projectile_manager.solver, biome_spec)
+	atmosphere_controller.bind_world(world_environment, sun_light, projectile_manager.solver, biome_spec, horizon_vista)
 	if water_body_controller != null:
 		water_body_controller.sync_with_atmosphere(atmosphere_controller)
 	for p_mat: Material in atmosphere_controller.collect_materials():

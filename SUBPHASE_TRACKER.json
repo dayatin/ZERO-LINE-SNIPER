@@ -129,13 +129,33 @@
       "stage": 11,
       "phase": "11A - Baseline & Governance",
       "name": "Enhancement Baseline Capture, Machine-Readable Governance & Photorealistic Art/World Specification",
-      "requirements": ["REQ-GOV-001", "REQ-ART-001", "REQ-PRF-001"],
+      "requirements": [
+        "REQ-GOV-001",
+        "REQ-ART-001",
+        "REQ-PRF-001"
+      ],
       "objective": "Capture live Vulkan Forward+ and Forward Mobile before-state screenshots/metrics, establish machine-readable SUBPHASE_TRACKER.json and validator, and publish DOC-ENH-001 covering Stages 11-18.",
-      "dependencies": ["10.5"],
-      "agents": ["chief-orchestrator", "qa-performance-engineer", "technical-artist-pipeline", "documentation-agent"],
+      "dependencies": [
+        "10.5"
+      ],
+      "agents": [
+        "chief-orchestrator",
+        "qa-performance-engineer",
+        "technical-artist-pipeline",
+        "documentation-agent"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 1.10, "elapsed_hours": 0.40, "tokens_best": 26000, "tokens_cap": 40000},
-      "actuals": {"effort_hours": 0.85, "elapsed_hours": 0.35, "tokens_est": 28000},
+      "estimates": {
+        "effort_hours": 1.10,
+        "elapsed_hours": 0.40,
+        "tokens_best": 26000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.85,
+        "elapsed_hours": 0.35,
+        "tokens_est": 28000
+      },
       "deliverables": [
         "game/core/app_root.gd",
         "tests/visual_baseline/before_v1_0_0/baseline_metrics.json",
@@ -152,8 +172,19 @@
         "tests/visual_baseline/before_v1_0_0/boreal_outpost_mobile.png",
         "Passed=275 Failed=0"
       ],
-      "risks": ["RISK-001", "RISK-004", "RISK-006"],
-      "defects": ["DEFECT-001", "DEFECT-002", "DEFECT-003", "DEFECT-004", "DEFECT-005", "DEFECT-006"],
+      "risks": [
+        "RISK-001",
+        "RISK-004",
+        "RISK-006"
+      ],
+      "defects": [
+        "DEFECT-001",
+        "DEFECT-002",
+        "DEFECT-003",
+        "DEFECT-004",
+        "DEFECT-005",
+        "DEFECT-006"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -161,21 +192,53 @@
       "stage": 12,
       "phase": "12A - Photorealistic PBR Materials",
       "name": "Expanded High-Resolution PBR Material Library & Surface Weathering",
-      "requirements": ["REQ-ART-002", "REQ-ART-004", "REQ-PRF-003"],
+      "requirements": [
+        "REQ-ART-002",
+        "REQ-ART-004",
+        "REQ-PRF-003"
+      ],
       "objective": "Author high-detail PBR material sets (bark, foliage SSS, asphalt, weathered brick/plaster, aged timber, tactical fabric, skin microdetail, mud, moss, dark coated optical glass) with ORM/Normal/Roughness variation and rain wetness.",
-      "dependencies": ["11.1"],
-      "agents": ["material-texture-artist", "technical-artist-pipeline", "graphics-rendering-engineer"],
+      "dependencies": [
+        "11.1"
+      ],
+      "agents": [
+        "material-texture-artist",
+        "technical-artist-pipeline",
+        "graphics-rendering-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 52000},
-      "actuals": {"effort_hours": 1.45, "elapsed_hours": 0.45, "tokens_est": 31000},
-      "deliverables": ["tools/blender/build_pbr_material_library.py", "assets/textures/materials/", "art-source/materials/", "assets/PROVENANCE.json", "game/data/materials/pbr_library.json", "game/world/pbr_material_library.gd", "tests/unit/test_pbr_material_library.gd"],
+      "estimates": {
+        "effort_hours": 2.20,
+        "elapsed_hours": 0.85,
+        "tokens_best": 34000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 1.45,
+        "elapsed_hours": 0.45,
+        "tokens_est": 31000
+      },
+      "deliverables": [
+        "tools/blender/build_pbr_material_library.py",
+        "assets/textures/materials/",
+        "art-source/materials/",
+        "assets/PROVENANCE.json",
+        "game/data/materials/pbr_library.json",
+        "game/world/pbr_material_library.gd",
+        "tests/unit/test_pbr_material_library.gd"
+      ],
       "evidence": [
         "65/65 registered assets passed test_asset_pipeline.py (17 .glb, 48 PBR PNGs)",
         "53,495,934 bytes SHA-256 verified by audit_provenance_and_deps.py",
         "Passed=276 Failed=0 twice consecutively"
       ],
-      "risks": ["RISK-004", "RISK-009"],
-      "defects": ["Inspected & fixed mat_tactical_fabric weave frequency 18->48 before final bake"],
+      "risks": [
+        "RISK-004",
+        "RISK-009"
+      ],
+      "defects": [
+        "Inspected & fixed mat_tactical_fabric weave frequency 18->48 before final bake"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -183,13 +246,32 @@
       "stage": 12,
       "phase": "12B - Physical Lighting & Atmosphere",
       "name": "Physical Sun/Sky, Volumetric Clouds, Aerial Fog, GI Transitions & HUD Clipping Fix",
-      "requirements": ["REQ-WLD-003", "REQ-PRF-002", "REQ-UIX-001"],
+      "requirements": [
+        "REQ-WLD-003",
+        "REQ-PRF-002",
+        "REQ-UIX-001"
+      ],
       "objective": "Upgrade AtmosphereController with physical Mie/Rayleigh sky, layered procedural clouds, distance aerial perspective/height fog, interior/exterior exposure & reflection probes, and fix DEFECT-001 top-left HUD clipping.",
-      "dependencies": ["12.1"],
-      "agents": ["graphics-rendering-engineer", "ui-ux-designer", "qa-performance-engineer"],
+      "dependencies": [
+        "12.1"
+      ],
+      "agents": [
+        "graphics-rendering-engineer",
+        "ui-ux-designer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {"effort_hours": 1.55, "elapsed_hours": 0.50, "tokens_est": 34000},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 32000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 1.55,
+        "elapsed_hours": 0.50,
+        "tokens_est": 34000
+      },
       "deliverables": [
         "game/world/shaders/sky_volumetric_clouds.gdshader",
         "game/world/interior_exposure_zone.gd",
@@ -207,8 +289,13 @@
         "Intel Arc 130T Forward+ & Forward Mobile Vulkan screenshots visually inspected (clouds, Rayleigh sky & clean HUD)",
         "Mobile SSAO runtime guard verified cleanly (59 draw calls BorealOutpost / 33 draw calls ProvingGround)"
       ],
-      "risks": ["RISK-002", "RISK-004"],
-      "defects": ["Closed DEFECT-001 (top-left HUD clipping fixed); Sky/clouds half of DEFECT-003 closed"],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [
+        "Closed DEFECT-001 (top-left HUD clipping fixed); Sky/clouds half of DEFECT-003 closed"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -216,13 +303,30 @@
       "stage": 12,
       "phase": "12C - Realistic Water & Shorelines",
       "name": "Rivers, Lakes, Wet Shorelines & Dynamic Water Shader System",
-      "requirements": ["REQ-WLD-001", "REQ-ART-004"],
+      "requirements": [
+        "REQ-WLD-001",
+        "REQ-ART-004"
+      ],
       "objective": "Implement physically plausible water shader with depth absorption, normal-mapped flow ripples, Fresnel reflections, shoreline foam, wind responsiveness, and mobile fallback.",
-      "dependencies": ["12.2"],
-      "agents": ["graphics-rendering-engineer", "environment-artist"],
+      "dependencies": [
+        "12.2"
+      ],
+      "agents": [
+        "graphics-rendering-engineer",
+        "environment-artist"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 1.80, "elapsed_hours": 0.70, "tokens_best": 28000, "tokens_cap": 44000},
-      "actuals": {"effort_hours": 1.40, "elapsed_hours": 0.45, "tokens_est": 29000},
+      "estimates": {
+        "effort_hours": 1.80,
+        "elapsed_hours": 0.70,
+        "tokens_best": 28000,
+        "tokens_cap": 44000
+      },
+      "actuals": {
+        "effort_hours": 1.40,
+        "elapsed_hours": 0.45,
+        "tokens_est": 29000
+      },
       "deliverables": [
         "game/world/shaders/realistic_water.gdshader",
         "game/world/water_body_controller.gd",
@@ -237,8 +341,12 @@
         "Intel Arc 130T Forward+ (171 draw calls) & Forward Mobile (60 draw calls) water captures visually verified",
         "Layer-2 ballistic water surface triggers water_splash VFX without blocking wading"
       ],
-      "risks": ["RISK-004"],
-      "defects": ["Relocated alpine tarn basin to (-15, -24) clear of patrol nav lanes; tuned depth/Fresnel contrast after first visual pass"],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "Relocated alpine tarn basin to (-15, -24) clear of patrol nav lanes; tuned depth/Fresnel contrast after first visual pass"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -246,13 +354,32 @@
       "stage": 13,
       "phase": "13A - Panoramic Multi-Biome Terrain",
       "name": "Multi-Kilometer World Partitioning, Watersheds, Distant Horizons & Biome Transitions",
-      "requirements": ["REQ-WLD-001", "REQ-WLD-004", "REQ-PRF-003"],
+      "requirements": [
+        "REQ-WLD-001",
+        "REQ-WLD-004",
+        "REQ-PRF-003"
+      ],
       "objective": "Expand playable world scale to multi-kilometer connected landscapes with distant mountain horizon ring, carved river valleys/watersheds, and ecological biome blending (alpine, forest, wetland, arid, coastal, snowfield).",
-      "dependencies": ["12.3"],
-      "agents": ["environment-artist", "gameplay-engine-engineer", "graphics-rendering-engineer"],
+      "dependencies": [
+        "12.3"
+      ],
+      "agents": [
+        "environment-artist",
+        "gameplay-engine-engineer",
+        "graphics-rendering-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.90, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {"effort_hours": 1.75, "elapsed_hours": 0.55, "tokens_est": 34000},
+      "estimates": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.90,
+        "tokens_best": 36000,
+        "tokens_cap": 54000
+      },
+      "actuals": {
+        "effort_hours": 1.75,
+        "elapsed_hours": 0.55,
+        "tokens_est": 34000
+      },
       "deliverables": [
         "game/cinematics/player_camera_rig.gd",
         "game/world/horizon_vista_ring.gd",
@@ -271,8 +398,13 @@
         "Intel Arc 130T Vulkan screenshots visually inspected: BorealOutpost Forward+ (187 draw calls) & mobile tag (69 draw calls <= 250 cap), ProvingGround Forward+ (80 draw calls) & mobile tag (34 draw calls)",
         "Adjacent 256m perimeter terrain chunks seam continuity <= 0.05m and PlayerCameraRig camera.far=7500.0 verified"
       ],
-      "risks": ["RISK-002", "RISK-004"],
-      "defects": ["Closed DEFECT-003 (distant snow-capped HorizonVistaRing encircling both levels alongside 12.2 volumetric clouds/sky)"],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [
+        "Closed DEFECT-003 (distant snow-capped HorizonVistaRing encircling both levels alongside 12.2 volumetric clouds/sky)"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -280,13 +412,32 @@
       "stage": 13,
       "phase": "13B - Sculpted Geology & Caves",
       "name": "Blender-Sculpted Cliffs, Rock Outcrops, Scree, Riverbanks & Walkable Caves",
-      "requirements": ["REQ-ART-001", "REQ-ART-003", "REQ-WLD-001"],
+      "requirements": [
+        "REQ-ART-001",
+        "REQ-ART-003",
+        "REQ-WLD-001"
+      ],
       "objective": "Replace blocky cliffs/boulders (DEFECT-004) with Blender-sculpted, decimated LOD0-LOD3 layered strata cliffs, mossy outcrops, talus scree, and traversable rock cave entrances.",
-      "dependencies": ["13.1"],
-      "agents": ["environment-artist", "technical-artist-pipeline", "material-texture-artist"],
+      "dependencies": [
+        "13.1"
+      ],
+      "agents": [
+        "environment-artist",
+        "technical-artist-pipeline",
+        "material-texture-artist"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.95, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {"effort_hours": 1.95, "elapsed_hours": 0.65, "tokens_est": 38000},
+      "estimates": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.95,
+        "tokens_best": 36000,
+        "tokens_cap": 54000
+      },
+      "actuals": {
+        "effort_hours": 1.95,
+        "elapsed_hours": 0.65,
+        "tokens_est": 38000
+      },
       "deliverables": [
         "tools/blender/build_boulder_cluster_asset.py",
         "tools/blender/build_cliff_modular_asset.py",
@@ -310,8 +461,12 @@
         "Passed=331 Failed=0 twice consecutively in headless Godot 4.7.2-stable (including unobstructed cave floor/headroom/roof raycast physics tests)",
         "Intel Arc 130T Vulkan screenshots visually inspected: BorealOutpost Forward+ (221 draw calls) & mobile tag (78 draw calls <= 250 cap, 0 mobile SSS warnings)"
       ],
-      "risks": ["RISK-003"],
-      "defects": ["Closed geological half of DEFECT-004 (blocky cliff prisms replaced by sculpted granite/basalt strata, cave shelter, boulders & scree; outpost architecture half remains targeted in 15.1)"],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "Closed geological half of DEFECT-004 (blocky cliff prisms replaced by sculpted granite/basalt strata, cave shelter, boulders & scree; outpost architecture half remains targeted in 15.1)"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -319,13 +474,31 @@
       "stage": 13,
       "phase": "13C - Anti-Tiling & Async World Streaming",
       "name": "Triplanar Macro-Variation Terrain Shader, Async Sector Streaming & HLOD Impostors",
-      "requirements": ["REQ-WLD-004", "REQ-PRF-003"],
+      "requirements": [
+        "REQ-WLD-004",
+        "REQ-PRF-003"
+      ],
       "objective": "Eliminate terrain texture tiling via stochastic/macro noise triplanar splatting and wire seamless async chunk/HLOD streaming across connected sectors.",
-      "dependencies": ["13.2"],
-      "agents": ["graphics-rendering-engineer", "gameplay-engine-engineer", "qa-performance-engineer"],
+      "dependencies": [
+        "13.2"
+      ],
+      "agents": [
+        "graphics-rendering-engineer",
+        "gameplay-engine-engineer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {"effort_hours": 1.60, "elapsed_hours": 0.50, "tokens_est": 30000},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 32000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 1.60,
+        "elapsed_hours": 0.50,
+        "tokens_est": 30000
+      },
       "deliverables": [
         "game/world/shaders/terrain_biome_splat.gdshader",
         "game/world/terrain_chunk_builder.gd",
@@ -341,8 +514,12 @@
         "Passed=345 Failed=0 twice consecutively in headless Godot 4.7.2-stable (shader uniforms, weather wetness/snow coupling, bounded async chunk queue, hysteresis, colored HLOD proxies, 30-step multi-sector p99 <= 16.6 ms)",
         "Intel Arc 130T Vulkan screenshots visually inspected at 1x wide vista (221 draw calls Forward+, 78 mobile tag <= 250 cap) & 16x optic zoom (4.5 deg FOV, 74 draw calls): verified C2-continuous simplex UV anti-tiling with zero grid lines or seams"
       ],
-      "risks": ["RISK-004"],
-      "defects": ["Replaced grid-cell UV jump seam spotted in initial 16x zoom pass with C2-continuous 3-vertex simplex blending"],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "Replaced grid-cell UV jump seam spotted in initial 16x zoom pass with C2-continuous 3-vertex simplex blending"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -350,13 +527,32 @@
       "stage": 14,
       "phase": "14A - Multi-Species Trees & Wind",
       "name": "Realistic Blender Tree Species (Pine, Birch, Oak, Fallen Logs) & Dynamic Wind Bending",
-      "requirements": ["REQ-ART-001", "REQ-WLD-002", "REQ-PRF-003"],
+      "requirements": [
+        "REQ-ART-001",
+        "REQ-WLD-002",
+        "REQ-PRF-003"
+      ],
       "objective": "Replace cone pine trees (DEFECT-002) with multi-branch Blender trees featuring buttress roots, textured bark, layered alpha-tested leaf/needle cards, LOD0-LOD3, and wind sway.",
-      "dependencies": ["13.3"],
-      "agents": ["environment-artist", "technical-artist-pipeline", "graphics-rendering-engineer"],
+      "dependencies": [
+        "13.3"
+      ],
+      "agents": [
+        "environment-artist",
+        "technical-artist-pipeline",
+        "graphics-rendering-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.60, "elapsed_hours": 1.00, "tokens_best": 38000, "tokens_cap": 56000},
-      "actuals": {"effort_hours": 2.05, "elapsed_hours": 0.65, "tokens_est": 39000},
+      "estimates": {
+        "effort_hours": 2.60,
+        "elapsed_hours": 1.00,
+        "tokens_best": 38000,
+        "tokens_cap": 56000
+      },
+      "actuals": {
+        "effort_hours": 2.05,
+        "elapsed_hours": 0.65,
+        "tokens_est": 39000
+      },
       "deliverables": [
         "tools/blender/build_foliage_cards.py",
         "tools/blender/build_pine_tree_asset.py",
@@ -381,8 +577,12 @@
         "Passed=381 Failed=0 twice consecutively in headless Godot 4.7.2-stable (botanical GLBs, wind tree mode shader, BorealOutpost >=40 batched forest trees + logs, ProvingGround perimeter forest leaving |X|<18m firing lanes clear)",
         "Intel Arc 130T Vulkan screenshots visually inspected: BorealOutpost Forward+ (241 draw calls) & mobile tag (82 draw calls <= 250 cap), ProvingGround Forward+ (113 draw calls) & mobile tag (39 draw calls); fixed chalky glTF bark export fallback caught in first visual QA"
       ],
-      "risks": ["RISK-004"],
-      "defects": ["Closed cone-tree half of DEFECT-002 across BorealOutpost & ProvingGround; dark grass tufts half targeted in 14.2"],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "Closed cone-tree half of DEFECT-002 across BorealOutpost & ProvingGround; dark grass tufts half targeted in 14.2"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -390,13 +590,30 @@
       "stage": 14,
       "phase": "14B - Undergrowth & Micro-Debris",
       "name": "Realistic Grasses, Ferns, Bushes, Wildflowers, Moss & Minute Ground Scatter",
-      "requirements": ["REQ-WLD-002", "REQ-ART-004"],
+      "requirements": [
+        "REQ-WLD-002",
+        "REQ-ART-004"
+      ],
       "objective": "Create ecologically clustered MultiMesh undergrowth (ferns, juniper/heather bushes, meadow grass, wildflowers, twigs/stones) with wind ripples and distance fade.",
-      "dependencies": ["14.1"],
-      "agents": ["environment-artist", "technical-artist-pipeline"],
+      "dependencies": [
+        "14.1"
+      ],
+      "agents": [
+        "environment-artist",
+        "technical-artist-pipeline"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
-      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.50, "tokens_est": 34000},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 30000,
+        "tokens_cap": 46000
+      },
+      "actuals": {
+        "effort_hours": 1.65,
+        "elapsed_hours": 0.50,
+        "tokens_est": 34000
+      },
       "deliverables": [
         "tools/blender/build_grass_clump_asset.py",
         "tools/blender/build_undergrowth_kit.py",
@@ -420,8 +637,12 @@
         "Passed=423 Failed=0 twice consecutively in headless Godot 4.7.2-stable (undergrowth GLB LOD/COL inspection, MultiMesh INSTANCE_CUSTOM botanical tinting, dry tarn shoreline exclusion, ProvingGround |X|<19.5m firing lane clearance, and StealthCamouflageEvaluator bush standing/crouching/prone concealment bonuses)",
         "Intel Arc 130T Vulkan screenshots visually inspected under tests/visual_baseline/subphase_14_2/: BorealOutpost Forward+ (259 draw calls) & mobile tag (85 draw calls <= 250 cap, 28.2 FPS), ProvingGround Forward+ (127 draw calls) & mobile tag (41 draw calls)"
       ],
-      "risks": ["RISK-004"],
-      "defects": ["Closed dark grass tufts half of DEFECT-002; fixed StealthCamouflageEvaluator grass_positions headless Dummy MultiMesh query fallback & buttercup/pebble luminance tuning"],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "Closed dark grass tufts half of DEFECT-002; fixed StealthCamouflageEvaluator grass_positions headless Dummy MultiMesh query fallback & buttercup/pebble luminance tuning"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -429,13 +650,32 @@
       "stage": 14,
       "phase": "14C - Wildlife Ecosystems",
       "name": "Rigged Mammals, Birds, Insects/Aquatic Life & Ecological Wildlife AI",
-      "requirements": ["REQ-WLD-003", "REQ-AI-005", "REQ-ART-001"],
+      "requirements": [
+        "REQ-WLD-003",
+        "REQ-AI-005",
+        "REQ-ART-001"
+      ],
       "objective": "Author rigged Blender wildlife (red deer/elk, mountain crow/raptor, ambient insect/fish schools) with feeding, resting, flocking, weather sheltering, and gunshot/human flee reactions.",
-      "dependencies": ["14.2"],
-      "agents": ["character-artist-3d", "rigging-animation-specialist", "npc-ai-simulation-engineer"],
+      "dependencies": [
+        "14.2"
+      ],
+      "agents": [
+        "character-artist-3d",
+        "rigging-animation-specialist",
+        "npc-ai-simulation-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.95, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {"effort_hours": 1.80, "elapsed_hours": 0.55, "tokens_est": 36000},
+      "estimates": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.95,
+        "tokens_best": 36000,
+        "tokens_cap": 54000
+      },
+      "actuals": {
+        "effort_hours": 1.80,
+        "elapsed_hours": 0.55,
+        "tokens_est": 36000
+      },
       "deliverables": [
         "tools/blender/build_wildlife_deer_asset.py",
         "tools/blender/build_wildlife_crow_asset.py",
@@ -458,8 +698,13 @@
         "Passed=454 Failed=0 twice consecutively in headless Godot 4.7.2-stable (rig skeleton bone count, 5 deer + 3 crow NLA animation clips, alpine_blizzard timber sheltering, stance-aware prone/standing flush distance, subsonic vs loud gunshot stampede, and live BorealOutpost multi-species spawning)",
         "Intel Arc 130T Vulkan screenshots visually inspected under tests/visual_baseline/subphase_14_3/: BorealOutpost Forward+ (302 draw calls) & mobile tag (89 draw calls <= 250 cap, 26.8 FPS), ProvingGround Forward+ (127 draw calls) & mobile tag (41 draw calls)"
       ],
-      "risks": ["RISK-003", "RISK-004"],
-      "defects": ["Fixed EventBus.weather_changed & time_of_day_changed 3-arg callback signatures and Array[String] ternary typing caught on first test run"],
+      "risks": [
+        "RISK-003",
+        "RISK-004"
+      ],
+      "defects": [
+        "Fixed EventBus.weather_changed & time_of_day_changed 3-arg callback signatures and Array[String] ternary typing caught on first test run"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -467,13 +712,31 @@
       "stage": 15,
       "phase": "15A - Regional Architecture & Interiors",
       "name": "Culturally Coherent Village/Industrial Architecture Kits & Walkable Interiors",
-      "requirements": ["REQ-ART-001", "REQ-WLD-001"],
+      "requirements": [
+        "REQ-ART-001",
+        "REQ-WLD-001"
+      ],
       "objective": "Replace boxy outpost/watchtower meshes with detailed regional Nordic/Alpine timber-and-concrete houses, radar/industrial stations, weathered facades, roof trim, glass windows, and furnished walkable sniper interiors.",
-      "dependencies": ["14.3"],
-      "agents": ["environment-artist", "material-texture-artist", "technical-artist-pipeline"],
+      "dependencies": [
+        "14.3"
+      ],
+      "agents": [
+        "environment-artist",
+        "material-texture-artist",
+        "technical-artist-pipeline"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.60, "elapsed_hours": 1.00, "tokens_best": 38000, "tokens_cap": 56000},
-      "actuals": {"effort_hours": 1.95, "elapsed_hours": 0.60, "tokens_est": 39000},
+      "estimates": {
+        "effort_hours": 2.60,
+        "elapsed_hours": 1.00,
+        "tokens_best": 38000,
+        "tokens_cap": 56000
+      },
+      "actuals": {
+        "effort_hours": 1.95,
+        "elapsed_hours": 0.60,
+        "tokens_est": 39000
+      },
       "deliverables": [
         "tools/blender/build_field_outpost_asset.py",
         "tools/blender/build_watchtower_asset.py",
@@ -496,8 +759,12 @@
         "Passed=486 Failed=0 twice consecutively in headless Godot 4.7.2-stable (architecture GLB LOD/COL inspection, BorealOutpost NordicRangerCabin + RadarPowerSubstation placement, InteriorExposureZone + EnvironmentalAmbienceController acoustic indoor reverb transition, and ProvingGround 2.40m Watchtower ladder alignment)",
         "Intel Arc 130T Vulkan screenshots visually inspected under tests/visual_baseline/subphase_15_1/: BorealOutpost Forward+ (322 draw calls) & mobile tag (91 draw calls <= 250 cap, 26.5 FPS), ProvingGround Forward+ (131 draw calls) & mobile tag (41 draw calls)"
       ],
-      "risks": ["RISK-004"],
-      "defects": ["Closed architectural half of DEFECT-004 across BorealOutpost & ProvingGround; props/vehicles blockouts remaining targeted in 15.3"],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "Closed architectural half of DEFECT-004 across BorealOutpost & ProvingGround; props/vehicles blockouts remaining targeted in 15.3"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -505,13 +772,31 @@
       "stage": 15,
       "phase": "15B - Roads, Bridges & Infrastructure",
       "name": "Asphalt Highways, Mountain Dirt Tracks, Bridges, Power Lines, Signs & Drainage",
-      "requirements": ["REQ-WLD-001", "REQ-ART-003"],
+      "requirements": [
+        "REQ-WLD-001",
+        "REQ-ART-003"
+      ],
       "objective": "Build terrain-conforming road/track spline geometry with cracks/verges, concrete/timber bridges, utility poles with catenary power cables, guardrails, culverts, and regional road signage.",
-      "dependencies": ["15.1"],
-      "agents": ["environment-artist", "gameplay-engine-engineer", "technical-artist-pipeline"],
+      "dependencies": [
+        "15.1"
+      ],
+      "agents": [
+        "environment-artist",
+        "gameplay-engine-engineer",
+        "technical-artist-pipeline"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
-      "actuals": {"effort_hours": 1.85, "elapsed_hours": 0.72, "tokens_used": 44000},
+      "estimates": {
+        "effort_hours": 2.20,
+        "elapsed_hours": 0.85,
+        "tokens_best": 34000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 1.85,
+        "elapsed_hours": 0.72,
+        "tokens_used": 44000
+      },
       "deliverables": [
         "tools/blender/build_infrastructure_kit.py",
         "game/world/road_network_builder.gd",
@@ -526,7 +811,9 @@
         "Godot 4.7.2-stable --headless --run-tests: Passed=513 Failed=0 twice consecutively (exit 0)",
         "Intel Arc 130T Vulkan visual captures (BorealOutpost Forward+ 371 draw calls / Mobile tag 104 draw calls <= 250 cap; ProvingGround 131 / 41 draw calls)"
       ],
-      "risks": ["RISK-004"],
+      "risks": [
+        "RISK-004"
+      ],
       "defects": [],
       "approval": "APPROVED"
     },
@@ -535,13 +822,31 @@
       "stage": 15,
       "phase": "15C - Vehicles, Storytelling Props & Primitive Elimination",
       "name": "Blender Vehicles, Environmental Storytelling Props & Zero-Primitive Runtime Audit",
-      "requirements": ["REQ-ART-001", "REQ-GOV-001"],
+      "requirements": [
+        "REQ-ART-001",
+        "REQ-GOV-001"
+      ],
       "objective": "Author weathered military/civilian vehicles and storytelling props (crates, fuel drums, sandbags, campfires) and eliminate all residual BoxMesh/CylinderMesh/PlaneMesh placeholders (DEFECT-006).",
-      "dependencies": ["15.2"],
-      "agents": ["environment-artist", "technical-artist-pipeline", "qa-performance-engineer"],
+      "dependencies": [
+        "15.2"
+      ],
+      "agents": [
+        "environment-artist",
+        "technical-artist-pipeline",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.65, "tokens_used": 36000},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 32000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 1.65,
+        "elapsed_hours": 0.65,
+        "tokens_used": 36000
+      },
       "deliverables": [
         "tools/blender/build_utility_truck_asset.py",
         "tools/blender/build_storytelling_props_kit.py",
@@ -562,8 +867,12 @@
         "Godot 4.7.2-stable --headless --run-tests: Passed=538 Failed=0 twice consecutively (exit 0)",
         "Intel Arc 130T Vulkan captures (BorealOutpost Forward+ 475 draw calls / Mobile tag 121 draw calls <= 250 cap; ProvingGround 175 / 47 draw calls)"
       ],
-      "risks": ["RISK-003"],
-      "defects": ["DEFECT-006 RESOLVED: zero residual BoxMesh/CylinderMesh/PlaneMesh/QuadMesh/SphereMesh primitives across entire game/ codebase"],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "DEFECT-006 RESOLVED: zero residual BoxMesh/CylinderMesh/PlaneMesh/QuadMesh/SphereMesh primitives across entire game/ codebase"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -571,13 +880,32 @@
       "stage": 16,
       "phase": "16A - Photorealistic Characters & Faces",
       "name": "High-Detail Anatomical Characters (8k-15k LOD0), Faces, Eyes, Hair & NPC Variation",
-      "requirements": ["REQ-ART-001", "REQ-CHR-001", "REQ-CHR-002"],
+      "requirements": [
+        "REQ-ART-001",
+        "REQ-CHR-001",
+        "REQ-CHR-002"
+      ],
       "objective": "Upgrade sniper operator, enemy rifleman, and add civilian/specialist character variants with realistic proportions, detailed facial geometry/eyes/hair, layered tactical gear, and skin PBR maps (DEFECT-005).",
-      "dependencies": ["15.3"],
-      "agents": ["character-artist-3d", "material-texture-artist", "rigging-animation-specialist"],
+      "dependencies": [
+        "15.3"
+      ],
+      "agents": [
+        "character-artist-3d",
+        "material-texture-artist",
+        "rigging-animation-specialist"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.80, "elapsed_hours": 1.10, "tokens_best": 40000, "tokens_cap": 58000},
-      "actuals": {"effort_hours": 2.45, "elapsed_hours": 0.95, "tokens_used": 45000},
+      "estimates": {
+        "effort_hours": 2.80,
+        "elapsed_hours": 1.10,
+        "tokens_best": 40000,
+        "tokens_cap": 58000
+      },
+      "actuals": {
+        "effort_hours": 2.45,
+        "elapsed_hours": 0.95,
+        "tokens_used": 45000
+      },
       "deliverables": [
         "tools/blender/build_humanoid_anatomy_kit.py",
         "tools/blender/build_operator_sniper_character.py",
@@ -596,8 +924,12 @@
         "Godot 4.7.2-stable --headless --run-tests: Passed=540 Failed=0 twice consecutively (exit 0)",
         "Intel Arc 130T Vulkan captures (BorealOutpost Forward+ 572 draw calls / Mobile tag 128 draw calls <= 250 cap; ProvingGround 175 / 47 draw calls)"
       ],
-      "risks": ["RISK-003"],
-      "defects": ["DEFECT-005 (character anatomical & facial half RESOLVED; hero weapon/optics targeted in 16.2)"],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "DEFECT-005 (character anatomical & facial half RESOLVED; hero weapon/optics targeted in 16.2)"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -605,13 +937,32 @@
       "stage": 16,
       "phase": "16B - Hero Weapons & Optics",
       "name": "High-Detail Hero Rifles (MR-762, P9C, New S90 Whisper .glb) & Realistic Coated Optics",
-      "requirements": ["REQ-WPN-001", "REQ-WPN-002", "REQ-ART-001"],
+      "requirements": [
+        "REQ-WPN-001",
+        "REQ-WPN-002",
+        "REQ-ART-001"
+      ],
       "objective": "Overhaul MR-762 Talon and P9C Kestrel to hero fidelity (knurled turrets, picatinny rails, fasteners, dark coated optical lens shader, bipod/suppressor) and create the missing S90 Whisper .glb (DEFECT-005).",
-      "dependencies": ["16.1"],
-      "agents": ["character-artist-3d", "material-texture-artist", "technical-artist-pipeline"],
+      "dependencies": [
+        "16.1"
+      ],
+      "agents": [
+        "character-artist-3d",
+        "material-texture-artist",
+        "technical-artist-pipeline"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.40, "elapsed_hours": 0.90, "tokens_best": 36000, "tokens_cap": 54000},
-      "actuals": {"effort_hours": 2.05, "elapsed_hours": 0.78, "tokens_used": 41000},
+      "estimates": {
+        "effort_hours": 2.40,
+        "elapsed_hours": 0.90,
+        "tokens_best": 36000,
+        "tokens_cap": 54000
+      },
+      "actuals": {
+        "effort_hours": 2.05,
+        "elapsed_hours": 0.78,
+        "tokens_used": 41000
+      },
       "deliverables": [
         "tools/blender/build_mr762_talon_weapon.py",
         "tools/blender/build_p9c_kestrel_weapon.py",
@@ -630,8 +981,12 @@
         "Godot 4.7.2-stable --headless --run-tests: Passed=541 Failed=0 twice consecutively (exit 0)",
         "Intel Arc 130T Vulkan captures visually verified (cyan scope lens eliminated via optic_coated_glass.gdshader; BorealOutpost 128 mobile draw calls <= 250 cap, ProvingGround 47 mobile draw calls)"
       ],
-      "risks": ["RISK-003"],
-      "defects": ["DEFECT-005 FULLY RESOLVED: hero anatomical characters + hero weapons & multi-coated optical lenses"],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "DEFECT-005 FULLY RESOLVED: hero anatomical characters + hero weapons & multi-coated optical lenses"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -639,13 +994,30 @@
       "stage": 16,
       "phase": "16C - Natural Animation & Full-Body IK",
       "name": "Full-Body IK Slope Adaptation, Motion Warping, Breathing & Facial Expressions",
-      "requirements": ["REQ-CHR-003", "REQ-CHR-004"],
+      "requirements": [
+        "REQ-CHR-003",
+        "REQ-CHR-004"
+      ],
       "objective": "Upgrade locomotion blending, slope/stair foot placement IK, prone terrain conformity, weapon bracing transitions, breathing cycles, and facial expression/eye-look drivers to eliminate foot sliding and clipping.",
-      "dependencies": ["16.2"],
-      "agents": ["rigging-animation-specialist", "gameplay-engine-engineer"],
+      "dependencies": [
+        "16.2"
+      ],
+      "agents": [
+        "rigging-animation-specialist",
+        "gameplay-engine-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
-      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.65, "tokens_used": 27000},
+      "estimates": {
+        "effort_hours": 2.20,
+        "elapsed_hours": 0.85,
+        "tokens_best": 34000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 1.65,
+        "elapsed_hours": 0.65,
+        "tokens_used": 27000
+      },
       "deliverables": [
         "game/characters/full_body_ik_solver.gd",
         "game/characters/locomotion_anim_controller.gd",
@@ -661,7 +1033,9 @@
         "Godot 4.7.2-stable --headless --run-tests: Passed=543 Failed=0 twice consecutively (exit 0)",
         "Intel Arc 130T Vulkan captures visually inspected under tests/visual_baseline/subphase_16_3/ (BorealOutpost 591 forward_plus / 128 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
       ],
-      "risks": ["RISK-003"],
+      "risks": [
+        "RISK-003"
+      ],
       "defects": [],
       "approval": "APPROVED"
     },
@@ -670,13 +1044,31 @@
       "stage": 17,
       "phase": "17A - Living World Schedules & Traffic",
       "name": "Daily Human Schedules, Occupations, Civilian Reactions & Ambient Vehicle Traffic",
-      "requirements": ["REQ-AI-001", "REQ-AI-005", "REQ-WLD-003"],
+      "requirements": [
+        "REQ-AI-001",
+        "REQ-AI-005",
+        "REQ-WLD-003"
+      ],
       "objective": "Add time-of-day and weather-driven NPC schedules (guards, mechanics, scouts, civilians), varied interactions, and spline-following road patrol/civilian vehicles reacting to threats.",
-      "dependencies": ["16.3"],
-      "agents": ["npc-ai-simulation-engineer", "gameplay-engine-engineer"],
+      "dependencies": [
+        "16.3"
+      ],
+      "agents": [
+        "npc-ai-simulation-engineer",
+        "gameplay-engine-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.20, "elapsed_hours": 0.85, "tokens_best": 34000, "tokens_cap": 50000},
-      "actuals": {"effort_hours": 1.60, "elapsed_hours": 0.65, "tokens_used": 26500},
+      "estimates": {
+        "effort_hours": 2.20,
+        "elapsed_hours": 0.85,
+        "tokens_best": 34000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 1.60,
+        "elapsed_hours": 0.65,
+        "tokens_used": 26500
+      },
       "deliverables": [
         "game/ai/daily_schedule_director.gd",
         "game/ai/road_traffic_controller.gd",
@@ -691,7 +1083,9 @@
         "Godot 4.7.2-stable --headless --run-tests: Passed=548 Failed=0 twice consecutively (exit 0); AiLodScheduler/DailyScheduleDirector/RoadTrafficController step times well within <= 1.5 ms budget",
         "Intel Arc 130T Vulkan captures visually verified under tests/visual_baseline/subphase_17_1/ showing HighwayPatrolConvoyTruck crossing ValleySupplyBridge (BorealOutpost 601 forward_plus / 133 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
       ],
-      "risks": ["RISK-008"],
+      "risks": [
+        "RISK-008"
+      ],
       "defects": [],
       "approval": "APPROVED"
     },
@@ -700,13 +1094,31 @@
       "stage": 17,
       "phase": "17B - Minute Reactive World Details",
       "name": "Persistent Snow/Mud Footprints, Disturbed Foliage, Impact Scars & Environmental Damage",
-      "requirements": ["REQ-WLD-003", "REQ-BAL-003"],
+      "requirements": [
+        "REQ-WLD-003",
+        "REQ-BAL-003"
+      ],
       "objective": "Upgrade forensic traces to textured surface decals, snow/mud footprint indentations, grass bending under actors, persistent bullet/masonry chips, and dynamic wind cloth/debris particles.",
-      "dependencies": ["17.1"],
-      "agents": ["graphics-rendering-engineer", "audio-vfx-specialist", "gameplay-engine-engineer"],
+      "dependencies": [
+        "17.1"
+      ],
+      "agents": [
+        "graphics-rendering-engineer",
+        "audio-vfx-specialist",
+        "gameplay-engine-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 32000, "tokens_cap": 48000},
-      "actuals": {"effort_hours": 1.75, "elapsed_hours": 0.70, "tokens_used": 29500},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 32000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 1.75,
+        "elapsed_hours": 0.70,
+        "tokens_used": 29500
+      },
       "deliverables": [
         "game/world/forensic_trace_manager.gd",
         "game/world/shaders/foliage_wind_sway.gdshader",
@@ -725,7 +1137,9 @@
         "ImpactVfxManager upgraded with companion masonry/wood debris chips on VfxSlot, snow_puff preset, wind-drifting aerosol hang-time & dedicated brass casing ejection arc pool",
         "Godot 4.7.2-stable --headless --run-tests: Passed=552 Failed=0 twice consecutively (exit 0); Vulkan captures visually inspected under tests/visual_baseline/subphase_17_2/ (BorealOutpost 602 forward_plus / 134 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
       ],
-      "risks": ["RISK-004"],
+      "risks": [
+        "RISK-004"
+      ],
       "defects": [],
       "approval": "APPROVED"
     },
@@ -734,13 +1148,31 @@
       "stage": 17,
       "phase": "17C - Cinematic Cameras & Spatial Audio Polish",
       "name": "Enhanced Bullet-Cam Framing/DOF, Wide Establishing Shots & Location-Dependent Spatial Audio",
-      "requirements": ["REQ-CIN-001", "REQ-AUD-001", "REQ-AUD-002"],
+      "requirements": [
+        "REQ-CIN-001",
+        "REQ-AUD-001",
+        "REQ-AUD-002"
+      ],
       "objective": "Elevate bullet-follow camera transitions, depth-of-field rack focus, wide scenic establishing shots, and location-aware layered spatial ambience (forest canopy, riverside, interior reverb, wind gusts).",
-      "dependencies": ["17.2"],
-      "agents": ["cinematic-camera-director", "audio-vfx-specialist"],
+      "dependencies": [
+        "17.2"
+      ],
+      "agents": [
+        "cinematic-camera-director",
+        "audio-vfx-specialist"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
-      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.65, "tokens_used": 27500},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 30000,
+        "tokens_cap": 46000
+      },
+      "actuals": {
+        "effort_hours": 1.65,
+        "elapsed_hours": 0.65,
+        "tokens_used": 27500
+      },
       "deliverables": [
         "game/cinematics/bullet_follow_camera.gd",
         "game/cinematics/cutscene_director.gd",
@@ -758,7 +1190,9 @@
         "EnvironmentalAmbienceController & ProceduralAudioBank upgraded with zone-blended amb_forest_pines, amb_river_flow, amb_ridge_howl, amb_roof_rain & bird_songbird cues coupled via AtmosphereController",
         "Godot 4.7.2-stable --headless --run-tests: Passed=555 Failed=0 twice consecutively (exit 0); Vulkan captures visually inspected under tests/visual_baseline/subphase_17_3/ (BorealOutpost 602 forward_plus / 134 mobile draw calls <= 250 cap; ProvingGround 185 / 47 draw calls)"
       ],
-      "risks": ["RISK-002"],
+      "risks": [
+        "RISK-002"
+      ],
       "defects": [],
       "approval": "APPROVED"
     },
@@ -767,13 +1201,32 @@
       "stage": 18,
       "phase": "18A - Integrated Visual QA & Re-Profiling",
       "name": "Macro-to-Minute Before/After Visual QA & Intel Arc 130T / Forward Mobile Profiling",
-      "requirements": ["REQ-PRF-001", "REQ-PRF-002", "REQ-ART-005"],
+      "requirements": [
+        "REQ-PRF-001",
+        "REQ-PRF-002",
+        "REQ-ART-005"
+      ],
       "objective": "Capture after-state screenshots across all enhanced scenes/biomes, compare side-by-side against tests/visual_baseline/before_v1_0_0/, verify zero visual defects, and re-profile FPS/p99/RAM/VRAM/draw calls within budgets.",
-      "dependencies": ["17.3"],
-      "agents": ["qa-performance-engineer", "technical-artist-pipeline", "graphics-rendering-engineer"],
+      "dependencies": [
+        "17.3"
+      ],
+      "agents": [
+        "qa-performance-engineer",
+        "technical-artist-pipeline",
+        "graphics-rendering-engineer"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 2.00, "elapsed_hours": 0.80, "tokens_best": 30000, "tokens_cap": 46000},
-      "actuals": {"effort_hours": 1.70, "elapsed_hours": 0.65, "tokens_used": 28500},
+      "estimates": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.80,
+        "tokens_best": 30000,
+        "tokens_cap": 46000
+      },
+      "actuals": {
+        "effort_hours": 1.70,
+        "elapsed_hours": 0.65,
+        "tokens_used": 28500
+      },
       "deliverables": [
         "game/characters/character_visual_rig.gd",
         "game/core/app_root.gd",
@@ -786,8 +1239,13 @@
         "Intel Arc 130T 12-agent AI LOD stress benchmark (--benchmark-stage10): Forward+ uncapped 106.8 FPS (9.37 ms avg, 9.52 ms p95, 16.67 ms p99, 152.5 MB peak RAM, 822.6 MB VRAM); Forward Mobile 212 draw calls (134 gameplay / 47 range <= 250 cap), 126.1 MB peak RAM",
         "Godot 4.7.2-stable --headless --run-tests: Passed=555 Failed=0 twice consecutively (exit 0)"
       ],
-      "risks": ["RISK-002", "RISK-004"],
-      "defects": ["DEFECT-001..DEFECT-006 ALL VERIFIED CLOSED via side-by-side before/after Visual QA"],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [
+        "DEFECT-001..DEFECT-006 ALL VERIFIED CLOSED via side-by-side before/after Visual QA"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -795,13 +1253,33 @@
       "stage": 18,
       "phase": "18B - Five-Platform Parity & Final Release Acceptance",
       "name": "Five-Platform Export, Provenance/Security Audit & Photorealistic Release Acceptance",
-      "requirements": ["REQ-XPL-001", "REQ-GOV-005", "REQ-PRF-005"],
+      "requirements": [
+        "REQ-XPL-001",
+        "REQ-GOV-005",
+        "REQ-PRF-005"
+      ],
       "objective": "Execute complete release_pipeline.ps1 across all 5 platforms, re-verify SHA-256 asset provenance, SBOM/security/WCAG audits, Windows + Linux WSL2 standalone execution, and publish final v2.0.0 acceptance report.",
-      "dependencies": ["18.1"],
-      "agents": ["build-release-engineer", "security-licensing-engineer", "chief-orchestrator", "documentation-agent"],
+      "dependencies": [
+        "18.1"
+      ],
+      "agents": [
+        "build-release-engineer",
+        "security-licensing-engineer",
+        "chief-orchestrator",
+        "documentation-agent"
+      ],
       "status": "COMPLETED",
-      "estimates": {"effort_hours": 1.80, "elapsed_hours": 0.70, "tokens_best": 28000, "tokens_cap": 44000},
-      "actuals": {"effort_hours": 1.65, "elapsed_hours": 0.60, "tokens_used": 27000},
+      "estimates": {
+        "effort_hours": 1.80,
+        "elapsed_hours": 0.70,
+        "tokens_best": 28000,
+        "tokens_cap": 44000
+      },
+      "actuals": {
+        "effort_hours": 1.65,
+        "elapsed_hours": 0.60,
+        "tokens_used": 27000
+      },
       "deliverables": [
         "scripts/release_pipeline.ps1",
         "tests/unit/test_vehicles_props_and_zero_primitives.gd",
@@ -817,7 +1295,10 @@
         "Standalone Windows ZeroLine.exe Forward+ & Forward Mobile GPU smoke + 555/555 tests PASSED (exit 0); Standalone Linux ZeroLine.x86_64 ELF in debian:bookworm-slim WSL2 555/555 tests PASSED (exit 0)",
         "All 5 audits passed (validate_enhancement_tracker.py, validate_repo.py, audit_security_licenses.py 721 files/0 secrets, audit_provenance_and_deps.py & test_asset_pipeline.py 91 SHA-256 assets / 61,232,678 bytes)"
       ],
-      "risks": ["RISK-001", "RISK-005"],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
       "defects": [],
       "approval": "APPROVED"
     },
@@ -826,19 +1307,40 @@
       "stage": 19,
       "phase": "19A - P0 Camera, Binoculars & Tactical HUD",
       "name": "Mouse Capture, Camera Reset, Binoculars + Laser Rangefinder, Scroll Zoom & Complete Weapon/Ammo HUD",
-      "requirements": ["REQ-CTL-001", "REQ-OPT-001", "REQ-UI-001"],
+      "requirements": [
+        "REQ-CTL-001",
+        "REQ-OPT-001",
+        "REQ-UI-001"
+      ],
       "objective": "Implement deterministic MOUSE_MODE_CAPTURED arbitration, camera_reset action, functional KEY_B Binoculars with 6x-12x scroll zoom and laser rangefinder/spotting (moving ChallengePanel to F7), mouse-wheel optic magnification, and complete weapon/ammo/fire-mode/equipment HUD with dynamic hipfire crosshair.",
-      "dependencies": ["18.2"],
-      "agents": ["gameplay-controls-engineer", "weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
+      "dependencies": [
+        "18.2"
+      ],
+      "agents": [
+        "gameplay-controls-engineer",
+        "weapons-ballistics-engineer",
+        "ui-ux-accessibility-engineer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.40,
         "elapsed_hours": 0.90,
-        "breakdown_hours": {"implementation": 1.20, "assets": 0.00, "integration": 0.50, "qa_tests": 0.50, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.20,
+          "assets": 0.00,
+          "integration": 0.50,
+          "qa_tests": 0.50,
+          "docs": 0.20
+        },
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
-      "actuals": {"effort_hours": 1.85, "elapsed_hours": 0.65, "tokens_used": 27500},
+      "actuals": {
+        "effort_hours": 1.85,
+        "elapsed_hours": 0.65,
+        "tokens_used": 27500
+      },
       "deliverables": [
         "game/core/app_root.gd",
         "game/core/input_profile_manager.gd",
@@ -862,8 +1364,15 @@
         "Visual QA caught and fixed ResponsiveSafeContainer CanvasLayer MarginContainer height collapse + ScopeOverlay/BinocularsOverlay PRESET_FULL_RECT sizing and scoped_hud touch-mode leak",
         "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (723 text files, 0 secrets) all exited 0"
       ],
-      "risks": ["RISK-001", "RISK-002"],
-      "defects": ["DEFECT-007 FIXED", "DEFECT-008 FIXED", "DEFECT-009 HUD+CROSSHAIR FIXED"],
+      "risks": [
+        "RISK-001",
+        "RISK-002"
+      ],
+      "defects": [
+        "DEFECT-007 FIXED",
+        "DEFECT-008 FIXED",
+        "DEFECT-009 HUD+CROSSHAIR FIXED"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -871,19 +1380,40 @@
       "stage": 19,
       "phase": "19B - P0 Combat Feedback & Live Switching",
       "name": "Hit/Miss Combat Feedback, Live Weapon/Equipment Switching, Inventory & Target Reactions",
-      "requirements": ["REQ-WPN-001", "REQ-BAL-003", "REQ-UI-002"],
+      "requirements": [
+        "REQ-WPN-001",
+        "REQ-BAL-003",
+        "REQ-UI-002"
+      ],
       "objective": "Deliver color-coded hitmarkers and audio hit-confirm/steel-ping feedback, shot telemetry popups (distance, zone, energy, wind deflection, score), reliable 1/2/3/Tab weapon & ammo/attachment switching, animated reactive Proving Ground steel targets, and humanoid hit-zone reactions.",
-      "dependencies": ["19.1"],
-      "agents": ["weapons-ballistics-engineer", "gameplay-controls-engineer", "audio-sound-designer", "qa-performance-engineer"],
+      "dependencies": [
+        "19.1"
+      ],
+      "agents": [
+        "weapons-ballistics-engineer",
+        "gameplay-controls-engineer",
+        "audio-sound-designer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.85,
-        "breakdown_hours": {"implementation": 1.10, "assets": 0.00, "integration": 0.50, "qa_tests": 0.50, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.10,
+          "assets": 0.00,
+          "integration": 0.50,
+          "qa_tests": 0.50,
+          "docs": 0.20
+        },
         "tokens_best": 28000,
         "tokens_cap": 44000
       },
-      "actuals": {"effort_hours": 1.80, "elapsed_hours": 0.65, "tokens_used": 29500},
+      "actuals": {
+        "effort_hours": 1.80,
+        "elapsed_hours": 0.65,
+        "tokens_used": 29500
+      },
       "deliverables": [
         "game/ui/tactical_hud_controller.gd",
         "game/weapons/weapon_controller.gd",
@@ -905,8 +1435,13 @@
         "Intel Arc 130T Vulkan Forward+ --smoke-boot (10 frames) + visual capture tests/visual_baseline/subphase_19_2/proving_ground_hit_feedback.png (193 draw calls) verified gold center hitmarker, shot telemetry banner, range scoreboard, animated bolt cycle & 3-slot hotbar",
         "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (724 text files, 0 secrets) all exited 0"
       ],
-      "risks": ["RISK-001", "RISK-004"],
-      "defects": ["DEFECT-009 FULLY CLOSED"],
+      "risks": [
+        "RISK-001",
+        "RISK-004"
+      ],
+      "defects": [
+        "DEFECT-009 FULLY CLOSED"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -914,19 +1449,40 @@
       "stage": 20,
       "phase": "20A - Live Campaign & Mission Flow",
       "name": "Main Menu Launch Flow, Live Level/Mission Switcher, Briefings, Recon & Extraction Loop",
-      "requirements": ["REQ-MSN-001", "REQ-MSN-002", "REQ-UI-003"],
+      "requirements": [
+        "REQ-MSN-001",
+        "REQ-MSN-002",
+        "REQ-UI-003"
+      ],
       "objective": "Launch live gameplay into interactive MainMenuAndPauseController, implement SceneDirector for leak-free ProvingGround/BorealOutpost switching, wire MissionPlanningOverlay deployment directly to MissionManager, and deliver live objective tracking, physical extraction zone, and S-D MissionDebriefOverlay.",
-      "dependencies": ["19.2"],
-      "agents": ["chief-orchestrator", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
+      "dependencies": [
+        "19.2"
+      ],
+      "agents": [
+        "chief-orchestrator",
+        "ui-ux-accessibility-engineer",
+        "gameplay-controls-engineer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 1.00,
-        "breakdown_hours": {"implementation": 1.30, "assets": 0.00, "integration": 0.60, "qa_tests": 0.50, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.30,
+          "assets": 0.00,
+          "integration": 0.60,
+          "qa_tests": 0.50,
+          "docs": 0.20
+        },
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {"effort_hours": 2.10, "elapsed_hours": 0.75, "tokens_used": 31000},
+      "actuals": {
+        "effort_hours": 2.10,
+        "elapsed_hours": 0.75,
+        "tokens_used": 31000
+      },
       "deliverables": [
         "game/core/scene_director.gd",
         "game/core/service_registry.gd",
@@ -948,8 +1504,13 @@
         "Fixed freed-instance cast bug in ServiceRegistry.get_service/has_service caught during multi-level transition integration testing",
         "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (730 text files, 0 secrets) all exited 0"
       ],
-      "risks": ["RISK-001", "RISK-003"],
-      "defects": ["DEFECT-010 CLOSED"],
+      "risks": [
+        "RISK-001",
+        "RISK-003"
+      ],
+      "defects": [
+        "DEFECT-010 CLOSED"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -957,19 +1518,40 @@
       "stage": 20,
       "phase": "20B - Live Tactical Enemy AI & Stealth HUD",
       "name": "Live Tactical Enemy Garrison, Perception/Suspicion HUD, Squad Coordination & Counter-Sniper Combat",
-      "requirements": ["REQ-AI-001", "REQ-AI-002", "REQ-AI-003"],
+      "requirements": [
+        "REQ-AI-001",
+        "REQ-AI-002",
+        "REQ-AI-003"
+      ],
       "objective": "Wire TacticalNpcAgent, SquadCoordinator, AiLodScheduler, CoverGraph, AcousticPropagator, and ForensicTraceManager into live BorealOutpostLevel with patrols, HVT, counter-sniper return fire, binocular-tagged compass HUD, directional suspicion arc, and player health/KIA checkpoint flow.",
-      "dependencies": ["20.1"],
-      "agents": ["ai-simulation-engineer", "gameplay-controls-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
+      "dependencies": [
+        "20.1"
+      ],
+      "agents": [
+        "ai-simulation-engineer",
+        "gameplay-controls-engineer",
+        "ui-ux-accessibility-engineer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.60,
         "elapsed_hours": 1.00,
-        "breakdown_hours": {"implementation": 1.30, "assets": 0.00, "integration": 0.60, "qa_tests": 0.50, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.30,
+          "assets": 0.00,
+          "integration": 0.60,
+          "qa_tests": 0.50,
+          "docs": 0.20
+        },
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {"effort_hours": 2.15, "elapsed_hours": 0.78, "tokens_used": 32500},
+      "actuals": {
+        "effort_hours": 2.15,
+        "elapsed_hours": 0.78,
+        "tokens_used": 32500
+      },
       "deliverables": [
         "game/world/boreal_outpost_level.gd",
         "game/ai/tactical_npc_agent.gd",
@@ -989,8 +1571,13 @@
         "Intel Arc 130T Vulkan Forward+ --smoke-boot + visual captures inspected under tests/visual_baseline/subphase_20_2/ (Forward Mobile 136 draw calls <= 250 cap)",
         "validate_enhancement_tracker.py (33 subphases Stages 11-24), validate_repo.py, and audit_security_licenses.py (732 text files, 0 secrets) all exited 0"
       ],
-      "risks": ["RISK-002", "RISK-003"],
-      "defects": ["DEFECT-011 AI/GARRISON+STEALTH_HUD CLOSED"],
+      "risks": [
+        "RISK-002",
+        "RISK-003"
+      ],
+      "defects": [
+        "DEFECT-011 AI/GARRISON+STEALTH_HUD CLOSED"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -998,19 +1585,39 @@
       "stage": 21,
       "phase": "21A - Progression, Achievements & Persistence",
       "name": "Live XP, Ranks, Achievements, Unlocks, Persistent Save/Load & Mission Debrief Economy",
-      "requirements": ["REQ-PRG-001", "REQ-PRG-002", "REQ-SAV-001"],
+      "requirements": [
+        "REQ-PRG-001",
+        "REQ-PRG-002",
+        "REQ-SAV-001"
+      ],
       "objective": "Wire ProgressionManager and crash-safe SaveManager into live shots, challenges, and MissionDebriefOverlay with XP/rank progression, unlockable gear, 12 verifiable achievements with HUD toasts, personal-best leaderboards, and atomic backup-protected profile persistence.",
-      "dependencies": ["20.2"],
-      "agents": ["gameplay-controls-engineer", "ui-ux-accessibility-engineer", "qa-performance-engineer"],
+      "dependencies": [
+        "20.2"
+      ],
+      "agents": [
+        "gameplay-controls-engineer",
+        "ui-ux-accessibility-engineer",
+        "qa-performance-engineer"
+      ],
       "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.25,
         "elapsed_hours": 0.85,
-        "breakdown_hours": {"implementation": 1.10, "assets": 0.00, "integration": 0.50, "qa_tests": 0.45, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.10,
+          "assets": 0.00,
+          "integration": 0.50,
+          "qa_tests": 0.45,
+          "docs": 0.20
+        },
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
-      "actuals": {"effort_hours": 1.90, "elapsed_hours": 0.72, "tokens_used": 26500},
+      "actuals": {
+        "effort_hours": 1.90,
+        "elapsed_hours": 0.72,
+        "tokens_used": 26500
+      },
       "deliverables": [
         "game/core/event_bus.gd",
         "game/gameplay/progression_manager.gd",
@@ -1029,8 +1636,12 @@
         "Crash-safe SHA-256 atomic .tmp/.dat/.bak save + transparent corrupt-.dat recovery verified live in test_live_progression_persistence.gd",
         "validate_enhancement_tracker.py, validate_repo.py, and audit_security_licenses.py exited 0"
       ],
-      "risks": ["RISK-001"],
-      "defects": ["DEFECT-011 PROGRESSION/PERSISTENCE CLOSED"],
+      "risks": [
+        "RISK-001"
+      ],
+      "defects": [
+        "DEFECT-011 PROGRESSION/PERSISTENCE CLOSED"
+      ],
       "approval": "APPROVED"
     },
     {
@@ -1038,56 +1649,49 @@
       "stage": 21,
       "phase": "21B - Armory Customization & Tactical Contracts",
       "name": "Interactive Armory Customization, Loadout Workbench, Tactical Contracts & Branching Consequences",
-      "requirements": ["REQ-WPN-002", "REQ-MSN-003", "REQ-PRG-003"],
+      "requirements": [
+        "REQ-WPN-002",
+        "REQ-MSN-003",
+        "REQ-PRG-003"
+      ],
       "objective": "Deliver an interactive Armory Workbench with live stat comparisons propagating rifle/optic/suppressor/bipod/ammo choices into WeaponController and WeaponViewmodelRig, plus 3 Difficulty Tiers, replayable Tactical Contracts, and branching regional alert consequences.",
-      "dependencies": ["21.1"],
-      "agents": ["weapons-ballistics-engineer", "ui-ux-accessibility-engineer", "gameplay-controls-engineer", "qa-performance-engineer"],
-      "status": "COMPLETED",
+      "dependencies": [
+        "21.1"
+      ],
+      "agents": [
+        "weapons-ballistics-engineer",
+        "ui-ux-accessibility-engineer",
+        "gameplay-controls-engineer",
+        "qa-performance-engineer"
+      ],
+      "status": "IN_PROGRESS",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,
-        "breakdown_hours": {"implementation": 1.15, "assets": 0.00, "integration": 0.50, "qa_tests": 0.45, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.15,
+          "assets": 0.00,
+          "integration": 0.50,
+          "qa_tests": 0.45,
+          "docs": 0.20
+        },
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
-      "actuals": {"effort_hours": 2.00, "elapsed_hours": 0.75, "tokens_used": 27500},
+      "actuals": {},
       "deliverables": [
-        "game/gameplay/difficulty_profile.gd",
-        "game/gameplay/mission_spec.gd",
-        "game/gameplay/mission_manager.gd",
-        "game/gameplay/progression_manager.gd",
-        "game/narrative/recon_planner.gd",
-        "game/weapons/weapon_controller.gd",
-        "game/weapons/weapon_viewmodel_rig.gd",
-        "game/ai/acoustic_perception_sensor.gd",
-        "game/ai/tactical_npc_agent.gd",
-        "game/world/boreal_outpost_level.gd",
-        "game/core/scene_director.gd",
-        "game/core/app_root.gd",
-        "game/ui/loadout_customization_panel.gd",
         "game/ui/loadout_customization_overlay.gd",
-        "game/ui/mission_planning_overlay.gd",
-        "game/ui/main_menu_controller.gd",
-        "game/ui/tactical_hud_controller.gd",
-        "game/ui/mission_debrief_overlay.gd",
-        "game/data/missions/contract_ghost_overwatch.json",
-        "game/data/missions/contract_high_wind_longshot.json",
-        "game/data/missions/contract_timed_elimination.json",
-        "game/data/narrative/briefing_contract_ghost_overwatch.json",
-        "game/data/narrative/briefing_contract_high_wind_longshot.json",
-        "game/data/narrative/briefing_contract_timed_elimination.json",
-        "game/core/test_harness.gd",
-        "tests/integration/test_armory_and_contracts.gd",
-        "tests/visual_baseline/subphase_21_2/"
+        "game/weapons/weapon_controller.gd",
+        "game/missions/mission_manager.gd",
+        "game/data/missions/",
+        "tests/integration/test_armory_and_contracts.gd"
       ],
-      "evidence": [
-        "Godot 4.7.2-stable --headless --run-tests: Passed=580 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
-        "Intel Arc 130T Vulkan Forward+ --smoke-boot + visual QA captures inspected under tests/visual_baseline/subphase_21_2/ (proving_ground_armory.png draw_calls=212, proving_ground_main_menu.png draw_calls=235)",
-        "Verified live Armory optic/muzzle/bipod/ammo propagation into WeaponController, WeaponViewmodelRig & AcousticPerceptionSensor, plus 3 Difficulty Tiers, 3 Tactical Contracts & branching QRF heat patrols in test_armory_and_contracts.gd",
-        "validate_enhancement_tracker.py, validate_repo.py, and audit_security_licenses.py exited 0"
+      "evidence": [],
+      "risks": [
+        "RISK-001",
+        "RISK-004"
       ],
-      "risks": ["RISK-001", "RISK-004"],
-      "defects": ["DEFECT-012 CLOSED"],
+      "defects": [],
       "approval": "APPROVED"
     },
     {
@@ -1095,45 +1699,89 @@
       "stage": 22,
       "phase": "22A - Alpine Horizons & Proving Ground Overhaul",
       "name": "Photorealistic Alpine Mountain Horizons, Terrain/Proving Ground Overhaul & Volumetric Depth",
-      "requirements": ["REQ-ART-002", "REQ-ART-003", "REQ-WLD-001"],
+      "requirements": [
+        "REQ-ART-002",
+        "REQ-ART-003",
+        "REQ-WLD-001"
+      ],
       "objective": "Replace flat-shaded faceted white HorizonVistaRing triangles with smooth-normal multi-ridge fractal mountains using custom rock/snowline/forest-skirt/aerial-perspective PBR shader, and overhaul ProvingGroundLevel with contoured embankments, wind-reactive range flags, distance markers, and lush foliage framing.",
       "dependencies": ["21.2"],
       "agents": ["environment-world-artist", "graphics-rendering-engineer", "technical-artist-pipeline", "qa-performance-engineer"],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.70,
         "elapsed_hours": 1.00,
-        "breakdown_hours": {"implementation": 1.20, "assets": 0.30, "integration": 0.50, "qa_tests": 0.50, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.20,
+          "assets": 0.30,
+          "integration": 0.50,
+          "qa_tests": 0.50,
+          "docs": 0.20
+        },
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.15,
+        "elapsed_hours": 0.80,
+        "tokens_used": 29500
+      },
       "deliverables": [
         "game/world/horizon_vista_ring.gd",
         "game/world/shaders/horizon_mountain.gdshader",
         "game/world/proving_ground.gd",
+        "game/world/foliage_field.gd",
         "game/world/atmosphere_controller.gd",
-        "tests/unit/test_horizon_and_range_realism.gd"
+        "game/world/boreal_outpost_level.gd",
+        "game/core/test_harness.gd",
+        "tests/unit/test_horizon_and_range_realism.gd",
+        "tests/visual_baseline/subphase_22_1/"
       ],
-      "evidence": [],
-      "risks": ["RISK-002"],
-      "defects": ["DEFECT-012"],
-      "approval": "PENDING"
+      "evidence": [
+        "Godot 4.7.2-stable --headless --run-tests: Passed=583 Failed=0 twice consecutively (exit 0, zero script errors/warnings)",
+        "Intel Arc 130T Vulkan Forward+ (draw_calls=239, prims=193543) & Forward Mobile (draw_calls=81 <= 250 cap) QA captures visually verified under tests/visual_baseline/subphase_22_1/",
+        "--smoke-boot verified (10 frames, Intel(R) Arc(TM) 130T GPU (8GB), Medium tier)",
+        "validate_enhancement_tracker.py, validate_repo.py, and audit_security_licenses.py exited 0"
+      ],
+      "risks": [
+        "RISK-002"
+      ],
+      "defects": [
+        "DEFECT-012 HORIZON/PROVING_GROUND CLOSED"
+      ],
+      "approval": "APPROVED"
     },
     {
       "id": "22.2",
       "stage": 22,
       "phase": "22B - Multi-Biome Operations & Living World Audio",
       "name": "Second Playable Biome Operation (Arid Highland Canyon / Op Glass Watchtower) & Dynamic World Systems",
-      "requirements": ["REQ-WLD-002", "REQ-AUD-001", "REQ-MSN-004"],
+      "requirements": [
+        "REQ-WLD-002",
+        "REQ-AUD-001",
+        "REQ-MSN-004"
+      ],
       "objective": "Build playable AridCanyonLevel for op_glass_watchtower with sandstone canyon ridges, crosswind corridors, compound, raptors, and enemy garrison, and wire continuous AtmosphereController day/night/weather plus EnvironmentalAmbienceController and AdaptiveMusicDirector live across all levels.",
-      "dependencies": ["22.1"],
-      "agents": ["environment-world-artist", "ai-simulation-engineer", "audio-sound-designer", "qa-performance-engineer"],
-      "status": "NOT_STARTED",
+      "dependencies": [
+        "22.1"
+      ],
+      "agents": [
+        "environment-world-artist",
+        "ai-simulation-engineer",
+        "audio-sound-designer",
+        "qa-performance-engineer"
+      ],
+      "status": "PLANNED",
       "estimates": {
         "effort_hours": 2.80,
         "elapsed_hours": 1.05,
-        "breakdown_hours": {"implementation": 1.30, "assets": 0.20, "integration": 0.60, "qa_tests": 0.50, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 1.30,
+          "assets": 0.20,
+          "integration": 0.60,
+          "qa_tests": 0.50,
+          "docs": 0.20
+        },
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
@@ -1147,8 +1795,14 @@
         "tests/integration/test_multi_biome_and_dynamic_world.gd"
       ],
       "evidence": [],
-      "risks": ["RISK-002", "RISK-004"],
-      "defects": ["DEFECT-011", "DEFECT-014"],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [
+        "DEFECT-011",
+        "DEFECT-014"
+      ],
       "approval": "PENDING"
     },
     {
@@ -1156,15 +1810,32 @@
       "stage": 23,
       "phase": "23A - Blender Gear/Biome Assets & Live Cinematics",
       "name": "Blender 3D Binoculars/Rangefinder & Biome Assets + Live Bullet-Cam & Cutscene Integration",
-      "requirements": ["REQ-ART-004", "REQ-CIN-001", "REQ-CIN-002"],
+      "requirements": [
+        "REQ-ART-004",
+        "REQ-CIN-001",
+        "REQ-CIN-002"
+      ],
       "objective": "Author 4 editable Blender 4.5.10 LTS assets (prop_tactical_binoculars_v1, prop_wind_flag_v1, env_arid_watchtower_v1, env_sandstone_cliff_v1) with LODs/QA/PROVENANCE SHA-256, and wire toggleable BulletFollowCamera and skippable CutsceneDirector establishing shots live into gameplay.",
-      "dependencies": ["22.2"],
-      "agents": ["character-weapon-3d-artist", "environment-world-artist", "technical-artist-pipeline", "cinematics-camera-engineer"],
+      "dependencies": [
+        "22.2"
+      ],
+      "agents": [
+        "character-weapon-3d-artist",
+        "environment-world-artist",
+        "technical-artist-pipeline",
+        "cinematics-camera-engineer"
+      ],
       "status": "NOT_STARTED",
       "estimates": {
         "effort_hours": 3.00,
         "elapsed_hours": 1.10,
-        "breakdown_hours": {"implementation": 0.70, "assets": 1.20, "integration": 0.50, "qa_tests": 0.40, "docs": 0.20},
+        "breakdown_hours": {
+          "implementation": 0.70,
+          "assets": 1.20,
+          "integration": 0.50,
+          "qa_tests": 0.40,
+          "docs": 0.20
+        },
         "tokens_best": 32000,
         "tokens_cap": 50000
       },
@@ -1179,8 +1850,13 @@
         "tests/integration/test_live_cinematics_and_assets.gd"
       ],
       "evidence": [],
-      "risks": ["RISK-002", "RISK-004"],
-      "defects": ["DEFECT-011"],
+      "risks": [
+        "RISK-002",
+        "RISK-004"
+      ],
+      "defects": [
+        "DEFECT-011"
+      ],
       "approval": "PENDING"
     },
     {
@@ -1188,15 +1864,32 @@
       "stage": 23,
       "phase": "23B - Settings, Remapping & Guided Tutorial",
       "name": "Interactive Keybind Remapping UI, Sensitivity/FOV/Audio/Graphics Settings & Guided Sniper Tutorial",
-      "requirements": ["REQ-ACC-001", "REQ-UI-004", "REQ-TUT-001"],
+      "requirements": [
+        "REQ-ACC-001",
+        "REQ-UI-004",
+        "REQ-TUT-001"
+      ],
       "objective": "Build interactive Settings & Controls overlay (conflict-safe keybind remapping persisted via InputProfileManager, sensitivity/FOV/audio/quality/bullet-cam/accessibility controls), implement a 6-stage playable Guided Sniper Tutorial in ProvingGroundLevel, and update docs/USER_GUIDE.md.",
-      "dependencies": ["23.1"],
-      "agents": ["ui-ux-accessibility-engineer", "gameplay-controls-engineer", "documentation-agent", "qa-performance-engineer"],
+      "dependencies": [
+        "23.1"
+      ],
+      "agents": [
+        "ui-ux-accessibility-engineer",
+        "gameplay-controls-engineer",
+        "documentation-agent",
+        "qa-performance-engineer"
+      ],
       "status": "NOT_STARTED",
       "estimates": {
         "effort_hours": 2.40,
         "elapsed_hours": 0.90,
-        "breakdown_hours": {"implementation": 1.20, "assets": 0.00, "integration": 0.50, "qa_tests": 0.45, "docs": 0.25},
+        "breakdown_hours": {
+          "implementation": 1.20,
+          "assets": 0.00,
+          "integration": 0.50,
+          "qa_tests": 0.45,
+          "docs": 0.25
+        },
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
@@ -1209,8 +1902,12 @@
         "tests/integration/test_settings_remapping_and_tutorial.gd"
       ],
       "evidence": [],
-      "risks": ["RISK-001"],
-      "defects": ["DEFECT-013"],
+      "risks": [
+        "RISK-001"
+      ],
+      "defects": [
+        "DEFECT-013"
+      ],
       "approval": "PENDING"
     },
     {
@@ -1218,15 +1915,31 @@
       "stage": 24,
       "phase": "24A - Sustained Profiling, E2E Regression & Visual QA",
       "name": "Sustained Intel Arc 130T Profiling, Automated E2E Gameplay Regression Suite & Macro-to-Minute Visual QA",
-      "requirements": ["REQ-PRF-001", "REQ-PRF-002", "REQ-QA-001"],
+      "requirements": [
+        "REQ-PRF-001",
+        "REQ-PRF-002",
+        "REQ-QA-001"
+      ],
       "objective": "Add full v3.0.0 E2E gameplay regression suite (650+ tests), capture and inspect after_v3_0_0 Vulkan Forward+ & Forward Mobile visual QA views against v2.0.0 screenshots, and run sustained 60s Intel Arc 130T performance/RAM/VRAM soak benchmarks across all 3 playable levels.",
-      "dependencies": ["23.2"],
-      "agents": ["qa-performance-engineer", "technical-artist-pipeline", "graphics-rendering-engineer"],
+      "dependencies": [
+        "23.2"
+      ],
+      "agents": [
+        "qa-performance-engineer",
+        "technical-artist-pipeline",
+        "graphics-rendering-engineer"
+      ],
       "status": "NOT_STARTED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,
-        "breakdown_hours": {"implementation": 0.70, "assets": 0.00, "integration": 0.40, "qa_tests": 0.90, "docs": 0.30},
+        "breakdown_hours": {
+          "implementation": 0.70,
+          "assets": 0.00,
+          "integration": 0.40,
+          "qa_tests": 0.90,
+          "docs": 0.30
+        },
         "tokens_best": 28000,
         "tokens_cap": 46000
       },
@@ -1237,7 +1950,9 @@
         "docs/PERFORMANCE.md"
       ],
       "evidence": [],
-      "risks": ["RISK-002"],
+      "risks": [
+        "RISK-002"
+      ],
       "defects": [],
       "approval": "PENDING"
     },
@@ -1246,15 +1961,32 @@
       "stage": 24,
       "phase": "24B - v3.0.0 Five-Platform Release & Final Acceptance",
       "name": "Five-Platform v3.0.0 Release Pipeline, Provenance/Security Audit & Final Production Acceptance",
-      "requirements": ["REQ-XPL-001", "REQ-GOV-005", "REQ-PRF-005"],
+      "requirements": [
+        "REQ-XPL-001",
+        "REQ-GOV-005",
+        "REQ-PRF-005"
+      ],
       "objective": "Execute release_pipeline.ps1 -ReleaseVersion 3.0.0 across all 5 platforms, validate standalone Windows EXE and Linux WSL2 ELF execution, pass all 5 Python governance/security/provenance/asset/tracker audits, and publish v3.0.0 FINAL_ACCEPTANCE.md & RELEASE_NOTES.md.",
-      "dependencies": ["24.1"],
-      "agents": ["build-release-engineer", "security-licensing-engineer", "chief-orchestrator", "documentation-agent"],
+      "dependencies": [
+        "24.1"
+      ],
+      "agents": [
+        "build-release-engineer",
+        "security-licensing-engineer",
+        "chief-orchestrator",
+        "documentation-agent"
+      ],
       "status": "NOT_STARTED",
       "estimates": {
         "effort_hours": 1.90,
         "elapsed_hours": 0.75,
-        "breakdown_hours": {"implementation": 0.40, "assets": 0.00, "integration": 0.40, "qa_tests": 0.70, "docs": 0.40},
+        "breakdown_hours": {
+          "implementation": 0.40,
+          "assets": 0.00,
+          "integration": 0.40,
+          "qa_tests": 0.70,
+          "docs": 0.40
+        },
         "tokens_best": 26000,
         "tokens_cap": 42000
       },
@@ -1268,7 +2000,10 @@
         "SUBPHASE_TRACKER.md"
       ],
       "evidence": [],
-      "risks": ["RISK-001", "RISK-005"],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
       "defects": [],
       "approval": "PENDING"
     }

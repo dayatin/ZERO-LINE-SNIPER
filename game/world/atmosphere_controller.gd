@@ -35,6 +35,7 @@ var sun_light: DirectionalLight3D = null
 var ballistics_solver: BallisticsSolver = null
 var precipitation_anchor: Node3D = null
 var pbr_library: PbrMaterialLibrary = null
+var horizon_vista: HorizonVistaRing = null
 var sky_shader_material: ShaderMaterial = null
 
 var _rain_particles: CPUParticles3D = null
@@ -136,11 +137,14 @@ func bind_world(
 	p_world_env: WorldEnvironment,
 	p_sun: DirectionalLight3D,
 	p_solver: BallisticsSolver = null,
-	p_biome: TerrainBiomeSpec = null
+	p_biome: TerrainBiomeSpec = null,
+	p_horizon: HorizonVistaRing = null
 ) -> void:
 	world_env = p_world_env
 	sun_light = p_sun
 	ballistics_solver = p_solver
+	if p_horizon != null:
+		horizon_vista = p_horizon
 	if p_biome != null:
 		base_altitude_m = p_biome.altitude_m
 		base_temperature_c = p_biome.temperature_c
@@ -242,6 +246,10 @@ func apply_atmosphere() -> void:
 	var active_light_col := Color(1.0, 0.96, 0.90)
 	var active_light_energy: float = 1.25
 	if is_instance_valid(sun_light):
+		sun_light.shadow_bias = 0.025
+		sun_light.directional_shadow_split_1 = 0.08
+		sun_light.directional_shadow_split_2 = 0.25
+		sun_light.directional_shadow_split_3 = 0.58
 		if solar_elevation_deg >= 2.0:
 			var elev: float = maxf(solar_elevation_deg, 4.0)
 			var horizon_w: float = clampf((elev - 4.0) / 26.0, 0.0, 1.0)
@@ -303,13 +311,16 @@ func apply_atmosphere() -> void:
 			sky_shader_material.set_shader_parameter("cloud_shadow_color", Color(0.32, 0.38, 0.48) * lerpf(0.15, 1.0, day_factor) * sky_dim)
 			sky_shader_material.set_shader_parameter("cloud_coverage", cloud_coverage)
 			sky_shader_material.set_shader_parameter("cloud_wind_offset", _cloud_wind_offset)
-			sky_shader_material.set_shader_parameter("haze_strength", clampf(0.28 + (1.0 - visibility_factor) * 0.65, 0.15, 0.95))
+			var haze_v: float = clampf(0.28 + (1.0 - visibility_factor) * 0.65, 0.15, 0.95)
+			sky_shader_material.set_shader_parameter("haze_strength", haze_v)
 			sky_shader_material.set_shader_parameter("moon_factor", 1.0 - day_factor)
 		elif env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
 			var sky_mat: ProceduralSkyMaterial = env.sky.sky_material as ProceduralSkyMaterial
 			sky_mat.sky_top_color = comp_top
 			sky_mat.sky_horizon_color = comp_hor
 			sky_mat.ground_bottom_color = comp_ground
+		if is_instance_valid(horizon_vista):
+			horizon_vista.sync_atmosphere(env.fog_light_color, sun_dir_vec, clampf(0.32 + (1.0 - visibility_factor) * 0.58, 0.22, 0.92))
 
 	if pbr_library != null:
 		pbr_library.apply_weather_wetness(current_wetness)

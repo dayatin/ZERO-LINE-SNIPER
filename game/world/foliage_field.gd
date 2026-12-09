@@ -43,6 +43,7 @@ var current_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
 var current_trample_radius: float = 1.55
 var current_secondary_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
 var current_trail_trample_pos: Vector3 = Vector3(9999.0, 0.0, 9999.0)
+var custom_height_sampler: Callable = Callable()
 
 
 func _ready() -> void:
@@ -229,7 +230,7 @@ func populate_on_terrain(
 			continue
 		if terrain != null and _sample_slope_ny(terrain, wx, wz, ground_y_override) < 0.78:
 			continue
-		var wy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(wx, wz) if terrain != null else 0.0)
+		var wy: float = _eval_height_at(terrain, wx, wz, ground_y_override)
 		if wy <= water_floor_y_m + 0.08:
 			continue
 		var s: float = rng.randf_range(0.95, 1.55)
@@ -249,13 +250,23 @@ func populate_on_terrain(
 	return clump_count
 
 
+func _eval_height_at(terrain: TerrainChunkBuilder, wx: float, wz: float, ground_y_override: float) -> float:
+	if not is_nan(ground_y_override):
+		return ground_y_override
+	if custom_height_sampler.is_valid():
+		return float(custom_height_sampler.call(wx, wz))
+	return terrain.sample_height_at(wx, wz) if terrain != null else 0.0
+
+
 func _sample_slope_ny(terrain: TerrainChunkBuilder, wx: float, wz: float, ground_y_override: float) -> float:
-	if terrain == null or not is_nan(ground_y_override):
+	if not is_nan(ground_y_override):
 		return 1.0
-	var h_l: float = terrain.sample_height_at(wx - 0.8, wz)
-	var h_r: float = terrain.sample_height_at(wx + 0.8, wz)
-	var h_d: float = terrain.sample_height_at(wx, wz - 0.8)
-	var h_u: float = terrain.sample_height_at(wx, wz + 0.8)
+	if terrain == null and not custom_height_sampler.is_valid():
+		return 1.0
+	var h_l: float = _eval_height_at(terrain, wx - 0.8, wz, ground_y_override)
+	var h_r: float = _eval_height_at(terrain, wx + 0.8, wz, ground_y_override)
+	var h_d: float = _eval_height_at(terrain, wx, wz - 0.8, ground_y_override)
+	var h_u: float = _eval_height_at(terrain, wx, wz + 0.8, ground_y_override)
 	var n := Vector3(h_l - h_r, 1.6, h_d - h_u).normalized()
 	return n.y
 
@@ -321,7 +332,7 @@ func populate_undergrowth(
 			continue
 		if _sample_slope_ny(terrain, wx, wz, ground_y_override) < 0.78:
 			continue
-		var wy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(wx, wz) if terrain != null else 0.0)
+		var wy: float = _eval_height_at(terrain, wx, wz, ground_y_override)
 		if wy <= water_y_m + 0.08:
 			continue
 		var s: float = rng.randf_range(0.84, 1.32)
@@ -343,7 +354,7 @@ func populate_undergrowth(
 			continue
 		if _sample_slope_ny(terrain, bx, bz, ground_y_override) < 0.72:
 			continue
-		var by: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(bx, bz) if terrain != null else 0.0)
+		var by: float = _eval_height_at(terrain, bx, bz, ground_y_override)
 		if by <= water_y_m + 0.12:
 			continue
 		var too_close: bool = false
@@ -372,7 +383,7 @@ func populate_undergrowth(
 			continue
 		if _sample_slope_ny(terrain, dx, dz, ground_y_override) < 0.76:
 			continue
-		var dy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(dx, dz) if terrain != null else 0.0)
+		var dy: float = _eval_height_at(terrain, dx, dz, ground_y_override)
 		if dy <= water_y_m + 0.06:
 			continue
 		var ds: float = rng.randf_range(0.82, 1.30)
@@ -623,7 +634,7 @@ func _sample_clustered_transforms(
 				break
 		if too_close:
 			continue
-		var wy: float = ground_y_override if not is_nan(ground_y_override) else (terrain.sample_height_at(wx, wz) if terrain != null else 0.0)
+		var wy: float = _eval_height_at(terrain, wx, wz, ground_y_override)
 		var sxz: float = rng.randf_range(min_s, max_s)
 		var sy: float = sxz * rng.randf_range(0.92, 1.08)
 		var rot_y: float = rng.randf_range(0.0, TAU)
