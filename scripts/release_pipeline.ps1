@@ -1,6 +1,7 @@
-# Zero Line — Reproducible Five-Platform Release & Acceptance Pipeline
+﻿# Zero Line — Reproducible Five-Platform Release & Acceptance Pipeline
 param(
-    [string]$ReleaseVersion = "2.0.0"
+    [string]$ReleaseVersion = "3.0.0",
+    [int]$ExpectedTestCount = 600
 )
 $ErrorActionPreference = "Stop"
 Set-Location "h:\sniper"
@@ -31,7 +32,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 python tools/validate_mod_scenario.py game/data/mods/sample_night_overwatch.json
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Output "=== [2/7] Godot 4.7.2-stable Import & Consecutive Full Automated Test Runs (555 Tests x2) ==="
+Write-Output "=== [2/7] Godot 4.7.2-stable Import & Consecutive Full Automated Test Runs ($ExpectedTestCount Tests x2) ==="
 & $godot --headless --import --path $proj
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $godot --headless --path $proj -- --run-tests
@@ -70,9 +71,9 @@ podman run --rm -v "h:/sniper:/workspace:Z" debian:bookworm-slim sh -c "chmod +x
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Output "=== [6/7] Generate Per-Platform SHA256SUMS, build-metadata.json & release-manifest.json ==="
-python scripts/package_artifact.py --artifact-dir "$distRoot\windows" --platform windows --arch x86_64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-win-gpu-and-555-tests-passed"
+python scripts/package_artifact.py --artifact-dir "$distRoot\windows" --platform windows --arch x86_64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-win-gpu-and-${ExpectedTestCount}-tests-passed"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python scripts/package_artifact.py --artifact-dir "$distRoot\linux" --platform linux --arch x86_64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-linux-wsl2-elf-555-tests-passed-gui-pending"
+python scripts/package_artifact.py --artifact-dir "$distRoot\linux" --platform linux --arch x86_64 --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-linux-wsl2-elf-${ExpectedTestCount}-tests-passed-gui-pending"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 python scripts/package_artifact.py --artifact-dir "$distRoot\macos" --platform macos --arch universal --config release --signing-status unsigned-validation --validation-status "release-v$ReleaseVersion-macos-zip-exported-ci-runtime-pending"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

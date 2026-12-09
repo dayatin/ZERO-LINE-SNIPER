@@ -1664,7 +1664,7 @@
         "gameplay-controls-engineer",
         "qa-performance-engineer"
       ],
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 2.30,
         "elapsed_hours": 0.90,
@@ -1678,7 +1678,11 @@
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 2.00,
+        "elapsed_hours": 0.75,
+        "tokens_actual": 27500
+      },
       "deliverables": [
         "game/ui/loadout_customization_overlay.gd",
         "game/weapons/weapon_controller.gd",
@@ -1686,7 +1690,10 @@
         "game/data/missions/",
         "tests/integration/test_armory_and_contracts.gd"
       ],
-      "evidence": [],
+      "evidence": [
+        "godot --headless --path game -- --run-tests (x2) -> Passed=580 Failed=0",
+        "tests/visual_baseline/subphase_21_2/proving_ground_armory.png (draw_calls=212)"
+      ],
       "risks": [
         "RISK-001",
         "RISK-004"
@@ -2027,7 +2034,7 @@
         "chief-orchestrator",
         "documentation-agent"
       ],
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "estimates": {
         "effort_hours": 1.90,
         "elapsed_hours": 0.75,
@@ -2041,7 +2048,12 @@
         "tokens_best": 26000,
         "tokens_cap": 42000
       },
-      "actuals": {},
+      "actuals": {
+        "effort_hours": 1.50,
+        "elapsed_hours": 0.60,
+        "tokens_actual": 25000,
+        "notes": "Executed scripts/release_pipeline.ps1 -ReleaseVersion 3.0.0 across 5 platforms (dist/release-v3.0.0/), verified Windows ZeroLine.exe GPU smoke & 600/600 tests, Linux ELF 600/600 in debian:bookworm-slim WSL2, 95/95 SHA-256 assets, 778 text files (0 secrets), published FINAL_ACCEPTANCE.md, PLATFORM_VALIDATION.md & RELEASE_NOTES.md."
+      },
       "deliverables": [
         "dist/release-v3.0.0/",
         "docs/FINAL_ACCEPTANCE.md",
@@ -2050,13 +2062,18 @@
         "SUBPHASE_TRACKER.json",
         "SUBPHASE_TRACKER.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/release_pipeline.ps1 -ReleaseVersion 3.0.0 -ExpectedTestCount 600 -> RELEASE PIPELINE PASSED",
+        "ZeroLine.exe (Forward+ & Mobile --smoke-boot + --run-tests -> Passed=600 Failed=0)",
+        "ZeroLine.x86_64 ELF in debian:bookworm-slim (WSL2 --run-tests -> Passed=600 Failed=0)",
+        "verify_release_manifest.py dist/release-v3.0.0 -> 5 bundles SHA-256 verified"
+      ],
       "risks": [
         "RISK-001",
         "RISK-005"
       ],
       "defects": [],
-      "approval": "PENDING"
+      "approval": "APPROVED"
     }
   ]
 }

@@ -362,3 +362,26 @@
 
 ### Subphase 18.2 — Five-Platform Export, Provenance/Security Audit & Final Release Acceptance (`v2.0.0`, 2026-12-09)
 - **All 21 Enhancement Subphases Complete (`v2.0.0`):** Executed [`release_pipeline.ps1`](file:///h:/sniper/scripts/release_pipeline.ps1) across `Windows`, `Linux`, `macOS`, `Android`, and `iOS` into `dist/release-v2.0.0/`, passing standalone Windows `ZeroLine.exe` (`Forward+`/`Forward Mobile` GPU + `555/555` tests), Linux `ZeroLine.x86_64` ELF (`debian:bookworm-slim` WSL2, `555/555` tests), `verify_release_manifest.py`, and all provenance/security/tracker audits (`91/91` SHA-256 assets, `0` secrets), and published [`FINAL_ACCEPTANCE.md`](file:///h:/sniper/docs/FINAL_ACCEPTANCE.md) & [`PLATFORM_VALIDATION.md`](file:///h:/sniper/docs/PLATFORM_VALIDATION.md).
+
+
+---
+
+## Stage 19–24 — Program F Complete Game Enhancement (`v3.0.0`, 2026-12-09)
+
+### Stage 19 (`19.1`–`19.2`) — Camera, Binoculars, Optics & Combat Feedback
+- Implemented deterministic `Input.MOUSE_MODE_CAPTURED` / modal cursor arbitration, `camera_reset` (`Home`/`R3`), dual-lens shader [`BinocularsOverlay`](file:///h:/sniper/game/ui/binoculars_overlay.gd) with `6x–12x` scroll zoom & real-time Laser Rangefinder / MIL holdover readout (`299.5 m`), full weapon/magazine/cartridge/fire-mode HUD + hotbar, live 3-slot weapon switching (`MR-762`, `P-9C`, `S-90`), `T` ammo cycling, `G`/`Y` bipod/suppressor toggles, color-coded hitmarkers, and hinged steel target knockdown/scoreboard feedback (`Passed=564 Failed=0`).
+
+### Stage 20 (`20.1`–`20.2`) — Campaign Loop, Level Switching & Tactical AI Combat
+- Implemented [`SceneDirector`](file:///h:/sniper/game/core/scene_director.gd), 2-column Tactical Main/Pause Menu, Recon Planning cycling, [`MissionDebriefOverlay`](file:///h:/sniper/game/ui/mission_debrief_overlay.gd), live extraction beacons, and full 3-agent squad AI (`SquadCoordinator` + `AiLodScheduler`) with radar acoustic disruption, counter-sniper return fire, player KIA failure flow, compass enemy blips, and awareness vignette (`Passed=572 Failed=0`).
+
+### Stage 21 (`21.1`–`21.2`) — Career Persistence, Armory Workbench, Difficulty & Contracts
+- Wired `ProgressionManager` (XP, `Recruit` to `Zero Line Operative` ranks, 12 achievements), `RegionalPersistence` alert-heat QRF consequences, atomic SHA-256 [`CampaignSaveController`](file:///h:/sniper/game/gameplay/campaign_save_controller.gd), standalone interactive Armory (`F8`) driving `WeaponViewmodelRig` mesh attachments & sensors, 3 [`DifficultyProfile`](file:///h:/sniper/game/gameplay/difficulty_profile.gd) tiers, and 3 replayable Tactical Contracts (`Passed=580 Failed=0`).
+
+### Stage 22 (`22.1`–`22.2`) — Alpine Horizons, Contoured Range & Arid Highland Canyon (`Op Glass Watchtower`)
+- Authored smooth-normal FBM [`horizon_mountain.gdshader`](file:///h:/sniper/game/world/shaders/horizon_mountain.gdshader) & `256 x 24` [`HorizonVistaRing`](file:///h:/sniper/game/world/horizon_vista_ring.gd), contoured `ProvingGroundLevel` valley embankments + live wind flags, and second playable biome [`AridCanyonLevel`](file:///h:/sniper/game/world/arid_canyon_level.gd) (`op_glass_watchtower`) with canyon crosswind corridors, floodlight grid switch, soaring raptors, and live zone audio (`Passed=586 Failed=0`).
+
+### Stage 23 (`23.1`–`23.2`) — Blender `4.5.10 LTS` Range/Arid Assets, Live Cinematics, Keybind Remapping & Guided Tutorial
+- Produced 4 new Blender `4.5.10 LTS` `.glb` assets (`prop_tactical_binoculars_v1`, `prop_wind_flag_v1`, `env_arid_watchtower_v1`, `env_sandstone_cliff_v1` — `95/95` SHA-256 verified), wired live `BulletFollowCamera` (`F6` / `Space` skip) and `CutsceneDirector` establishing sweeps, built conflict-safe tabbed [`SettingsControlsOverlay`](file:///h:/sniper/game/ui/settings_controls_overlay.gd) (`F5`), built 6-stage [`SniperTutorialController`](file:///h:/sniper/game/missions/sniper_tutorial_controller.gd), and updated [`USER_GUIDE.md`](file:///h:/sniper/docs/USER_GUIDE.md) (`Passed=594 Failed=0`).
+
+### Stage 24 (`24.1`–`24.2`) — Sustained Profiling, `v3.0.0` E2E Regression & Five-Platform Acceptance
+- Added [`test_v3_complete_game_e2e.gd`](file:///h:/sniper/tests/gameplay/test_v3_complete_game_e2e.gd) (`Passed=600 Failed=0`), captured 12 `after_v3_0_0/` Vulkan `Forward+` & `Forward Mobile` views, ran sustained 60s 3-biome Intel Arc `130T` profiling (`103.5 FPS` `High` tier uncapped, `66–223` Mobile draws `<= 250`), exported and verified all 5 `dist/release-v3.0.0/` platforms (`Windows .exe` GPU + `Linux ELF` `600/600` tests, `95/95` SHA-256 assets, `0` secrets), and published `v3.0.0` [`FINAL_ACCEPTANCE.md`](file:///h:/sniper/docs/FINAL_ACCEPTANCE.md) & [`PLATFORM_VALIDATION.md`](file:///h:/sniper/docs/PLATFORM_VALIDATION.md).

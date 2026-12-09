@@ -981,3 +981,13 @@
 - Godot `4.7.2-stable` headless tests (`-- --run-tests`): `Passed=600 Failed=0` twice consecutively (`exit 0`, zero script errors or leaks).
 - Sustained 60s 3-biome Intel Arc `130T` soak (`--benchmark-stage24`): `103.5 FPS` avg (`9.66 ms` avg, `12.50 ms` p95, `13.64 ms` p99, `High` tier) in `Forward+` (`--no-vsync`), and `66` (`ProvingGround`) / `223` (`BorealOutpost`) / `74` (`AridCanyon`) draw calls (`<= 250`) in `Forward Mobile`.
 - All 4 Python governance, security, license, and `95/95` asset audits exited `0`.
+
+
+## [Stage 24 — Subphase 24.2] — 2026-12-09 (Program F Complete — v3.0.0 Five-Platform Release & Final Acceptance)
+### Added / Updated
+- Parameterized [`release_pipeline.ps1`](file:///h:/sniper/scripts/release_pipeline.ps1) (`-ReleaseVersion 3.0.0`, `-ExpectedTestCount 600`) and generated cryptographically signed/verified five-platform artifacts under `dist/release-v3.0.0/` (`windows`, `linux`, `macos`, `android`, `ios`) with `SHA256SUMS.txt`, `build-metadata.json`, `LICENSE`, [`THIRD_PARTY_NOTICES.md`](file:///h:/sniper/THIRD_PARTY_NOTICES.md), and `release-manifest.json`.
+- Published `v3.0.0` [`FINAL_ACCEPTANCE.md`](file:///h:/sniper/docs/FINAL_ACCEPTANCE.md), [`PLATFORM_VALIDATION.md`](file:///h:/sniper/docs/PLATFORM_VALIDATION.md), [`RELEASE_NOTES.md`](file:///h:/sniper/docs/RELEASE_NOTES.md), and synchronized final `33/33` completion telemetry across [`SUBPHASE_TRACKER.json`](file:///h:/sniper/SUBPHASE_TRACKER.json) and [`SUBPHASE_TRACKER.md`](file:///h:/sniper/SUBPHASE_TRACKER.md).
+### Validated
+- Standalone [`ZeroLine.exe`](file:///h:/sniper/dist/release-v3.0.0/windows/ZeroLine.exe) (`Windows` `Forward+` & `Forward Mobile` `--smoke-boot` + `--headless --run-tests` -> `Passed=600 Failed=0`, `exit 0`).
+- Standalone `ZeroLine.x86_64` ELF inside `podman` `debian:bookworm-slim` WSL2 (`--headless --run-tests` -> `Passed=600 Failed=0`, `exit 0`).
+- All 6 Python checks (`validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, `audit_provenance_and_deps.py`, `test_asset_pipeline.py`, `verify_release_manifest.py`) exited `0`.

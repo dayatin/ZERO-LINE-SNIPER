@@ -1,9 +1,9 @@
 # ZERO LINE — Five-Platform Validation & Device Matrix
 
 - **Document ID:** `DOC-PLT-001`
-- **Version:** `0.10.2`
-- **Last Updated:** `2026-12-08`
-- **Subphase:** `10.2 — Five-Platform Real-Device Validation (Win/Linux/macOS/Android/iOS)`
+- **Version:** `3.0.0`
+- **Last Updated:** `2026-12-09`
+- **Subphase:** `24.2 — Five-Platform Real-Device & Export Validation (Win/Linux/macOS/Android/iOS)`
 - **Traceability:** `REQ-XPL-001`–`005`, `REQ-PRF-001`–`005`, `ADR-006`, `ADR-007`
 
 ---
@@ -71,3 +71,17 @@ Executed reproducible 7-step release pipeline (`scripts/release_pipeline.ps1 -Re
 | **macOS (`universal`)** | `dist/release-v2.0.0/macos/ZeroLine-macOS-universal.zip` (`104,216,113` B) | **Pending External Mac Host** | **Pending Physical Apple Silicon / Intel Mac (`macos-latest` CI runner + Metal GPU)** | `unsigned-validation` | **EXPORT & SHA-256 VERIFIED / REAL HARDWARE PENDING** |
 | **Android (`arm64-v8a`)** | `dist/release-v2.0.0/android/ZeroLine-arm64.pck` (`45,111,916` B) | **Pending External Android SDK / Device** | **Emulated `Forward Mobile` Renderer (`47–212` draws `<= 250`) + `TouchControlsOverlay` Verified; `.apk` build & physical `adb` run pending Android SDK/OpenJDK 17** | `unsigned-validation` | **PACK & SHA-256 VERIFIED / APK & DEVICE PENDING** |
 | **iOS (`arm64`)** | `dist/release-v2.0.0/ios/ZeroLine-ios.pck` (`45,111,964` B) | **Pending External macOS + Xcode / iPhone** | **Metal Mobile Contracts + Dynamic Island Safe-Area Verified; Xcode project & device run pending macOS + Apple host** | `unsigned-validation` | **PACK & SHA-256 VERIFIED / XCODE & DEVICE PENDING** |
+
+---
+
+## 5. Subphase 24.2 (`v3.0.0`) Five-Platform Release Validation Snapshot (`2026-12-09`)
+
+Executed reproducible 7-step release pipeline (`scripts/release_pipeline.ps1 -ReleaseVersion 3.0.0 -ExpectedTestCount 600`) into [`dist/release-v3.0.0/`](file:///h:/sniper/dist/release-v3.0.0/release-manifest.json):
+
+| Platform | Export Artifact | Standalone Binary Runtime | GPU / Hardware Status | Signing Status | Overall Validation State |
+| --- | --- | --- | --- | --- | --- |
+| **Windows (`x86_64`)** | `dist/release-v3.0.0/windows/ZeroLine.exe` (`109,127,680` B) + `.pck` (`45,420,716` B) | **Verified Real Runtime:** `-- --run-tests --tests-root=h:/sniper` **`Passed=600 Failed=0`** | **Verified Real Physical Hardware:** `Intel(R) Arc(TM) 130T GPU (8GB)` (`Forward+` & `Forward Mobile` GUI smoke + **`103.5 FPS`** 60s soak / `52–223` mobile draws `<= 250`) | `unsigned-validation` | **REAL-DEVICE PASSED (`v3.0.0` Hardware + 600 Tests)** |
+| **Linux (`x86_64`)** | `dist/release-v3.0.0/linux/ZeroLine.x86_64` (`73,519,416` B) + `.pck` (`45,420,716` B) | **Verified Real ELF Execution:** `podman` `debian:bookworm-slim` (WSL2), `-- --run-tests --tests-root=/workspace` **`Passed=600 Failed=0`** | **GUI Vulkan Desktop Host Pending:** Headless ELF ABI + full 600-test E2E suite passed; bare-metal X11/Wayland GPU driver pass requires Linux GPU host | `unsigned-validation` | **LINUX ELF 600-TEST PASSED / GUI GPU PENDING** |
+| **macOS (`universal`)** | `dist/release-v3.0.0/macos/ZeroLine-macOS-universal.zip` (`104,505,410` B) | **Pending External Mac Host** | **Pending Physical Apple Silicon / Intel Mac (`macos-latest` CI runner + Metal GPU)** | `unsigned-validation` | **EXPORT & SHA-256 VERIFIED / REAL HARDWARE PENDING** |
+| **Android (`arm64-v8a`)** | `dist/release-v3.0.0/android/ZeroLine-arm64.pck` (`45,420,716` B) | **Pending External Android SDK / Device** | **Emulated `Forward Mobile` Renderer (`52–223` draws `<= 250` across all 3 biomes) + `TouchControlsOverlay` Verified; `.apk` build & physical `adb` run pending Android SDK/OpenJDK 17** | `unsigned-validation` | **PACK & SHA-256 VERIFIED / APK & DEVICE PENDING** |
+| **iOS (`arm64`)** | `dist/release-v3.0.0/ios/ZeroLine-ios.pck` (`45,420,764` B) | **Pending External macOS + Xcode / iPhone** | **Metal Mobile Contracts + Dynamic Island Safe-Area Verified; Xcode project & device run pending macOS + Apple host** | `unsigned-validation` | **PACK & SHA-256 VERIFIED / XCODE & DEVICE PENDING** |

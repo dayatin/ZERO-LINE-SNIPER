@@ -193,4 +193,4 @@
 | **23** | 23A | **23.1** | Blender 3D Binoculars/Rangefinder & Biome Assets + Live Bullet-Cam & Cutscene Integration | 22.2 | `COMPLETED` | `3.00 h / 1.10 h` | `~2.40 h / 0.90 h` | `32k / 50k` (`~34.5k`) | Approved |
 | **23** | 23B | **23.2** | Interactive Keybind Remapping UI, Sensitivity/FOV/Audio/Graphics Settings & Guided Sniper Tutorial | 23.1 | `COMPLETED` | `2.40 h / 0.90 h` | `~1.95 h / 0.72 h` | `28k / 46k` (`~30.2k`) | Approved |
 | **24** | 24A | **24.1** | Sustained Intel Arc `130T` Profiling, Automated E2E Gameplay Regression Suite & Macro-to-Minute Visual QA | 23.2 | `COMPLETED` | `2.30 h / 0.90 h` | `~1.85 h / 0.75 h` | `28k / 46k` (`~31.0k`) | Approved |
-| **24** | 24B | **24.2** | Five-Platform `v3.0.0` Release Pipeline, Provenance/Security Audit & Final Production Acceptance | 24.1 | `PLANNED` | `1.90 h / 0.75 h` | — | `26k / 42k` | Pending |
+| **24** | 24B | **24.2** | Five-Platform `v3.0.0` Release Pipeline, Provenance/Security Audit & Final Production Acceptance | 24.1 | `COMPLETED` | `1.90 h / 0.75 h` | `~1.50 h / 0.60 h` | `26k / 42k` (`~25.0k`) | Approved |
