@@ -20,7 +20,7 @@ on:
       configuration:
         description: "Build configuration"
         required: true
-        default: "development"
+        default: "release"
         type: choice
         options:
           - development
@@ -48,6 +48,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python scripts/sync_assets_to_game.py
+      - run: python tools/validate_enhancement_tracker.py
       - run: python tools/validate_repo.py
       - run: python tools/audit_security_licenses.py
       - run: python tools/audit_provenance_and_deps.py
@@ -89,10 +90,12 @@ jobs:
           $flag = if ($cfg -eq "release") { "--export-release" } else { "--export-debug" }
           & $godot --headless --path $proj $flag "Windows Desktop" "$PWD/$outDir/ZeroLine.exe" 2>&1 | Tee-Object -FilePath "$outDir/build.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & "$PWD/$outDir/ZeroLine.exe" --headless -- --smoke-boot
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & "$PWD/$outDir/ZeroLine.exe" --headless -- --run-tests --tests-root="$PWD"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $winExe = "$PWD/$outDir/ZeroLine.exe"
+          $pSmoke = Start-Process -FilePath $winExe -ArgumentList "--headless","--","--smoke-boot" -Wait -PassThru
+          if ($pSmoke.ExitCode -ne 0) { exit $pSmoke.ExitCode }
+          $pTests = Start-Process -FilePath $winExe -ArgumentList "--headless","--","--run-tests","--tests-root=$PWD" -Wait -PassThru
+          if ($pTests.ExitCode -ne 0) { exit $pTests.ExitCode }
+          if (-not (Test-Path $winExe)) { throw "Missing Windows executable: $winExe" }
           Copy-Item "LICENSE" "$outDir/LICENSE" -Force
           Copy-Item "THIRD_PARTY_NOTICES.md" "$outDir/THIRD_PARTY_NOTICES.md" -Force
           python scripts/package_artifact.py `
@@ -108,7 +111,7 @@ jobs:
       - name: Upload Independent Windows Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: zeroline-windows-x64-${{ inputs.configuration }}-${{ github.sha }}
+          name: zeroline-windows-x64-${{ inputs.configuration || 'release' }}-${{ github.sha }}
           path: dist/windows/
           if-no-files-found: error
 
@@ -136,6 +139,7 @@ jobs:
 
       - name: Export & Headless-Verify Linux Standalone Build
         run: |
+          set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           PROJ="${{ inputs.project_path }}"
           PROJ="${PROJ:-game}"
@@ -146,6 +150,7 @@ jobs:
           CFG="${CFG:-release}"
           FLAG=$([ "$CFG" = "release" ] && echo "--export-release" || echo "--export-debug")
           "$GODOT" --headless --path "$PROJ" "$FLAG" "Linux" "$OUT_DIR/ZeroLine.x86_64" 2>&1 | tee "$OUT_DIR/build.log"
+          test -s "$OUT_DIR/ZeroLine.x86_64"
           chmod +x "$OUT_DIR/ZeroLine.x86_64"
           "$OUT_DIR/ZeroLine.x86_64" --headless -- --smoke-boot
           "$OUT_DIR/ZeroLine.x86_64" --headless -- --run-tests --tests-root="$PWD"
@@ -162,7 +167,7 @@ jobs:
       - name: Upload Independent Linux Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: zeroline-linux-x64-${{ inputs.configuration }}-${{ github.sha }}
+          name: zeroline-linux-x64-${{ inputs.configuration || 'release' }}-${{ github.sha }}
           path: dist/linux/
           if-no-files-found: error
 
@@ -189,6 +194,7 @@ jobs:
 
       - name: Export macOS Universal Standalone App Bundle (Non-Nested)
         run: |
+          set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
           PROJ="${{ inputs.project_path }}"
           PROJ="${PROJ:-game}"
@@ -204,6 +210,7 @@ jobs:
           ditto -x -k "$TMP_ZIP" "$OUT_DIR"
           rm -f "$TMP_ZIP"
           test -d "$OUT_DIR/Zero Line.app"
+          "$OUT_DIR/Zero Line.app/Contents/MacOS/Zero Line" --headless -- --smoke-boot
           cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
@@ -211,13 +218,13 @@ jobs:
             --arch universal \
             --config "$CFG" \
             --signing-status unsigned-validation \
-            --validation-status exported-unsigned-macos-app-bundle
+            --validation-status exported-unsigned-macos-app-smoke-passed
           python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent macOS Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: zeroline-macos-universal-${{ inputs.configuration }}-${{ github.sha }}
+          name: zeroline-macos-universal-${{ inputs.configuration || 'release' }}-${{ github.sha }}
           path: dist/macos/
           if-no-files-found: error
 
@@ -247,18 +254,50 @@ jobs:
           unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
           cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
 
-      - name: Export Android ARM64 Build (Unsigned Validation unless Release Keystore Secret Provided)
+      - name: Configure Godot Android SDK & Ephemeral Debug Keystore
         run: |
+          set -euo pipefail
+          ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$ANDROID_SDK"
+          echo "Using JAVA_HOME=${JAVA_HOME}"
+          echo "Using ANDROID_SDK=${ANDROID_SDK}"
+          ls -la "$ANDROID_SDK" || true
+          KS_DIR="$RUNNER_TEMP/android-ks"
+          mkdir -p "$KS_DIR" "$HOME/.config/godot"
+          KS_FILE="$HOME/.android/debug.keystore"
+          KS_PASS_VAL="android"
+          if [ ! -f "$KS_FILE" ]; then
+            KS_FILE="$KS_DIR/debug.keystore"
+            keytool -genkeypair -v -keystore "$KS_FILE" -storepass "$KS_PASS_VAL" \
+              -alias androiddebugkey -keypass "$KS_PASS_VAL" \
+              -keyalg RSA -keysize 2048 -validity 365 \
+              -dname "CN=Android Debug,O=ZeroLineCI,C=US"
+          fi
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${ANDROID_SDK}"
+          export/android/debug_keystore = "${KS_FILE}"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "${KS_PASS_VAL}"
+          EOF
+
+      - name: Export Android ARM64 APK (Unsigned Debug Validation)
+        run: |
+          set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           PROJ="${{ inputs.project_path }}"
           PROJ="${PROJ:-game}"
           OUT_DIR="$PWD/dist/android"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
-          # Always export debug APK for unsigned CI validation; release signing requires encrypted ANDROID_KEYSTORE secrets (Stage 10)
+          # Export installable debug-signed APK for unsigned CI validation; signed release AAB/APK requires ANDROID_KEYSTORE secrets
           CFG="${{ inputs.configuration }}"
           CFG="${CFG:-release}"
           "$GODOT" --headless --path "$PROJ" --export-debug "Android" "$OUT_DIR/ZeroLine-arm64.apk" 2>&1 | tee "$OUT_DIR/build.log"
+          test -s "$OUT_DIR/ZeroLine-arm64.apk"
           cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
@@ -272,7 +311,7 @@ jobs:
       - name: Upload Independent Android Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: zeroline-android-arm64-${{ inputs.configuration }}-${{ github.sha }}
+          name: zeroline-android-arm64-${{ inputs.configuration || 'release' }}-${{ github.sha }}
           path: dist/android/
           if-no-files-found: error
 
@@ -297,33 +336,65 @@ jobs:
           unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
           cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
 
-      - name: Export iOS Xcode Project & Build Unsigned Validation Target
+      - name: Export iOS Xcode Project & Compile Unsigned Simulator App
         run: |
+          set -euo pipefail
           GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
           PROJ="${{ inputs.project_path }}"
           PROJ="${PROJ:-game}"
+          IOS_WORK="$RUNNER_TEMP/ios-project"
           OUT_DIR="$PWD/dist/ios"
-          mkdir -p "$OUT_DIR"
+          mkdir -p "$IOS_WORK" "$OUT_DIR"
+          cp "$PROJ/export_presets.cfg" "$RUNNER_TEMP/export_presets.cfg.bak"
+          trap 'cp "$RUNNER_TEMP/export_presets.cfg.bak" "$PROJ/export_presets.cfg"' EXIT
+          python3 - "$PROJ/export_presets.cfg" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          txt = p.read_text(encoding="utf-8")
+          marker = '[preset.4.options]'
+          if marker in txt:
+              head, tail = txt.split(marker, 1)
+              if 'application/export_project_only=' not in tail:
+                  tail = '\napplication/export_project_only=true' + tail
+              tail = tail.replace('application/app_store_team_id=""', 'application/app_store_team_id="0000000000"')
+              p.write_text(head + marker + tail, encoding="utf-8")
+          PY
           "$GODOT" --headless --import --path "$PROJ"
-          # Export Godot iOS pack & Xcode project; compile unsigned validation archive without code signing
-          # Signed distribution IPA requires encrypted Apple Developer certificates & provisioning profiles (Stage 10)
           CFG="${{ inputs.configuration }}"
           CFG="${CFG:-release}"
-          "$GODOT" --headless --path "$PROJ" --export-pack "iOS" "$OUT_DIR/ZeroLine-ios.pck" 2>&1 | tee "$OUT_DIR/build.log"
+          FLAG=$([ "$CFG" = "release" ] && echo "--export-release" || echo "--export-debug")
+          XCODE_CFG=$([ "$CFG" = "release" ] && echo "Release" || echo "Debug")
+          "$GODOT" --headless --path "$PROJ" "$FLAG" "iOS" "$IOS_WORK/ZeroLine.ipa" 2>&1 | tee "$OUT_DIR/build.log"
+          XCODEPROJ=$(find "$IOS_WORK" -maxdepth 2 -name "*.xcodeproj" | head -n 1)
+          test -n "$XCODEPROJ"
+          SCHEME=$(basename "$XCODEPROJ" .xcodeproj)
           xcodebuild -version | tee -a "$OUT_DIR/build.log"
+          xcodebuild -project "$XCODEPROJ" \
+            -scheme "$SCHEME" \
+            -configuration "$XCODE_CFG" \
+            -sdk iphonesimulator \
+            -derivedDataPath "$RUNNER_TEMP/ios-dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee -a "$OUT_DIR/build.log"
+          BUILT_APP=$(find "$RUNNER_TEMP/ios-dd/Build/Products/${XCODE_CFG}-iphonesimulator" -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$BUILT_APP"
+          cp -R "$BUILT_APP" "$OUT_DIR/"
+          test -d "$OUT_DIR/$(basename "$BUILT_APP")"
           cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
             --platform ios \
-            --arch arm64 \
+            --arch arm64-simulator \
             --config "$CFG" \
             --signing-status unsigned-validation \
-            --validation-status exported-unsigned-ios-xcode-validated
+            --validation-status exported-unsigned-ios-simulator-app
           python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent iOS Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: zeroline-ios-arm64-${{ inputs.configuration }}-${{ github.sha }}
+          name: zeroline-ios-arm64-${{ inputs.configuration || 'release' }}-${{ github.sha }}
           path: dist/ios/
           if-no-files-found: error

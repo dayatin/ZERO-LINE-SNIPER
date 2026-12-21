@@ -1714,3 +1714,15 @@
 - All 4 Python governance audits exited `0`.
 - **Stage 34 Complete (`7/7` subphases). Zero Line v3.2+ Master Enhancement Program Complete (`66/66` subphases).**
 - **Final User Approval Recorded:** `P34.7` marked `Approved`. All `103/103` enhancement subphases (`66/66` v3.2+) closed cleanly.
+
+
+## [Post-v3.2.0 CI Fix — GitHub Actions App Artifacts] — 2026-12-21
+### Fixed in [`.github/workflows/build-multiplatform.yml`](file:///h:/sniper/.github/workflows/build-multiplatform.yml)
+- Fixed empty `inputs.configuration` artifact name bug on `v*` tag pushes (`inputs.configuration || 'release'`), changed `workflow_dispatch` default to `release`, and added `validate_enhancement_tracker.py` to `precheck`.
+- Hardened Windows verification with `Start-Process -Wait -PassThru` for reliable GUI-subsystem exit codes and added `set -euo pipefail` + non-empty binary checks across Linux, macOS, Android, and iOS.
+- Added macOS unpacked `Zero Line.app` headless `--smoke-boot` check (non-nested artifact, zero inner ZIP).
+- Added Android `editor_settings-4.7.tres` configuration (`JAVA_HOME`, `ANDROID_HOME`, ephemeral `keytool` debug keystore) so `--export-debug "Android"` actually produces an installable `ZeroLine-arm64.apk`.
+- Replaced iOS `.pck`-only placeholder step with real Godot Xcode project export (`export_project_only=true` on ephemeral CI copy) + `xcodebuild -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` producing an unsigned runnable `ZeroLine.app` simulator bundle.
+### Validated
+- `yaml.safe_load` + embedded Python syntax check passed (`precheck` + 5 independent platform jobs).
+- All 4 Python governance audits exited `0` (`952` tracked text files scanned, `0` secrets).
