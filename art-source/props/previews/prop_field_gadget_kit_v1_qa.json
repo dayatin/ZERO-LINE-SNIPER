@@ -1,0 +1,22 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_field_gadget_kit_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Gadget_AnodizedBlack",
+    "MAT_Gadget_LaserDiode",
+    "MAT_Gadget_OliveMetal"
+  ],
+  "triangles": {
+    "LOD0": 344,
+    "LOD1": 188,
+    "LOD2": 102,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

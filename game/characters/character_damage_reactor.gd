@@ -10,6 +10,7 @@ var death_progress: float = 0.0
 var last_hit_zone: String = ""
 var flinch_intensity: float = 0.0
 var flinch_dir_local: Vector3 = Vector3.BACK
+var ragdoll_controller: RagdollPhysicsController = null
 
 var blink_value: float = 0.0
 var squint_value: float = 0.0
@@ -28,6 +29,8 @@ func trigger_hit(zone_name: String, damage: float, health_remaining: float, impu
 	if health_remaining <= 0.05:
 		is_dead = true
 		_death_forward_sign = -1.0 if flinch_dir_local.z >= 0.0 else 1.0
+		if ragdoll_controller != null:
+			ragdoll_controller.activate_ragdoll(zone_name, flinch_dir_local * clampf(damage * 0.25, 6.0, 24.0))
 
 
 func update_facial(

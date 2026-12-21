@@ -13,7 +13,8 @@ const BARRIER_SCENE_PATH := "res://assets/props/prop_concrete_barrier_v1.glb"
 const BENCH_SCENE_PATH := "res://assets/props/prop_range_bench_v1.glb"
 const CRATES_SCENE_PATH := "res://assets/props/prop_supply_crates_v1.glb"
 const SANDBAG_WALL_SCENE_PATH := "res://assets/props/prop_sandbag_wall_v1.glb"
-const SAND_BOULDER_SCENE_PATH := "res://assets/props/prop_mossy_boulder_v1.glb"
+const SAND_BOULDER_SCENE_PATH := "res://assets/environments/env_boulder_cluster_v1.glb"
+const ARID_SCRUB_SCENE_PATH := "res://assets/props/prop_arid_scrub_v1.glb"
 
 var biome_spec: TerrainBiomeSpec = null
 var terrain_chunk: TerrainChunkBuilder = null
@@ -46,6 +47,7 @@ var exfil_beacon: MeshInstance3D = null
 var exfil_light: OmniLight3D = null
 var garrison_agents: Array[TacticalNpcAgent] = []
 var placed_barriers: Array[Node3D] = []
+var arid_scrub_mm: MultiMeshInstance3D = null
 var warmup_materials: Array[Material] = []
 var live_player_ref: PlayerController = null
 
@@ -440,6 +442,40 @@ func _build_desert_foliage_and_raptors() -> void:
 	for fm: Material in foliage_field.warmup_materials:
 		if not warmup_materials.has(fm):
 			warmup_materials.append(fm)
+
+	# Batched woody sagebrush/arid scrub clusters across canyon flats (1 draw call)
+	if ResourceLoader.exists(ARID_SCRUB_SCENE_PATH):
+		var s_scene := ResourceLoader.load(ARID_SCRUB_SCENE_PATH) as PackedScene
+		var s_mesh: Mesh = _extract_first_lod0_mesh(s_scene)
+		if s_mesh != null:
+			for si: int in range(s_mesh.get_surface_count()):
+				var smat: Material = s_mesh.surface_get_material(si)
+				if smat != null and not warmup_materials.has(smat):
+					warmup_materials.append(smat)
+			arid_scrub_mm = MultiMeshInstance3D.new()
+			arid_scrub_mm.name = "AridScrubPropsMultiMesh"
+			var smm := MultiMesh.new()
+			smm.transform_format = MultiMesh.TRANSFORM_3D
+			smm.mesh = s_mesh
+			var s_rng := RandomNumberGenerator.new()
+			s_rng.seed = 30052
+			var s_xforms: Array[Transform3D] = []
+			for _k: int in range(42):
+				var side: float = -1.0 if (s_rng.randf() < 0.5) else 1.0
+				var sx: float = side * s_rng.randf_range(8.0, 62.0)
+				var sz: float = s_rng.randf_range(-340.0, 6.0)
+				var sy: float = sample_canyon_height_at(sx, sz)
+				var sc: float = s_rng.randf_range(0.75, 1.55)
+				var s_basis := Basis(Vector3.UP, s_rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc)
+				s_xforms.append(Transform3D(s_basis, Vector3(sx, sy - 0.04, sz)))
+			smm.instance_count = s_xforms.size()
+			for idx_s: int in range(s_xforms.size()):
+				smm.set_instance_transform(idx_s, s_xforms[idx_s])
+			arid_scrub_mm.multimesh = smm
+			arid_scrub_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(arid_scrub_mm)
+			if streaming_controller != null:
+				streaming_controller.register_visibility_node(arid_scrub_mm, 210.0, 18.0)
 
 	wildlife_flocks = WildlifeFlockController.new()
 	wildlife_flocks.name = "CanyonThermalRaptors"

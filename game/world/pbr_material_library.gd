@@ -10,8 +10,11 @@ const LIBRARY_PATH := "res://data/materials/pbr_library.json"
 var materials_data: Dictionary = {}
 var biome_layers: Dictionary = {}
 var _cached_materials: Dictionary = {}
+var _texture_cache: Dictionary = {}
 var _base_albedos: Dictionary = {}
 var current_wetness: float = 0.0
+var active_quality_tier: int = int(QualityAdapter.Tier.MEDIUM)
+var active_texture_filter: BaseMaterial3D.TextureFilter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 
 func _init() -> void:
@@ -62,9 +65,71 @@ func get_biome_layer_ids(biome_id: String) -> Dictionary:
 
 
 func load_texture(path: String) -> Texture2D:
-	if path.is_empty() or not ResourceLoader.exists(path):
+	if path.is_empty():
 		return null
-	return ResourceLoader.load(path) as Texture2D
+	if _texture_cache.has(path):
+		return _texture_cache[path] as Texture2D
+	if not ResourceLoader.exists(path):
+		return null
+	var tex: Texture2D = ResourceLoader.load(path) as Texture2D
+	if tex != null:
+		_texture_cache[path] = tex
+	return tex
+
+
+func apply_quality_tier(tier_idx: int) -> void:
+	active_quality_tier = clampi(tier_idx, 0, int(QualityAdapter.Tier.MOBILE_BATTERY))
+	active_texture_filter = (
+		BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if active_quality_tier >= int(QualityAdapter.Tier.LOW)
+		else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	)
+	for mat: Variant in _cached_materials.values():
+		if mat is StandardMaterial3D:
+			(mat as StandardMaterial3D).texture_filter = active_texture_filter
+
+
+func evict_unused_materials(keep_ids: Array[String]) -> int:
+	var to_remove: Array[String] = []
+	for k: Variant in _cached_materials.keys():
+		var mid: String = str(k)
+		if not keep_ids.has(mid):
+			to_remove.append(mid)
+	for mid: String in to_remove:
+		_cached_materials.erase(mid)
+		_base_albedos.erase(mid)
+	# Drop unreferenced textures not belonging to retained materials
+	var keep_tex_paths: Dictionary = {}
+	for mid: String in keep_ids:
+		var spec: Dictionary = materials_data.get(mid, {}) as Dictionary
+		for key_name: String in ["albedo_path", "orm_path", "normal_path"]:
+			var tp: String = str(spec.get(key_name, ""))
+			if not tp.is_empty():
+				keep_tex_paths[tp] = true
+	var tex_remove: Array[String] = []
+	for tk: Variant in _texture_cache.keys():
+		var tps: String = str(tk)
+		if not keep_tex_paths.has(tps):
+			tex_remove.append(tps)
+	for tps: String in tex_remove:
+		_texture_cache.erase(tps)
+	return to_remove.size()
+
+
+func clear_cache() -> void:
+	_cached_materials.clear()
+	_texture_cache.clear()
+	_base_albedos.clear()
+
+
+func get_cache_stats() -> Dictionary:
+	return {
+		"cached_materials": _cached_materials.size(),
+		"cached_textures": _texture_cache.size(),
+		"quality_tier": active_quality_tier,
+		"anisotropic_enabled": active_texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC,
+		"video_mem_mb": snappedf(float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / (1024.0 * 1024.0), 0.1),
+	}
 
 
 func get_standard_material(mat_id: String) -> StandardMaterial3D:
@@ -76,7 +141,7 @@ func get_standard_material(mat_id: String) -> StandardMaterial3D:
 
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = mat_id
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.texture_filter = active_texture_filter
 	var uv_s: float = float(spec.get("uv_scale", 1.0))
 	mat.uv1_scale = Vector3(uv_s, uv_s, 1.0)
 	mat.metallic = float(spec.get("metallic", 0.0))

@@ -36,6 +36,7 @@ var casualties_discovered: int = 0
 var orders_issued_count: int = 0
 var wildlife_alarms_relayed: int = 0
 var forensic_relays_count: int = 0
+var bounding_phase_toggle: int = 0
 
 var rally_point: Vector3 = Vector3.ZERO
 var has_rally_point: bool = false
@@ -190,6 +191,80 @@ func assign_squad_tactics(threat_pos: Vector3) -> Dictionary:
 			_emit_order(squad_id, "FLANK", ag.npc_id, flank_pt)
 
 	return {"overwatch": overwatch_count, "flank": flank_count}
+
+
+func coordinate_bounding_overwatch(
+	threat_pos: Vector3,
+	cover_graph: TacticalCoverGraph = null,
+	deploy_smoke_if_exposed: bool = true
+) -> Dictionary:
+	var riflemen: Array[TacticalNpcAgent] = []
+	var suppressors: Array[String] = []
+	var flankers: Array[String] = []
+	var cover_reserved_count: int = 0
+	var smoke_deployed_now: bool = false
+
+	for m: SquadMemberEntry in members:
+		var a: TacticalNpcAgent = m.agent
+		if not is_instance_valid(a) or _is_agent_dead(a):
+			continue
+		if m.role == Role.COUNTER_SNIPER:
+			a.tactical_order = "OVERWATCH"
+			suppressors.append(a.npc_id)
+			orders_issued_count += 1
+			_emit_order(m.squad_id, "OVERWATCH", a.npc_id, threat_pos)
+		else:
+			riflemen.append(a)
+
+	for idx: int in range(riflemen.size()):
+		var ag: TacticalNpcAgent = riflemen[idx]
+		var is_base_of_fire: bool = ((idx + bounding_phase_toggle) % 2 == 0)
+		if is_base_of_fire:
+			ag.tactical_order = "SUPPRESS"
+			ag.tactical_goal_pos = threat_pos
+			ag.has_tactical_goal = false
+			suppressors.append(ag.npc_id)
+			orders_issued_count += 1
+			_emit_order(squad_id, "SUPPRESS", ag.npc_id, threat_pos)
+		else:
+			var side_sign: float = -1.0 if (idx % 2 == 1) else 1.0
+			var target_pt: Vector3 = Vector3.ZERO
+			var got_cover: bool = false
+			if cover_graph != null:
+				var cn: TacticalCoverGraph.CoverNode = cover_graph.find_flank_cover(ag.position, threat_pos, ag.numeric_id, side_sign)
+				if cn != null and cover_graph.reserve_cover(cn, ag.numeric_id):
+					target_pt = cn.world_pos
+					got_cover = true
+					cover_reserved_count += 1
+			if not got_cover:
+				var to_t: Vector3 = Vector3(threat_pos.x - ag.position.x, 0.0, threat_pos.z - ag.position.z)
+				var fwd: Vector3 = to_t.normalized() if to_t.length_squared() > 0.01 else Vector3.BACK
+				var perp := Vector3(-fwd.z, 0.0, fwd.x)
+				target_pt = threat_pos + perp * (20.0 * side_sign) - fwd * 12.0
+				if deploy_smoke_if_exposed and not smoke_deployed_now:
+					var mid_pt: Vector3 = ag.position.lerp(target_pt, 0.5)
+					deploy_smoke_screen(mid_pt, 6.5, 14.0)
+					smoke_deployed_now = true
+			ag.tactical_order = "FLANK"
+			ag.tactical_goal_pos = target_pt
+			ag.has_tactical_goal = true
+			ag.set_move_target(target_pt)
+			flankers.append(ag.npc_id)
+			orders_issued_count += 1
+			_emit_order(squad_id, "FLANK", ag.npc_id, target_pt)
+
+	return {
+		"suppressors": suppressors,
+		"flankers": flankers,
+		"cover_reserved_count": cover_reserved_count,
+		"smoke_deployed": smoke_deployed_now,
+		"bounding_phase": bounding_phase_toggle,
+	}
+
+
+func rotate_bounding_roles(threat_pos: Vector3, cover_graph: TacticalCoverGraph = null) -> Dictionary:
+	bounding_phase_toggle = 1 - bounding_phase_toggle
+	return coordinate_bounding_overwatch(threat_pos, cover_graph, false)
 
 
 func deploy_smoke_screen(origin: Vector3, radius_m: float = 6.5, duration_s: float = 16.0) -> SmokeCloud:

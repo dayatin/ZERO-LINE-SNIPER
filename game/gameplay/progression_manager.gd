@@ -13,6 +13,20 @@ const RANK_TITLES := [
 	"Recon Specialist",
 	"Long-Range Phantom",
 	"Zero Line Operative",
+	"Shadow Vanguard",
+	"Master Ballistician",
+	"Meridian Specter",
+	"Apex Zero Line Commander",
+]
+const MEDAL_TIERS := ["BRONZE", "SILVER", "GOLD", "PLATINUM"]
+const MEDAL_TIER_CREDITS := [75, 150, 275, 450]
+const RANK_UP_CREDIT_BONUS := 150
+const MEDAL_CATALOG := [
+	{"id": "medal_ghost", "title": "Ghost Commendation", "metric": "ghost_missions", "thresholds": [1, 3, 6, 10]},
+	{"id": "medal_longshot", "title": "Ballistic Longshot", "metric": "longest_hit_m", "thresholds": [150, 300, 450, 600]},
+	{"id": "medal_headhunter", "title": "Precision Headhunter", "metric": "headshots_total", "thresholds": [3, 10, 25, 50]},
+	{"id": "medal_spotter", "title": "Co-Op Spotter Support", "metric": "spotter_assists", "thresholds": [1, 5, 12, 25]},
+	{"id": "medal_campaign_ace", "title": "Meridian Campaign Ace", "metric": "missions_completed", "thresholds": [1, 4, 8, 15]},
 ]
 const ACHIEVEMENTS := [
 	{"id": "ach_first_blood", "title": "First Blood", "desc": "Confirm your first target or enemy hit."},
@@ -27,6 +41,10 @@ const ACHIEVEMENTS := [
 	{"id": "ach_s_rank", "title": "Surgical Perfection", "desc": "Earn an S Rank on any Campaign Operation."},
 	{"id": "ach_drill_medal", "title": "Range Qualifier", "desc": "Earn a medal on a Proving Ground drill."},
 	{"id": "ach_steel_master", "title": "Steel Master", "desc": "Record 10 confirmed target hits."},
+	{"id": "ach_blizzard_survivor", "title": "Iron Blizzard Survivor", "desc": "Complete Operation Iron Blizzard in the Sub-Arctic Tundra."},
+	{"id": "ach_coastal_saboteur", "title": "Cold Tide Saboteur", "desc": "Complete Operation Cold Tide in the Coastal Fjord Harbor."},
+	{"id": "ach_medal_collector", "title": "Decorated Operator", "desc": "Earn at least 3 tactical commendation medals."},
+	{"id": "ach_rank_apex", "title": "Apex Commander", "desc": "Reach Operator Rank 10 (Apex Zero Line Commander)."},
 ]
 
 var xp: int = 0
@@ -38,8 +56,11 @@ var career_hits: int = 0
 var spotter_assists: int = 0
 var range_best_score: int = 0
 var longest_hit_m: float = 0.0
+var skill_points_earned: int = 0
+var credits_earned: int = 0
 var completed_mission_ids: PackedStringArray = PackedStringArray()
 var unlocked_achievements: PackedStringArray = PackedStringArray()
+var earned_medals: Dictionary = {}
 var best_grades: Dictionary = {}
 var best_times_s: Dictionary = {}
 var unlocked_items: Dictionary = {}
@@ -181,6 +202,13 @@ func record_mission_outcome(outcome: Dictionary, regional_flags: PackedStringArr
 		best_times_s[mid] = elapsed_s if prev_t <= 0.0 else minf(prev_t, elapsed_s)
 
 	var newly_unlocked: PackedStringArray = evaluate_unlocks(regional_flags)
+	var rank_rewards: Dictionary = _award_rank_up_rewards(prev_rank, rank)
+	var new_medals: Array[Dictionary] = evaluate_medals()
+	var medal_credits: int = 0
+	for md: Dictionary in new_medals:
+		medal_credits += int(md.get("credit_reward", 0))
+	var mission_credit_payout: int = roundi(float(120 + (100 if grade == "S" else (60 if grade == "A" else 30)) + (50 if ghost else 0)) * mult)
+	credits_earned += mission_credit_payout
 	var new_achs: PackedStringArray = evaluate_achievements({
 		"grade": grade,
 		"stealth_ghost": ghost,
@@ -192,9 +220,61 @@ func record_mission_outcome(outcome: Dictionary, regional_flags: PackedStringArr
 		"xp_earned": earned,
 		"prev_rank": prev_rank,
 		"new_rank": rank,
+		"skill_points_gained": int(rank_rewards.get("skill_points", 0)),
+		"credits_gained": mission_credit_payout + int(rank_rewards.get("credits", 0)) + medal_credits,
+		"new_medals": new_medals,
 		"newly_unlocked": newly_unlocked,
 		"new_achievements": new_achs,
 	}
+
+
+func _award_rank_up_rewards(prev_rank: int, new_rank: int) -> Dictionary:
+	var gained_ranks: int = maxi(new_rank - prev_rank, 0)
+	if gained_ranks == 0:
+		return {"skill_points": 0, "credits": 0}
+	var sp_gain: int = gained_ranks
+	var cr_gain: int = gained_ranks * RANK_UP_CREDIT_BONUS
+	skill_points_earned += sp_gain
+	credits_earned += cr_gain
+	return {"skill_points": sp_gain, "credits": cr_gain}
+
+
+func evaluate_medals() -> Array[Dictionary]:
+	var awarded: Array[Dictionary] = []
+	var metric_vals := {
+		"ghost_missions": float(ghost_missions),
+		"longest_hit_m": longest_hit_m,
+		"headshots_total": float(headshots_total),
+		"spotter_assists": float(spotter_assists),
+		"missions_completed": float(missions_completed),
+	}
+	for spec: Dictionary in MEDAL_CATALOG:
+		var mid: String = str(spec["id"])
+		var m_val: float = float(metric_vals.get(str(spec["metric"]), 0.0))
+		var thresholds: Array = spec["thresholds"]
+		var highest_tier_idx: int = -1
+		for idx: int in range(thresholds.size()):
+			if m_val >= float(thresholds[idx]):
+				highest_tier_idx = idx
+		if highest_tier_idx < 0:
+			continue
+		var prev_idx: int = int((earned_medals.get(mid, {}) as Dictionary).get("tier_index", -1))
+		if highest_tier_idx > prev_idx:
+			var tier_name: String = MEDAL_TIERS[highest_tier_idx]
+			var cr: int = int(MEDAL_TIER_CREDITS[highest_tier_idx])
+			credits_earned += cr
+			var rec := {
+				"id": mid,
+				"title": str(spec["title"]),
+				"tier": tier_name,
+				"tier_index": highest_tier_idx,
+				"credit_reward": cr,
+			}
+			earned_medals[mid] = rec
+			awarded.append(rec.duplicate(true))
+			if EventBus != null:
+				EventBus.medal_awarded.emit(mid, str(spec["title"]), tier_name, cr)
+	return awarded
 
 
 func evaluate_achievements(ctx: Dictionary = {}) -> PackedStringArray:
@@ -217,6 +297,10 @@ func evaluate_achievements(ctx: Dictionary = {}) -> PackedStringArray:
 		"ach_s_rank": grade == "S",
 		"ach_drill_medal": medal in ["GOLD", "SILVER", "BRONZE"],
 		"ach_steel_master": career_hits >= 10,
+		"ach_blizzard_survivor": "op_iron_blizzard" in completed_mission_ids,
+		"ach_coastal_saboteur": "op_cold_tide" in completed_mission_ids,
+		"ach_medal_collector": earned_medals.size() >= 3,
+		"ach_rank_apex": rank >= 10,
 	}
 	for spec: Dictionary in ACHIEVEMENTS:
 		var aid: String = str(spec["id"])
@@ -277,6 +361,9 @@ func to_dict() -> Dictionary:
 		"spotter_assists": spotter_assists,
 		"range_best_score": range_best_score,
 		"longest_hit_m": snappedf(longest_hit_m, 0.1),
+		"skill_points_earned": skill_points_earned,
+		"credits_earned": credits_earned,
+		"earned_medals": earned_medals.duplicate(true),
 		"completed_mission_ids": completed_arr,
 		"unlocked_achievements": ach_arr,
 		"best_grades": best_grades.duplicate(true),
@@ -295,6 +382,10 @@ func from_dict(d: Dictionary) -> void:
 	spotter_assists = int(d.get("spotter_assists", 0))
 	range_best_score = int(d.get("range_best_score", 0))
 	longest_hit_m = float(d.get("longest_hit_m", 0.0))
+	skill_points_earned = maxi(int(d.get("skill_points_earned", 0)), 0)
+	credits_earned = maxi(int(d.get("credits_earned", 0)), 0)
+	var em: Variant = d.get("earned_medals", {})
+	earned_medals = (em as Dictionary).duplicate(true) if em is Dictionary else {}
 	completed_mission_ids = PackedStringArray()
 	for m: Variant in d.get("completed_mission_ids", []):
 		completed_mission_ids.append(str(m))

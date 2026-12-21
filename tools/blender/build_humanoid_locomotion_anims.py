@@ -1,7 +1,7 @@
 """Zero Line — Blender 4.5.10 LTS Humanoid Locomotion Animation Library Builder.
 
 Generates editable art-source/characters/chr_humanoid_anims_v1.blend containing
-the 27-bone SkeletonProfileHumanoid rig and 8 cyclic NLA animation strips:
+the 27-bone SkeletonProfileHumanoid rig and 13 cyclic NLA animation strips:
   - Idle_Standing
   - Walk_Fwd
   - Sprint_Fwd
@@ -10,6 +10,11 @@ the 27-bone SkeletonProfileHumanoid rig and 8 cyclic NLA animation strips:
   - Prone_Idle
   - Prone_Crawl
   - Aim_Rifle_Idle
+  - Cover_Lean_L
+  - Cover_Lean_R
+  - Gadget_Deploy
+  - Sniper_Brace
+  - Injury_Limp_Walk
 """
 
 from __future__ import annotations
@@ -153,6 +158,68 @@ def main() -> None:
         "LeftLowerArm": (0.0, 0.0, 68.0),
     }
     build_action(arm_obj, "Aim_Rifle_Idle", [(0, {}, r_aim), (18, {}, {**r_aim, "Chest": (1.5, 0.0, 0.0)}), (36, {}, r_aim)])
+
+    # 9. Cover_Lean_L (frames 0..36, 1.2s lateral left cover peek with weapon tucked)
+    r_lean_l = {
+        **r_aim,
+        "Spine": (8.0, 6.0, -18.0),
+        "Chest": (4.0, 4.0, -12.0),
+        "Head": (-4.0, -8.0, 14.0),
+        "LeftUpperLeg": (-26.0, 0.0, -10.0),
+        "LeftLowerLeg": (42.0, 0.0, 0.0),
+    }
+    build_action(arm_obj, "Cover_Lean_L", [(0, {"Hips": (-0.16, -0.20, 0.0)}, r_lean_l), (18, {"Hips": (-0.18, -0.21, 0.0)}, {**r_lean_l, "Chest": (5.5, 4.0, -14.0)}), (36, {"Hips": (-0.16, -0.20, 0.0)}, r_lean_l)])
+
+    # 10. Cover_Lean_R (frames 0..36, 1.2s lateral right cover peek with weapon tucked)
+    r_lean_r = {
+        **r_aim,
+        "Spine": (8.0, -6.0, 18.0),
+        "Chest": (4.0, -4.0, 12.0),
+        "Head": (-4.0, 8.0, -14.0),
+        "RightUpperLeg": (-26.0, 0.0, 10.0),
+        "RightLowerLeg": (42.0, 0.0, 0.0),
+    }
+    build_action(arm_obj, "Cover_Lean_R", [(0, {"Hips": (0.16, -0.20, 0.0)}, r_lean_r), (18, {"Hips": (0.18, -0.21, 0.0)}, {**r_lean_r, "Chest": (5.5, -4.0, 14.0)}), (36, {"Hips": (0.16, -0.20, 0.0)}, r_lean_r)])
+
+    # 11. Gadget_Deploy (frames 0..42, 1.4s crouched reach-forward placement cycle)
+    r_gd0 = {
+        **arms,
+        "Spine": (24.0, 0.0, 0.0),
+        "Chest": (14.0, -6.0, 0.0),
+        "Head": (-18.0, 0.0, 0.0),
+        "LeftUpperLeg": (-58.0, 0.0, 0.0),
+        "LeftLowerLeg": (92.0, 0.0, 0.0),
+        "RightUpperLeg": (-36.0, 0.0, 0.0),
+        "RightLowerLeg": (76.0, 0.0, 0.0),
+    }
+    r_gd1 = {
+        **r_gd0,
+        "Spine": (34.0, 0.0, 0.0),
+        "RightUpperArm": (-48.0, 18.0, -18.0),
+        "RightLowerArm": (0.0, 0.0, -24.0),
+        "LeftUpperArm": (-18.0, -32.0, 38.0),
+    }
+    build_action(arm_obj, "Gadget_Deploy", [(0, {"Hips": (0.0, -0.38, 0.0)}, r_gd0), (21, {"Hips": (0.0, -0.42, 0.06)}, r_gd1), (42, {"Hips": (0.0, -0.38, 0.0)}, r_gd0)])
+
+    # 12. Sniper_Brace (frames 0..36, 1.2s high-stability kneeling barricade brace)
+    r_brace = {
+        **r_aim,
+        "Spine": (10.0, -4.0, 0.0),
+        "Chest": (6.0, -6.0, 0.0),
+        "Head": (-8.0, 10.0, 0.0),
+        "LeftUpperArm": (-28.0, -44.0, 52.0),
+        "LeftLowerArm": (0.0, 0.0, 82.0),
+        "LeftUpperLeg": (-56.0, 0.0, 0.0),
+        "LeftLowerLeg": (86.0, 0.0, 0.0),
+        "RightUpperLeg": (12.0, 0.0, 0.0),
+        "RightLowerLeg": (92.0, 0.0, 0.0),
+    }
+    build_action(arm_obj, "Sniper_Brace", [(0, {"Hips": (0.0, -0.30, 0.0)}, r_brace), (18, {"Hips": (0.0, -0.305, 0.0)}, {**r_brace, "Chest": (7.0, -6.0, 0.0)}), (36, {"Hips": (0.0, -0.30, 0.0)}, r_brace)])
+
+    # 13. Injury_Limp_Walk (frames 0..36, 1.2s asymmetric wounded stride)
+    r_limp0 = {**arms, "Spine": (12.0, 4.0, -6.0), "Head": (-10.0, 0.0, 4.0), "LeftUpperLeg": (-22.0, 0.0, 0.0), "LeftLowerLeg": (28.0, 0.0, 0.0), "RightUpperLeg": (14.0, 0.0, 0.0), "RightLowerLeg": (10.0, 0.0, 0.0)}
+    r_limp1 = {**arms, "Spine": (18.0, -4.0, 10.0), "Head": (-12.0, 0.0, -6.0), "LeftUpperLeg": (16.0, 0.0, 0.0), "LeftLowerLeg": (18.0, 0.0, 0.0), "RightUpperLeg": (-12.0, 0.0, 0.0), "RightLowerLeg": (14.0, 0.0, 0.0)}
+    build_action(arm_obj, "Injury_Limp_Walk", [(0, {"Hips": (0.0, -0.04, 0.0)}, r_limp0), (18, {"Hips": (0.02, -0.10, 0.0)}, r_limp1), (36, {"Hips": (0.0, -0.04, 0.0)}, r_limp0)])
 
     out_path = Path(args.out).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -23,6 +23,8 @@ const PRESET_NAMES := ["SIMULATION", "TACTICAL_ASSIST", "STORY_FOCUS"]
 
 var palette_id: String = "standard_tactical"
 var ui_scale: float = 1.0
+var ui_text_scale: float = 1.0
+var reduced_motion: bool = false
 var subtitles_enabled: bool = true
 var subtitle_font_size: int = 16
 var subtitle_bg_opacity: float = 0.85
@@ -43,6 +45,8 @@ var hold_breath_toggle: bool = false
 func reset_defaults() -> void:
 	palette_id = "standard_tactical"
 	ui_scale = 1.0
+	ui_text_scale = 1.0
+	reduced_motion = false
 	subtitles_enabled = true
 	subtitle_font_size = 16
 	subtitle_bg_opacity = 0.85
@@ -83,6 +87,10 @@ func set_ui_scale(scale_val: float) -> void:
 	ui_scale = clampf(scale_val, 0.80, 1.50)
 
 
+func set_ui_text_scale(scale_val: float) -> void:
+	ui_text_scale = clampf(scale_val, 0.85, 1.35)
+
+
 func apply_to_systems(
 	tokens: UiDesignTokens = null,
 	bp: UIBreakpointManager = null,
@@ -114,9 +122,11 @@ func apply_to_systems(
 
 func export_dict() -> Dictionary:
 	return {
-		"schema_version": 1,
+		"schema_version": 2,
 		"palette_id": palette_id,
 		"ui_scale": ui_scale,
+		"ui_text_scale": ui_text_scale,
+		"reduced_motion": reduced_motion,
 		"subtitles_enabled": subtitles_enabled,
 		"subtitle_font_size": subtitle_font_size,
 		"subtitle_bg_opacity": subtitle_bg_opacity,
@@ -135,6 +145,8 @@ func import_dict(d: Dictionary) -> void:
 	if pid in PALETTE_ORDER:
 		palette_id = pid
 	ui_scale = clampf(float(d.get("ui_scale", ui_scale)), 0.80, 1.50)
+	ui_text_scale = clampf(float(d.get("ui_text_scale", ui_text_scale)), 0.85, 1.35)
+	reduced_motion = bool(d.get("reduced_motion", reduced_motion))
 	subtitles_enabled = bool(d.get("subtitles_enabled", subtitles_enabled))
 	subtitle_font_size = clampi(int(d.get("subtitle_font_size", subtitle_font_size)), 12, 32)
 	subtitle_bg_opacity = clampf(float(d.get("subtitle_bg_opacity", subtitle_bg_opacity)), 0.35, 0.98)

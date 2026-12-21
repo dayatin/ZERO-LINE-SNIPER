@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "meridian_perks_catalog",
+  "branches": ["marksman", "fieldcraft", "engineering"],
+  "perks": [
+    {
+      "id": "steady_lungs_1",
+      "title": "Controlled Respiration",
+      "branch": "marksman",
+      "tier": 1,
+      "cost_sp": 1,
+      "min_rank": 1,
+      "requires_perk": "",
+      "description": "Extends steady breath-hold window by 20% and reduces ADS sway by 8%.",
+      "modifiers": {"breath_hold_multiplier": 1.20, "ads_sway_multiplier": 0.92}
+    },
+    {
+      "id": "bolt_cadence_2",
+      "title": "Disciplined Bolt Cadence",
+      "branch": "marksman",
+      "tier": 2,
+      "cost_sp": 1,
+      "min_rank": 2,
+      "requires_perk": "steady_lungs_1",
+      "description": "Improves magazine reload speed by 15% and dampens recoil recovery.",
+      "modifiers": {"reload_speed_multiplier": 1.15, "ads_sway_multiplier": 0.95}
+    },
+    {
+      "id": "ballistic_mastery_3",
+      "title": "Long-Range Zen",
+      "branch": "marksman",
+      "tier": 3,
+      "cost_sp": 2,
+      "min_rank": 4,
+      "requires_perk": "bolt_cadence_2",
+      "description": "Further extends breath hold by 25% and reduces ADS sway by 10%.",
+      "modifiers": {"breath_hold_multiplier": 1.25, "ads_sway_multiplier": 0.90}
+    },
+    {
+      "id": "ghost_step_1",
+      "title": "Muffled Footwork",
+      "branch": "fieldcraft",
+      "tier": 1,
+      "cost_sp": 1,
+      "min_rank": 1,
+      "requires_perk": "",
+      "description": "Reduces crouch/prone footstep acoustic radius by 18%.",
+      "modifiers": {"footstep_noise_multiplier": 0.82}
+    },
+    {
+      "id": "ghillie_craft_2",
+      "title": "Natural Camouflage Craft",
+      "branch": "fieldcraft",
+      "tier": 2,
+      "cost_sp": 1,
+      "min_rank": 2,
+      "requires_perk": "ghost_step_1",
+      "description": "Lowers visual detection signature by 12% and speeds vantage heat cooldown by 20%.",
+      "modifiers": {"stealth_visibility_multiplier": 0.88, "vantage_heat_decay_multiplier": 1.20}
+    },
+    {
+      "id": "field_medic_3",
+      "title": "Trauma Fieldcraft",
+      "branch": "fieldcraft",
+      "tier": 3,
+      "cost_sp": 2,
+      "min_rank": 4,
+      "requires_perk": "ghillie_craft_2",
+      "description": "Speeds bandage/medkit treatment by 30% and reduces bleed severity by 20%.",
+      "modifiers": {"medkit_speed_multiplier": 1.30, "bleed_rate_multiplier": 0.80}
+    },
+    {
+      "id": "uav_cells_1",
+      "title": "High-Density UAV Cells",
+      "branch": "engineering",
+      "tier": 1,
+      "cost_sp": 1,
+      "min_rank": 1,
+      "requires_perk": "",
+      "description": "Extends reconnaissance drone battery life by 25%.",
+      "modifiers": {"drone_battery_multiplier": 1.25}
+    },
+    {
+      "id": "uav_relay_2",
+      "title": "Directional Tether Antenna",
+      "branch": "engineering",
+      "tier": 2,
+      "cost_sp": 1,
+      "min_rank": 2,
+      "requires_perk": "uav_cells_1",
+      "description": "Extends recon drone tether range by +45 m.",
+      "modifiers": {"drone_range_bonus_m": 45.0}
+    },
+    {
+      "id": "gadget_sapper_3",
+      "title": "Field Gadget Specialist",
+      "branch": "engineering",
+      "tier": 3,
+      "cost_sp": 2,
+      "min_rank": 4,
+      "requires_perk": "uav_relay_2",
+      "description": "Grants +1 extra field gadget charge and speeds gadget deployment by 20%.",
+      "modifiers": {"extra_gadget_charges": 1, "reload_speed_multiplier": 1.10}
+    }
+  ]
+}

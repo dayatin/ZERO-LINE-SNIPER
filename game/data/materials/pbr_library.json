@@ -247,6 +247,39 @@
       "porosity": 0.84,
       "roughness_range": [0.60, 0.90],
       "ballistic_material": "wood"
+    },
+    "mat_wet_basalt": {
+      "title": "Sea-Spray Wet Coastal Columnar Basalt",
+      "albedo_path": "res://assets/textures/materials/mat_wet_basalt/mat_wet_basalt_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_wet_basalt/mat_wet_basalt_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_wet_basalt/mat_wet_basalt_normal.png",
+      "uv_scale": 0.32,
+      "metallic": 0.02,
+      "porosity": 0.90,
+      "roughness_range": [0.22, 0.62],
+      "ballistic_material": "concrete"
+    },
+    "mat_frost_concrete": {
+      "title": "Rime-Frosted Sub-Arctic Bunker Concrete",
+      "albedo_path": "res://assets/textures/materials/mat_frost_concrete/mat_frost_concrete_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_frost_concrete/mat_frost_concrete_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_frost_concrete/mat_frost_concrete_normal.png",
+      "uv_scale": 0.45,
+      "metallic": 0.0,
+      "porosity": 0.72,
+      "roughness_range": [0.66, 0.92],
+      "ballistic_material": "concrete"
+    },
+    "mat_desert_fabric": {
+      "title": "Sun-Bleached Arid Canyon Ripstop Fabric",
+      "albedo_path": "res://assets/textures/materials/mat_desert_fabric/mat_desert_fabric_albedo.png",
+      "orm_path": "res://assets/textures/materials/mat_desert_fabric/mat_desert_fabric_orm.png",
+      "normal_path": "res://assets/textures/materials/mat_desert_fabric/mat_desert_fabric_normal.png",
+      "uv_scale": 1.0,
+      "metallic": 0.0,
+      "porosity": 0.86,
+      "roughness_range": [0.76, 0.95],
+      "ballistic_material": "fabric"
     }
   }
 }

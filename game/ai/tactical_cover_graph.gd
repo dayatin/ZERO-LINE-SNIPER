@@ -141,3 +141,37 @@ func release_npc_reservations(npc_id: int) -> void:
 	for cn: CoverNode in cover_nodes:
 		if cn.reserved_by == npc_id:
 			cn.reserved_by = -1
+
+
+func find_flank_cover(
+	agent_pos: Vector3,
+	threat_pos: Vector3,
+	searcher_id: int = -1,
+	side_sign: float = 1.0,
+	max_dist_m: float = 48.0,
+	space_state: PhysicsDirectSpaceState3D = null,
+	exclude_rids: Array[RID] = []
+) -> CoverNode:
+	var to_threat: Vector3 = Vector3(threat_pos.x - agent_pos.x, 0.0, threat_pos.z - agent_pos.z)
+	var fwd: Vector3 = to_threat.normalized() if to_threat.length_squared() > 0.01 else Vector3.FORWARD
+	var right := Vector3(-fwd.z, 0.0, fwd.x) * (1.0 if side_sign >= 0.0 else -1.0)
+
+	var best_node: CoverNode = null
+	var best_score: float = -1.0
+	for cn: CoverNode in cover_nodes:
+		var base_score: float = evaluate_cover_for_threat(cn, agent_pos, threat_pos, searcher_id, space_state, exclude_rids)
+		if base_score < 0.0:
+			continue
+		var d_agent: float = agent_pos.distance_to(cn.world_pos)
+		if d_agent > max_dist_m:
+			continue
+		var offset: Vector3 = Vector3(cn.world_pos.x - agent_pos.x, 0.0, cn.world_pos.z - agent_pos.z)
+		var lateral_proj: float = offset.dot(right)
+		var forward_proj: float = offset.dot(fwd)
+		# Prefer shielded cover that moves laterally toward the assigned flank side and advances slightly
+		var flank_bonus: float = clampf(lateral_proj * 1.4, -15.0, 32.0) + clampf(forward_proj * 0.6, -10.0, 18.0)
+		var total_score: float = base_score + flank_bonus
+		if total_score > best_score:
+			best_score = total_score
+			best_node = cn
+	return best_node

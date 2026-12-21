@@ -24,12 +24,14 @@ func _ensure_region() -> void:
 	nav_mesh = NavigationMesh.new()
 	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
-	nav_mesh.agent_radius = 0.25
+	nav_mesh.agent_radius = 0.35
 	nav_mesh.agent_height = 1.75
 	nav_mesh.agent_max_climb = 0.50
 	nav_mesh.agent_max_slope = 42.0
-	nav_mesh.cell_size = 0.25
+	nav_mesh.cell_size = 0.35
 	nav_mesh.cell_height = 0.25
+	nav_mesh.region_min_size = 4.0
+	nav_mesh.edge_max_error = 1.6
 	add_child(nav_region)
 
 
@@ -122,3 +124,15 @@ func steer_avoidance_check(agent_pos: Vector3, desired_next: Vector3) -> Vector3
 			var perp := Vector3(-offset.z, 0.0, offset.x).normalized()
 			return agent_pos + (move_dir + perp * 1.15).normalized() * dist_t
 	return desired_next
+
+
+func clear_dynamic_obstacles() -> int:
+	var removed: int = 0
+	for obs: NavigationObstacle3D in dynamic_obstacles:
+		if is_instance_valid(obs):
+			if obs.get_parent() != null:
+				obs.get_parent().remove_child(obs)
+			obs.free()
+			removed += 1
+	dynamic_obstacles.clear()
+	return removed

@@ -1,7 +1,7 @@
 ﻿# Zero Line — Reproducible Five-Platform Release & Acceptance Pipeline
 param(
-    [string]$ReleaseVersion = "3.0.0",
-    [int]$ExpectedTestCount = 600
+    [string]$ReleaseVersion = "3.2.0",
+    [int]$ExpectedTestCount = 1100
 )
 $ErrorActionPreference = "Stop"
 Set-Location "h:\sniper"

@@ -54,7 +54,7 @@ jobs:
 
   build-windows:
     name: Build Windows (x86_64)
-    if: ${{ inputs.target == 'all' || inputs.target == 'windows' }}
+    if: ${{ github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'windows' }}
     needs: precheck
     runs-on: windows-latest
     steps:
@@ -81,7 +81,7 @@ jobs:
         shell: pwsh
         run: |
           $godot = "$env:RUNNER_TEMP\godot\Godot_v$($env:GODOT_VERSION)_win64_console.exe"
-          $proj = "${{ inputs.project_path }}"
+          $proj = if ("${{ inputs.project_path }}") { "${{ inputs.project_path }}" } else { "game" }
           $outDir = "dist/windows"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           & $godot --headless --import --path $proj
@@ -114,7 +114,7 @@ jobs:
 
   build-linux:
     name: Build Linux (x86_64)
-    if: ${{ inputs.target == 'all' || inputs.target == 'linux' }}
+    if: ${{ github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'linux' }}
     needs: precheck
     runs-on: ubuntu-latest
     steps:
@@ -138,6 +138,7 @@ jobs:
         run: |
           GODOT="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           PROJ="${{ inputs.project_path }}"
+          PROJ="${PROJ:-game}"
           OUT_DIR="$PWD/dist/linux"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
@@ -167,7 +168,7 @@ jobs:
 
   build-macos:
     name: Build macOS (Universal)
-    if: ${{ inputs.target == 'all' || inputs.target == 'macos' }}
+    if: ${{ github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'macos' }}
     needs: precheck
     runs-on: macos-latest
     steps:
@@ -186,17 +187,23 @@ jobs:
           unzip -q "$RUNNER_TEMP/templates.zip" -d "$RUNNER_TEMP/tpl"
           cp -r "$RUNNER_TEMP/tpl/templates/"* "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
 
-      - name: Export macOS Universal Standalone Build
+      - name: Export macOS Universal Standalone App Bundle (Non-Nested)
         run: |
           GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
           PROJ="${{ inputs.project_path }}"
+          PROJ="${PROJ:-game}"
           OUT_DIR="$PWD/dist/macos"
+          TMP_ZIP="$RUNNER_TEMP/ZeroLine-macOS-universal.zip"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
           CFG="${{ inputs.configuration }}"
           CFG="${CFG:-release}"
           FLAG=$([ "$CFG" = "release" ] && echo "--export-release" || echo "--export-debug")
-          "$GODOT" --headless --path "$PROJ" "$FLAG" "macOS" "$OUT_DIR/ZeroLine-macOS-universal.zip" 2>&1 | tee "$OUT_DIR/build.log"
+          "$GODOT" --headless --path "$PROJ" "$FLAG" "macOS" "$TMP_ZIP" 2>&1 | tee "$OUT_DIR/build.log"
+          # Unpack .app bundle directly into OUT_DIR to avoid nested ZIP in upload-artifact@v4 (REL-34-01)
+          ditto -x -k "$TMP_ZIP" "$OUT_DIR"
+          rm -f "$TMP_ZIP"
+          test -d "$OUT_DIR/Zero Line.app"
           cp LICENSE THIRD_PARTY_NOTICES.md "$OUT_DIR/"
           python3 scripts/package_artifact.py \
             --artifact-dir "$OUT_DIR" \
@@ -204,7 +211,7 @@ jobs:
             --arch universal \
             --config "$CFG" \
             --signing-status unsigned-validation \
-            --validation-status exported-unsigned-macos
+            --validation-status exported-unsigned-macos-app-bundle
           python3 tools/verify_release_manifest.py "$OUT_DIR"
 
       - name: Upload Independent macOS Artifact
@@ -216,7 +223,7 @@ jobs:
 
   build-android:
     name: Build Android (ARM64)
-    if: ${{ inputs.target == 'all' || inputs.target == 'android' }}
+    if: ${{ github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'android' }}
     needs: precheck
     runs-on: ubuntu-latest
     steps:
@@ -244,6 +251,7 @@ jobs:
         run: |
           GODOT="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           PROJ="${{ inputs.project_path }}"
+          PROJ="${PROJ:-game}"
           OUT_DIR="$PWD/dist/android"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"
@@ -270,7 +278,7 @@ jobs:
 
   build-ios:
     name: Build iOS (ARM64 — Unsigned Validation via Xcode)
-    if: ${{ inputs.target == 'all' || inputs.target == 'ios' }}
+    if: ${{ github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'ios' }}
     needs: precheck
     runs-on: macos-latest
     steps:
@@ -293,6 +301,7 @@ jobs:
         run: |
           GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
           PROJ="${{ inputs.project_path }}"
+          PROJ="${PROJ:-game}"
           OUT_DIR="$PWD/dist/ios"
           mkdir -p "$OUT_DIR"
           "$GODOT" --headless --import --path "$PROJ"

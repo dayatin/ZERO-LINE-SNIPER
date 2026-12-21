@@ -20,6 +20,12 @@
       "mission_id": "op_iron_blizzard",
       "required_previous": "op_glass_watchtower",
       "title": "Chapter III — Iron Blizzard"
+    },
+    {
+      "chapter_index": 4,
+      "mission_id": "op_cold_tide",
+      "required_previous": "op_iron_blizzard",
+      "title": "Chapter IV — Cold Tide"
     }
   ]
 }

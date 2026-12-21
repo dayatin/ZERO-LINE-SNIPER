@@ -19,7 +19,9 @@ func ensure_dir() -> Error:
 
 
 func _slot_paths(slot_name: String) -> Dictionary:
-	var safe_slot: String = slot_name.validate_filename()
+	var safe_slot: String = slot_name.replace("..", "").replace("/", "_").replace("\\", "_").validate_filename()
+	if safe_slot.is_empty():
+		safe_slot = "default_slot"
 	var root_abs: String = ProjectSettings.globalize_path(base_dir)
 	return {
 		"tmp": root_abs.path_join(safe_slot + ".tmp"),

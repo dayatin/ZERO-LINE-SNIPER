@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Zero Line",
-  "program": "Master Enhancement Programs E (Stages 11-18, v2.0.0), F (Stages 19-24, v3.0.0), & G (Stage 25, v3.1.0) extending preserved v1.0.0 Stages 0-10",
+  "program": "Master Enhancement Programs E (Stages 11-18, v2.0.0), F (Stages 19-24, v3.0.0), G (Stage 25, v3.1.0), & H (Stages 26-35, v3.2+) extending preserved v1.0.0 Stages 0-10",
   "baseline_commit": "6bb37e6",
   "v2_baseline_commit": "e2dcad5",
   "allowed_statuses": [
@@ -146,8 +146,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 1.10,
-        "elapsed_hours": 0.40,
+        "effort_hours": 1.1,
+        "elapsed_hours": 0.4,
         "tokens_best": 26000,
         "tokens_cap": 40000
       },
@@ -208,7 +208,7 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.20,
+        "effort_hours": 2.2,
         "elapsed_hours": 0.85,
         "tokens_best": 34000,
         "tokens_cap": 52000
@@ -262,14 +262,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 32000,
         "tokens_cap": 48000
       },
       "actuals": {
         "effort_hours": 1.55,
-        "elapsed_hours": 0.50,
+        "elapsed_hours": 0.5,
         "tokens_est": 34000
       },
       "deliverables": [
@@ -317,13 +317,13 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 1.80,
-        "elapsed_hours": 0.70,
+        "effort_hours": 1.8,
+        "elapsed_hours": 0.7,
         "tokens_best": 28000,
         "tokens_cap": 44000
       },
       "actuals": {
-        "effort_hours": 1.40,
+        "effort_hours": 1.4,
         "elapsed_hours": 0.45,
         "tokens_est": 29000
       },
@@ -370,8 +370,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.40,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.4,
+        "elapsed_hours": 0.9,
         "tokens_best": 36000,
         "tokens_cap": 54000
       },
@@ -428,7 +428,7 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.40,
+        "effort_hours": 2.4,
         "elapsed_hours": 0.95,
         "tokens_best": 36000,
         "tokens_cap": 54000
@@ -489,14 +489,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 32000,
         "tokens_cap": 48000
       },
       "actuals": {
-        "effort_hours": 1.60,
-        "elapsed_hours": 0.50,
+        "effort_hours": 1.6,
+        "elapsed_hours": 0.5,
         "tokens_est": 30000
       },
       "deliverables": [
@@ -543,8 +543,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.60,
-        "elapsed_hours": 1.00,
+        "effort_hours": 2.6,
+        "elapsed_hours": 1.0,
         "tokens_best": 38000,
         "tokens_cap": 56000
       },
@@ -604,14 +604,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 30000,
         "tokens_cap": 46000
       },
       "actuals": {
         "effort_hours": 1.65,
-        "elapsed_hours": 0.50,
+        "elapsed_hours": 0.5,
         "tokens_est": 34000
       },
       "deliverables": [
@@ -666,13 +666,13 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.40,
+        "effort_hours": 2.4,
         "elapsed_hours": 0.95,
         "tokens_best": 36000,
         "tokens_cap": 54000
       },
       "actuals": {
-        "effort_hours": 1.80,
+        "effort_hours": 1.8,
         "elapsed_hours": 0.55,
         "tokens_est": 36000
       },
@@ -727,14 +727,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.60,
-        "elapsed_hours": 1.00,
+        "effort_hours": 2.6,
+        "elapsed_hours": 1.0,
         "tokens_best": 38000,
         "tokens_cap": 56000
       },
       "actuals": {
         "effort_hours": 1.95,
-        "elapsed_hours": 0.60,
+        "elapsed_hours": 0.6,
         "tokens_est": 39000
       },
       "deliverables": [
@@ -787,7 +787,7 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.20,
+        "effort_hours": 2.2,
         "elapsed_hours": 0.85,
         "tokens_best": 34000,
         "tokens_cap": 50000
@@ -837,8 +837,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 32000,
         "tokens_cap": 48000
       },
@@ -896,8 +896,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.80,
-        "elapsed_hours": 1.10,
+        "effort_hours": 2.8,
+        "elapsed_hours": 1.1,
         "tokens_best": 40000,
         "tokens_cap": 58000
       },
@@ -953,8 +953,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.40,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.4,
+        "elapsed_hours": 0.9,
         "tokens_best": 36000,
         "tokens_cap": 54000
       },
@@ -1008,7 +1008,7 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.20,
+        "effort_hours": 2.2,
         "elapsed_hours": 0.85,
         "tokens_best": 34000,
         "tokens_cap": 50000
@@ -1059,13 +1059,13 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.20,
+        "effort_hours": 2.2,
         "elapsed_hours": 0.85,
         "tokens_best": 34000,
         "tokens_cap": 50000
       },
       "actuals": {
-        "effort_hours": 1.60,
+        "effort_hours": 1.6,
         "elapsed_hours": 0.65,
         "tokens_used": 26500
       },
@@ -1109,14 +1109,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 32000,
         "tokens_cap": 48000
       },
       "actuals": {
         "effort_hours": 1.75,
-        "elapsed_hours": 0.70,
+        "elapsed_hours": 0.7,
         "tokens_used": 29500
       },
       "deliverables": [
@@ -1163,8 +1163,8 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 30000,
         "tokens_cap": 46000
       },
@@ -1217,13 +1217,13 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.00,
-        "elapsed_hours": 0.80,
+        "effort_hours": 2.0,
+        "elapsed_hours": 0.8,
         "tokens_best": 30000,
         "tokens_cap": 46000
       },
       "actuals": {
-        "effort_hours": 1.70,
+        "effort_hours": 1.7,
         "elapsed_hours": 0.65,
         "tokens_used": 28500
       },
@@ -1270,14 +1270,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 1.80,
-        "elapsed_hours": 0.70,
+        "effort_hours": 1.8,
+        "elapsed_hours": 0.7,
         "tokens_best": 28000,
         "tokens_cap": 44000
       },
       "actuals": {
         "effort_hours": 1.65,
-        "elapsed_hours": 0.60,
+        "elapsed_hours": 0.6,
         "tokens_used": 27000
       },
       "deliverables": [
@@ -1324,14 +1324,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.40,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.4,
+        "elapsed_hours": 0.9,
         "breakdown_hours": {
-          "implementation": 1.20,
-          "assets": 0.00,
-          "integration": 0.50,
-          "qa_tests": 0.50,
-          "docs": 0.20
+          "implementation": 1.2,
+          "assets": 0.0,
+          "integration": 0.5,
+          "qa_tests": 0.5,
+          "docs": 0.2
         },
         "tokens_best": 28000,
         "tokens_cap": 46000
@@ -1397,20 +1397,20 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.30,
+        "effort_hours": 2.3,
         "elapsed_hours": 0.85,
         "breakdown_hours": {
-          "implementation": 1.10,
-          "assets": 0.00,
-          "integration": 0.50,
-          "qa_tests": 0.50,
-          "docs": 0.20
+          "implementation": 1.1,
+          "assets": 0.0,
+          "integration": 0.5,
+          "qa_tests": 0.5,
+          "docs": 0.2
         },
         "tokens_best": 28000,
         "tokens_cap": 44000
       },
       "actuals": {
-        "effort_hours": 1.80,
+        "effort_hours": 1.8,
         "elapsed_hours": 0.65,
         "tokens_used": 29500
       },
@@ -1466,20 +1466,20 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.60,
-        "elapsed_hours": 1.00,
+        "effort_hours": 2.6,
+        "elapsed_hours": 1.0,
         "breakdown_hours": {
-          "implementation": 1.30,
-          "assets": 0.00,
-          "integration": 0.60,
-          "qa_tests": 0.50,
-          "docs": 0.20
+          "implementation": 1.3,
+          "assets": 0.0,
+          "integration": 0.6,
+          "qa_tests": 0.5,
+          "docs": 0.2
         },
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
       "actuals": {
-        "effort_hours": 2.10,
+        "effort_hours": 2.1,
         "elapsed_hours": 0.75,
         "tokens_used": 31000
       },
@@ -1535,14 +1535,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.60,
-        "elapsed_hours": 1.00,
+        "effort_hours": 2.6,
+        "elapsed_hours": 1.0,
         "breakdown_hours": {
-          "implementation": 1.30,
-          "assets": 0.00,
-          "integration": 0.60,
-          "qa_tests": 0.50,
-          "docs": 0.20
+          "implementation": 1.3,
+          "assets": 0.0,
+          "integration": 0.6,
+          "qa_tests": 0.5,
+          "docs": 0.2
         },
         "tokens_best": 30000,
         "tokens_cap": 48000
@@ -1604,17 +1604,17 @@
         "effort_hours": 2.25,
         "elapsed_hours": 0.85,
         "breakdown_hours": {
-          "implementation": 1.10,
-          "assets": 0.00,
-          "integration": 0.50,
+          "implementation": 1.1,
+          "assets": 0.0,
+          "integration": 0.5,
           "qa_tests": 0.45,
-          "docs": 0.20
+          "docs": 0.2
         },
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
       "actuals": {
-        "effort_hours": 1.90,
+        "effort_hours": 1.9,
         "elapsed_hours": 0.72,
         "tokens_used": 26500
       },
@@ -1666,20 +1666,20 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.30,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.3,
+        "elapsed_hours": 0.9,
         "breakdown_hours": {
           "implementation": 1.15,
-          "assets": 0.00,
-          "integration": 0.50,
+          "assets": 0.0,
+          "integration": 0.5,
           "qa_tests": 0.45,
-          "docs": 0.20
+          "docs": 0.2
         },
         "tokens_best": 26000,
         "tokens_cap": 44000
       },
       "actuals": {
-        "effort_hours": 2.00,
+        "effort_hours": 2.0,
         "elapsed_hours": 0.75,
         "tokens_actual": 27500
       },
@@ -1723,21 +1723,21 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.70,
-        "elapsed_hours": 1.00,
+        "effort_hours": 2.7,
+        "elapsed_hours": 1.0,
         "breakdown_hours": {
-          "implementation": 1.20,
-          "assets": 0.30,
-          "integration": 0.50,
-          "qa_tests": 0.50,
-          "docs": 0.20
+          "implementation": 1.2,
+          "assets": 0.3,
+          "integration": 0.5,
+          "qa_tests": 0.5,
+          "docs": 0.2
         },
         "tokens_best": 30000,
         "tokens_cap": 48000
       },
       "actuals": {
         "effort_hours": 2.15,
-        "elapsed_hours": 0.80,
+        "elapsed_hours": 0.8,
         "tokens_used": 29500
       },
       "deliverables": [
@@ -1787,14 +1787,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.80,
+        "effort_hours": 2.8,
         "elapsed_hours": 1.05,
         "breakdown_hours": {
-          "implementation": 1.30,
-          "assets": 0.20,
-          "integration": 0.60,
-          "qa_tests": 0.50,
-          "docs": 0.20
+          "implementation": 1.3,
+          "assets": 0.2,
+          "integration": 0.6,
+          "qa_tests": 0.5,
+          "docs": 0.2
         },
         "tokens_best": 30000,
         "tokens_cap": 48000
@@ -1853,21 +1853,21 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 3.00,
-        "elapsed_hours": 1.10,
+        "effort_hours": 3.0,
+        "elapsed_hours": 1.1,
         "breakdown_hours": {
-          "implementation": 0.70,
-          "assets": 1.20,
-          "integration": 0.50,
-          "qa_tests": 0.40,
-          "docs": 0.20
+          "implementation": 0.7,
+          "assets": 1.2,
+          "integration": 0.5,
+          "qa_tests": 0.4,
+          "docs": 0.2
         },
         "tokens_best": 32000,
         "tokens_cap": 50000
       },
       "actuals": {
-        "effort_hours": 2.40,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.4,
+        "elapsed_hours": 0.9,
         "tokens_actual": 34500,
         "notes": "4 Blender 4.5.10 LTS assets built, Cycles Visual QA inspected (binoculars material contrast/lens pride corrected), PROVENANCE.json SHA-256 registered (95/95), wired into ProvingGroundLevel + AridCanyonLevel + AppRoot BulletFollowCamera/CutsceneDirector; Passed=590 Failed=0 x2; Mobile draw calls 83 / 52 <= 250."
       },
@@ -1919,12 +1919,12 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.40,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.4,
+        "elapsed_hours": 0.9,
         "breakdown_hours": {
-          "implementation": 1.20,
-          "assets": 0.00,
-          "integration": 0.50,
+          "implementation": 1.2,
+          "assets": 0.0,
+          "integration": 0.5,
           "qa_tests": 0.45,
           "docs": 0.25
         },
@@ -1979,14 +1979,14 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.30,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.3,
+        "elapsed_hours": 0.9,
         "breakdown_hours": {
-          "implementation": 0.70,
-          "assets": 0.00,
-          "integration": 0.40,
-          "qa_tests": 0.90,
-          "docs": 0.30
+          "implementation": 0.7,
+          "assets": 0.0,
+          "integration": 0.4,
+          "qa_tests": 0.9,
+          "docs": 0.3
         },
         "tokens_best": 28000,
         "tokens_cap": 46000
@@ -2036,21 +2036,21 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 1.90,
+        "effort_hours": 1.9,
         "elapsed_hours": 0.75,
         "breakdown_hours": {
-          "implementation": 0.40,
-          "assets": 0.00,
-          "integration": 0.40,
-          "qa_tests": 0.70,
-          "docs": 0.40
+          "implementation": 0.4,
+          "assets": 0.0,
+          "integration": 0.4,
+          "qa_tests": 0.7,
+          "docs": 0.4
         },
         "tokens_best": 26000,
         "tokens_cap": 42000
       },
       "actuals": {
-        "effort_hours": 1.50,
-        "elapsed_hours": 0.60,
+        "effort_hours": 1.5,
+        "elapsed_hours": 0.6,
         "tokens_actual": 25000,
         "notes": "Executed scripts/release_pipeline.ps1 -ReleaseVersion 3.0.0 across 5 platforms (dist/release-v3.0.0/), verified Windows ZeroLine.exe GPU smoke & 600/600 tests, Linux ELF 600/600 in debian:bookworm-slim WSL2, 95/95 SHA-256 assets, 778 text files (0 secrets), published FINAL_ACCEPTANCE.md, PLATFORM_VALIDATION.md & RELEASE_NOTES.md."
       },
@@ -2097,13 +2097,13 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.60,
+        "effort_hours": 2.6,
         "elapsed_hours": 0.95,
         "breakdown_hours": {
-          "implementation": 0.80,
-          "assets": 1.00,
+          "implementation": 0.8,
+          "assets": 1.0,
           "integration": 0.35,
-          "qa_tests": 0.30,
+          "qa_tests": 0.3,
           "docs": 0.15
         },
         "tokens_best": 28000,
@@ -2157,11 +2157,11 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.50,
+        "effort_hours": 2.5,
         "elapsed_hours": 0.95,
         "breakdown_hours": {
           "implementation": 1.25,
-          "assets": 0.00,
+          "assets": 0.0,
           "integration": 0.55,
           "qa_tests": 0.45,
           "docs": 0.25
@@ -2170,8 +2170,8 @@
         "tokens_cap": 48000
       },
       "actuals": {
-        "effort_hours": 2.30,
-        "elapsed_hours": 0.90,
+        "effort_hours": 2.3,
+        "elapsed_hours": 0.9,
         "tokens_actual": 32500,
         "notes": "Implemented TacticalGearController and tactical_gear_catalog.json with 5 biome-weighted Ghillie suits (coastal_reeds_ghillie Rank 2 gate in unlock_catalog.json), clip-on AN/PVS-30 NVG-G3 & FLIR White-Hot Thermal optic shader modes in ScopeOverlay/scope_lens.gdshader (hotkey J + IR heat unprojection), Kestrel 5700 relative wind/air-density telemetry (hotkey H + BallisticDopeCard), and deployable Acoustic Decoy & Laser Tripwire field gadgets (hotkeys 4/5) wired into PlayerController, TacticalNpcAgent, Armory 2-column Workbench, CampaignSaveController, and AppRoot."
       },
@@ -2216,11 +2216,11 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 2.60,
+        "effort_hours": 2.6,
         "elapsed_hours": 0.95,
         "breakdown_hours": {
           "implementation": 1.35,
-          "assets": 0.00,
+          "assets": 0.0,
           "integration": 0.55,
           "qa_tests": 0.45,
           "docs": 0.25
@@ -2276,21 +2276,21 @@
       ],
       "status": "COMPLETED",
       "estimates": {
-        "effort_hours": 3.10,
+        "effort_hours": 3.1,
         "elapsed_hours": 1.15,
         "breakdown_hours": {
           "implementation": 1.15,
-          "assets": 0.90,
+          "assets": 0.9,
           "integration": 0.45,
-          "qa_tests": 0.40,
-          "docs": 0.20
+          "qa_tests": 0.4,
+          "docs": 0.2
         },
         "tokens_best": 34000,
         "tokens_cap": 52000
       },
       "actuals": {
         "effort_hours": 2.75,
-        "elapsed_hours": 1.00,
+        "elapsed_hours": 1.0,
         "tokens_actual": 36000,
         "notes": "Authored tools/blender/build_coastal_harbor_kit.py producing Blender 4.5.10 LTS LOD0-LOD2+_COL GLBs (env_coastal_pier_v1, env_harbor_lighthouse_v1, prop_shipping_container_v1) registered with SHA-256 hashes in PROVENANCE.json (109 total assets); created coastal_harbor.json, op_cold_tide.json, op_cold_tide_briefing.json, establishing_coastal_harbor.json, CoastalHarborLevel, and coastal_harbor.tscn; wired SceneDirector, MainMenuAndPauseController, HorizonVistaRing, and AppRoot routing; validated 613/613 Godot tests, 5/5 Python audits, and Vulkan Forward+ (147 draws) & Forward Mobile (50 draws <= 250) visual QA."
       },
@@ -2314,6 +2314,3135 @@
         "RISK-004"
       ],
       "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.1",
+      "stage": 26,
+      "phase": "26A",
+      "title": "Existing gameplay/mission gap audit",
+      "complexity": "S",
+      "objective": "Audit existing gameplay, mission, campaign, narrative, and checkpoint systems and register the v3.2+ Stages 26-35 roadmap.",
+      "agents": [
+        "chief-orchestrator",
+        "gameplay-engine-engineer"
+      ],
+      "dependencies": [
+        "25.4"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 0.92,
+        "elapsed_hours": 0.75,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 20000,
+        "tokens_cap": 28000
+      },
+      "actuals": {
+        "effort_hours": 0.35,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 16500,
+        "notes": "Completed code-level gameplay/mission/campaign/checkpoint audit (docs/GAMEPLAY_MISSION_AUDIT_V3_2.md), authored MASTER_ENHANCEMENT_PLAN.md, registered Stages 26-35 (66 subphases) in SUBPHASE_TRACKER.json/.md, appended TODO.md & CHANGELOG.md, and verified 613/613 Godot tests + all Python governance/security/provenance audits."
+      },
+      "deliverables": [
+        "MASTER_ENHANCEMENT_PLAN.md",
+        "docs/GAMEPLAY_MISSION_AUDIT_V3_2.md",
+        "SUBPHASE_TRACKER.json",
+        "SUBPHASE_TRACKER.md",
+        "TODO.md",
+        "CHANGELOG.md"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=613 Failed=0",
+        "python tools/validate_enhancement_tracker.py -> 103 enhancement subphases (Stages 11-35) PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.2",
+      "stage": 26,
+      "phase": "26B",
+      "title": "Advanced mission architecture",
+      "complexity": "L",
+      "objective": "Extend MissionSpec/ObjectiveSpec and MissionManager with multi-phase state graphs, triggers, and backward-compatible schema extensions.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "chief-orchestrator"
+      ],
+      "dependencies": [
+        "P26.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.75,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 38000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 0.53,
+        "elapsed_hours": 0.37,
+        "tokens_actual": 22500,
+        "notes": "Extended MissionSpec (schema v1/v2 phases/branches/vantage_points/checkpoints), ObjectiveSpec (RECON_SURVEIL/HOLD_VANTAGE/EXTRACT_INTEL), EventBus (5 mission signals), and MissionManager (multi-phase transitions, conditional branching, timed vantage hold, checkpoints). Verified 638/638 Godot tests (+25 new) and all Python audits."
+      },
+      "deliverables": [
+        "game/core/event_bus.gd",
+        "game/gameplay/objective_spec.gd",
+        "game/gameplay/mission_spec.gd",
+        "game/gameplay/mission_manager.gd",
+        "tests/integration/test_advanced_mission_architecture.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=638 Failed=0",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.3",
+      "stage": 26,
+      "phase": "26C",
+      "title": "Multi-stage campaigns, objectives and orchestration",
+      "complexity": "M",
+      "objective": "Deliver CampaignDirector and multi-stage objective orchestration linking regional world-state across operations.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "documentation-agent"
+      ],
+      "dependencies": [
+        "P26.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.08,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 32000,
+        "tokens_cap": 44000
+      },
+      "actuals": {
+        "effort_hours": 0.47,
+        "elapsed_hours": 0.33,
+        "tokens_actual": 21000,
+        "notes": "Extended CampaignArcSpec (schema v1/v2 multi-branch unlocks & consequence_rules), added EventBus.campaign_progress_updated, implemented CampaignDirector with RegionalPersistence operational modifiers & serialization, and verified 658/658 Godot tests (+20 new) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/campaign_arc_spec.gd",
+        "game/gameplay/campaign_director.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_campaign_orchestration.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=658 Failed=0",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.4",
+      "stage": 26,
+      "phase": "26D",
+      "title": "Dynamic vantage points, stealth movement and repositioning",
+      "complexity": "M",
+      "objective": "Implement VantagePointSystem with elevation, cover, wind-shelter bonuses, and compromised-nest heat driving tactical repositioning.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P26.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.17,
+        "elapsed_hours": 1.33,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 33000,
+        "tokens_cap": 46000
+      },
+      "actuals": {
+        "effort_hours": 0.4,
+        "elapsed_hours": 0.28,
+        "tokens_actual": 19500,
+        "notes": "Implemented VantagePointSystem with stance-aware concealment/sway/wind-shelter, loud vs suppressed nest_heat, compromised-nest reposition recommendations, EventBus vantage signals, and StealthCamouflageEvaluator coupling. Verified 673/673 Godot tests (+15 new) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/vantage_point_system.gd",
+        "game/ai/stealth_camouflage_evaluator.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_vantage_points_and_repositioning.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=673 Failed=0",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.5",
+      "stage": 26,
+      "phase": "26E",
+      "title": "Branching missions, adaptive scenarios and consequences",
+      "complexity": "L",
+      "objective": "Add live mission branch activation, adaptive garrison escalation, and cross-mission consequence flags.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P26.3",
+        "P26.4"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.67,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 37000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.42,
+        "elapsed_hours": 0.3,
+        "tokens_actual": 20500,
+        "notes": "Implemented AdaptiveScenarioDirector with COVERT/GUARDED/HUNTING/LOCKDOWN tiers, regional heat carryover, compromised-nest SquadCoordinator sweeps, combat-branch lockdown + smoke, ghost_precision_ops consequences, EventBus.scenario_adaptation_triggered, and serialization. Verified 686/686 Godot tests (+13 new) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/adaptive_scenario_director.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_branching_adaptive_scenarios.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=686 Failed=0",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.6",
+      "stage": 26,
+      "phase": "26F",
+      "title": "Mission failure, checkpoints, recovery and replay",
+      "complexity": "M",
+      "objective": "Wire atomic mid-mission checkpoints, full state restoration, retry-from-checkpoint recovery, and operation replay flow.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P26.2",
+        "P26.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.25,
+        "elapsed_hours": 1.33,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 34000,
+        "tokens_cap": 46000
+      },
+      "actuals": {
+        "effort_hours": 0.48,
+        "elapsed_hours": 0.35,
+        "tokens_actual": 22000,
+        "notes": "Added MissionManager export/restore checkpoint state, upgraded CampaignSaveController atomic checkpoints, implemented MissionRecoveryController with auto-checkpointing, KIA retry, .bak corruption recovery, and clean replay. Verified 703/703 Godot tests (+17 new) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/mission_manager.gd",
+        "game/gameplay/campaign_save_controller.gd",
+        "game/gameplay/mission_recovery_controller.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_mission_checkpoints_and_recovery.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=703 Failed=0",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.7",
+      "stage": 26,
+      "phase": "26G",
+      "title": "Dedicated Chapter III Subarctic Fortress and Chapter IV linkage",
+      "complexity": "XL",
+      "objective": "Build dedicated SubarcticFortressLevel (op_iron_blizzard) and link op_cold_tide as Chapter IV in campaign_meridian_arc.json.",
+      "agents": [
+        "environment-artist",
+        "gameplay-engine-engineer"
+      ],
+      "dependencies": [
+        "P26.3"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.67,
+        "elapsed_hours": 2.0,
+        "uncertainty_reserve_pct": 25,
+        "tokens_best": 48000,
+        "tokens_cap": 66000
+      },
+      "actuals": {
+        "effort_hours": 0.87,
+        "elapsed_hours": 0.57,
+        "tokens_actual": 35000,
+        "notes": "Built dedicated Chapter III SubarcticFortressLevel & subarctic_fortress.tscn (subarctic_snow biome, alpine_blizzard, twin arctic wind corridors, RadarControlConsole, VantagePointSystem nests, live garrison), updated op_iron_blizzard.json, linked op_cold_tide as Chapter IV in campaign_meridian_arc.json, wired SceneDirector/MainMenu/AppRoot, and verified 721/721 Godot tests (+18 new, exit 0, zero leaks) + all Python audits."
+      },
+      "deliverables": [
+        "game/world/subarctic_fortress_level.gd",
+        "game/scenes/subarctic_fortress.tscn",
+        "game/data/missions/op_iron_blizzard.json",
+        "game/data/campaigns/campaign_meridian_arc.json",
+        "game/world/horizon_vista_ring.gd",
+        "game/core/scene_director.gd",
+        "game/ui/main_menu_controller.gd",
+        "game/core/app_root.gd",
+        "tests/integration/test_subarctic_fortress_campaign.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=721 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P26.8",
+      "stage": 26,
+      "phase": "26H",
+      "title": "Reconnaissance drone, surveillance and intelligence database",
+      "complexity": "L",
+      "objective": "Implement tactical micro-UAV ReconDroneController, aerial target surveillance/tagging, and persistent IntelligenceDatabase.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "ui-ux-designer"
+      ],
+      "dependencies": [
+        "P26.4",
+        "P26.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.58,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 36000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.43,
+        "elapsed_hours": 0.3,
+        "tokens_actual": 21500,
+        "notes": "Implemented ReconDroneController (tether/altitude/battery/DAYLIGHT-THERMAL/silent-altitude/tagging) and persistent IntelligenceDatabase (dossiers, extracted intel, mission summaries, serialization), added EventBus.recon_drone_state_changed, and verified 735/735 Godot tests (+14 new, Stage 26 complete) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/recon_drone_controller.gd",
+        "game/narrative/intelligence_database.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_recon_drone_and_intel_db.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=735 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P27.1",
+      "stage": 27,
+      "phase": "27A",
+      "title": "Player profile and progression architecture",
+      "complexity": "M",
+      "objective": "Upgrade player profile persistence to versioned schema v2 with backward-compatible v3.1.0 migration and atomic backups.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "security-licensing-engineer"
+      ],
+      "dependencies": [
+        "P26.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.83,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 29000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.43,
+        "elapsed_hours": 0.32,
+        "tokens_actual": 20500,
+        "notes": "Implemented PlayerProfile schema v2 (identity, XP/rank, skill points/perks, credits/equipment, medals, career stats, intel & campaign state) with automatic v1->v2 migration in CampaignSaveController. Verified 748/748 Godot tests (+13 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/player_profile.gd",
+        "game/gameplay/campaign_save_controller.gd",
+        "tests/integration/test_player_profile_architecture.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=748 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P27.2",
+      "stage": 27,
+      "phase": "27B",
+      "title": "XP, ranks, rewards, medals and achievements",
+      "complexity": "M",
+      "objective": "Expand XP curves, military ranks, tactical commendation medals, mission rewards, and achievement triggers.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "ui-ux-designer"
+      ],
+      "dependencies": [
+        "P27.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.92,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 30000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.37,
+        "elapsed_hours": 0.27,
+        "tokens_actual": 19000,
+        "notes": "Expanded ProgressionManager with 10-rank ladder, 5 tiered commendation medals (BRONZE-PLATINUM), rank-up skill-point & credit payouts, 4 new achievements (16 total), EventBus.medal_awarded, and PlayerProfile sync. Verified 762/762 Godot tests (+14 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/progression_manager.gd",
+        "game/gameplay/player_profile.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_xp_ranks_medals_and_rewards.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=762 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P27.3",
+      "stage": 27,
+      "phase": "27C",
+      "title": "Perks, skills and abilities",
+      "complexity": "L",
+      "objective": "Implement data-driven sniper skill/perk tree modifying breath control, stealth, ballistics handling, and fieldcraft.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P27.1",
+        "P27.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.5,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 36000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.4,
+        "elapsed_hours": 0.28,
+        "tokens_actual": 20000,
+        "notes": "Authored perks_catalog.json (9 perks across 3 branches), implemented SkillPerkController with rank/SP/prerequisite gates, realistically clamped modifiers, respec_all refunds, and EventBus.perk_unlocked. Verified 778/778 Godot tests (+16 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/data/progression/perks_catalog.json",
+        "game/gameplay/skill_perk_controller.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_perks_and_skills.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=778 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P27.4",
+      "stage": 27,
+      "phase": "27D",
+      "title": "Equipment economy, customization and unlocks",
+      "complexity": "L",
+      "objective": "Build requisition credit economy, Armory purchasing/modding, and progression-gated weapon/optic/gadget unlocks.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "ui-ux-designer"
+      ],
+      "dependencies": [
+        "P27.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.58,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 37000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.38,
+        "elapsed_hours": 0.27,
+        "tokens_actual": 19500,
+        "notes": "Authored equipment_economy.json (9 items + 6 starters), implemented EquipmentEconomyController (rank/credit/duplicate/sellback invariants, consumable stocking, ProgressionManager sync, ownership-gated equip), added EventBus.equipment_purchased, and verified 792/792 Godot tests (+14 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/data/progression/equipment_economy.json",
+        "game/gameplay/equipment_economy_controller.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_equipment_economy_and_customization.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=792 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P27.5",
+      "stage": 27,
+      "phase": "27E",
+      "title": "Health, injuries, lives and recovery",
+      "complexity": "L",
+      "objective": "Implement localized hit injuries, bleeding/trauma sway, medkits/bandages, mission lives, and field recovery mechanics.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "ui-ux-designer"
+      ],
+      "dependencies": [
+        "P26.6",
+        "P27.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.67,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 38000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 0.43,
+        "elapsed_hours": 0.32,
+        "tokens_actual": 21000,
+        "notes": "Implemented PlayerSurvivalSystem (HEAD/TORSO/ARM/LEG trauma, movement/ADS penalties, perk-scaled arterial bleeding & bandage/medkit recovery, difficulty-scaled mission lives with revive vs KIA, checkpoint serialization), added EventBus.player_injury_updated, and verified 808/808 Godot tests (+16 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/player_survival_system.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_health_injuries_and_lives.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=808 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P27.6",
+      "stage": 27,
+      "phase": "27F",
+      "title": "Career statistics and persistent progression",
+      "complexity": "S",
+      "objective": "Consolidate career statistics, long-shot records, mission history, and SHA-256 persistence validation.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P27.2",
+        "P27.3",
+        "P27.4",
+        "P27.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.33,
+        "elapsed_hours": 0.92,
+        "uncertainty_reserve_pct": 18,
+        "tokens_best": 24000,
+        "tokens_cap": 34000
+      },
+      "actuals": {
+        "effort_hours": 0.33,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 17500,
+        "notes": "Implemented CareerStatisticsTracker (shot/survival/mission telemetry + clamped career KPI dossiers) and end-to-end Stage 27 SHA-256 persistence suite. Verified 819/819 Godot tests (+11 new, Stage 27 complete, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/career_statistics_tracker.gd",
+        "tests/integration/test_career_stats_and_persistence.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=819 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.1",
+      "stage": 28,
+      "phase": "28A",
+      "title": "AI architecture and gap audit",
+      "complexity": "S",
+      "objective": "Audit all 14 AI scripts and define Behavior Tree, Blackboard, Counter-Sniper, and Ragdoll/IK integration contracts.",
+      "agents": [
+        "npc-ai-simulation-engineer",
+        "chief-orchestrator"
+      ],
+      "dependencies": [
+        "P26.4"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.0,
+        "elapsed_hours": 0.75,
+        "uncertainty_reserve_pct": 18,
+        "tokens_best": 21000,
+        "tokens_cap": 30000
+      },
+      "actuals": {
+        "effort_hours": 0.25,
+        "elapsed_hours": 0.17,
+        "tokens_actual": 12000,
+        "notes": "Audited all 14 game/ai/ scripts + character IK/animation/damage modules and published docs/AI_ARCHITECTURE_AUDIT_V3_2.md with contracts for P28.2-P28.7. Verified all Python audits clean."
+      },
+      "deliverables": [
+        "docs/AI_ARCHITECTURE_AUDIT_V3_2.md",
+        "SUBPHASE_TRACKER.json",
+        "SUBPHASE_TRACKER.md",
+        "TODO.md",
+        "CHANGELOG.md"
+      ],
+      "evidence": [
+        "Baseline runtime untouched (Passed=819 Failed=0)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.2",
+      "stage": 28,
+      "phase": "28B",
+      "title": "Behavior trees, cognitive states and decision-making",
+      "complexity": "XL",
+      "objective": "Implement modular deterministic Behavior Tree runtime integrated with AiCognitiveStateMachine and AiMemoryBlackboard.",
+      "agents": [
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P28.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.5,
+        "elapsed_hours": 1.92,
+        "uncertainty_reserve_pct": 25,
+        "tokens_best": 46000,
+        "tokens_cap": 64000
+      },
+      "actuals": {
+        "effort_hours": 0.63,
+        "elapsed_hours": 0.43,
+        "tokens_actual": 26500,
+        "notes": "Implemented AiBehaviorTree (Selector/Sequence/Condition/Action/Inverter/Cooldown/UtilitySelector), TacticalDecisionTreeFactory (PATROL_RIFLEMAN/RADIO_OPERATOR/COUNTER_SNIPER), and wired live BT evaluation into TacticalNpcAgent. Verified 831/831 Godot tests (+12 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/ai/ai_behavior_tree.gd",
+        "game/ai/tactical_decision_tree_factory.gd",
+        "game/ai/tactical_npc_agent.gd",
+        "tests/integration/test_ai_behavior_trees.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=831 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.3",
+      "stage": 28,
+      "phase": "28C",
+      "title": "Patrols, investigation, perception and threat detection",
+      "complexity": "L",
+      "objective": "Upgrade multi-modal perception for tripwire beams, scope glint, recon drones, forensic traces, and adaptive patrol sweeps.",
+      "agents": [
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P28.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.58,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 36000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.37,
+        "elapsed_hours": 0.27,
+        "tokens_actual": 18500,
+        "notes": "Extended AcousticPerceptionSensor (queue_drone_noise), AiMemoryBlackboard (drone_noise), VisionPerceptionSensor (evaluate_gadget_beam_detection), and implemented TacticalPatrolInvestigator adaptive 4-point sweeps. Verified 841/841 Godot tests (+10 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/ai/acoustic_perception_sensor.gd",
+        "game/ai/ai_memory_blackboard.gd",
+        "game/ai/vision_perception_sensor.gd",
+        "game/ai/tactical_patrol_investigator.gd",
+        "tests/integration/test_ai_perception_and_investigation.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=841 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.4",
+      "stage": 28,
+      "phase": "28D",
+      "title": "Cover, flanking, squad coordination and combat",
+      "complexity": "L",
+      "objective": "Implement squad suppress-and-flank maneuvers, bounding overwatch, cover-score evaluation, and coordinated smoke/push tactics.",
+      "agents": [
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P28.2",
+        "P28.3"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.75,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 38000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 0.37,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 18000,
+        "notes": "Added TacticalCoverGraph.find_flank_cover() and SquadCoordinator.coordinate_bounding_overwatch() / rotate_bounding_roles() with non-overlapping cover reservations and exposed-lane smoke pushes. Verified 848/848 Godot tests (+7 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/ai/tactical_cover_graph.gd",
+        "game/ai/squad_coordinator.gd",
+        "tests/integration/test_squad_cover_flanking_and_overwatch.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=848 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.5",
+      "stage": 28,
+      "phase": "28E",
+      "title": "Counter-sniper intelligence and adaptive tactics",
+      "complexity": "L",
+      "objective": "Enhance CounterSniperController with nest triangulation, tactical relocation, NVG-counter flares, and thermal-baffled cloaks.",
+      "agents": [
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P28.3",
+        "P28.4"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.5,
+        "elapsed_hours": 1.42,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 35000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 0.35,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 18000,
+        "notes": "Upgraded CounterSniperController with multi-shot acoustic triangulation & reposition reset, post-shot/suppression relocation, anti-NVG illumination flares (EventBus.counter_sniper_flare_deployed), and thermal_baffled_cloak (0.28x IR). Verified 859/859 Godot tests (+11 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/ai/counter_sniper_controller.gd",
+        "game/core/event_bus.gd",
+        "tests/integration/test_counter_sniper_adaptive_tactics.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=859 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.6",
+      "stage": 28,
+      "phase": "28F",
+      "title": "Inverse kinematics, animation blending, motion warping and ragdolls",
+      "complexity": "XL",
+      "objective": "Deliver PhysicalBone3D ragdoll transitions, enhanced FullBodyIkSolver, locomotion state blending, and traversal motion warping.",
+      "agents": [
+        "rigging-animation-specialist",
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P28.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.75,
+        "elapsed_hours": 2.0,
+        "uncertainty_reserve_pct": 28,
+        "tokens_best": 48000,
+        "tokens_cap": 68000
+      },
+      "actuals": {
+        "effort_hours": 0.5,
+        "elapsed_hours": 0.37,
+        "tokens_actual": 23000,
+        "notes": "Implemented RagdollPhysicsController (8-bone PhysicalBoneSimulator3D/PhysicalBone3D, clamped ballistic hit-zone impulse, 3.2s auto-settle sleep, leak-free cleanup), bridged into CharacterDamageReactor, and added MotionWarper cover-snap warping. Verified 868/868 Godot tests (+9 new, exit 0, zero leaked RIDs) + all Python audits."
+      },
+      "deliverables": [
+        "game/characters/ragdoll_physics_controller.gd",
+        "game/characters/character_damage_reactor.gd",
+        "game/characters/motion_warper.gd",
+        "tests/integration/test_ragdolls_ik_and_motion_warping.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=868 Failed=0 (exit 0, zero leaked RIDs)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P28.7",
+      "stage": 28,
+      "phase": "28G",
+      "title": "Navigation, AI LOD and simulation optimization",
+      "complexity": "M",
+      "objective": "Optimize dynamic NavigationServer3D obstacles and distance-tiered AiLodScheduler holding 12+ agents <= 1.0 ms avg.",
+      "agents": [
+        "npc-ai-simulation-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P28.4",
+        "P28.5",
+        "P28.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.0,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 31000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.33,
+        "elapsed_hours": 0.23,
+        "tokens_actual": 17500,
+        "notes": "Added AiLodScheduler.get_lod_telemetry() & far-agent per-tick cap, TacticalNavManager.clear_dynamic_obstacles(), and 16-agent BT/LOD stress & nav avoidance test suite. Verified 876/876 Godot tests (+8 new, Stage 28 complete, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/ai/ai_lod_scheduler.gd",
+        "game/ai/tactical_nav_manager.gd",
+        "tests/integration/test_ai_lod_and_nav_optimization.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=876 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P29.1",
+      "stage": 29,
+      "phase": "29A",
+      "title": "Wildlife architecture and biome-specific species",
+      "complexity": "L",
+      "objective": "Build data-driven multi-biome wildlife registry covering boreal, arid, coastal, and subarctic species.",
+      "agents": [
+        "npc-ai-simulation-engineer",
+        "environment-artist"
+      ],
+      "dependencies": [
+        "P28.7",
+        "P26.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.5,
+        "elapsed_hours": 1.42,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 35000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 0.35,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 18000,
+        "notes": "Authored wildlife_species.json (13 biome-specific species across 4 biomes) and implemented WildlifeSpeciesRegistry with schema validation, biome/role queries, and predator-prey trophic checks. Verified 887/887 Godot tests (+11 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/data/world/wildlife_species.json",
+        "game/world/wildlife_species_registry.gd",
+        "tests/integration/test_wildlife_species_registry.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=887 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P29.2",
+      "stage": 29,
+      "phase": "29B",
+      "title": "Realistic locomotion and animation",
+      "complexity": "L",
+      "objective": "Implement terrain-slope aligned quadruped gaits, soaring/flapping avian cycles, and aquatic schooling motion.",
+      "agents": [
+        "rigging-animation-specialist",
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P29.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.75,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 38000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 0.37,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 18500,
+        "notes": "Implemented WildlifeLocomotionController (QUADRUPED slope-aligned gaits, FLYING banking & FLAP/SOAR, SWIMMING subsurface clamping & DART) driven by WildlifeSpeciesRegistry. Verified 895/895 Godot tests (+8 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/world/wildlife_locomotion_controller.gd",
+        "tests/integration/test_wildlife_locomotion.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=895 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P29.3",
+      "stage": 29,
+      "phase": "29C",
+      "title": "Feeding, drinking, resting and fleeing",
+      "complexity": "M",
+      "objective": "Add utility-driven wildlife daily needs: grazing/foraging, shoreline drinking, weather-sheltered resting, and acoustic fleeing.",
+      "agents": [
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P29.1",
+        "P29.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.08,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 31000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.32,
+        "elapsed_hours": 0.22,
+        "tokens_actual": 17000,
+        "notes": "Implemented WildlifeNeedsController (hunger/thirst/fatigue utility selection, storm sheltering, and fear override fleeing). Verified 902/902 Godot tests (+7 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/world/wildlife_needs_controller.gd",
+        "tests/integration/test_wildlife_needs_and_fleeing.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=902 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P29.4",
+      "stage": 29,
+      "phase": "29D",
+      "title": "Flocking, migration and predator-prey behavior",
+      "complexity": "M",
+      "objective": "Implement boids aerial flocking, time-of-day/weather migration paths, and biome predator-prey chase/evasion loops.",
+      "agents": [
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P29.3"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.17,
+        "elapsed_hours": 1.33,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 33000,
+        "tokens_cap": 45000
+      },
+      "actuals": {
+        "effort_hours": 0.33,
+        "elapsed_hours": 0.23,
+        "tokens_actual": 17500,
+        "notes": "Implemented EcosystemBehaviorSimulator (3D boids flocking, time/weather herd migration, trophic predator-prey stalk/chase + prey flee triggers). Verified 911/911 Godot tests (+9 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/world/ecosystem_behavior_simulator.gd",
+        "tests/integration/test_ecosystem_flocking_and_predator_prey.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=911 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P29.5",
+      "stage": 29,
+      "phase": "29E",
+      "title": "Human, wildlife and environmental interactions",
+      "complexity": "M",
+      "objective": "Couple wildlife stampede/bird-flush alarms to NPC perception, windborne scent detection, and stealth gameplay.",
+      "agents": [
+        "npc-ai-simulation-engineer",
+        "gameplay-engine-engineer"
+      ],
+      "dependencies": [
+        "P29.3",
+        "P28.3"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.92,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 29000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.3,
+        "elapsed_hours": 0.2,
+        "tokens_actual": 16500,
+        "notes": "Implemented WildlifeInteractionCoupler (windborne scent cones, storm masking, non-omniscient wildlife alarm propagation into enemy AcousticPerceptionSensors). Verified 917/917 Godot tests (+6 new, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/world/wildlife_interaction_coupler.gd",
+        "tests/integration/test_human_wildlife_interactions.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=917 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P29.6",
+      "stage": 29,
+      "phase": "29F",
+      "title": "Ecosystem simulation optimization",
+      "complexity": "S",
+      "objective": "Apply distance-tiered wildlife tick scheduling and MultiMesh GPU instancing within strict CPU/draw budgets.",
+      "agents": [
+        "npc-ai-simulation-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P29.4",
+        "P29.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.25,
+        "elapsed_hours": 0.83,
+        "uncertainty_reserve_pct": 18,
+        "tokens_best": 23000,
+        "tokens_cap": 32000
+      },
+      "actuals": {
+        "effort_hours": 0.27,
+        "elapsed_hours": 0.18,
+        "tokens_actual": 14500,
+        "notes": "Implemented EcosystemLodScheduler (distance-tiered 1x/4x/12x/culled wildlife tick scheduling, quality-tier density/radius scaling, per-tick distant entity capping, and CPU telemetry) and 48-entity stress test. Verified 922/922 Godot tests (+5 new, Stage 29 complete, exit 0) + all Python audits."
+      },
+      "deliverables": [
+        "game/world/ecosystem_lod_scheduler.gd",
+        "tests/integration/test_ecosystem_lod_optimization.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=922 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py -> PASS",
+        "python tools/validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.1",
+      "stage": 30,
+      "phase": "30A",
+      "title": "Asset and visual consistency audit",
+      "complexity": "S",
+      "objective": "Audit all 109 assets, remove dead constants/proxies (e.g., FuelDepot crate proxy, missing boulder ref), and define Stage 30 asset spec.",
+      "agents": [
+        "technical-artist-pipeline",
+        "environment-artist"
+      ],
+      "dependencies": [
+        "P29.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.08,
+        "elapsed_hours": 0.83,
+        "uncertainty_reserve_pct": 18,
+        "tokens_best": 22000,
+        "tokens_cap": 30000
+      },
+      "actuals": {
+        "effort_hours": 0.23,
+        "elapsed_hours": 0.17,
+        "tokens_actual": 13500,
+        "notes": "Audited all 109 PROVENANCE.json assets (47 GLBs, 62 PNGs, 77,255,990 bytes), published docs/ASSET_VISUAL_AUDIT_V3_2.md with Stage 30 Blender 4.5.10 LTS specs, removed dead BOULDER_SCENE_PATH in coastal_harbor_level.gd, and fixed missing SAND_BOULDER_SCENE_PATH in arid_canyon_level.gd to env_boulder_cluster_v1.glb. Verified 922/922 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "docs/ASSET_VISUAL_AUDIT_V3_2.md",
+        "game/world/coastal_harbor_level.gd",
+        "game/world/arid_canyon_level.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=922 Failed=0 (exit 0, zero leaks)",
+        "0 missing res://assets/ references across all game/**/*.gd scripts",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "AUD-30-01 RESOLVED: eliminated dead prop_mossy_boulder_v1.glb references in coastal_harbor_level.gd and arid_canyon_level.gd"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.2",
+      "stage": 30,
+      "phase": "30B",
+      "title": "Anatomically realistic human characters",
+      "complexity": "XL",
+      "objective": "Upgrade Blender 4.5.10 LTS anatomical human meshes, faces, proportions, LOD0-LOD3, and ROM deformation QA.",
+      "agents": [
+        "character-artist-3d",
+        "rigging-animation-specialist"
+      ],
+      "dependencies": [
+        "P30.1",
+        "P28.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.92,
+        "elapsed_hours": 2.08,
+        "uncertainty_reserve_pct": 28,
+        "tokens_best": 50000,
+        "tokens_cap": 70000
+      },
+      "actuals": {
+        "effort_hours": 0.45,
+        "elapsed_hours": 0.3,
+        "tokens_actual": 21500,
+        "notes": "Authored Blender 4.5.10 LTS build_counter_sniper_character.py generating chr_counter_sniper_v1.glb (LOD0=8284 tris, LOD1=3576, LOD2=1170, LOD3=898, 27-bone SkeletonProfileHumanoid, ARKit shape keys, thermal hood & scrim cape, validate_asset PASS, validate_rig_rom PASS 0 invalid verts across 4 poses, Cycles preview visually inspected). Registered SHA-256 in PROVENANCE.json (110/110 assets), synced to game/assets/, wired auto-assignment for COUNTER_SNIPER agents in TacticalNpcAgent + CharacterVisualRig, and verified 923/923 Godot tests (+1 new) + test_asset_pipeline.py + all 4 Python audits."
+      },
+      "deliverables": [
+        "tools/blender/build_counter_sniper_character.py",
+        "art-source/characters/chr_counter_sniper_v1.blend",
+        "art-source/characters/previews/chr_counter_sniper_v1_preview.png",
+        "art-source/characters/previews/chr_counter_sniper_v1_qa.json",
+        "art-source/characters/previews/chr_counter_sniper_v1_rom.json",
+        "assets/characters/chr_counter_sniper_v1.glb",
+        "assets/PROVENANCE.json",
+        "game/characters/character_visual_rig.gd",
+        "game/ai/tactical_npc_agent.gd",
+        "tests/integration/test_production_character_models.gd"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validate_asset.py --require-humanoid-rig --max-lod0-tris 12500 -> PASS (LOD0=8284 tris, 27 bones, max 2 inf, 0 errors/warnings)",
+        "Blender 4.5.10 LTS validate_rig_rom.py -> PASS (0 invalid vertices across T_POSE, CROUCH_AIM, PRONE_AIM, VAULT_STRIDE)",
+        "python tests/asset/test_asset_pipeline.py -> PASS (110/110 assets SHA-256 verified)",
+        "godot --headless --import --path game && --run-tests -> Passed=923 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.3",
+      "stage": 30,
+      "phase": "30C",
+      "title": "Biome, era and faction-specific clothing, weapons and equipment",
+      "complexity": "XL",
+      "objective": "Author biome/faction uniforms, pressurized coastal fuel tank, recon drone, and field gadget 3D Blender assets.",
+      "agents": [
+        "character-artist-3d",
+        "technical-artist-pipeline"
+      ],
+      "dependencies": [
+        "P30.2",
+        "P27.4"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.67,
+        "elapsed_hours": 2.0,
+        "uncertainty_reserve_pct": 25,
+        "tokens_best": 47000,
+        "tokens_cap": 66000
+      },
+      "actuals": {
+        "effort_hours": 0.43,
+        "elapsed_hours": 0.28,
+        "tokens_actual": 20500,
+        "notes": "Authored Blender 4.5.10 LTS build_tactical_equipment_kit.py generating prop_maritime_fuel_tank_v1.glb (LOD0=1724 tris), prop_recon_drone_v1.glb, and prop_field_gadget_kit_v1.glb (all validate_asset PASS + Cycles previews visually inspected). Replaced CoastalHarborLevel PierFuelDepot scaled crate proxy with prop_maritime_fuel_tank_v1.glb (AUD-30-02 resolved), added biome/faction uniform presets in CharacterVisualRig, registered 113/113 SHA-256 assets in PROVENANCE.json, and verified 928/928 Godot tests (+5 new) + test_asset_pipeline.py + all 4 Python audits."
+      },
+      "deliverables": [
+        "tools/blender/build_tactical_equipment_kit.py",
+        "art-source/props/prop_maritime_fuel_tank_v1.blend",
+        "art-source/props/prop_recon_drone_v1.blend",
+        "art-source/props/prop_field_gadget_kit_v1.blend",
+        "assets/props/prop_maritime_fuel_tank_v1.glb",
+        "assets/props/prop_recon_drone_v1.glb",
+        "assets/props/prop_field_gadget_kit_v1.glb",
+        "assets/PROVENANCE.json",
+        "game/world/coastal_harbor_level.gd",
+        "game/characters/character_visual_rig.gd",
+        "tests/integration/test_biome_equipment_and_uniforms.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validate_asset.py PASS + Cycles previews inspected for all 3 props",
+        "python tests/asset/test_asset_pipeline.py -> PASS (113/113 assets SHA-256 verified)",
+        "godot --headless --import --path game && --run-tests -> Passed=928 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "AUD-30-02 RESOLVED: PierFuelDepot crate proxy replaced with Blender prop_maritime_fuel_tank_v1.glb",
+        "AUD-30-04 RESOLVED: authored prop_recon_drone_v1.glb and prop_field_gadget_kit_v1.glb"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.4",
+      "stage": 30,
+      "phase": "30D",
+      "title": "Buildings, architecture and interiors",
+      "complexity": "XL",
+      "objective": "Build climbable lighthouse interior gallery, subarctic fortress bunker interiors, and contextual architectural storytelling props.",
+      "agents": [
+        "environment-artist",
+        "technical-artist-pipeline"
+      ],
+      "dependencies": [
+        "P30.1",
+        "P26.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.83,
+        "elapsed_hours": 2.08,
+        "uncertainty_reserve_pct": 25,
+        "tokens_best": 48000,
+        "tokens_cap": 68000
+      },
+      "actuals": {
+        "effort_hours": 0.4,
+        "elapsed_hours": 0.25,
+        "tokens_actual": 19500,
+        "notes": "Authored Blender 4.5.10 LTS build_subarctic_bunker_asset.py generating env_subarctic_bunker_v1.glb (LOD0=1916 tris, 7-part non-blocking _COL walkable interior, embrasure firing slits, snow roof cap, comms desk & locker, validate_asset PASS + Cycles preview inspected). Swapped SubarcticFortressLevel outpost to env_subarctic_bunker_v1 + SubarcticBunkerInteriorZone and added HarborLighthouseGalleryZone to CoastalHarborLevel (AUD-30-05 resolved). Registered 114/114 SHA-256 assets, added test_bunker_and_lighthouse_interiors.gd (+4 new checks), and verified 932/932 Godot tests + test_asset_pipeline.py + all 4 Python audits."
+      },
+      "deliverables": [
+        "tools/blender/build_subarctic_bunker_asset.py",
+        "art-source/environments/env_subarctic_bunker_v1.blend",
+        "art-source/environments/previews/env_subarctic_bunker_v1_preview.png",
+        "art-source/environments/previews/env_subarctic_bunker_v1_qa.json",
+        "assets/environments/env_subarctic_bunker_v1.glb",
+        "assets/PROVENANCE.json",
+        "game/world/subarctic_fortress_level.gd",
+        "game/world/coastal_harbor_level.gd",
+        "tests/integration/test_bunker_and_lighthouse_interiors.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validate_asset.py PASS (LOD0=1916 tris, 7 non-blocking _COL hulls, 0 errors/warnings) + Cycles preview visually inspected",
+        "python tests/asset/test_asset_pipeline.py -> PASS (114/114 assets SHA-256 verified)",
+        "godot --headless --import --path game && --run-tests -> Passed=932 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "AUD-30-05 RESOLVED: dedicated reinforced concrete env_subarctic_bunker_v1.glb + InteriorExposureZone deployed in SubarcticFortressLevel and lighthouse gallery zone wired in CoastalHarborLevel"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.5",
+      "stage": 30,
+      "phase": "30E",
+      "title": "Terrain, vegetation and environmental assets",
+      "complexity": "L",
+      "objective": "Author biome-authentic rocks, coastal basalt boulders, arid scrub, snowdrifts, and multi-LOD foliage cards in Blender.",
+      "agents": [
+        "environment-artist",
+        "material-texture-artist"
+      ],
+      "dependencies": [
+        "P30.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 3.0,
+        "elapsed_hours": 1.67,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 40000,
+        "tokens_cap": 55000
+      },
+      "actuals": {
+        "effort_hours": 0.35,
+        "elapsed_hours": 0.22,
+        "tokens_actual": 19000,
+        "notes": "Authored Blender 4.5.10 LTS build_biome_scatter_kit.py generating prop_coastal_basalt_boulder_v1.glb (LOD0=644 tris), prop_arid_scrub_v1.glb (LOD0=900 tris, stem tilt fixed & glTF decimate warning resolved), and prop_snowdrift_berm_v1.glb (LOD0=608 tris, ACES snow albedo calibrated, 0 warnings). Integrated all 3 as 1-draw-call MultiMeshInstance3D scatter in CoastalHarborLevel (22 boulders), AridCanyonLevel (42 scrub bushes), and SubarcticFortressLevel (18 snowdrift berms), resolving AUD-30-06. Registered 117/117 SHA-256 assets, added test_biome_environmental_assets.gd (+6 new checks), and verified 938/938 Godot tests + test_asset_pipeline.py + all 4 Python audits."
+      },
+      "deliverables": [
+        "tools/blender/build_biome_scatter_kit.py",
+        "art-source/props/prop_coastal_basalt_boulder_v1.blend",
+        "art-source/props/prop_arid_scrub_v1.blend",
+        "art-source/props/prop_snowdrift_berm_v1.blend",
+        "assets/props/prop_coastal_basalt_boulder_v1.glb",
+        "assets/props/prop_arid_scrub_v1.glb",
+        "assets/props/prop_snowdrift_berm_v1.glb",
+        "assets/PROVENANCE.json",
+        "game/world/coastal_harbor_level.gd",
+        "game/world/arid_canyon_level.gd",
+        "game/world/subarctic_fortress_level.gd",
+        "tests/integration/test_biome_environmental_assets.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validate_asset.py PASS (0 errors, 0 warnings) + Cycles previews visually inspected for all 3 scatter assets",
+        "python tests/asset/test_asset_pipeline.py -> PASS (117/117 assets SHA-256 verified)",
+        "godot --headless --import --path game && --run-tests -> Passed=938 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "AUD-30-06 RESOLVED: biome-specific basalt boulders, arid scrub, and snowdrift berms integrated as 1-draw-call MultiMeshInstance3D scatter"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.6",
+      "stage": 30,
+      "phase": "30F",
+      "title": "Character, wildlife and vehicle animations",
+      "complexity": "L",
+      "objective": "Produce Blender NLA locomotion, cover, weapon-handling, wildlife gait, and coastal patrol boat/vehicle animation clips.",
+      "agents": [
+        "rigging-animation-specialist"
+      ],
+      "dependencies": [
+        "P30.2",
+        "P29.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.92,
+        "elapsed_hours": 1.67,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 39000,
+        "tokens_cap": 54000
+      },
+      "actuals": {
+        "effort_hours": 0.35,
+        "elapsed_hours": 0.22,
+        "tokens_actual": 18500,
+        "notes": "Expanded Blender 4.5.10 LTS build_humanoid_locomotion_anims.py from 8 to 13 cyclic NLA clips (added Cover_Lean_L, Cover_Lean_R, Gadget_Deploy, Sniper_Brace, Injury_Limp_Walk; 27 bones, 0 errors). Updated PROVENANCE.json SHA-256 (117/117), wired tactical action state transitions into LocomotionAnimController, added WildlifeLocomotionController.sync_animation_player(), and added chassis suspension pitch/roll dive to RoadTrafficController. Verified 942/942 Godot tests (+4 new) + test_asset_pipeline.py + all 4 Python audits."
+      },
+      "deliverables": [
+        "tools/blender/build_humanoid_locomotion_anims.py",
+        "art-source/characters/chr_humanoid_anims_v1.blend",
+        "art-source/characters/previews/chr_humanoid_anims_v1_qa.json",
+        "assets/characters/chr_humanoid_anims_v1.glb",
+        "assets/PROVENANCE.json",
+        "game/characters/locomotion_anim_controller.gd",
+        "game/world/wildlife_locomotion_controller.gd",
+        "game/ai/road_traffic_controller.gd",
+        "tests/integration/test_expanded_animations.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS validate_asset.py --require-humanoid-rig PASS (27 bones, max 2 inf, 0 errors, 13 NLA clips)",
+        "python tests/asset/test_asset_pipeline.py -> PASS (117/117 assets SHA-256 verified)",
+        "godot --headless --import --path game && --run-tests -> Passed=942 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "AUD-30-07 RESOLVED: chr_humanoid_anims_v1.glb expanded to 13 NLA clips with wildlife sync & vehicle suspension hooks"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P30.7",
+      "stage": 30,
+      "phase": "30G",
+      "title": "PBR materials, lighting and environmental authenticity",
+      "complexity": "L",
+      "objective": "Finalize Cycles PBR ORM textures, physically plausible biome lighting, visual baseline renders, and PROVENANCE.json sync.",
+      "agents": [
+        "material-texture-artist",
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P30.3",
+        "P30.4",
+        "P30.5",
+        "P30.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.75,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 37000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 0.3,
+        "elapsed_hours": 0.2,
+        "tokens_actual": 18000,
+        "notes": "Baked 3 new 1024x1024 Cycles seamless PBR texture families (mat_wet_basalt, mat_frost_concrete, mat_desert_fabric -> 9 PNGs) via tools/blender/build_stage30_pbr_maps.py, visually inspected all 3 shader-ball previews, registered 126/126 SHA-256 assets in PROVENANCE.json, integrated into pbr_library.json, CoastalHarborLevel, SubarcticFortressLevel, and CharacterVisualRig (AUD-30-08 resolved). Verified 947/947 Godot tests (+5 new, Stage 30 complete) + test_asset_pipeline.py + all 4 Python audits."
+      },
+      "deliverables": [
+        "tools/blender/build_stage30_pbr_maps.py",
+        "art-source/materials/mat_wet_basalt.blend",
+        "art-source/materials/mat_frost_concrete.blend",
+        "art-source/materials/mat_desert_fabric.blend",
+        "assets/textures/materials/mat_wet_basalt/",
+        "assets/textures/materials/mat_frost_concrete/",
+        "assets/textures/materials/mat_desert_fabric/",
+        "game/data/materials/pbr_library.json",
+        "game/world/coastal_harbor_level.gd",
+        "game/world/subarctic_fortress_level.gd",
+        "game/characters/character_visual_rig.gd",
+        "assets/PROVENANCE.json",
+        "tests/integration/test_stage30_pbr_authenticity.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "Blender 4.5.10 LTS Cycles bake PASS + all 3 shader-ball previews visually inspected",
+        "python tests/asset/test_asset_pipeline.py -> PASS (126/126 assets SHA-256 verified)",
+        "godot --headless --import --path game && --run-tests -> Passed=947 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-003"
+      ],
+      "defects": [
+        "AUD-30-08 RESOLVED: mat_wet_basalt, mat_frost_concrete, and mat_desert_fabric baked & bound across campaign biomes"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.1",
+      "stage": 31,
+      "phase": "31A",
+      "title": "CPU/GPU profiling and performance baselines",
+      "complexity": "S",
+      "objective": "Add 1% low and 0.1% low FPS metrics to PerfTelemetry and capture 5-biome CPU/GPU/VRAM/RAM baselines on Intel Arc 130T.",
+      "agents": [
+        "qa-performance-engineer",
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P30.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.25,
+        "elapsed_hours": 0.92,
+        "uncertainty_reserve_pct": 18,
+        "tokens_best": 24000,
+        "tokens_cap": 34000
+      },
+      "actuals": {
+        "effort_hours": 0.27,
+        "elapsed_hours": 0.18,
+        "tokens_actual": 15500,
+        "notes": "Added compute_low_fps_from_ms(), get_one_percent_low_fps(), and get_point_one_percent_low_fps() to PerfTelemetry and app_root.gd benchmark JSON. Captured real Intel Arc 130T Vulkan Forward+ (58.3 avg / 12.7 1% / 6.9 0.1% FPS, Boreal 856 draws / 860.4 MB VRAM) and Forward Mobile (58.4 avg / 15.4 1% / 7.0 0.1% FPS, Boreal 175 draws / 535.3 MB VRAM) baselines in tests/performance/stage31_1_*.json & docs/PERFORMANCE.md §1.17. Flagged 7 leaked Texture RIDs after multi-biome soak. Verified 948/948 Godot tests (+1 new) + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/core/perf_telemetry.gd",
+        "game/core/app_root.gd",
+        "tests/unit/test_thermal_and_perf_budgets.gd",
+        "tests/performance/stage31_1_forward_plus.json",
+        "tests/performance/stage31_1_mobile.json",
+        "docs/PERFORMANCE.md"
+      ],
+      "evidence": [
+        "Intel Arc 130T Forward+: 58.3 avg / 12.7 1% low / 6.9 0.1% low FPS, Boreal 856 draws, 860.4 MB VRAM",
+        "Intel Arc 130T Forward Mobile: 58.4 avg / 15.4 1% low / 7.0 0.1% low FPS, Boreal 175 draws, 535.3 MB VRAM",
+        "godot --headless --path game -- --run-tests -> Passed=948 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "PERF-31-01: BorealOutpost Forward+ draw calls = 856 (> 800 Medium budget; target P31.2-P31.3)",
+        "PERF-31-02: 7 Texture RIDs leaked on exit after multi-biome soak (target P31.4/P33.5)",
+        "PERF-31-03: --no-vsync CLI ignored / steady-state capped at 60 FPS (target P31.8)"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.2",
+      "stage": 31,
+      "phase": "31B",
+      "title": "Hierarchical LOD and visibility management",
+      "complexity": "L",
+      "objective": "Optimize HLOD clusters and visibility ranges across all 5 playable levels to slash distant geometry overhead.",
+      "agents": [
+        "graphics-rendering-engineer",
+        "environment-artist"
+      ],
+      "dependencies": [
+        "P31.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.58,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 36000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.28,
+        "elapsed_hours": 0.18,
+        "tokens_actual": 16500,
+        "notes": "Added native Godot 4 visibility_range management (register_visibility_node, apply_visibility_ranges, get_visibility_telemetry) scaled by QualityAdapter tier inside WorldLodAndStreamingController. Wired scatter/foliage visibility culling across BorealOutpostLevel, CoastalHarborLevel, AridCanyonLevel, and SubarcticFortressLevel. Added tests/integration/test_hlod_visibility_optimization.gd (+5 new checks) and verified 953/953 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/world/world_lod_and_streaming.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/coastal_harbor_level.gd",
+        "game/world/arid_canyon_level.gd",
+        "game/world/subarctic_fortress_level.gd",
+        "tests/integration/test_hlod_visibility_optimization.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=953 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.3",
+      "stage": 31,
+      "phase": "31C",
+      "title": "Occlusion culling and draw-call optimization",
+      "complexity": "L",
+      "objective": "Deploy OccluderInstance3D occluders and mesh/material batching, bringing BorealOutpost Forward+ from 921 to <= 700 draw calls.",
+      "agents": [
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P31.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.67,
+        "elapsed_hours": 1.58,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 37000,
+        "tokens_cap": 52000
+      },
+      "actuals": {
+        "effort_hours": 0.3,
+        "elapsed_hours": 0.2,
+        "tokens_actual": 17000,
+        "notes": "Enabled native occlusion culling in project.godot, created OcclusionCullerBuilder (BoxOccluder3D proxies across BorealOutpostLevel, SubarcticFortressLevel, CoastalHarborLevel), switched BorealOutpost sun shadows to SHADOW_PARALLEL_2_SPLITS (190 m), and disabled shadow casting on low scree/scrub scatter. Verified BorealOutpost Forward+ draw calls dropped 856 -> 634 (-222 / -25.9%, beating <= 700 target) on Intel Arc 130T. Added test_occlusion_culling.gd (+4 new checks) and verified 957/957 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/project.godot",
+        "game/world/occlusion_culler_builder.gd",
+        "game/world/boreal_outpost_level.gd",
+        "game/world/subarctic_fortress_level.gd",
+        "game/world/coastal_harbor_level.gd",
+        "game/world/arid_canyon_level.gd",
+        "tests/performance/stage31_3_forward_plus.json",
+        "tests/integration/test_occlusion_culling.gd",
+        "game/core/test_harness.gd",
+        "docs/PERFORMANCE.md"
+      ],
+      "evidence": [
+        "Intel Arc 130T Forward+ stage31_3_forward_plus.json: BorealOutpost 856 -> 634 draw calls (-222 / -25.9%), AridCanyon 310 -> 306",
+        "godot --headless --path game -- --run-tests -> Passed=957 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "PERF-31-01 RESOLVED: BorealOutpost Forward+ draw calls reduced from 856 to 634 (<= 700 target)"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.4",
+      "stage": 31,
+      "phase": "31D",
+      "title": "Texture streaming and memory management",
+      "complexity": "M",
+      "objective": "Implement tier-aware texture mip-bias/VRAM streaming and asset unloading to keep Boreal VRAM < 650 MB.",
+      "agents": [
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P31.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.08,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 31000,
+        "tokens_cap": 43000
+      },
+      "actuals": {
+        "effort_hours": 0.25,
+        "elapsed_hours": 0.17,
+        "tokens_actual": 16000,
+        "notes": "Upgraded PbrMaterialLibrary with texture caching, tier-scaled anisotropic filtering (disabled on LOW/MOBILE_BATTERY), selective unused material/texture eviction (evict_unused_materials), clear_cache(), and get_cache_stats() VRAM telemetry. Wired procedural decal texture cleanup in ForensicTraceManager._cleanup_owned_nodes() and level PBR cache clearing in AppRoot._exit_tree(). Added test_texture_memory_management.gd (+5 new checks) and verified 962/962 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/world/pbr_material_library.gd",
+        "game/world/forensic_trace_manager.gd",
+        "game/core/app_root.gd",
+        "tests/integration/test_texture_memory_management.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=962 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "PERF-31-02 (PARTIAL): ForensicTraceManager decal textures & AppRoot PBR caches explicitly cleared on exit; full Vulkan Texture RID soak confirmation tracked in P33.5"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.5",
+      "stage": 31,
+      "phase": "31E",
+      "title": "Baked/dynamic lighting, shadows and global illumination",
+      "complexity": "M",
+      "objective": "Optimize directional shadow cascades, shadow atlas budgets, and tier-appropriate GI for Forward+ and Forward Mobile.",
+      "agents": [
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P31.3"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.17,
+        "elapsed_hours": 1.33,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 32000,
+        "tokens_cap": 44000
+      },
+      "actuals": {
+        "effort_hours": 0.23,
+        "elapsed_hours": 0.15,
+        "tokens_actual": 15000,
+        "notes": "Added apply_lighting_tier() and get_lighting_tier_snapshot() in AtmosphereController scaling directional shadow modes (4-split ULTRA/HIGH, 2-split MEDIUM, ORTHOGONAL LOW/MOBILE), max shadow distances (320/260/190/110/0 m), renderer-safe SSAO/volumetric fog/SDFGI gating, and live propagation into PbrMaterialLibrary.apply_quality_tier(). Added tests/integration/test_lighting_and_shadow_tiers.gd (+4 new checks) and verified 966/966 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/world/atmosphere_controller.gd",
+        "tests/integration/test_lighting_and_shadow_tiers.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=966 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.6",
+      "stage": 31,
+      "phase": "31F",
+      "title": "Shader, scope, depth-of-field, NVG, thermal and post-processing optimization",
+      "complexity": "L",
+      "objective": "Optimize scope_lens, NVG/thermal, DOF, water, and foliage shaders with complete prewarming and mobile ALU budgets.",
+      "agents": [
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P31.1",
+        "P31.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.42,
+        "elapsed_hours": 1.42,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 35000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 0.25,
+        "elapsed_hours": 0.16,
+        "tokens_actual": 15500,
+        "notes": "Extended ShaderPrewarmer with CORE_SHADER_PATHS (all 7 .gdshader files) & prewarm_core_shaders(). Added enable_grain ALU bypass uniform in scope_lens.gdshader and ScopeOverlay.apply_quality_tier() scaling PiP resolution (512/384/256/0/0) and disabling NVG/thermal trig grain on LOW/MOBILE_BATTERY. Added tests/integration/test_shader_and_scope_optimization.gd (+2 new checks) and verified 968/968 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/core/shader_prewarmer.gd",
+        "game/world/shaders/scope_lens.gdshader",
+        "game/ui/scope_overlay.gd",
+        "tests/integration/test_shader_and_scope_optimization.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=968 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.7",
+      "stage": 31,
+      "phase": "31G",
+      "title": "Object pooling and simulation scheduling",
+      "complexity": "M",
+      "objective": "Eliminate frame spikes via zero-GC object pools and staggered simulation scheduling for decals, audio, AI, and wildlife.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P31.1",
+        "P28.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.92,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 29000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.22,
+        "elapsed_hours": 0.14,
+        "tokens_actual": 14500,
+        "notes": "Implemented SimulationScheduler (CRITICAL/STANDARD/LOW priority tiers, accumulated delta conservation, round-robin budget capping, telemetry) and added PoolManager.get_pool_stats() hit/miss/release tracking. Added tests/integration/test_simulation_scheduler_and_pooling.gd (+2 new checks) and verified 970/970 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/core/simulation_scheduler.gd",
+        "game/core/pool_manager.gd",
+        "tests/integration/test_simulation_scheduler_and_pooling.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=970 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P31.8",
+      "stage": 31,
+      "phase": "31H",
+      "title": "Adaptive hardware-quality profiles",
+      "complexity": "M",
+      "objective": "Validate Ultra/High/Medium/Low/Mobile-Battery profiles, resolve VSync half-refresh lock, and publish updated PERFORMANCE.md.",
+      "agents": [
+        "graphics-rendering-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P31.2",
+        "P31.3",
+        "P31.4",
+        "P31.5",
+        "P31.6",
+        "P31.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.0,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 31000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.3,
+        "elapsed_hours": 0.2,
+        "tokens_actual": 16500,
+        "notes": "Added QualityAdapter.get_profile_summary(tier) unifying render_scale/lod_scale/shadow/anisotropic/PiP/grain/FPS budgets across all 5 tiers. Resolved PERF-31-03 (--no-vsync passed after -- to reach OS.get_cmdline_user_args()) and captured uncapped Intel Arc 130T telemetry (Forward+ 127.0 avg / 17.4 1% low FPS, Arid 215 FPS / 79 draws; Forward Mobile 178.4 avg / 28.0 1% low FPS, 446.4 MB VRAM). Updated docs/PERFORMANCE.md §1.18, added tests/integration/test_adaptive_quality_profiles.gd (+3 new checks), and verified 973/973 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/platform/contracts/quality_adapter.gd",
+        "tests/performance/stage31_8_forward_plus_novsync.json",
+        "tests/performance/stage31_8_mobile_novsync.json",
+        "tests/integration/test_adaptive_quality_profiles.gd",
+        "game/core/test_harness.gd",
+        "docs/PERFORMANCE.md"
+      ],
+      "evidence": [
+        "Intel Arc 130T Forward+ (-- --no-vsync): 127.0 avg / 17.4 1% low / 6.9 0.1% low FPS, 7.87 ms avg, Arid 215 FPS / 79 draws",
+        "Intel Arc 130T Forward Mobile (-- --no-vsync): 178.4 avg / 28.0 1% low / 7.0 0.1% low FPS, 5.61 ms avg, 446.4 MB VRAM",
+        "godot --headless --path game -- --run-tests -> Passed=973 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-004"
+      ],
+      "defects": [
+        "PERF-31-03 RESOLVED: uncapped -- --no-vsync benchmark mode verified above 127/178 FPS"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.1",
+      "stage": 32,
+      "phase": "32A",
+      "title": "Gameplay UI/UX audit",
+      "complexity": "XS",
+      "objective": "Audit all 22 UI scripts for layout clarity, HUD density, new Stage 26-27 feature ergonomics, and responsive parity.",
+      "agents": [
+        "ui-ux-designer"
+      ],
+      "dependencies": [
+        "P27.6",
+        "P31.8"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 0.75,
+        "elapsed_hours": 0.58,
+        "uncertainty_reserve_pct": 15,
+        "tokens_best": 18000,
+        "tokens_cap": 25000
+      },
+      "actuals": {
+        "effort_hours": 0.17,
+        "elapsed_hours": 0.12,
+        "tokens_actual": 11500,
+        "notes": "Audited all 22 game/ui/*.gd scripts (5,528 LOC) against Stage 26-31 features & accessibility standards. Published docs/UX_UI_AUDIT_V3_2.md with 6 prioritized findings (UX-32-01..UX-32-06) and contracts for P32.2-P32.7. Runtime untouched (973/973 passing). All 4 Python audits PASS."
+      },
+      "deliverables": [
+        "docs/UX_UI_AUDIT_V3_2.md",
+        "SUBPHASE_TRACKER.json",
+        "SUBPHASE_TRACKER.md",
+        "TODO.md",
+        "CHANGELOG.md"
+      ],
+      "evidence": [
+        "docs/UX_UI_AUDIT_V3_2.md published covering all 22 game/ui/*.gd scripts",
+        "Runtime untouched (Passed=973 Failed=0 baseline preserved)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.2",
+      "stage": 32,
+      "phase": "32B",
+      "title": "Weapon handling and combat feedback",
+      "complexity": "M",
+      "objective": "Refine recoil impulse curves, breathing/injury sway feedback, impact confirmation, and tactile weapon audio/VFX cues.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "audio-vfx-specialist"
+      ],
+      "dependencies": [
+        "P32.1",
+        "P27.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.08,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 31000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.25,
+        "elapsed_hours": 0.16,
+        "tokens_actual": 15500,
+        "notes": "Implemented WeaponHandlingFeedback (damped recoil recovery, stance/suppressor scaling, arm-injury & breath-hold sway, HEADSHOT/KILL/ARMOR_DEFLECT/HIT confirmations) and wired EventBus.player_injury_updated into TacticalHudController trauma/bleed/lives HUD label (UX-32-01 resolved). Added tests/integration/test_weapon_handling_and_hud_feedback.gd (+5 new checks) and verified 978/978 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/weapons/weapon_handling_feedback.gd",
+        "game/ui/tactical_hud_controller.gd",
+        "tests/integration/test_weapon_handling_and_hud_feedback.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=978 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "UX-32-01 RESOLVED: TacticalHudController displays live trauma/bleed/lives + WeaponHandlingFeedback implemented"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.3",
+      "stage": 32,
+      "phase": "32C",
+      "title": "Spatial audio and environmental acoustics",
+      "complexity": "L",
+      "objective": "Upgrade biome-specific canyon/fjord/subarctic echoes, interior reverb zones, obstacle LPF occlusion, and directional cues.",
+      "agents": [
+        "audio-vfx-specialist"
+      ],
+      "dependencies": [
+        "P30.4",
+        "P32.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.42,
+        "elapsed_hours": 1.42,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 35000,
+        "tokens_cap": 48000
+      },
+      "actuals": {
+        "effort_hours": 0.22,
+        "elapsed_hours": 0.14,
+        "tokens_actual": 14500,
+        "notes": "Implemented SpatialAcousticsController modeling biome slapback echo profiles (boreal/arid/subarctic/coastal), interior enclosure reverb presets (bunker/cabin/lighthouse/cave), distance air-absorption LPF rolloff, solid-cover occlusion dB/LPF muffling, and signed horizontal azimuth (UX-32-02 resolved). Added tests/integration/test_spatial_acoustics.gd (+4 new checks) and verified 982/982 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/audio/spatial_acoustics_controller.gd",
+        "tests/integration/test_spatial_acoustics.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=982 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "UX-32-02 RESOLVED: SpatialAcousticsController models biome echoes, interior reverb, LPF occlusion & azimuth"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.4",
+      "stage": 32,
+      "phase": "32D",
+      "title": "Cinematics, transitions and presentation",
+      "complexity": "M",
+      "objective": "Polish seamless scene transitions, Chapter III establishing cinematics, and bullet-follow camera framing/DOF.",
+      "agents": [
+        "cinematic-camera-director"
+      ],
+      "dependencies": [
+        "P30.6",
+        "P32.3"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.0,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 30000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.2,
+        "elapsed_hours": 0.13,
+        "tokens_actual": 14000,
+        "notes": "Implemented TransitionCinematicController (FADE_IN/HOLD/FADE_OUT envelopes, operation title/subtitle cards, reduced-motion bypass) and authored Chapter III establishing_subarctic_fortress.json sweep (UX-32-03 resolved). Added tests/integration/test_cinematics_and_transitions.gd (+3 new checks) and verified 985/985 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/cinematics/transition_cinematic_controller.gd",
+        "game/data/cinematics/establishing_subarctic_fortress.json",
+        "tests/integration/test_cinematics_and_transitions.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=985 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "UX-32-03 RESOLVED: TransitionCinematicController + Chapter III establishing sweep JSON implemented"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.5",
+      "stage": 32,
+      "phase": "32E",
+      "title": "Mission briefings and debriefings",
+      "complexity": "M",
+      "objective": "Upgrade briefing intel board, vantage selection preview, and debrief breakdown with medals, credits, and telemetry.",
+      "agents": [
+        "ui-ux-designer",
+        "gameplay-engine-engineer"
+      ],
+      "dependencies": [
+        "P26.5",
+        "P27.2",
+        "P32.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.92,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 29000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.2,
+        "elapsed_hours": 0.13,
+        "tokens_actual": 14000,
+        "notes": "Upgraded MissionPlanningOverlay with set_tactical_intel_summary() / auto phase-branch-vantage readout and MissionDebriefOverlay with set_career_and_medals_summary() rendering medals, credits, accuracy & longest-shot KPIs (UX-32-04 resolved). Added tests/integration/test_briefings_and_debriefings_v32.gd (+2 new checks) and verified 987/987 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/ui/mission_planning_overlay.gd",
+        "game/ui/mission_debrief_overlay.gd",
+        "tests/integration/test_briefings_and_debriefings_v32.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=987 Failed=0 (exit 0, zero leaks)",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "UX-32-04 RESOLVED: briefing phase/branch/vantage and debrief medals/credits/KPI readouts integrated"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.6",
+      "stage": 32,
+      "phase": "32F",
+      "title": "Accessibility, controls and responsive layouts",
+      "complexity": "M",
+      "objective": "Verify WCAG 2.1 AA contrast, subtitles, remapping, gamepad/touch ergonomics, and safe-area scaling across all new UI.",
+      "agents": [
+        "ui-ux-designer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P32.1",
+        "P32.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.92,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 29000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.2,
+        "elapsed_hours": 0.13,
+        "tokens_actual": 14000,
+        "notes": "Extended AccessibilityProfile (schema v2) with ui_text_scale (0.85-1.35x clamped) and reduced_motion persistence, added UiDesignTokens.get_scaled_font_size(role, scale_mult, is_touch), and verified >= 4.5:1 WCAG 2.1 AA contrast across all 5 palettes (UX-32-05 resolved). Added tests/integration/test_accessibility_v32.gd (+4 new checks) and verified 991/991 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/ui/accessibility_profile.gd",
+        "game/ui/ui_design_tokens.gd",
+        "tests/integration/test_accessibility_v32.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=991 Failed=0 (exit 0, zero leaks)",
+        "All 5 palettes pass >= 4.5:1 WCAG 2.1 AA contrast",
+        "python tools/validate_enhancement_tracker.py & validate_repo.py & audit_security_licenses.py & audit_provenance_and_deps.py -> PASS"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "UX-32-05 RESOLVED: ui_text_scale & reduced_motion persisted + scaled font tokens verified"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P32.7",
+      "stage": 32,
+      "phase": "32G",
+      "title": "Immersion and gameplay polish",
+      "complexity": "M",
+      "objective": "Deliver final diegetic HUD polish, synchronized audio-visual feedback, and end-to-end UX verification.",
+      "agents": [
+        "ui-ux-designer",
+        "audio-vfx-specialist",
+        "cinematic-camera-director"
+      ],
+      "dependencies": [
+        "P32.2",
+        "P32.3",
+        "P32.4",
+        "P32.5",
+        "P32.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.83,
+        "elapsed_hours": 1.08,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 28000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.18,
+        "elapsed_hours": 0.12,
+        "tokens_actual": 13500,
+        "notes": "Resolved UX-32-06 closing Stage 32 (7/7): added recon drone HUD status/battery readout wired to EventBus.recon_drone_state_changed and recon_target_surveilled, diegetic breath-hold stamina/BPM pulse ring respecting AccessibilityProfile.reduced_motion and cutscene hiding, and stealth state icon clarity (○/?/!/▲) in TacticalHudController. Added tests/integration/test_immersion_polish_v32.gd (+15 new checks) and verified 1006/1006 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/ui/tactical_hud_controller.gd",
+        "tests/integration/test_immersion_polish_v32.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=1006 Failed=0 (exit 0, zero leaks)",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "UX-32-06 RESOLVED: recon drone HUD telemetry, breath-hold pulse ring (reduced_motion safe), and stealth icon clarity verified"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P35.1",
+      "stage": 35,
+      "phase": "35A",
+      "title": "Co-Op Spotter v2 (3D avatar, synced weather/wind, ping wheel)",
+      "complexity": "L",
+      "objective": "Extend SpotterCoopSession with replicated 3D spotter avatar/stance, synced weather/wind seed, and quick-ping radial wheel.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "ui-ux-designer"
+      ],
+      "dependencies": [
+        "P32.7",
+        "P28.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.58,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 36000,
+        "tokens_cap": 50000
+      },
+      "actuals": {
+        "effort_hours": 0.25,
+        "elapsed_hours": 0.17,
+        "tokens_actual": 18000,
+        "notes": "Extended SpotterCoopSession with replicated 3D spotter avatar/stance using real Blender CharacterVisualRig (chr_operator_sniper_v1.glb), deterministic weather/wind seed sync (apply_weather_sync_to), typed tactical pings (ENEMY/WIND_CALL/COVER/EXFIL), and strict packet size/finite/enum validation. Built PingWheelOverlay (desktop mouse/keys + touch drag/tap, reduced_motion safe) wired into TacticalHudController. Added tests/integration/test_coop_spotter_v2.gd (+6 checks on real ENet loopback) and verified 1012/1012 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/spotter_coop_session.gd",
+        "game/ui/ping_wheel_overlay.gd",
+        "game/ui/tactical_hud_controller.gd",
+        "tests/integration/test_coop_spotter_v2.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=1012 Failed=0 (exit 0, zero leaks)",
+        "ENet loopback validated avatar rig spawn/stance, deterministic weather/wind parity, ping wheel relay, and 6/6 malformed packet rejections",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P35.2",
+      "stage": 35,
+      "phase": "35B",
+      "title": "Data-driven mission variations, replay modifiers and extensible content SDK",
+      "complexity": "M",
+      "objective": "Deliver controlled procedural mission variations, replay modifiers, and schema v2 extensible content validation.",
+      "agents": [
+        "gameplay-engine-engineer",
+        "documentation-agent"
+      ],
+      "dependencies": [
+        "P26.5",
+        "P32.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.08,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 31000,
+        "tokens_cap": 43000
+      },
+      "actuals": {
+        "effort_hours": 0.23,
+        "elapsed_hours": 0.15,
+        "tokens_actual": 16000,
+        "notes": "Implemented MissionVariationGenerator (deterministic seed-based biome weather, TOD, wind, patrol jitter, optional recon objective, 5 replay modifiers w/ deduplication & reward scaling) and upgraded ModScenarioValidator to schema v2 (all 5 real scenes/biomes + mission/weapon/biome content packs + strict security token/bounds rejection). Published docs/CONTENT_SDK_V2.md, added tests/integration/test_mission_variations_and_sdk_v2.gd (+15 checks), and verified 1027/1027 Godot tests + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/gameplay/mission_variation_generator.gd",
+        "game/gameplay/mod_scenario_validator.gd",
+        "docs/CONTENT_SDK_V2.md",
+        "tests/integration/test_mission_variations_and_sdk_v2.gd",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --import --path game && --run-tests -> Passed=1027 Failed=0 (exit 0, zero leaks)",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.1",
+      "stage": 33,
+      "phase": "33A",
+      "title": "Functional and regression testing",
+      "complexity": "M",
+      "objective": "Run and expand full automated functional and regression test suite targeting >= 95% critical gameplay logic coverage.",
+      "agents": [
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P35.1",
+        "P35.2"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.0,
+        "elapsed_hours": 1.25,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 30000,
+        "tokens_cap": 42000
+      },
+      "actuals": {
+        "effort_hours": 0.18,
+        "elapsed_hours": 0.12,
+        "tokens_actual": 14000,
+        "notes": "Audited all 167 existing test files (0 orphans) and 100 critical subsystem scripts (98/100 -> 100/100 directly referenced after adding direct ObjectiveSpec & AttachmentSpec checks). Added cross-system Stage 26-35 regression test tests/integration/test_stage33_functional_regression.gd (+13 checks), published docs/TESTING.md, and verified 1040/1040 Godot tests (exit 0, zero leaks) + all 4 Python audits."
+      },
+      "deliverables": [
+        "tests/integration/test_stage33_functional_regression.gd",
+        "docs/TESTING.md",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=1040 Failed=0 (exit 0, zero leaks)",
+        "168/168 registered test suites (0 orphans); 100/100 critical subsystem classes referenced directly",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.2",
+      "stage": 33,
+      "phase": "33B",
+      "title": "Ballistics, collision and physics validation",
+      "complexity": "M",
+      "objective": "Validate 6-DOF RK4 trajectories, wind corridors, material penetration/ricochet, hitboxes, and ragdoll physics.",
+      "agents": [
+        "qa-performance-engineer",
+        "gameplay-engine-engineer"
+      ],
+      "dependencies": [
+        "P33.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.83,
+        "elapsed_hours": 1.08,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 28000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.18,
+        "elapsed_hours": 0.12,
+        "tokens_actual": 13500,
+        "notes": "Authored tests/integration/test_stage33_ballistics_and_physics_validation.gd (+24 checks) validating extreme-range RK4 trajectories (100-1500m), dt convergence (<0.08m at 1000m), air density laws, spin drift/Coriolis polarity, wind-corridor edge falloff, grazing angles/RHA penetration decay, HitZoneTarget multipliers/armor defeat, and ragdoll impulse clamping/auto-settle. Updated docs/TESTING.md; verified 1064/1064 Godot tests (exit 0, zero leaks) + all 4 Python audits."
+      },
+      "deliverables": [
+        "tests/integration/test_stage33_ballistics_and_physics_validation.gd",
+        "docs/TESTING.md",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=1064 Failed=0 (exit 0, zero leaks)",
+        "RK4 7.62mm 100-1500m curve monotonic, dt=0.002 vs 0.005 delta < 0.08m, ragdoll impulse clamped at 28.0",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.3",
+      "stage": 33,
+      "phase": "33C",
+      "title": "AI, animation and navigation validation",
+      "complexity": "M",
+      "objective": "Validate behavior trees, counter-sniper counterplay, wildlife ecosystems, IK/ragdolls, and navigation edge cases.",
+      "agents": [
+        "qa-performance-engineer",
+        "npc-ai-simulation-engineer"
+      ],
+      "dependencies": [
+        "P33.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.92,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 29000,
+        "tokens_cap": 40000
+      },
+      "actuals": {
+        "effort_hours": 0.25,
+        "elapsed_hours": 0.17,
+        "tokens_actual": 17000,
+        "notes": "Tuned TacticalNavManager (cell_size=0.35, agent_radius=0.35 voxel-aligned, region_min_size=4.0, edge_max_error=1.6) + project.godot navigation/3d/merge_rasterizer_cell_scale=0.5, cutting NAV-33-01 edge errors 4 -> 2 with zero agent_radius precision warnings while keeping 1.4m bunker doorway pathing passing (0.50 was rejected after doorway regression). Added tests/integration/test_stage33_ai_anim_nav_validation.gd (+7 checks), updated docs/TESTING.md, verified 1071/1071 Godot tests (exit 0, zero leaks) + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/ai/tactical_nav_manager.gd",
+        "game/project.godot",
+        "tests/integration/test_stage33_ai_anim_nav_validation.gd",
+        "docs/TESTING.md",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=1071 Failed=0 (exit 0, zero leaks)",
+        "NAV-33-01 reduced 4 -> 2 non-fatal edge warnings (left un-suppressed); 0 precision warnings; doorway infiltration passing",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "NAV-33-01 MITIGATED (4 -> 2 non-fatal edge warnings; overlapping static colliders)"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.4",
+      "stage": 33,
+      "phase": "33D",
+      "title": "Gameplay, progression and persistence validation",
+      "complexity": "M",
+      "objective": "Validate campaign branching, checkpoints, save-corruption recovery, perks, economy, and injury/lives invariants.",
+      "agents": [
+        "qa-performance-engineer",
+        "gameplay-engine-engineer"
+      ],
+      "dependencies": [
+        "P33.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.75,
+        "elapsed_hours": 1.08,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 27000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.23,
+        "elapsed_hours": 0.15,
+        "tokens_actual": 16000,
+        "notes": "Authored tests/integration/test_stage33_progression_and_persistence_validation.gd (+16 checks) validating atomic save/load, SHA-256 .bak corruption rollback, unsupported save_version rejection, economy non-negative/no-duplicate invariants, PlayerSurvivalSystem trauma/bleed/treatment/lives roundtrips, and MissionRecoveryController checkpoint restore. Updated docs/TESTING.md; verified 1087/1087 Godot tests (exit 0, zero leaks) + all 4 Python audits."
+      },
+      "deliverables": [
+        "tests/integration/test_stage33_progression_and_persistence_validation.gd",
+        "docs/TESTING.md",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=1087 Failed=0 (exit 0, zero leaks)",
+        "SHA-256 .bak corruption recovery, economy invariants, survival roundtrip, and checkpoint retry verified",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.5",
+      "stage": 33,
+      "phase": "33E",
+      "title": "Memory leaks, crashes and long-duration stability",
+      "complexity": "L",
+      "objective": "Run extended multi-biome soak tests verifying zero ObjectDB/orphan leaks, stable RAM/VRAM, and crash recovery.",
+      "agents": [
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P33.2",
+        "P33.3",
+        "P33.4"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.42,
+        "elapsed_hours": 1.5,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 33000,
+        "tokens_cap": 46000
+      },
+      "actuals": {
+        "effort_hours": 0.3,
+        "elapsed_hours": 0.2,
+        "tokens_actual": 21000,
+        "notes": "Isolated PERF-31-02 via systematic bisect (standalone scenes=0, Stage1=0, AridOnly=0, Boreal+main >=2 frames=constant 7 RIDs). Fixed dangling level_ref/pbr_library refs in scene_director.gd, app_root.gd, and boreal_outpost_level.gd. Ran 3x 4-biome (12-switch) Vulkan soak on Forward+ (824.9 MB VRAM flat, 4628 objs flat, 110 orphans flat, +0.2 MB RAM) and Forward Mobile (500.2 MB VRAM flat, 4627 objs flat, 110 orphans flat, +2.1 MB RAM) confirming zero per-switch leak. Verified 1087/1087 headless tests (exit 0, zero leaks) + all 4 Python audits."
+      },
+      "deliverables": [
+        "game/core/scene_director.gd",
+        "game/core/app_root.gd",
+        "game/world/boreal_outpost_level.gd",
+        "docs/PERFORMANCE.md",
+        "docs/TESTING.md"
+      ],
+      "evidence": [
+        "3x 4-biome Vulkan soak: Forward+ 0.0 MB VRAM delta / 0 ObjectDB delta / 0 orphan delta; Mobile 0.0 MB VRAM delta / 0 ObjectDB delta / 0 orphan delta",
+        "godot --headless --path game -- --run-tests -> Passed=1087 Failed=0 (exit 0, zero leaks)",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "PERF-31-02 CHARACTERIZED: constant one-time 7-RID Godot 4.7.2/Vulkan exit warning (0 per-switch growth across 12 biome switches)"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.6",
+      "stage": 33,
+      "phase": "33F",
+      "title": "Performance and hardware validation",
+      "complexity": "L",
+      "objective": "Validate avg, 1% low, and 0.1% low FPS, draw calls, and memory profiles across Intel Arc 130T and Forward Mobile.",
+      "agents": [
+        "qa-performance-engineer",
+        "graphics-rendering-engineer"
+      ],
+      "dependencies": [
+        "P33.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 2.33,
+        "elapsed_hours": 1.42,
+        "uncertainty_reserve_pct": 22,
+        "tokens_best": 33000,
+        "tokens_cap": 45000
+      },
+      "actuals": {
+        "effort_hours": 0.2,
+        "elapsed_hours": 0.13,
+        "tokens_actual": 15000,
+        "notes": "Captured final uncapped Intel Arc 130T Vulkan benchmarks: Forward+ 113.8 avg FPS (18.3 1% low, 7.0 0.1% low, 15.05ms p99, 199.8 MB peak RAM, 935.8 MB peak VRAM, BO 115 FPS); Forward Mobile 181.2 avg FPS (32.1 1% low, 7.7 0.1% low, 10.09ms p99, 175.8 MB peak RAM, 535.4 MB peak VRAM, BO 147 FPS / 309 draws). Recorded in docs/PERFORMANCE.md §1.19 along with explicit list of unavailable external physical devices."
+      },
+      "deliverables": [
+        "tests/performance/stage33_6_forward_plus_novsync.json",
+        "tests/performance/stage33_6_mobile_novsync.json",
+        "docs/PERFORMANCE.md"
+      ],
+      "evidence": [
+        "Forward+ novsync: 113.8 avg FPS, 18.3 1% low, 7.0 0.1% low, 15.05 ms p99 (vs 16.67 ms P31.8)",
+        "Forward Mobile novsync: 181.2 avg FPS, 32.1 1% low, 7.7 0.1% low, 10.09 ms p99 (vs 11.11 ms P31.8)",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.7",
+      "stage": 33,
+      "phase": "33G",
+      "title": "Security, multiplayer and edge-case testing",
+      "complexity": "M",
+      "objective": "Audit ENet packet validation, mod sandboxing, secrets/licenses, and boundary/error edge cases.",
+      "agents": [
+        "security-licensing-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P33.1",
+        "P35.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.83,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 28000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.2,
+        "elapsed_hours": 0.13,
+        "tokens_actual": 14500,
+        "notes": "Authored tests/integration/test_stage33_security_and_edge_cases.gd (+13 checks) fuzzing SpotterCoopSession (12/12 malformed rejected, XP clamped [0,1000], callsign truncated, stale seq dropped), ModScenarioValidator sandboxing, StorageAdapter traversal safety, and null/negative edges. Hardened StorageAdapter._slot_paths() to strip '..' and slashes. Updated docs/TESTING.md; verified 1100/1100 Godot tests (exit 0, zero leaks) + all 4 Python audits."
+      },
+      "deliverables": [
+        "tests/integration/test_stage33_security_and_edge_cases.gd",
+        "game/platform/contracts/storage_adapter.gd",
+        "docs/TESTING.md",
+        "game/core/test_harness.gd"
+      ],
+      "evidence": [
+        "godot --headless --path game -- --run-tests -> Passed=1100 Failed=0 (exit 0, zero leaks)",
+        "12/12 fuzzed ENet packets rejected; StorageAdapter '..' filename traversal hardened",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [
+        "SEC-33-01 RESOLVED: StorageAdapter._slot_paths() strips '..' and slashes with empty fallback"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P33.8",
+      "stage": 33,
+      "phase": "33H",
+      "title": "Final acceptance and defect closure",
+      "complexity": "M",
+      "objective": "Close all P0/P1 defects, publish TESTING.md with verified evidence, and issue QA sign-off for Stage 34.",
+      "agents": [
+        "chief-orchestrator",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P33.2",
+        "P33.3",
+        "P33.4",
+        "P33.5",
+        "P33.6",
+        "P33.7"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.75,
+        "elapsed_hours": 1.08,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 27000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.13,
+        "elapsed_hours": 0.08,
+        "tokens_actual": 11000,
+        "notes": "Reconciled all Stage 26-35 defects (0 open P0/P1; AUD-30-*, PERF-31-01/03, UX-32-*, SEC-33-01 RESOLVED; NAV-33-01 MITIGATED 4->2; PERF-31-02 CHARACTERIZED as constant 7-RID Vulkan exit warning). Finalized docs/TESTING.md QA sign-off ledger (172 suites, 1100/1100 passing, 100/100 critical refs, verified Intel Arc 130T telemetry) and unlocked Stage 34 (P34.1 PLANNED)."
+      },
+      "deliverables": [
+        "docs/TESTING.md",
+        "SUBPHASE_TRACKER.json",
+        "SUBPHASE_TRACKER.md"
+      ],
+      "evidence": [
+        "0 open P0/P1 defects across Stages 26-35",
+        "1100/1100 Godot tests passing (exit 0, zero leaks); 126/126 SHA-256 assets verified",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-006"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.1",
+      "stage": 34,
+      "phase": "34A",
+      "title": "Build pipeline audit",
+      "complexity": "S",
+      "objective": "Audit Godot export presets, release_pipeline.ps1, and GitHub Actions workflows against Section 10 release criteria.",
+      "agents": [
+        "build-release-engineer"
+      ],
+      "dependencies": [
+        "P33.8"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.08,
+        "elapsed_hours": 0.75,
+        "uncertainty_reserve_pct": 18,
+        "tokens_best": 21000,
+        "tokens_cap": 30000
+      },
+      "actuals": {
+        "effort_hours": 0.13,
+        "elapsed_hours": 0.08,
+        "tokens_actual": 11000,
+        "notes": "Read multiplatform-export-qa skill and audited game/export_presets.cfg (5/5 presets), %APPDATA% 4.7.2.stable templates (35/35 files), project.godot texture flags, release_pipeline.ps1, and build-multiplatform.yml. Catalogued REL-34-01 (macOS nested ZIP), REL-34-02 (tag-push inputs.target guard bug), REL-34-03 (outdated 3.0.0/600 defaults), and REL-34-04 (no git remote / local Android SDK). Published docs/BUILD_PIPELINE_AUDIT_V3_2.md."
+      },
+      "deliverables": [
+        "docs/BUILD_PIPELINE_AUDIT_V3_2.md"
+      ],
+      "evidence": [
+        "35/35 Godot 4.7.2.stable export templates verified locally; 5/5 presets present",
+        "REL-34-01..04 catalogued with remediation subphases P34.2-P34.7",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [
+        "REL-34-01 OPEN (High -> P34.6): macOS nested ZIP in build-multiplatform.yml",
+        "REL-34-02 OPEN (Medium -> P34.6): tag-push trigger blocked by inputs.target guard",
+        "REL-34-03 OPEN (Low -> P34.7): release_pipeline.ps1 defaults 3.0.0 / 600"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.2",
+      "stage": 34,
+      "phase": "34B",
+      "title": "Windows/Linux validation",
+      "complexity": "M",
+      "objective": "Export and execute standalone Windows .exe and WSL2 Linux x86_64 ELF full test and smoke validation.",
+      "agents": [
+        "build-release-engineer",
+        "qa-performance-engineer"
+      ],
+      "dependencies": [
+        "P34.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.83,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 28000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.2,
+        "elapsed_hours": 0.13,
+        "tokens_actual": 14000,
+        "notes": "Exported standalone Windows (ZeroLine.exe 109.1 MB + ZeroLine.pck 70.9 MB) and Linux ELF64 (ZeroLine.x86_64 73.5 MB + ZeroLine.pck 70.9 MB). Windows passed Forward+ & Forward Mobile GPU smoke boots + standalone --run-tests (exit 0). Linux ELF64 passed full headless Passed=1100 Failed=0 inside Podman debian:bookworm-slim (exit 0, zero leaks). Packaged & SHA-256 verified both bundles (unsigned-validation). Bare-metal Linux GUI remains an external gate."
+      },
+      "deliverables": [
+        "dist/release-v3.2.0/windows/ZeroLine.exe",
+        "dist/release-v3.2.0/windows/SHA256SUMS.txt",
+        "dist/release-v3.2.0/windows/build-metadata.json",
+        "dist/release-v3.2.0/linux/ZeroLine.x86_64",
+        "dist/release-v3.2.0/linux/SHA256SUMS.txt",
+        "dist/release-v3.2.0/linux/build-metadata.json"
+      ],
+      "evidence": [
+        "Windows ZeroLine.exe Forward+ & Mobile --smoke-boot exit 0 + standalone --run-tests exit 0",
+        "Linux ZeroLine.x86_64 (ELF64) in Podman debian:bookworm-slim -> Passed=1100 Failed=0 (exit 0)",
+        "verify_release_manifest.py PASS on both windows and linux bundles",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.3",
+      "stage": 34,
+      "phase": "34C",
+      "title": "macOS validation",
+      "complexity": "M",
+      "objective": "Validate macOS Universal export structure (non-nested .app bundle) and document external macOS Metal hardware gate.",
+      "agents": [
+        "build-release-engineer"
+      ],
+      "dependencies": [
+        "P34.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.58,
+        "elapsed_hours": 1.0,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 25000,
+        "tokens_cap": 35000
+      },
+      "actuals": {
+        "effort_hours": 0.12,
+        "elapsed_hours": 0.07,
+        "tokens_actual": 9500,
+        "notes": "Exported macOS Universal ZeroLine-macOS-universal.zip (129,722,359 B) and verified internal Zero Line.app bundle entries (Info.plist 1,768 B, MacOS/Zero Line 170,132,160 B, Resources/Zero Line.pck 70,902,804 B exact byte match with Win/Linux). Packaged SHA256SUMS.txt + build-metadata.json and verified via verify_release_manifest.py (unsigned-validation). Apple Silicon/Metal runtime, notarization & CI nested-ZIP unpack (REL-34-01 -> P34.6) remain external/next gates."
+      },
+      "deliverables": [
+        "dist/release-v3.2.0/macos/ZeroLine-macOS-universal.zip",
+        "dist/release-v3.2.0/macos/SHA256SUMS.txt",
+        "dist/release-v3.2.0/macos/build-metadata.json"
+      ],
+      "evidence": [
+        "ZIP_ENTRIES=6; Info.plist (1768 B), MacOS/Zero Line (170132160 B), Resources/Zero Line.pck (70902804 B)",
+        "verify_release_manifest.py PASS on macos bundle",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.4",
+      "stage": 34,
+      "phase": "34D",
+      "title": "Android validation",
+      "complexity": "M",
+      "objective": "Validate Android ARM64 export/APK CI config, Forward Mobile budgets, and document physical handset QA gate.",
+      "agents": [
+        "build-release-engineer"
+      ],
+      "dependencies": [
+        "P34.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.67,
+        "elapsed_hours": 1.08,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 26000,
+        "tokens_cap": 36000
+      },
+      "actuals": {
+        "effort_hours": 0.1,
+        "elapsed_hours": 0.05,
+        "tokens_actual": 8500,
+        "notes": "Exported Android ARM64 pack dist/release-v3.2.0/android/ZeroLine-arm64.pck (70,902,804 B — exact byte match with Win/Linux/macOS), confirmed preset config (arm64-v8a=true, com.zeroline.game, import_etc2_astc=true), packaged SHA256SUMS.txt + build-metadata.json, and verified via verify_release_manifest.py (unsigned-validation). OpenJDK 17/Android SDK APK compilation, physical handset QA & keystore signing remain external gates."
+      },
+      "deliverables": [
+        "dist/release-v3.2.0/android/ZeroLine-arm64.pck",
+        "dist/release-v3.2.0/android/SHA256SUMS.txt",
+        "dist/release-v3.2.0/android/build-metadata.json"
+      ],
+      "evidence": [
+        "ZeroLine-arm64.pck (70,902,804 B) exact byte match with Win/Linux/macOS",
+        "verify_release_manifest.py PASS on android bundle",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.5",
+      "stage": 34,
+      "phase": "34E",
+      "title": "iOS validation",
+      "complexity": "M",
+      "objective": "Validate iOS ARM64 pack/Xcode CI config, Dynamic Island safe-area parity, and document physical iOS device gate.",
+      "agents": [
+        "build-release-engineer"
+      ],
+      "dependencies": [
+        "P34.1"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.58,
+        "elapsed_hours": 1.0,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 25000,
+        "tokens_cap": 35000
+      },
+      "actuals": {
+        "effort_hours": 0.1,
+        "elapsed_hours": 0.05,
+        "tokens_actual": 8500,
+        "notes": "Exported iOS ARM64 pack dist/release-v3.2.0/ios/ZeroLine-ios.pck (70,902,852 B — +48 B iOS project.binary alignment vs Win/Linux/macOS/Android), verified preset (arm64=true, com.zeroline.game, import_etc2_astc=true) and ResponsiveSafeContainer safe-area margins, packaged SHA256SUMS.txt + build-metadata.json, and verified via verify_release_manifest.py (unsigned-validation). macOS Xcode archive/IPA, Apple signing & physical iOS device QA remain external gates."
+      },
+      "deliverables": [
+        "dist/release-v3.2.0/ios/ZeroLine-ios.pck",
+        "dist/release-v3.2.0/ios/SHA256SUMS.txt",
+        "dist/release-v3.2.0/ios/build-metadata.json"
+      ],
+      "evidence": [
+        "ZeroLine-ios.pck (70,902,852 B) exported & SHA-256 verified",
+        "ResponsiveSafeContainer safe-area margins & arm64 preset confirmed",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.6",
+      "stage": 34,
+      "phase": "34F",
+      "title": "GitHub Actions, independent platform artifacts and selective builds",
+      "complexity": "M",
+      "objective": "Fix macOS nested-ZIP defect, enforce standalone per-platform artifacts, selective target dispatch, and output validation.",
+      "agents": [
+        "build-release-engineer"
+      ],
+      "dependencies": [
+        "P34.2",
+        "P34.3",
+        "P34.4",
+        "P34.5"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.83,
+        "elapsed_hours": 1.17,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 28000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.12,
+        "elapsed_hours": 0.07,
+        "tokens_actual": 9500,
+        "notes": "Fixed REL-34-01 (macOS exports to $RUNNER_TEMP, unpacks Zero Line.app via ditto -x -k directly into dist/macos/, removes temp zip so upload-artifact@v4 has zero nested ZIP; confirmed package_artifact.py handles directory trees safely) and REL-34-02 (all 5 build jobs now guard with github.event_name == 'push' || inputs.target == 'all' || inputs.target == '<target>' and default project_path='game'). Validated YAML syntax and all 4 Python audits."
+      },
+      "deliverables": [
+        ".github/workflows/build-multiplatform.yml"
+      ],
+      "evidence": [
+        "yaml.safe_load OK (6 jobs: precheck + 5 independent targets)",
+        "REL-34-01 & REL-34-02 resolved; package_artifact.py rglob verified safe",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [
+        "REL-34-01 RESOLVED: macOS artifact unpacked to Zero Line.app (no nested ZIP)",
+        "REL-34-02 RESOLVED: tag-push trigger runs all 5 platform jobs with safe defaults"
+      ],
+      "approval": "APPROVED"
+    },
+    {
+      "id": "P34.7",
+      "stage": 34,
+      "phase": "34G",
+      "title": "Signing, packaging, manifests and release documentation",
+      "complexity": "M",
+      "objective": "Generate SHA-256 release manifests, synchronize RELEASE_READINESS.md/GDD/ARCHITECTURE, and close v3.2.0.",
+      "agents": [
+        "build-release-engineer",
+        "documentation-agent",
+        "chief-orchestrator"
+      ],
+      "dependencies": [
+        "P34.6"
+      ],
+      "status": "COMPLETED",
+      "estimates": {
+        "effort_hours": 1.75,
+        "elapsed_hours": 1.08,
+        "uncertainty_reserve_pct": 20,
+        "tokens_best": 27000,
+        "tokens_cap": 38000
+      },
+      "actuals": {
+        "effort_hours": 0.15,
+        "elapsed_hours": 0.1,
+        "tokens_actual": 12000,
+        "notes": "Resolved REL-34-03 in scripts/release_pipeline.ps1 (defaults 3.2.0 / 1100), generated master dist/release-v3.2.0/release-manifest.json across all 5 standalone platform bundles (verified via tools/verify_release_manifest.py), and published docs/RELEASE_READINESS.md separating verified local/Podman evidence from unexecuted external hardware, Git remote & signing gates. Closes v3.2.0 Master Enhancement Program (66/66 subphases complete)."
+      },
+      "deliverables": [
+        "scripts/release_pipeline.ps1",
+        "dist/release-v3.2.0/release-manifest.json",
+        "docs/RELEASE_READINESS.md"
+      ],
+      "evidence": [
+        "verify_release_manifest.py dist/release-v3.2.0 -> 5 bundle(s) (windows, linux, macos, android, ios) SHA-256 verified",
+        "docs/RELEASE_READINESS.md published with explicit unsigned-validation & external gates",
+        "All 4 Python governance audits exited 0"
+      ],
+      "risks": [
+        "RISK-001",
+        "RISK-005"
+      ],
+      "defects": [
+        "REL-34-03 RESOLVED: release_pipeline.ps1 defaults updated to 3.2.0 / 1100"
+      ],
       "approval": "APPROVED"
     }
   ]

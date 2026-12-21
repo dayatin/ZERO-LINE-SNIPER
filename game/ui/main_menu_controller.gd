@@ -39,6 +39,7 @@ var sfx_volume_db: float = 0.0
 
 var btn_launch_campaign: Button
 var btn_launch_canyon: Button
+var btn_launch_subarctic: Button
 var btn_launch_coastal: Button
 var btn_launch_range: Button
 var btn_launch_tutorial: Button
@@ -290,6 +291,11 @@ func _build_menu() -> void:
 		is_main_menu_mode = false
 		toggle_menu(false)
 		launch_campaign_op_requested.emit("op_glass_watchtower")
+	, 320.0)
+	btn_launch_subarctic = _make_btn(left_col, "Deploy: Op Iron Blizzard (Subarctic)", func() -> void:
+		is_main_menu_mode = false
+		toggle_menu(false)
+		launch_campaign_op_requested.emit("op_iron_blizzard")
 	, 320.0)
 	btn_launch_coastal = _make_btn(left_col, "Deploy: Op Cold Tide (Coastal)", func() -> void:
 		is_main_menu_mode = false

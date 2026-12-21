@@ -134,3 +134,29 @@ func _snapshot(status: String) -> Dictionary:
 		"glint_spotted": glint_spotted,
 		"last_seen_pos": last_seen_pos,
 	}
+
+
+func evaluate_gadget_beam_detection(
+	eye_pos: Vector3,
+	forward_dir: Vector3,
+	beam_origin: Vector3,
+	beam_visible_range_m: float = 22.0,
+	weather_visibility: float = 1.0,
+	fov_half_deg: float = 55.0
+) -> Dictionary:
+	var to_beam: Vector3 = beam_origin - eye_pos
+	var dist: float = to_beam.length()
+	var eff_range: float = beam_visible_range_m * clampf(weather_visibility, 0.25, 1.0)
+	if dist > eff_range or dist < 0.05:
+		return {"detected": false, "distance_m": snappedf(dist, 0.1), "reason": "out_of_range"}
+	var fwd: Vector3 = forward_dir.normalized() if forward_dir.length_squared() > 0.001 else Vector3.FORWARD
+	var cos_ang: float = clampf(fwd.dot(to_beam / dist), -1.0, 1.0)
+	var ang_deg: float = rad_to_deg(acos(cos_ang))
+	if ang_deg > fov_half_deg:
+		return {"detected": false, "distance_m": snappedf(dist, 0.1), "reason": "outside_fov"}
+	return {
+		"detected": true,
+		"distance_m": snappedf(dist, 0.1),
+		"angle_deg": snappedf(ang_deg, 0.1),
+		"beam_origin": beam_origin,
+	}

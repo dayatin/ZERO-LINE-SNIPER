@@ -67,6 +67,7 @@ var foliage_field: FoliageField = null
 var forensic_traces: ForensicTraceManager = null
 var wildlife_flocks: WildlifeFlockController = null
 var streaming_controller: WorldLodAndStreamingController = null
+var occlusion_culler: OcclusionCullerBuilder = null
 var nav_manager: TacticalNavManager = null
 var cover_graph: TacticalCoverGraph = null
 var world_environment: WorldEnvironment = null
@@ -110,6 +111,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if pbr_library != null:
+		pbr_library.clear_cache()
 	if EventBus != null:
 		if EventBus.mission_state_changed.is_connected(_on_mission_state_changed):
 			EventBus.mission_state_changed.disconnect(_on_mission_state_changed)
@@ -243,7 +246,8 @@ func _build_atmosphere_and_sun() -> void:
 	sun_light.rotation_degrees = Vector3(-28.0, 34.0, 0.0)
 	sun_light.light_energy = 1.2
 	sun_light.shadow_enabled = true
-	sun_light.directional_shadow_max_distance = 350.0
+	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun_light.directional_shadow_max_distance = 190.0
 	add_child(sun_light)
 
 	atmosphere_controller = AtmosphereController.new()
@@ -917,6 +921,7 @@ func _setup_living_details() -> void:
 		east_nodes.append(cv)
 	for sc: Node3D in placed_scree:
 		streaming_controller.register_lod_instance(sc, 24.0, 62.0)
+		_disable_shadow_recursive(sc)
 		west_nodes.append(sc)
 	for p_node: Node3D in placed_pines:
 		streaming_controller.register_lod_instance(p_node, 30.0, 76.0)
@@ -927,6 +932,12 @@ func _setup_living_details() -> void:
 
 	streaming_controller.register_sector("WestFlankSector", Vector3(-24.0, terrain_chunk.sample_height_at(-24.0, -52.0), -52.0), 70.0, 92.0, west_nodes, true)
 	streaming_controller.register_sector("EastFlankSector", Vector3(24.0, terrain_chunk.sample_height_at(24.0, -52.0), -52.0), 70.0, 92.0, east_nodes, true)
+	if foliage_field != null:
+		for ch: Node in foliage_field.get_children():
+			if ch is GeometryInstance3D:
+				var uname: String = ch.name.to_upper()
+				var base_end: float = 135.0 if ("GRASS" in uname or "DEBRIS" in uname or "FERN" in uname) else 240.0
+				streaming_controller.register_visibility_node(ch as GeometryInstance3D, base_end, 16.0)
 	for pchunk: TerrainChunkBuilder in perimeter_chunks:
 		if pchunk != null:
 			streaming_controller.register_async_chunk(
@@ -940,8 +951,23 @@ func _setup_living_details() -> void:
 	for hm: Material in streaming_controller.warmup_materials:
 		if not warmup_materials.has(hm):
 			warmup_materials.append(hm)
+	occlusion_culler = OcclusionCullerBuilder.new()
+	occlusion_culler.name = "BorealOcclusionCuller"
+	add_child(occlusion_culler)
+	for solid_n: Node3D in [field_outpost, nordic_cabin, industrial_substation]:
+		if solid_n != null:
+			occlusion_culler.add_box_occluder_for_node(solid_n, 0.84, 2.0)
+	for c_occ: Node3D in placed_cliffs:
+		occlusion_culler.add_box_occluder_for_node(c_occ, 0.78, 3.0)
 	if ServiceRegistry != null:
 		ServiceRegistry.register_service(&"world_lod_and_streaming", streaming_controller)
+
+
+func _disable_shadow_recursive(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch: Node in node.get_children():
+		_disable_shadow_recursive(ch)
 
 
 func _setup_ai_navigation_and_cover() -> void:

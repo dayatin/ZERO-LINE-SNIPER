@@ -6,6 +6,13 @@ extends Resource
 ## tactical loadouts, patrol squad definitions, and branching ObjectiveSpec entries.
 
 const EXPECTED_SCHEMA_VERSION := 1
+const SUPPORTED_SCHEMA_VERSIONS := [1, 2]
+const VALID_BRANCH_TRIGGERS := [
+	"on_combat_alert",
+	"on_objective_completed",
+	"on_objective_failed",
+	"on_phase_entered",
+]
 
 var schema_version: int = 0
 var id: String = ""
@@ -26,6 +33,10 @@ var exfil_radius_m: float = 6.0
 var recommended_weapons: Array[String] = []
 var squad_spawns: Array[Dictionary] = []
 var objectives: Array[ObjectiveSpec] = []
+var phases: Array[Dictionary] = []
+var branches: Array[Dictionary] = []
+var vantage_points: Array[Dictionary] = []
+var checkpoints: Array[Dictionary] = []
 
 
 static func _parse_vec3(raw: Variant, fallback: Vector3 = Vector3.ZERO) -> Vector3:
@@ -33,6 +44,15 @@ static func _parse_vec3(raw: Variant, fallback: Vector3 = Vector3.ZERO) -> Vecto
 		var arr := raw as Array
 		return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
 	return fallback
+
+
+static func _parse_dict_array(raw: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if raw is Array:
+		for item: Variant in raw as Array:
+			if item is Dictionary:
+				out.append((item as Dictionary).duplicate(true))
+	return out
 
 
 static func from_dict(d: Dictionary) -> MissionSpec:
@@ -59,11 +79,11 @@ static func from_dict(d: Dictionary) -> MissionSpec:
 			if not ws.is_empty():
 				m.recommended_weapons.append(ws)
 
-	var spawns: Variant = d.get("squad_spawns", [])
-	if spawns is Array:
-		for s: Variant in spawns as Array:
-			if s is Dictionary:
-				m.squad_spawns.append((s as Dictionary).duplicate(true))
+	m.squad_spawns = _parse_dict_array(d.get("squad_spawns", []))
+	m.phases = _parse_dict_array(d.get("phases", []))
+	m.branches = _parse_dict_array(d.get("branches", []))
+	m.vantage_points = _parse_dict_array(d.get("vantage_points", []))
+	m.checkpoints = _parse_dict_array(d.get("checkpoints", []))
 
 	var objs: Variant = d.get("objectives", [])
 	if objs is Array:
@@ -75,8 +95,8 @@ static func from_dict(d: Dictionary) -> MissionSpec:
 
 func validate() -> Array[String]:
 	var errs: Array[String] = []
-	if schema_version != EXPECTED_SCHEMA_VERSION:
-		errs.append("Mission '%s' unsupported schema_version %d (expected %d)" % [id, schema_version, EXPECTED_SCHEMA_VERSION])
+	if not (schema_version in SUPPORTED_SCHEMA_VERSIONS):
+		errs.append("Mission '%s' unsupported schema_version %d (expected %s)" % [id, schema_version, str(SUPPORTED_SCHEMA_VERSIONS)])
 	if id.is_empty():
 		errs.append("Mission id must not be empty")
 	if title.is_empty():
@@ -85,6 +105,37 @@ func validate() -> Array[String]:
 		errs.append("Mission '%s' biome_id must not be empty" % id)
 	if objectives.is_empty():
 		errs.append("Mission '%s' must define at least one objective" % id)
+
+	var phase_ids: Dictionary = {}
+	for ph: Dictionary in phases:
+		var pid: String = str(ph.get("id", "")).strip_edges()
+		if pid.is_empty():
+			errs.append("Mission '%s' phase entry missing id" % id)
+		elif phase_ids.has(pid):
+			errs.append("Mission '%s' duplicate phase id '%s'" % [id, pid])
+		else:
+			phase_ids[pid] = true
+
+	var branch_ids: Dictionary = {}
+	for br: Dictionary in branches:
+		var bid: String = str(br.get("id", "")).strip_edges()
+		var tkind: String = str(br.get("trigger_kind", "")).strip_edges().to_lower()
+		if bid.is_empty():
+			errs.append("Mission '%s' branch entry missing id" % id)
+		elif branch_ids.has(bid):
+			errs.append("Mission '%s' duplicate branch id '%s'" % [id, bid])
+		else:
+			branch_ids[bid] = true
+		if not (tkind in VALID_BRANCH_TRIGGERS):
+			errs.append("Mission '%s' branch '%s' invalid trigger_kind '%s'" % [id, bid, tkind])
+
+	var vantage_ids: Dictionary = {}
+	for vp: Dictionary in vantage_points:
+		var vid: String = str(vp.get("id", "")).strip_edges()
+		if vid.is_empty() or vantage_ids.has(vid):
+			errs.append("Mission '%s' invalid or duplicate vantage_point id '%s'" % [id, vid])
+		else:
+			vantage_ids[vid] = true
 
 	var seen_ids: Dictionary = {}
 	var primary_count: int = 0
@@ -96,6 +147,10 @@ func validate() -> Array[String]:
 		seen_ids[o.id] = true
 		if o.priority == ObjectiveSpec.Priority.PRIMARY:
 			primary_count += 1
+		if not o.phase_id.is_empty() and not phase_ids.has(o.phase_id):
+			errs.append("Mission '%s' objective '%s' references unknown phase_id '%s'" % [id, o.id, o.phase_id])
+		if not o.branch_id.is_empty() and not branch_ids.has(o.branch_id):
+			errs.append("Mission '%s' objective '%s' references unknown branch_id '%s'" % [id, o.id, o.branch_id])
 	if primary_count == 0:
 		errs.append("Mission '%s' requires at least one primary objective" % id)
 
@@ -103,4 +158,27 @@ func validate() -> Array[String]:
 		for dep_id: String in o.unlocks_on_objectives:
 			if not seen_ids.has(dep_id) or dep_id == o.id:
 				errs.append("Mission '%s' objective '%s' invalid dependency '%s'" % [id, o.id, dep_id])
+
+	for br: Dictionary in branches:
+		var bid: String = str(br.get("id", "")).strip_edges()
+		var cancels: Variant = br.get("cancel_objectives", [])
+		if cancels is Array:
+			for cid: Variant in cancels as Array:
+				var c_str: String = str(cid).strip_edges()
+				if not c_str.is_empty() and not seen_ids.has(c_str):
+					errs.append("Mission '%s' branch '%s' cancels unknown objective '%s'" % [id, bid, c_str])
+
+	var cp_ids: Dictionary = {}
+	for cp: Dictionary in checkpoints:
+		var cpid: String = str(cp.get("id", "")).strip_edges()
+		if cpid.is_empty() or cp_ids.has(cpid):
+			errs.append("Mission '%s' invalid or duplicate checkpoint id '%s'" % [id, cpid])
+		else:
+			cp_ids[cpid] = true
+		var cp_phase: String = str(cp.get("phase_id", "")).strip_edges()
+		if not cp_phase.is_empty() and not phase_ids.has(cp_phase):
+			errs.append("Mission '%s' checkpoint '%s' references unknown phase_id '%s'" % [id, cpid, cp_phase])
+		var cp_obj: String = str(cp.get("trigger_on_objective", "")).strip_edges()
+		if not cp_obj.is_empty() and not seen_ids.has(cp_obj):
+			errs.append("Mission '%s' checkpoint '%s' references unknown trigger_on_objective '%s'" % [id, cpid, cp_obj])
 	return errs

@@ -95,16 +95,52 @@ func apply_quality_tier(tier_idx: int) -> void:
 	_quality_tier_idx = clampi(tier_idx, 0, 4)
 	var scales := [1.0, 1.0, 0.75, 0.50, 0.25]
 	_quality_precip_scale = float(scales[_quality_tier_idx])
+	apply_lighting_tier(_quality_tier_idx)
+	if pbr_library != null:
+		pbr_library.apply_quality_tier(_quality_tier_idx)
+	_update_precipitation(base_wind_mps)
+
+
+func apply_lighting_tier(tier_idx: int) -> Dictionary:
+	var idx: int = clampi(tier_idx, 0, 4)
+	var shadow_dists := [320.0, 260.0, 190.0, 110.0, 0.0]
+	var shadow_modes := [
+		DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
+		DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
+		DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
+		DirectionalLight3D.SHADOW_ORTHOGONAL,
+		DirectionalLight3D.SHADOW_ORTHOGONAL,
+	]
 	if is_instance_valid(sun_light):
-		sun_light.shadow_enabled = (_quality_tier_idx < int(QualityAdapter.Tier.MOBILE_BATTERY))
+		sun_light.shadow_enabled = (idx < int(QualityAdapter.Tier.MOBILE_BATTERY))
+		sun_light.directional_shadow_mode = shadow_modes[idx]
+		sun_light.directional_shadow_max_distance = float(shadow_dists[idx])
+	var active_method: String = RenderingServer.get_current_rendering_method() if DisplayServer.get_name() != "headless" else str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "forward_plus"))
+	var is_fp_rend: bool = (active_method == "forward_plus")
+	var vol_fog: bool = is_fp_rend and idx <= int(QualityAdapter.Tier.HIGH)
+	var ssao_on: bool = is_fp_rend and idx <= int(QualityAdapter.Tier.MEDIUM)
+	var glow_on: bool = idx <= int(QualityAdapter.Tier.MEDIUM)
+	var sdfgi_on: bool = is_fp_rend and idx == int(QualityAdapter.Tier.ULTRA)
 	if is_instance_valid(world_env) and world_env.environment != null:
 		var env: Environment = world_env.environment
-		var active_method: String = RenderingServer.get_current_rendering_method() if DisplayServer.get_name() != "headless" else str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "forward_plus"))
-		var is_fp_rend: bool = (active_method == "forward_plus")
-		env.volumetric_fog_enabled = is_fp_rend and _quality_tier_idx <= int(QualityAdapter.Tier.HIGH)
-		env.ssao_enabled = is_fp_rend and _quality_tier_idx <= int(QualityAdapter.Tier.MEDIUM)
-		env.glow_enabled = _quality_tier_idx <= int(QualityAdapter.Tier.MEDIUM)
-	_update_precipitation(base_wind_mps)
+		env.volumetric_fog_enabled = vol_fog
+		env.ssao_enabled = ssao_on
+		env.glow_enabled = glow_on
+		env.sdfgi_enabled = sdfgi_on
+	return {
+		"tier": idx,
+		"shadow_enabled": idx < int(QualityAdapter.Tier.MOBILE_BATTERY),
+		"shadow_mode": int(shadow_modes[idx]),
+		"shadow_max_distance_m": float(shadow_dists[idx]),
+		"volumetric_fog": vol_fog,
+		"ssao": ssao_on,
+		"glow": glow_on,
+		"sdfgi": sdfgi_on,
+	}
+
+
+func get_lighting_tier_snapshot() -> Dictionary:
+	return apply_lighting_tier(_quality_tier_idx)
 
 
 func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> void:

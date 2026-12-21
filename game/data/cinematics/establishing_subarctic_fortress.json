@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "establishing_subarctic_fortress",
+  "title": "Operation Iron Blizzard — Sub-Arctic Fortress Sweep",
+  "shots": [
+    {
+      "id": "blizzard_ridge_reveal",
+      "rig_mode": "dolly_track",
+      "ease_mode": "smoothstep",
+      "transition_mode": "dip_to_black",
+      "transition_duration_s": 0.50,
+      "duration_s": 2.6,
+      "start_pos": [-38.0, 30.0, 22.0],
+      "end_pos": [18.0, 24.0, -16.0],
+      "look_target": [-4.0, 4.0, -56.0],
+      "end_look_target": [0.0, 6.0, -90.0],
+      "start_fov_deg": 58.0,
+      "end_fov_deg": 44.0,
+      "rule_of_thirds_bias": [-0.08, 0.05],
+      "dof_blur_distance_m": 58.0,
+      "dof_amount": 0.09
+    },
+    {
+      "id": "bunker_watchtower_handoff",
+      "rig_mode": "dolly_track",
+      "ease_mode": "ease_out_cubic",
+      "transition_mode": "crossfade",
+      "transition_duration_s": 0.45,
+      "duration_s": 1.8,
+      "start_pos": [12.0, 18.0, -18.0],
+      "end_pos": [1.4, 3.6, 2.5],
+      "look_target": [-4.0, 2.5, -56.0],
+      "end_look_target": [0.0, 2.2, -56.0],
+      "start_fov_deg": 46.0,
+      "end_fov_deg": 65.0,
+      "rule_of_thirds_bias": [0.0, 0.0],
+      "dof_blur_distance_m": 42.0,
+      "dof_amount": 0.04
+    }
+  ]
+}

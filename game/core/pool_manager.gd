@@ -7,6 +7,9 @@ extends RefCounted
 var _pools: Dictionary = {}
 var _factories: Dictionary = {}
 var _max_sizes: Dictionary = {}
+var _pool_hits: int = 0
+var _pool_misses: int = 0
+var _pool_releases: int = 0
 
 
 func register_pool(pool_id: StringName, factory: Callable, initial_count: int = 0, max_size: int = 256) -> void:
@@ -24,7 +27,9 @@ func acquire(pool_id: StringName) -> Variant:
 		return null
 	var items: Array = _pools[pool_id]
 	if not items.is_empty():
+		_pool_hits += 1
 		return items.pop_back()
+	_pool_misses += 1
 	var factory: Callable = _factories[pool_id]
 	return factory.call()
 
@@ -37,6 +42,7 @@ func release(pool_id: StringName, item: Variant) -> bool:
 	if items.size() >= cap:
 		return false
 	items.append(item)
+	_pool_releases += 1
 	return true
 
 
@@ -60,3 +66,18 @@ func trim_half_all() -> int:
 			items.pop_back()
 			trimmed += 1
 	return trimmed
+
+
+func get_pool_stats() -> Dictionary:
+	var total_avail: int = 0
+	for pid: Variant in _pools.keys():
+		total_avail += (_pools[pid] as Array).size()
+	var total_acq: int = _pool_hits + _pool_misses
+	return {
+		"pools_registered": _pools.size(),
+		"total_available": total_avail,
+		"hits": _pool_hits,
+		"misses": _pool_misses,
+		"releases": _pool_releases,
+		"hit_ratio": snappedf(float(_pool_hits) / float(maxi(total_acq, 1)), 0.001) if total_acq > 0 else 1.0,
+	}

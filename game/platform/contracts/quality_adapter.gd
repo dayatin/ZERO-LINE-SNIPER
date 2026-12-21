@@ -57,6 +57,22 @@ func get_tier_profile(tier: Tier) -> Dictionary:
 	return {"name": "Medium", "render_scale": 0.90, "msaa": Viewport.MSAA_DISABLED, "shadows": true, "pip_scope": false, "budget_ms": 16.6}
 
 
+func get_profile_summary(tier: Tier) -> Dictionary:
+	var base: Dictionary = get_tier_profile(tier)
+	var idx: int = clampi(int(tier), 0, 4)
+	var lod_scales := [1.35, 1.15, 1.0, 0.70, 0.45]
+	var shadow_dists := [320.0, 260.0, 190.0, 110.0, 0.0]
+	var pip_sizes := [512, 384, 256, 0, 0]
+	var target_fps := [120, 90, 60, 45, 30]
+	base["lod_scale"] = float(lod_scales[idx])
+	base["shadow_distance_m"] = float(shadow_dists[idx])
+	base["anisotropic_enabled"] = idx < int(Tier.LOW)
+	base["pip_resolution"] = int(pip_sizes[idx])
+	base["scope_grain_enabled"] = idx <= int(Tier.MEDIUM)
+	base["target_fps"] = int(target_fps[idx])
+	return base
+
+
 func apply_tier(tier: Tier, viewport: Viewport = null, is_manual: bool = false) -> Dictionary:
 	current_tier = tier
 	manual_override = is_manual

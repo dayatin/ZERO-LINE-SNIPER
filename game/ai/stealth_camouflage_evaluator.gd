@@ -86,14 +86,16 @@ static func evaluate_visibility(
 	weather_visibility: float,
 	glint_intensity: float,
 	solar_glint_multiplier: float,
-	thermal_suppression: float = 0.0
+	thermal_suppression: float = 0.0,
+	vantage_stealth_multiplier: float = 1.0
 ) -> Dictionary:
 	var stance_profile: float = float(PlayerController.SILHOUETTE_PROFILE.get(stance, 1.0))
 	var motion_factor: float = 0.78 if speed_mps < 0.15 else (1.0 + clampf(speed_mps * 0.12, 0.0, 0.65))
 	var camo_mult: float = get_camo_multiplier(camo_id, biome_id)
 	var cover_attenuation: float = 1.0 - clampf(foliage_cover, 0.0, 0.72)
+	var vantage_mult: float = clampf(vantage_stealth_multiplier, 0.45, 1.65)
 
-	var raw_vis: float = stance_profile * motion_factor * camo_mult * cover_attenuation * clampf(weather_visibility, 0.15, 1.0)
+	var raw_vis: float = stance_profile * motion_factor * camo_mult * cover_attenuation * clampf(weather_visibility, 0.15, 1.0) * vantage_mult
 	var effective_glint: float = clampf(glint_intensity * maxf(solar_glint_multiplier, 0.0), 0.0, 1.2)
 	var total_vis: float = clampf(raw_vis + effective_glint * 0.80, 0.03, 1.0)
 	var detect_range_m: float = lerpf(18.0, 155.0, clampf(raw_vis, 0.0, 1.0)) + effective_glint * 115.0
@@ -102,6 +104,7 @@ static func evaluate_visibility(
 		"visibility_score": snappedf(total_vis, 0.001),
 		"raw_body_vis": snappedf(raw_vis, 0.001),
 		"camo_mult": snappedf(camo_mult, 0.001),
+		"vantage_mult": snappedf(vantage_mult, 0.001),
 		"thermal_suppression": snappedf(clampf(thermal_suppression, 0.0, 0.5), 0.001),
 		"glint_spike": snappedf(effective_glint, 0.001),
 		"effective_detect_range_m": snappedf(detect_range_m, 0.1),

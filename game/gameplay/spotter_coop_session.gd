@@ -9,6 +9,9 @@ signal session_state_changed(state_name: String, peer_count: int, detail: String
 signal peer_target_pin_received(pin: Dictionary)
 signal peer_dope_callout_received(callout: Dictionary)
 signal spotter_assist_awarded(assist: Dictionary)
+signal peer_avatar_state_received(peer_id: int, state: Dictionary)
+signal weather_sync_received(state: Dictionary)
+signal tactical_ping_received(ping: Dictionary)
 
 enum Role {
 	OFFLINE = 0,
@@ -26,7 +29,12 @@ enum ConnState {
 const DEFAULT_PORT := 24750
 const STATE_NAMES := ["OFFLINE", "LISTENING", "CONNECTING", "CONNECTED"]
 const MAX_PEERS := 4
-const MAX_PINS := 16
+const MAX_PINS := 24
+const MAX_PACKET_BYTES := 8192
+const MAX_STR_LEN := 64
+const MAX_COORD_ABS := 100000.0
+const VALID_STANCES := ["STAND", "CROUCH", "PRONE"]
+const VALID_PING_TYPES := ["ENEMY", "WIND_CALL", "COVER", "EXFIL"]
 
 var role: Role = Role.OFFLINE
 var conn_state: ConnState = ConnState.DISCONNECTED
@@ -40,12 +48,19 @@ var scene_mp: SceneMultiplayer = null
 var connected_peer_ids: Array[int] = []
 var active_peer_pins: Array[Dictionary] = []
 var received_callouts: Array[Dictionary] = []
+var remote_peer_avatars: Dictionary = {}
+var synced_weather_state: Dictionary = {}
+var active_tactical_pings: Array[Dictionary] = []
 var sent_packet_count: int = 0
 var received_packet_count: int = 0
+var rejected_packet_count: int = 0
 var spotter_assists_count: int = 0
 var last_error: String = ""
 
 var _next_pin_uid: int = 1
+var _avatar_seq: int = 0
+var _weather_seq: int = 0
+var _avatar_nodes: Dictionary = {}
 
 
 func _process(_delta: float) -> void:
@@ -163,7 +178,9 @@ func close_session() -> void:
 		enet_peer = null
 	if is_inside_tree() and get_tree() != null:
 		get_tree().set_multiplayer(null, get_path())
+	clear_remote_avatars()
 	connected_peer_ids.clear()
+	remote_peer_avatars.clear()
 	role = Role.OFFLINE
 	conn_state = ConnState.DISCONNECTED
 	session_state_changed.emit("OFFLINE", 0, "Session closed")
@@ -212,6 +229,165 @@ func send_assist_claim(target_name: String, world_pos: Vector3, distance_m: floa
 	return _broadcast_packet(pkt)
 
 
+func send_avatar_state(
+	world_pos: Vector3,
+	yaw_rad: float,
+	stance: String = "STAND",
+	holding_breath: bool = false,
+	biome_id: String = ""
+) -> bool:
+	var st_norm: String = stance.to_upper().strip_edges()
+	if not (st_norm in VALID_STANCES):
+		return false
+	if not _is_finite_vec3(world_pos) or not is_finite(yaw_rad):
+		return false
+	_avatar_seq += 1
+	var pkt := {
+		"type": "avatar_state",
+		"seq": _avatar_seq,
+		"callsign": local_callsign.left(MAX_STR_LEN),
+		"world_pos": [snappedf(world_pos.x, 0.01), snappedf(world_pos.y, 0.01), snappedf(world_pos.z, 0.01)],
+		"yaw_rad": snappedf(yaw_rad, 0.001),
+		"stance": st_norm,
+		"holding_breath": holding_breath,
+		"biome_id": biome_id.left(MAX_STR_LEN),
+	}
+	return _broadcast_packet(pkt)
+
+
+func send_weather_sync(
+	weather_seed: int,
+	weather_id: String,
+	time_of_day_hours: float,
+	base_wind_mps: Vector3,
+	gust_amplitude_mps: float
+) -> bool:
+	if not is_finite(time_of_day_hours) or not _is_finite_vec3(base_wind_mps) or not is_finite(gust_amplitude_mps):
+		return false
+	_weather_seq += 1
+	var state := {
+		"seq": _weather_seq,
+		"seed": weather_seed,
+		"weather_id": weather_id.strip_edges().left(MAX_STR_LEN),
+		"time_of_day_hours": fposmod(time_of_day_hours, 24.0),
+		"base_wind_mps": [snappedf(base_wind_mps.x, 0.01), snappedf(base_wind_mps.y, 0.01), snappedf(base_wind_mps.z, 0.01)],
+		"gust_amplitude_mps": clampf(gust_amplitude_mps, 0.0, 45.0),
+	}
+	synced_weather_state = {
+		"seq": _weather_seq,
+		"seed": weather_seed,
+		"weather_id": str(state["weather_id"]),
+		"time_of_day_hours": float(state["time_of_day_hours"]),
+		"base_wind_mps": base_wind_mps,
+		"gust_amplitude_mps": float(state["gust_amplitude_mps"]),
+	}
+	return _broadcast_packet({"type": "weather_sync", "weather": state})
+
+
+func apply_weather_sync_to(atmo: AtmosphereController = null, wind_field: WindField3D = null) -> bool:
+	if synced_weather_state.is_empty():
+		return false
+	var w_id: String = str(synced_weather_state.get("weather_id", "clear_day"))
+	var tod: float = float(synced_weather_state.get("time_of_day_hours", 10.5))
+	var b_wind: Vector3 = synced_weather_state.get("base_wind_mps", Vector3.ZERO) as Vector3
+	var gust_amp: float = float(synced_weather_state.get("gust_amplitude_mps", 0.0))
+	var w_seed: int = int(synced_weather_state.get("seed", 0))
+	if atmo != null:
+		atmo.time_of_day_hours = tod
+		atmo.base_wind_mps = b_wind
+		atmo.base_gust_mps = gust_amp
+		atmo.current_weather_id = w_id
+		atmo.target_weather_id = w_id
+		atmo.apply_atmosphere()
+	if wind_field != null:
+		wind_field.base_wind_mps = b_wind
+		wind_field.gust_amplitude_mps = gust_amp
+		# Deterministic phase alignment derived from synced seed so host & peer gust identically
+		wind_field.time_s = float(abs(w_seed % 3600)) * 0.25
+	return true
+
+
+func send_tactical_ping(
+	ping_type: String,
+	world_pos: Vector3,
+	label: String = "",
+	wind_call_mps: float = 0.0
+) -> Dictionary:
+	var ptype_norm: String = ping_type.to_upper().strip_edges()
+	if not (ptype_norm in VALID_PING_TYPES) or not _is_finite_vec3(world_pos) or not is_finite(wind_call_mps):
+		return {"ok": false, "error": "invalid_ping"}
+	var ping := {
+		"ping_id": _next_pin_uid,
+		"ping_type": ptype_norm,
+		"label": (label if not label.strip_edges().is_empty() else ptype_norm).left(MAX_STR_LEN),
+		"world_pos": [snappedf(world_pos.x, 0.05), snappedf(world_pos.y, 0.05), snappedf(world_pos.z, 0.05)],
+		"wind_call_mps": clampf(wind_call_mps, -60.0, 60.0),
+		"callsign": local_callsign.left(MAX_STR_LEN),
+	}
+	_next_pin_uid += 1
+	var sent: bool = _broadcast_packet({"type": "tactical_ping", "ping": ping})
+	return {"ok": sent, "ping": ping}
+
+
+func spawn_or_update_remote_avatar(peer_id: int, parent_node: Node3D = null, biome_id: String = "boreal_alpine") -> CharacterVisualRig:
+	if not remote_peer_avatars.has(peer_id):
+		return null
+	var st: Dictionary = remote_peer_avatars[peer_id] as Dictionary
+	var rig: CharacterVisualRig = _avatar_nodes.get(peer_id, null) as CharacterVisualRig
+	if rig == null or not is_instance_valid(rig):
+		if parent_node == null:
+			return null
+		rig = CharacterVisualRig.new()
+		rig.name = "SpotterAvatar_%d" % peer_id
+		rig.character_glb_path = CharacterVisualRig.CHARACTER_PATHS.get("operator_sniper", "res://assets/characters/chr_operator_sniper_v1.glb")
+		rig.enable_hit_zones = false
+		parent_node.add_child(rig)
+		rig.ensure_loaded()
+		var use_biome: String = str(st.get("biome_id", biome_id))
+		if use_biome.is_empty():
+			use_biome = biome_id
+		rig.apply_biome_uniform(use_biome, "operator")
+		_avatar_nodes[peer_id] = rig
+	var pos: Vector3 = st.get("world_pos", Vector3.ZERO) as Vector3
+	var yaw: float = float(st.get("yaw_rad", 0.0))
+	var stance: String = str(st.get("stance", "STAND"))
+	var crouch_offset_y: float = -0.35 if stance == "CROUCH" else (-0.75 if stance == "PRONE" else 0.0)
+	var prone_pitch: float = deg_to_rad(-72.0) if stance == "PRONE" else 0.0
+	rig.position = pos + Vector3(0.0, crouch_offset_y, 0.0)
+	rig.rotation = Vector3(prone_pitch, yaw, 0.0)
+	return rig
+
+
+func get_remote_avatar_node(peer_id: int) -> CharacterVisualRig:
+	var rig: CharacterVisualRig = _avatar_nodes.get(peer_id, null) as CharacterVisualRig
+	return rig if (rig != null and is_instance_valid(rig)) else null
+
+
+func clear_remote_avatars() -> void:
+	for k: Variant in _avatar_nodes.keys():
+		var rig: Node = _avatar_nodes[k] as Node
+		if rig != null and is_instance_valid(rig):
+			rig.queue_free()
+	_avatar_nodes.clear()
+
+
+func _is_finite_vec3(v: Vector3) -> bool:
+	return is_finite(v.x) and is_finite(v.y) and is_finite(v.z) and absf(v.x) <= MAX_COORD_ABS and absf(v.y) <= MAX_COORD_ABS and absf(v.z) <= MAX_COORD_ABS
+
+
+func _parse_safe_vec3(raw: Variant) -> Variant:
+	if typeof(raw) != TYPE_ARRAY:
+		return null
+	var arr := raw as Array
+	if arr.size() < 3:
+		return null
+	var x := float(arr[0])
+	var y := float(arr[1])
+	var z := float(arr[2])
+	var v := Vector3(x, y, z)
+	return v if _is_finite_vec3(v) else null
+
+
 func _broadcast_packet(payload: Dictionary) -> bool:
 	if scene_mp == null or enet_peer == null or not is_connected_to_peer():
 		return false
@@ -233,11 +409,31 @@ func _on_peer_connected(id: int) -> void:
 	if scene_mp != null:
 		scene_mp.send_bytes(var_to_bytes(hello), id, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
 		sent_packet_count += 1
+		if role == Role.HOST_SHOOTER and not synced_weather_state.is_empty():
+			var bw: Vector3 = synced_weather_state.get("base_wind_mps", Vector3.ZERO) as Vector3
+			var w_pkt := {
+				"type": "weather_sync",
+				"weather": {
+					"seq": int(synced_weather_state.get("seq", 0)),
+					"seed": int(synced_weather_state.get("seed", 0)),
+					"weather_id": str(synced_weather_state.get("weather_id", "clear_day")),
+					"time_of_day_hours": float(synced_weather_state.get("time_of_day_hours", 10.5)),
+					"base_wind_mps": [bw.x, bw.y, bw.z],
+					"gust_amplitude_mps": float(synced_weather_state.get("gust_amplitude_mps", 0.0)),
+				},
+			}
+			scene_mp.send_bytes(var_to_bytes(w_pkt), id, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
+			sent_packet_count += 1
 	session_state_changed.emit(STATE_NAMES[int(conn_state)], connected_peer_ids.size(), "Peer %d joined" % id)
 
 
 func _on_peer_disconnected(id: int) -> void:
 	connected_peer_ids.erase(id)
+	remote_peer_avatars.erase(id)
+	var rig: Node = _avatar_nodes.get(id, null) as Node
+	if rig != null and is_instance_valid(rig):
+		rig.queue_free()
+	_avatar_nodes.erase(id)
 	if role == Role.HOST_SHOOTER and connected_peer_ids.is_empty():
 		conn_state = ConnState.LISTENING
 	session_state_changed.emit(STATE_NAMES[int(conn_state)], connected_peer_ids.size(), "Peer %d disconnected" % id)
@@ -267,35 +463,51 @@ func _on_server_disconnected() -> void:
 
 
 func _on_peer_packet(peer_id: int, packet: PackedByteArray) -> void:
+	if packet.is_empty() or packet.size() > MAX_PACKET_BYTES:
+		rejected_packet_count += 1
+		return
 	var decoded: Variant = bytes_to_var(packet)
 	if typeof(decoded) != TYPE_DICTIONARY:
+		rejected_packet_count += 1
 		return
 	var d := decoded as Dictionary
+	var ptype: String = str(d.get("type", "")).left(MAX_STR_LEN)
+	if ptype.is_empty():
+		rejected_packet_count += 1
+		return
 	received_packet_count += 1
-	var ptype: String = str(d.get("type", ""))
 
 	if ptype == "hello":
-		remote_callsign = str(d.get("callsign", "Spotter"))
+		remote_callsign = str(d.get("callsign", "Spotter")).left(MAX_STR_LEN)
 		session_state_changed.emit(STATE_NAMES[int(conn_state)], connected_peer_ids.size(), "Linked with %s" % remote_callsign)
 	elif ptype == "target_pin":
+		if typeof(d.get("pin", null)) != TYPE_DICTIONARY:
+			rejected_packet_count += 1
+			return
 		var raw_pin: Dictionary = d.get("pin", {}) as Dictionary
-		var coords: Array = raw_pin.get("world_pos", [0.0, 0.0, 0.0]) as Array
-		var wpos := Vector3(float(coords[0]), float(coords[1]), float(coords[2])) if coords.size() >= 3 else Vector3.ZERO
+		var wpos_v: Variant = _parse_safe_vec3(raw_pin.get("world_pos", null))
+		if wpos_v == null:
+			rejected_packet_count += 1
+			return
+		var wpos: Vector3 = wpos_v as Vector3
 		var normalized := {
 			"pin_id": int(raw_pin.get("pin_id", 0)),
 			"peer_id": peer_id,
 			"kind": "SPOTTER_PIN",
-			"target_name": str(raw_pin.get("target_name", "SPOTTER PIN")),
+			"target_name": str(raw_pin.get("target_name", "SPOTTER PIN")).left(MAX_STR_LEN),
 			"pos": wpos,
 			"world_pos": wpos,
-			"distance_m": float(raw_pin.get("distance_m", 0.0)),
-			"callsign": str(raw_pin.get("callsign", remote_callsign)),
+			"distance_m": clampf(float(raw_pin.get("distance_m", 0.0)), 0.0, MAX_COORD_ABS),
+			"callsign": str(raw_pin.get("callsign", remote_callsign)).left(MAX_STR_LEN),
 		}
 		active_peer_pins.append(normalized)
 		if active_peer_pins.size() > MAX_PINS:
 			active_peer_pins.remove_at(0)
 		peer_target_pin_received.emit(normalized)
 	elif ptype == "dope_callout":
+		if typeof(d.get("callout", null)) != TYPE_DICTIONARY:
+			rejected_packet_count += 1
+			return
 		var callout: Dictionary = (d.get("callout", {}) as Dictionary).duplicate(true)
 		callout["peer_id"] = peer_id
 		received_callouts.append(callout)
@@ -303,13 +515,86 @@ func _on_peer_packet(peer_id: int, packet: PackedByteArray) -> void:
 			received_callouts.remove_at(0)
 		peer_dope_callout_received.emit(callout)
 	elif ptype == "assist_claim":
+		var wpos_av: Variant = _parse_safe_vec3(d.get("world_pos", null))
+		var wpos_a: Vector3 = (wpos_av as Vector3) if wpos_av != null else Vector3.ZERO
 		spotter_assists_count += 1
-		var coords_a: Array = d.get("world_pos", [0.0, 0.0, 0.0]) as Array
-		var wpos_a := Vector3(float(coords_a[0]), float(coords_a[1]), float(coords_a[2])) if coords_a.size() >= 3 else Vector3.ZERO
 		spotter_assist_awarded.emit({
-			"target_name": str(d.get("target_name", "Target")),
+			"target_name": str(d.get("target_name", "Target")).left(MAX_STR_LEN),
 			"world_pos": wpos_a,
-			"distance_m": float(d.get("distance_m", 0.0)),
-			"xp_bonus": int(d.get("xp_bonus", 65)),
+			"distance_m": clampf(float(d.get("distance_m", 0.0)), 0.0, MAX_COORD_ABS),
+			"xp_bonus": clampi(int(d.get("xp_bonus", 65)), 0, 1000),
 			"shooter_peer_id": peer_id,
 		})
+	elif ptype == "avatar_state":
+		var st_pos_v: Variant = _parse_safe_vec3(d.get("world_pos", null))
+		var stance_str: String = str(d.get("stance", "")).to_upper().strip_edges()
+		var yaw_v: float = float(d.get("yaw_rad", NAN))
+		if st_pos_v == null or not (stance_str in VALID_STANCES) or not is_finite(yaw_v):
+			rejected_packet_count += 1
+			return
+		var seq_in: int = int(d.get("seq", 0))
+		if remote_peer_avatars.has(peer_id) and seq_in <= int((remote_peer_avatars[peer_id] as Dictionary).get("seq", -1)):
+			return
+		var avatar_norm := {
+			"peer_id": peer_id,
+			"seq": seq_in,
+			"callsign": str(d.get("callsign", remote_callsign)).left(MAX_STR_LEN),
+			"world_pos": st_pos_v as Vector3,
+			"yaw_rad": wrapf(yaw_v, -PI, PI),
+			"stance": stance_str,
+			"holding_breath": bool(d.get("holding_breath", false)),
+			"biome_id": str(d.get("biome_id", "")).left(MAX_STR_LEN),
+		}
+		remote_peer_avatars[peer_id] = avatar_norm
+		if _avatar_nodes.has(peer_id) and is_instance_valid(_avatar_nodes[peer_id]):
+			spawn_or_update_remote_avatar(peer_id)
+		peer_avatar_state_received.emit(peer_id, avatar_norm)
+	elif ptype == "weather_sync":
+		if typeof(d.get("weather", null)) != TYPE_DICTIONARY:
+			rejected_packet_count += 1
+			return
+		var rw: Dictionary = d.get("weather", {}) as Dictionary
+		var bw_v: Variant = _parse_safe_vec3(rw.get("base_wind_mps", null))
+		var tod_v: float = float(rw.get("time_of_day_hours", NAN))
+		var gust_v: float = float(rw.get("gust_amplitude_mps", NAN))
+		if bw_v == null or not is_finite(tod_v) or not is_finite(gust_v):
+			rejected_packet_count += 1
+			return
+		var w_norm := {
+			"seq": int(rw.get("seq", 0)),
+			"seed": int(rw.get("seed", 0)),
+			"weather_id": str(rw.get("weather_id", "clear_day")).left(MAX_STR_LEN),
+			"time_of_day_hours": fposmod(tod_v, 24.0),
+			"base_wind_mps": bw_v as Vector3,
+			"gust_amplitude_mps": clampf(gust_v, 0.0, 45.0),
+		}
+		synced_weather_state = w_norm
+		weather_sync_received.emit(w_norm)
+	elif ptype == "tactical_ping":
+		if typeof(d.get("ping", null)) != TYPE_DICTIONARY:
+			rejected_packet_count += 1
+			return
+		var rp: Dictionary = d.get("ping", {}) as Dictionary
+		var pt_str: String = str(rp.get("ping_type", "")).to_upper().strip_edges()
+		var ppos_v: Variant = _parse_safe_vec3(rp.get("world_pos", null))
+		var wc_v: float = float(rp.get("wind_call_mps", 0.0))
+		if not (pt_str in VALID_PING_TYPES) or ppos_v == null or not is_finite(wc_v):
+			rejected_packet_count += 1
+			return
+		var p_norm := {
+			"ping_id": int(rp.get("ping_id", 0)),
+			"peer_id": peer_id,
+			"kind": "TACTICAL_PING",
+			"ping_type": pt_str,
+			"label": str(rp.get("label", pt_str)).left(MAX_STR_LEN),
+			"world_pos": ppos_v as Vector3,
+			"pos": ppos_v as Vector3,
+			"wind_call_mps": clampf(wc_v, -60.0, 60.0),
+			"callsign": str(rp.get("callsign", remote_callsign)).left(MAX_STR_LEN),
+		}
+		active_tactical_pings.append(p_norm)
+		if active_tactical_pings.size() > MAX_PINS:
+			active_tactical_pings.remove_at(0)
+		tactical_ping_received.emit(p_norm)
+	else:
+		rejected_packet_count += 1

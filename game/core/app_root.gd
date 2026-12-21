@@ -49,6 +49,7 @@ var _proving_ground: ProvingGroundLevel
 var _boreal_outpost: BorealOutpostLevel
 var _arid_canyon: AridCanyonLevel
 var _coastal_harbor: CoastalHarborLevel
+var _subarctic_fortress: SubarcticFortressLevel
 var _ambience_ctrl: EnvironmentalAmbienceController = null
 var _music_director: AdaptiveMusicDirector = null
 var _audio_bus_mgr: SpatialAudioBusManager = null
@@ -595,6 +596,9 @@ func _bind_cutscene_director_to_active_level() -> void:
 	elif _coastal_harbor != null:
 		act_vfx = _coastal_harbor.impact_vfx_manager
 		act_atmo = _coastal_harbor.atmosphere_controller
+	elif _subarctic_fortress != null:
+		act_vfx = _subarctic_fortress.impact_vfx_manager
+		act_atmo = _subarctic_fortress.atmosphere_controller
 	elif _proving_ground != null:
 		act_vfx = _proving_ground.impact_vfx_manager
 		act_atmo = _proving_ground.atmosphere_controller
@@ -673,7 +677,7 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	_cancel_active_cinematics()
 	if _tutorial_ctrl != null and _tutorial_ctrl.tutorial_active:
 		_tutorial_ctrl.cancel_tutorial()
-	var tgt_level: String = "coastal_harbor" if mission_id == "op_cold_tide" else ("arid_canyon" if mission_id == "op_glass_watchtower" else "boreal_outpost")
+	var tgt_level: String = "subarctic_fortress" if mission_id == "op_iron_blizzard" else ("coastal_harbor" if mission_id == "op_cold_tide" else ("arid_canyon" if mission_id == "op_glass_watchtower" else "boreal_outpost"))
 	var res: Dictionary = _scene_director.switch_level(
 		self,
 		tgt_level,
@@ -693,10 +697,11 @@ func deploy_to_campaign_op(mission_id: String = "op_frostline_relay", planning_e
 	_boreal_outpost = _scene_director.boreal_outpost_ref
 	_arid_canyon = _scene_director.arid_canyon_ref
 	_coastal_harbor = _scene_director.coastal_harbor_ref
+	_subarctic_fortress = _scene_director.subarctic_fortress_ref
 	_bind_cutscene_director_to_active_level()
-	var active_atmo: AtmosphereController = _boreal_outpost.atmosphere_controller if _boreal_outpost != null else (_arid_canyon.atmosphere_controller if _arid_canyon != null else (_coastal_harbor.atmosphere_controller if _coastal_harbor != null else null))
+	var active_atmo: AtmosphereController = _boreal_outpost.atmosphere_controller if _boreal_outpost != null else (_arid_canyon.atmosphere_controller if _arid_canyon != null else (_coastal_harbor.atmosphere_controller if _coastal_harbor != null else (_subarctic_fortress.atmosphere_controller if _subarctic_fortress != null else null)))
 	if _player != null and _player.tactical_gear != null:
-		_player.tactical_gear.current_biome_id = tgt_level if (tgt_level == "arid_canyon" or tgt_level == "coastal_harbor") else "boreal_alpine"
+		_player.tactical_gear.current_biome_id = "subarctic_snow" if tgt_level == "subarctic_fortress" else (tgt_level if (tgt_level == "arid_canyon" or tgt_level == "coastal_harbor") else "boreal_alpine")
 		_player.tactical_gear.clear_deployed_gadgets()
 		_player.tactical_gear.replenish_gadgets()
 	if _ambience_ctrl != null and active_atmo != null:
@@ -718,13 +723,16 @@ func _on_planning_deployment_confirmed(plan_res: Dictionary) -> void:
 	var m_id: String = str(plan_res.get("mission_id", "op_frostline_relay"))
 	var need_canyon: bool = (m_id == "op_glass_watchtower")
 	var need_coastal: bool = (m_id == "op_cold_tide")
-	if (need_coastal and _coastal_harbor == null) or (need_canyon and _arid_canyon == null) or (not need_canyon and not need_coastal and _boreal_outpost == null):
+	var need_subarctic: bool = (m_id == "op_iron_blizzard")
+	if (need_subarctic and _subarctic_fortress == null) or (need_coastal and _coastal_harbor == null) or (need_canyon and _arid_canyon == null) or (not need_canyon and not need_coastal and not need_subarctic and _boreal_outpost == null):
 		deploy_to_campaign_op(m_id, plan_res)
 	elif _app_mission_mgr != null:
 		var m_sp: MissionSpec = plan_res.get("mission_spec", null) as MissionSpec
 		var diff_t: int = int(plan_res.get("difficulty_tier", DifficultyProfile.Tier.VETERAN))
 		_app_mission_mgr.set_difficulty_tier(diff_t)
-		if _coastal_harbor != null:
+		if _subarctic_fortress != null:
+			_subarctic_fortress.setup_live_garrison(m_sp, _player, diff_t)
+		elif _coastal_harbor != null:
 			_coastal_harbor.setup_live_garrison(m_sp, _player, diff_t)
 		elif _arid_canyon != null:
 			_arid_canyon.setup_live_garrison(m_sp, _player, diff_t)
@@ -974,10 +982,10 @@ func _refresh_overlay() -> void:
 		platform.input.active_glyph_family,
 	]
 	if _tactical_hud != null:
-		var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_coastal_harbor.projectile_manager if _coastal_harbor != null else (_proving_ground.projectile_manager if _proving_ground != null else null)))
+		var act_pm: ProjectileManager = _boreal_outpost.projectile_manager if (_boreal_outpost != null) else (_arid_canyon.projectile_manager if _arid_canyon != null else (_coastal_harbor.projectile_manager if _coastal_harbor != null else (_subarctic_fortress.projectile_manager if _subarctic_fortress != null else (_proving_ground.projectile_manager if _proving_ground != null else null))))
 		var act_solver: BallisticsSolver = act_pm.solver if act_pm != null else null
 		var act_wind: WindField3D = act_solver.wind_field if act_solver != null else null
-		var m_line: String = "OP FROSTLINE" if _boreal_outpost != null else ("OP GLASS WATCHTOWER" if _arid_canyon != null else ("OP COLD TIDE" if _coastal_harbor != null else "PROVING GROUND"))
+		var m_line: String = "OP FROSTLINE" if _boreal_outpost != null else ("OP GLASS WATCHTOWER" if _arid_canyon != null else ("OP IRON BLIZZARD" if _subarctic_fortress != null else ("OP COLD TIDE" if _coastal_harbor != null else "PROVING GROUND")))
 		_tactical_hud.update_state(_player, act_solver, act_wind, snap, tier_name, m_line)
 
 
@@ -1079,6 +1087,8 @@ func _on_quality_tier_changed(new_tier: int, _tier_name: String, _render_scale: 
 		_arid_canyon.atmosphere_controller.apply_quality_tier(new_tier)
 	if _coastal_harbor != null and _coastal_harbor.atmosphere_controller != null:
 		_coastal_harbor.atmosphere_controller.apply_quality_tier(new_tier)
+	if _subarctic_fortress != null and _subarctic_fortress.atmosphere_controller != null:
+		_subarctic_fortress.atmosphere_controller.apply_quality_tier(new_tier)
 
 
 func _on_memory_pressure_warning(_level: int) -> void:
@@ -1281,6 +1291,8 @@ func _write_stage1_benchmark() -> void:
 		"frames_sampled": n,
 		"duration_s": snappedf(_bench_elapsed, 0.01),
 		"avg_fps": snappedf(1000.0 / maxf(avg_ms, 0.001), 0.1),
+		"one_percent_low_fps": snappedf(PerfTelemetry.compute_low_fps_from_ms(_bench_frame_ms, 0.01), 0.1),
+		"point_one_percent_low_fps": snappedf(PerfTelemetry.compute_low_fps_from_ms(_bench_frame_ms, 0.001), 0.1),
 		"avg_frame_ms": snappedf(avg_ms, 0.01),
 		"p95_frame_ms": snappedf(p95_ms, 0.01),
 		"p99_frame_ms": snappedf(p99_ms, 0.01),
@@ -1985,3 +1997,23 @@ func _run_test_suites() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	if _freeroam_overlay != null:
+		_freeroam_overlay.level_ref = null
+	if _scenario_editor_panel != null:
+		_scenario_editor_panel.level_ref = null
+	if _mission_planning != null:
+		_mission_planning.level_ref = null
+	if _open_world_director != null:
+		_open_world_director.bind_world_systems(null, null, null)
+	if _scene_director != null:
+		_scene_director.unload_active_level(self)
+	for lvl: Node in [_boreal_outpost, _arid_canyon, _coastal_harbor, _subarctic_fortress]:
+		if is_instance_valid(lvl):
+			var pl: PbrMaterialLibrary = lvl.get("pbr_library") as PbrMaterialLibrary
+			if pl != null:
+				pl.clear_cache()
+	_proving_ground = null
+	_boreal_outpost = null
+	_arid_canyon = null
+	_coastal_harbor = null
+	_subarctic_fortress = null

@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_desert_fabric",
+  "title": "Sun-Bleached Arid Canyon Ripstop Fabric",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_desert_fabric.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_desert_fabric\\mat_desert_fabric_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_desert_fabric\\mat_desert_fabric_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_desert_fabric\\mat_desert_fabric_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 142,
+    "albedo_srgb_max": 220,
+    "ao_min": 0.663,
+    "ao_max": 1.0,
+    "roughness_min": 0.761,
+    "roughness_max": 0.933,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.949,
+    "normal_z_mean": 0.983
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

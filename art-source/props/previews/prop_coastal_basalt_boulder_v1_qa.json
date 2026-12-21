@@ -1,0 +1,21 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_coastal_basalt_boulder_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Coastal_SeaLichen",
+    "MAT_Coastal_WetBasalt"
+  ],
+  "triangles": {
+    "LOD0": 644,
+    "LOD1": 334,
+    "LOD2": 180,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

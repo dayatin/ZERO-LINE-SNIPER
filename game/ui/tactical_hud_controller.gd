@@ -33,6 +33,11 @@ var _hitmarker_layer: Control
 var _feedback_wrap: CenterContainer
 var _feedback_panel: PanelContainer
 var _feedback_label: Label
+var _injury_status_label: Label = null
+var _active_injuries: Dictionary = {}
+var _bleeding_dps: float = 0.0
+var _lives_remaining: int = 3
+var weapon_feedback: WeaponHandlingFeedback = WeaponHandlingFeedback.new()
 var _objectives_panel: PanelContainer
 var _objectives_label: Label
 var _compass_wrap: CenterContainer
@@ -43,6 +48,21 @@ var _damage_vignette: ColorRect
 var _toast_wrap: MarginContainer
 var _toast_panel: PanelContainer
 var _toast_label: Label
+var _drone_status_panel: PanelContainer
+var _drone_status_label: Label
+var _breath_pulse_ring: Control
+var ping_wheel: PingWheelOverlay = null
+
+var _drone_active: bool = false
+var _drone_battery_pct: float = 100.0
+var _drone_altitude_m: float = 0.0
+var _drone_marked_count: int = 0
+var _drone_optic_mode: String = "DAYLIGHT"
+var _breath_holding: bool = false
+var _breath_stamina_pct: float = 100.0
+var _breath_heart_rate_bpm: float = 62.0
+var _breath_phase_rad: float = 0.0
+var _reduced_motion: bool = false
 
 var _cached_sig: String = ""
 var _crosshair_spread_px: float = 10.0
@@ -99,6 +119,12 @@ func _ready() -> void:
 			EventBus.player_damaged.connect(_on_player_damaged)
 		if not EventBus.achievement_unlocked.is_connected(_on_achievement_unlocked):
 			EventBus.achievement_unlocked.connect(_on_achievement_unlocked)
+		if not EventBus.player_injury_updated.is_connected(_on_player_injury_updated):
+			EventBus.player_injury_updated.connect(_on_player_injury_updated)
+		if not EventBus.recon_drone_state_changed.is_connected(_on_recon_drone_state_changed):
+			EventBus.recon_drone_state_changed.connect(_on_recon_drone_state_changed)
+		if not EventBus.recon_target_surveilled.is_connected(_on_recon_target_surveilled):
+			EventBus.recon_target_surveilled.connect(_on_recon_target_surveilled)
 
 
 func _exit_tree() -> void:
@@ -123,6 +149,12 @@ func _exit_tree() -> void:
 			EventBus.range_stats_updated.disconnect(_on_range_stats_updated)
 		if EventBus.ai_awareness_summary.is_connected(_on_ai_awareness_summary):
 			EventBus.ai_awareness_summary.disconnect(_on_ai_awareness_summary)
+		if EventBus.player_injury_updated.is_connected(_on_player_injury_updated):
+			EventBus.player_injury_updated.disconnect(_on_player_injury_updated)
+		if EventBus.recon_drone_state_changed.is_connected(_on_recon_drone_state_changed):
+			EventBus.recon_drone_state_changed.disconnect(_on_recon_drone_state_changed)
+		if EventBus.recon_target_surveilled.is_connected(_on_recon_target_surveilled):
+			EventBus.recon_target_surveilled.disconnect(_on_recon_target_surveilled)
 		if EventBus.player_damaged.is_connected(_on_player_damaged):
 			EventBus.player_damaged.disconnect(_on_player_damaged)
 		if EventBus.achievement_unlocked.is_connected(_on_achievement_unlocked):
@@ -250,6 +282,19 @@ func _build_clusters() -> void:
 	_feedback_label.add_theme_font_size_override("font_size", 13)
 	_feedback_panel.add_child(_feedback_label)
 
+	_injury_status_label = Label.new()
+	_injury_status_label.name = "PlayerInjuryStatusLabel"
+	_injury_status_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_injury_status_label.offset_left = 14.0
+	_injury_status_label.offset_top = -126.0
+	_injury_status_label.offset_right = 310.0
+	_injury_status_label.offset_bottom = -96.0
+	_injury_status_label.add_theme_font_size_override("font_size", 13)
+	_injury_status_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	_injury_status_label.add_theme_constant_override("outline_size", 2)
+	_injury_status_label.visible = false
+	add_child(_injury_status_label)
+
 	_objectives_panel = PanelContainer.new()
 	_objectives_panel.name = "ObjectivesTrackerPanel"
 	_objectives_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -325,6 +370,36 @@ func _build_clusters() -> void:
 	_toast_label.add_theme_font_size_override("font_size", 12)
 	_toast_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34, 1.0))
 	_toast_panel.add_child(_toast_label)
+
+	_drone_status_panel = PanelContainer.new()
+	_drone_status_panel.name = "ReconDroneStatusPanel"
+	_drone_status_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_drone_status_panel.offset_left = -330.0
+	_drone_status_panel.offset_top = 148.0
+	_drone_status_panel.offset_right = -12.0
+	_drone_status_panel.offset_bottom = 186.0
+	_drone_status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drone_status_panel.visible = false
+	add_child(_drone_status_panel)
+
+	_drone_status_label = Label.new()
+	_drone_status_label.name = "ReconDroneStatusLabel"
+	_drone_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_drone_status_label.add_theme_font_size_override("font_size", 12)
+	_drone_status_label.add_theme_color_override("font_color", Color(0.42, 0.90, 0.98, 1.0))
+	_drone_status_panel.add_child(_drone_status_label)
+
+	_breath_pulse_ring = Control.new()
+	_breath_pulse_ring.name = "BreathHoldPulseRing"
+	_breath_pulse_ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_breath_pulse_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_breath_pulse_ring.visible = false
+	_breath_pulse_ring.draw.connect(_draw_breath_hold_ring)
+	add_child(_breath_pulse_ring)
+
+	ping_wheel = PingWheelOverlay.new()
+	ping_wheel.name = "PingWheelOverlay"
+	add_child(ping_wheel)
 
 
 func toggle_dope_card(force_visible: Variant = null) -> bool:
@@ -474,6 +549,8 @@ func update_state(
 	_rebuild_compass_markers(player)
 	_refresh_compass_and_stealth()
 
+	if player != null:
+		update_breath_hold_pulse(player.is_holding_breath, stam, bpm)
 	update_crosshair_state(player, empty_or_blocked)
 
 	# Recompute DOPE table strictly when weapon/ammo/zero or wind changes (> 0.25 m/s delta)
@@ -569,6 +646,15 @@ func _process(delta: float) -> void:
 		if _toast_wrap != null:
 			_toast_wrap.visible = _toast_timer_s > 0.0 and not is_cutscene_hidden
 			_toast_wrap.modulate.a = clampf(_toast_timer_s / 0.6, 0.0, 1.0)
+	if _breath_holding:
+		if not _reduced_motion:
+			var beats_per_s: float = clampf(_breath_heart_rate_bpm / 60.0, 0.6, 3.0)
+			_breath_phase_rad = fposmod(_breath_phase_rad + delta * TAU * beats_per_s, TAU)
+		if _breath_pulse_ring != null:
+			_breath_pulse_ring.visible = not is_cutscene_hidden
+			_breath_pulse_ring.queue_redraw()
+	elif _breath_pulse_ring != null and _breath_pulse_ring.visible:
+		_breath_pulse_ring.visible = false
 
 
 func _draw_hitmarker() -> void:
@@ -697,16 +783,16 @@ func _refresh_compass_and_stealth() -> void:
 	if _stealth_label == null:
 		return
 	var bearing: int = posmod(roundi(-rad_to_deg(_compass_yaw_rad)), 360)
-	var st_label: String = "UNDETECTED"
+	var st_label: String = "○ UNDETECTED"
 	var st_col := Color(0.68, 0.90, 0.74)
 	if _ai_highest_state == "Combat" or _ai_alert_count > 0 and _ai_highest_state in ["Combat", "Suppressed"]:
-		st_label = "COMBAT (%d ENGAGED)" % maxi(_ai_alert_count, 1)
+		st_label = "▲ COMBAT (%d ENGAGED)" % maxi(_ai_alert_count, 1)
 		st_col = Color(0.98, 0.28, 0.24)
 	elif _ai_highest_state in ["AlertedSearching", "Investigating"]:
-		st_label = "ALERT SEARCHING"
+		st_label = "! ALERT SEARCHING"
 		st_col = Color(0.98, 0.58, 0.22)
 	elif _ai_highest_state == "Curious" or _ai_max_suspicion >= 0.15:
-		st_label = "SUSPICIOUS (%.0f%%)" % clampf(_ai_max_suspicion * 100.0, 0.0, 100.0)
+		st_label = "? SUSPICIOUS (%.0f%%)" % clampf(_ai_max_suspicion * 100.0, 0.0, 100.0)
 		st_col = Color(0.98, 0.82, 0.28)
 	var ghillie_badge: String = ""
 	if ServiceRegistry != null and ServiceRegistry.has_service(&"tactical_gear"):
@@ -807,6 +893,9 @@ func apply_accessibility_settings(prof: AccessibilityProfile) -> void:
 	subtitles_enabled = prof.subtitles_enabled
 	show_speaker_tags = prof.show_speaker_tags
 	show_wind_hint = prof.show_wind_hint
+	_reduced_motion = prof.reduced_motion
+	if ping_wheel != null:
+		ping_wheel.apply_accessibility_settings(prof)
 	_subtitle_label.add_theme_font_size_override("font_size", prof.subtitle_font_size)
 	_subtitle_panel.modulate = Color(1.0, 1.0, 1.0, prof.subtitle_bg_opacity)
 	if not subtitles_enabled:
@@ -830,6 +919,12 @@ func set_cutscene_hidden(hidden: bool) -> void:
 		_crosshair_layer.visible = _crosshair_visible and not hidden
 	if _toast_wrap != null and hidden:
 		_toast_wrap.visible = false
+	if _drone_status_panel != null:
+		_drone_status_panel.visible = _drone_active and not hidden
+	if _breath_pulse_ring != null:
+		_breath_pulse_ring.visible = _breath_holding and not hidden
+	if ping_wheel != null and hidden:
+		ping_wheel.close_wheel()
 	dope_card.visible = dope_visible and not hidden
 
 
@@ -870,6 +965,31 @@ func get_objectives_text() -> String:
 	return _objectives_label.text if (_objectives_label != null and _objectives_panel != null and _objectives_panel.visible) else ""
 
 
+func _on_player_injury_updated(zone: String, severity: float, bleeding_dps: float, lives_remaining: int) -> void:
+	_bleeding_dps = maxf(bleeding_dps, 0.0)
+	_lives_remaining = maxi(lives_remaining, 0)
+	if severity > 0.01:
+		_active_injuries[zone.to_upper()] = clampf(severity, 0.0, 1.0)
+	else:
+		_active_injuries.erase(zone.to_upper())
+	if _injury_status_label == null:
+		return
+	if _active_injuries.is_empty() and _bleeding_dps <= 0.01:
+		_injury_status_label.visible = false
+		return
+	var parts: Array[String] = []
+	for z: Variant in _active_injuries.keys():
+		parts.append("%s %d%%" % [str(z), int(round(float(_active_injuries[z]) * 100.0))])
+	var bleed_txt: String = " | BLEED %.1f/s" % _bleeding_dps if _bleeding_dps > 0.01 else ""
+	_injury_status_label.text = "TRAUMA: %s%s | LIVES %d" % [", ".join(parts), bleed_txt, _lives_remaining]
+	_injury_status_label.add_theme_color_override("font_color", Color(0.98, 0.30, 0.24) if _bleeding_dps > 0.01 else Color(0.98, 0.72, 0.26))
+	_injury_status_label.visible = true
+
+
+func get_injury_status_text() -> String:
+	return _injury_status_label.text if (_injury_status_label != null and _injury_status_label.visible) else ""
+
+
 func _on_dialogue_line_started(_cue_id: String, speaker: String, text: String, _dur: float) -> void:
 	_build_clusters()
 	if not subtitles_enabled:
@@ -901,3 +1021,124 @@ func _on_bullet_cam_started(_impact: Vector3, _dist: float) -> void:
 
 func _on_bullet_cam_finished(_cancelled: bool) -> void:
 	set_cutscene_hidden(false)
+
+
+func update_drone_hud_status(
+	active: bool,
+	battery_pct: float,
+	altitude_m: float,
+	marked_count: int = 0,
+	optic_mode: String = "DAYLIGHT"
+) -> void:
+	_build_clusters()
+	_drone_active = active
+	_drone_battery_pct = clampf(battery_pct, 0.0, 100.0)
+	_drone_altitude_m = maxf(altitude_m, 0.0)
+	_drone_marked_count = maxi(marked_count, 0)
+	_drone_optic_mode = optic_mode.to_upper() if not optic_mode.strip_edges().is_empty() else "DAYLIGHT"
+	if _drone_status_panel == null or _drone_status_label == null:
+		return
+	if not _drone_active:
+		_drone_status_panel.visible = false
+		_drone_status_label.text = ""
+		return
+	var bat_col := Color(0.42, 0.90, 0.98, 1.0)
+	if _drone_battery_pct <= 15.0:
+		bat_col = Color(0.98, 0.28, 0.24, 1.0)
+	elif _drone_battery_pct <= 35.0:
+		bat_col = Color(0.98, 0.78, 0.24, 1.0)
+	_drone_status_label.text = "UAV [%s] | BAT %d%% | ALT %.0fm | TAGGED %d" % [
+		_drone_optic_mode,
+		int(round(_drone_battery_pct)),
+		_drone_altitude_m,
+		_drone_marked_count,
+	]
+	_drone_status_label.add_theme_color_override("font_color", bat_col)
+	_drone_status_panel.visible = not is_cutscene_hidden
+
+
+func get_drone_hud_text() -> String:
+	return _drone_status_label.text if (_drone_status_label != null and _drone_status_panel != null and _drone_status_panel.visible) else ""
+
+
+func is_drone_hud_visible() -> bool:
+	return _drone_status_panel != null and _drone_status_panel.visible
+
+
+func update_breath_hold_pulse(holding: bool, stamina_pct: float, heart_rate_bpm: float) -> void:
+	_build_clusters()
+	_breath_holding = holding
+	_breath_stamina_pct = clampf(stamina_pct, 0.0, 100.0)
+	_breath_heart_rate_bpm = clampf(heart_rate_bpm, 40.0, 200.0)
+	if not _breath_holding:
+		_breath_phase_rad = 0.0
+	if _breath_pulse_ring != null:
+		_breath_pulse_ring.visible = _breath_holding and not is_cutscene_hidden
+		if _breath_pulse_ring.visible:
+			_breath_pulse_ring.queue_redraw()
+
+
+func set_reduced_motion(enabled: bool) -> void:
+	_reduced_motion = enabled
+	if enabled:
+		_breath_phase_rad = 0.0
+	if ping_wheel != null:
+		ping_wheel.set_reduced_motion(enabled)
+
+
+func toggle_ping_wheel(force_open: Variant = null, center_pos: Vector2 = Vector2.ZERO) -> bool:
+	_build_clusters()
+	if ping_wheel == null:
+		return false
+	var target_open: bool = (not ping_wheel.is_wheel_open()) if force_open == null else bool(force_open)
+	if target_open and not is_cutscene_hidden:
+		ping_wheel.open_wheel(center_pos)
+	else:
+		ping_wheel.close_wheel()
+	return ping_wheel.is_wheel_open()
+
+
+func get_ping_wheel() -> PingWheelOverlay:
+	_build_clusters()
+	return ping_wheel
+
+
+func get_breath_hold_state() -> Dictionary:
+	var pulse_wave: float = 0.0 if _reduced_motion else (0.5 + 0.5 * sin(_breath_phase_rad))
+	var stam_frac: float = clampf(_breath_stamina_pct / 100.0, 0.0, 1.0)
+	var base_alpha: float = 0.0 if not _breath_holding else lerpf(0.28, 0.72, 1.0 - stam_frac)
+	var pulse_alpha: float = clampf(base_alpha + (0.0 if not _breath_holding else pulse_wave * 0.16), 0.0, 0.90)
+	var radius_px: float = lerpf(42.0, 62.0, stam_frac) + (0.0 if not _breath_holding else pulse_wave * 4.0)
+	return {
+		"holding": _breath_holding,
+		"stamina_pct": _breath_stamina_pct,
+		"heart_rate_bpm": _breath_heart_rate_bpm,
+		"pulse_alpha": snappedf(pulse_alpha, 0.001),
+		"ring_radius_px": snappedf(radius_px, 0.1),
+		"reduced_motion": _reduced_motion,
+	}
+
+
+func _draw_breath_hold_ring() -> void:
+	if not _breath_holding or _breath_pulse_ring == null:
+		return
+	var vp_size: Vector2 = Vector2(1280.0, 720.0) if DisplayServer.get_name() == "headless" else _breath_pulse_ring.get_viewport_rect().size
+	if vp_size.y <= 0.0:
+		vp_size = Vector2(1280.0, 720.0)
+	var st: Dictionary = get_breath_hold_state()
+	var c: Vector2 = vp_size * 0.5
+	var r: float = float(st["ring_radius_px"])
+	var stam_frac: float = clampf(_breath_stamina_pct / 100.0, 0.0, 1.0)
+	var ring_col := Color(0.55, 0.92, 0.78, float(st["pulse_alpha"])) if stam_frac > 0.35 else Color(0.98, 0.42, 0.28, float(st["pulse_alpha"]))
+	_breath_pulse_ring.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * stam_frac, 40, ring_col, 2.2)
+
+
+func _on_recon_drone_state_changed(active: bool, battery_pct: float, altitude_m: float, optic_mode: String) -> void:
+	if not active:
+		_drone_marked_count = 0
+	update_drone_hud_status(active, battery_pct, altitude_m, _drone_marked_count, optic_mode)
+
+
+func _on_recon_target_surveilled(_target_key: String, source: String, _world_pos: Vector3) -> void:
+	if _drone_active and source.begins_with("recon_drone"):
+		update_drone_hud_status(_drone_active, _drone_battery_pct, _drone_altitude_m, _drone_marked_count + 1, _drone_optic_mode)

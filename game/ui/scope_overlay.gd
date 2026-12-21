@@ -100,6 +100,25 @@ func configure_pip_mode(enabled: bool, world_parent: Node3D = null) -> void:
 		_pip_display.visible = false
 
 
+func apply_quality_tier(tier_idx: int) -> Dictionary:
+	_build_layers()
+	var idx: int = clampi(tier_idx, 0, int(QualityAdapter.Tier.MOBILE_BATTERY))
+	var pip_sizes := [512, 384, 256, 0, 0]
+	var pip_dim: int = int(pip_sizes[idx])
+	var grain_on: bool = idx <= int(QualityAdapter.Tier.MEDIUM)
+	if _lens_mat != null:
+		_lens_mat.set_shader_parameter("enable_grain", 1.0 if grain_on else 0.0)
+	if _pip_viewport != null and pip_dim > 0:
+		_pip_viewport.size = Vector2i(pip_dim, pip_dim)
+	if pip_dim == 0 and _pip_display != null:
+		_pip_display.visible = false
+	return {
+		"tier": idx,
+		"pip_resolution": pip_dim,
+		"grain_enabled": grain_on,
+	}
+
+
 func set_optic_mode(mode: int) -> void:
 	optic_mode = posmod(mode, 3)
 	_build_layers()

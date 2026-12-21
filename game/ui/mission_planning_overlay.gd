@@ -236,5 +236,17 @@ func _refresh_board() -> void:
 
 	var notes: Array = rd.get("dynamic_intel", [])
 	_intel_label.text = "INTEL: " + (" | ".join(notes) if not notes.is_empty() else "Standard Garrison Alertness")
+	if m.phases.size() > 0 or m.branches.size() > 0 or m.vantage_points.size() > 0:
+		_intel_label.text += "\nPhases: %d | Branches: %d | Vantage Nests: %d" % [m.phases.size(), m.branches.size(), m.vantage_points.size()]
 	var advs: Array = rd.get("advisories", [])
 	_advisory_label.text = "ADVISORY: " + (" ".join(advs) if not advs.is_empty() else "Balanced Stealth / Ballistic Profile")
+
+
+func set_tactical_intel_summary(phases_count: int, branches_count: int, vantage_names: Array[String]) -> void:
+	_build_ui()
+	var v_txt: String = ", ".join(vantage_names) if not vantage_names.is_empty() else "Standard Insertion"
+	_intel_label.text = "Phases: %d | Branches: %d | Vantages: %s" % [maxi(phases_count, 0), maxi(branches_count, 0), v_txt]
+
+
+func get_tactical_intel_text() -> String:
+	return _intel_label.text if _intel_label != null else ""

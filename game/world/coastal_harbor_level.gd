@@ -14,7 +14,8 @@ const CONTAINER_SCENE_PATH := "res://assets/props/prop_shipping_container_v1.glb
 const RADAR_DISH_SCENE_PATH := "res://assets/environments/env_radar_dish_v1.glb"
 const BARRIER_SCENE_PATH := "res://assets/props/prop_concrete_barrier_v1.glb"
 const CRATES_SCENE_PATH := "res://assets/props/prop_supply_crates_v1.glb"
-const BOULDER_SCENE_PATH := "res://assets/props/prop_mossy_boulder_v1.glb"
+const FUEL_TANK_SCENE_PATH := "res://assets/props/prop_maritime_fuel_tank_v1.glb"
+const BASALT_BOULDER_SCENE_PATH := "res://assets/props/prop_coastal_basalt_boulder_v1.glb"
 
 const PIER_XZ := Vector2(4.0, -128.0)
 const RADAR_XZ := Vector2(14.0, -172.0)
@@ -27,6 +28,7 @@ var north_headland_chunk: TerrainChunkBuilder = null
 var horizon_vista: HorizonVistaRing = null
 var water_body_controller: WaterBodyController = null
 var streaming_controller: WorldLodAndStreamingController = null
+var occlusion_culler: OcclusionCullerBuilder = null
 var pbr_library: PbrMaterialLibrary = PbrMaterialLibrary.new()
 
 var world_environment: WorldEnvironment = null
@@ -46,6 +48,7 @@ var ai_lod_scheduler: AiLodScheduler = null
 var pier_node: Node3D = null
 var lighthouse_node: Node3D = null
 var lighthouse_beacon_light: OmniLight3D = null
+var lighthouse_gallery_zone: InteriorExposureZone = null
 var radar_dish_node: Node3D = null
 var radar_hit_zone: HitZoneTarget = null
 var fuel_depot_node: Node3D = null
@@ -53,6 +56,7 @@ var fuel_hit_zone: HitZoneTarget = null
 var exfil_beacon: MeshInstance3D = null
 var exfil_light: OmniLight3D = null
 var placed_containers: Array[Node3D] = []
+var basalt_boulders_mm: MultiMeshInstance3D = null
 var garrison_agents: Array[TacticalNpcAgent] = []
 var warmup_materials: Array[Material] = []
 var live_player_ref: PlayerController = null
@@ -300,6 +304,12 @@ func _build_harbor_architecture_and_objectives() -> void:
 		lighthouse_beacon_light.light_energy = 2.6
 		lighthouse_beacon_light.omni_range = 42.0
 		lighthouse_node.add_child(lighthouse_beacon_light)
+		lighthouse_gallery_zone = InteriorExposureZone.new()
+		lighthouse_gallery_zone.name = "HarborLighthouseGalleryZone"
+		lighthouse_gallery_zone.zone_id = "harbor_lighthouse_gallery"
+		lighthouse_gallery_zone.zone_size = Vector3(4.2, 3.2, 4.2)
+		lighthouse_gallery_zone.position = Vector3(LIGHTHOUSE_XZ.x, lh_y + 10.6, LIGHTHOUSE_XZ.y)
+		add_child(lighthouse_gallery_zone)
 
 	# 3. ISO 20-ft Shipping Containers grounded on dry dockyard shoreline pads
 	var cont_specs := [
@@ -320,6 +330,13 @@ func _build_harbor_architecture_and_objectives() -> void:
 	# Overwatch ridge cover at spawn
 	_instantiate_glb(BARRIER_SCENE_PATH, "HarborOverwatchBarrier", Vector3(0.0, sample_harbor_height_at(0.0, -4.5), -4.5), 0.0)
 	_instantiate_glb(CRATES_SCENE_PATH, "HarborSpawnCrates", Vector3(-3.2, sample_harbor_height_at(-3.2, -2.5), -2.5), -14.0)
+	occlusion_culler = OcclusionCullerBuilder.new()
+	occlusion_culler.name = "CoastalOcclusionCuller"
+	add_child(occlusion_culler)
+	if lighthouse_node != null:
+		occlusion_culler.add_box_occluder_for_node(lighthouse_node, 0.80, 2.0)
+	for c_node: Node3D in placed_containers:
+		occlusion_culler.add_box_occluder_for_node(c_node, 0.88, 2.0)
 
 	# 4. Destructible Objective #1: Coastal Surveillance Radar Dish + CoastalRadarHitZone
 	var rad_y: float = sample_harbor_height_at(RADAR_XZ.x, RADAR_XZ.y)
@@ -346,8 +363,8 @@ func _build_harbor_architecture_and_objectives() -> void:
 		radar_hit_zone.eliminated.connect(_on_sabotage_target_destroyed)
 		radar_dish_node.add_child(radar_hit_zone)
 
-	# 5. Destructible Objective #2: Pressurized Maritime Fuel Depot + FuelDepotHitZone on pierhead
-	fuel_depot_node = _instantiate_glb(CRATES_SCENE_PATH, "PierFuelDepot", Vector3(PIER_XZ.x, WATER_SURFACE_Y + 1.42, PIER_XZ.y), 90.0, Vector3(1.5, 1.5, 1.5))
+	# 5. Destructible Objective #2: Pressurized Maritime Fuel Depot + FuelDepotHitZone on pierhead (P30.3 Blender asset)
+	fuel_depot_node = _instantiate_glb(FUEL_TANK_SCENE_PATH, "PierFuelDepot", Vector3(PIER_XZ.x, WATER_SURFACE_Y + 1.42, PIER_XZ.y), 90.0, Vector3.ONE)
 	if fuel_depot_node != null:
 		fuel_depot_node.set_meta("ballistic_material", "ar500_steel")
 		var fuel_body := StaticBody3D.new()
@@ -431,6 +448,66 @@ func _build_coastal_foliage_and_birds() -> void:
 	for wmat: Material in wildlife_flocks.warmup_materials:
 		if not warmup_materials.has(wmat):
 			warmup_materials.append(wmat)
+
+	# Batched columnar coastal basalt boulders framing fjord headland & shoreline (1 draw call)
+	if ResourceLoader.exists(BASALT_BOULDER_SCENE_PATH):
+		var b_scene := ResourceLoader.load(BASALT_BOULDER_SCENE_PATH) as PackedScene
+		var b_mesh: Mesh = _extract_first_lod0_mesh(b_scene)
+		if b_mesh != null:
+			var wet_basalt_mat: StandardMaterial3D = pbr_library.get_standard_material("mat_wet_basalt")
+			if wet_basalt_mat != null:
+				if b_mesh.get_surface_count() > 0:
+					b_mesh.surface_set_material(0, wet_basalt_mat)
+				if not warmup_materials.has(wet_basalt_mat):
+					warmup_materials.append(wet_basalt_mat)
+			for si: int in range(b_mesh.get_surface_count()):
+				var smat: Material = b_mesh.surface_get_material(si)
+				if smat != null and not warmup_materials.has(smat):
+					warmup_materials.append(smat)
+			basalt_boulders_mm = MultiMeshInstance3D.new()
+			basalt_boulders_mm.name = "CoastalBasaltBouldersMultiMesh"
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = b_mesh
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 30051
+			var xforms: Array[Transform3D] = []
+			for _k: int in range(22):
+				var side: float = -1.0 if (rng.randf() < 0.5) else 1.0
+				var bx: float = side * rng.randf_range(16.0, 56.0)
+				var bz: float = rng.randf_range(-248.0, -32.0)
+				var by: float = maxf(sample_harbor_height_at(bx, bz), WATER_SURFACE_Y - 0.15)
+				var sc: float = rng.randf_range(0.95, 2.2)
+				var b_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.25), sc))
+				xforms.append(Transform3D(b_basis, Vector3(bx, by - 0.18, bz)))
+			mm.instance_count = xforms.size()
+			for idx: int in range(xforms.size()):
+				mm.set_instance_transform(idx, xforms[idx])
+			basalt_boulders_mm.multimesh = mm
+			add_child(basalt_boulders_mm)
+			if streaming_controller != null:
+				streaming_controller.register_visibility_node(basalt_boulders_mm, 240.0, 20.0)
+
+
+func _extract_first_lod0_mesh(scene: PackedScene) -> Mesh:
+	if scene == null:
+		return null
+	var root := scene.instantiate()
+	if root == null:
+		return null
+	var out_m: Mesh = null
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c: Node in n.get_children():
+			stack.append(c)
+		if n is MeshInstance3D:
+			var up: String = n.name.to_upper()
+			if not ("LOD" in up and not "LOD0" in up) and not ("COL" in up):
+				out_m = (n as MeshInstance3D).mesh
+				break
+	root.free()
+	return out_m
 
 
 func _build_navigation_and_cover() -> void:

@@ -179,7 +179,24 @@ func show_outcome(outcome: Dictionary) -> void:
 	]
 	var flags: PackedStringArray = outcome.get("consequence_flags", PackedStringArray())
 	_flags_label.text = "World Flags: " + (", ".join(flags) if not flags.is_empty() else "None recorded")
+	if outcome.has("medals_earned") or outcome.has("credits_earned") or outcome.has("career_kpis"):
+		set_career_and_medals_summary(
+			outcome.get("medals_earned", []),
+			int(outcome.get("credits_earned", 0)),
+			outcome.get("career_kpis", {}) as Dictionary
+		)
 	toggle_debrief(true)
+
+
+func set_career_and_medals_summary(medals: Array, credits_earned: int, kpis: Dictionary) -> void:
+	_build_ui()
+	var m_strs: Array[String] = []
+	for mv: Variant in medals:
+		m_strs.append(str(mv))
+	var medal_txt: String = ", ".join(m_strs) if not m_strs.is_empty() else "None"
+	var acc_pct: float = float(kpis.get("accuracy_pct", 0.0))
+	var long_m: float = float(kpis.get("longest_kill_m", 0.0))
+	_career_label.text += "\nMedals: %s | Credits: +%d | Accuracy: %.1f%% | Longest: %.0f m" % [medal_txt, credits_earned, acc_pct, long_m]
 
 
 func get_career_text() -> String:

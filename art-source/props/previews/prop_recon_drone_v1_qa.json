@@ -1,0 +1,23 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\props\\prop_recon_drone_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 4,
+  "materials_checked": [
+    "MAT_Drone_CarbonMatte",
+    "MAT_Drone_EoIrLens",
+    "MAT_Drone_OliveComposite",
+    "MAT_Drone_RotorTip"
+  ],
+  "triangles": {
+    "LOD0": 1092,
+    "LOD1": 600,
+    "LOD2": 326,
+    "LOD3": 0,
+    "COLLISION": 12,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 3500,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

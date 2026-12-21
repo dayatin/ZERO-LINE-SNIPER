@@ -179,6 +179,9 @@ func configure_for_biome(biome: TerrainBiomeSpec) -> void:
 	elif biome.id == "coastal_wetland" or biome.id == "coastal_harbor":
 		max_ridge_height_m = 280.0
 		snowline_m = 380.0
+	elif biome.id == "subarctic_snow":
+		max_ridge_height_m = 520.0
+		snowline_m = 95.0
 	else:
 		max_ridge_height_m = 470.0
 		snowline_m = 215.0

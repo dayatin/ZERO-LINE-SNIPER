@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_wet_basalt",
+  "title": "Sea-Spray Wet Coastal Columnar Basalt",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_wet_basalt.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_wet_basalt\\mat_wet_basalt_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_wet_basalt\\mat_wet_basalt_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_wet_basalt\\mat_wet_basalt_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 96,
+    "albedo_srgb_max": 162,
+    "ao_min": 0.659,
+    "ao_max": 1.0,
+    "roughness_min": 0.227,
+    "roughness_max": 0.588,
+    "metallic_mean": 0.02,
+    "normal_z_min": 0.855,
+    "normal_z_mean": 0.973
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

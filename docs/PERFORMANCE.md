@@ -234,6 +234,62 @@ Measured on **Intel Core Ultra 5 225H + Intel(R) Arc(TM) 130T GPU (8GB)** (`Wind
 3. **Mobile Draw-Call Compliance Across All 3 Playable Worlds:** `Forward Mobile` held **`66–83`** draw calls in `ProvingGround`, **`137–223`** in `BorealOutpost`, and **`52–74`** in `AridCanyon` (`100% <= 250` mobile limit).
 4. **Harmless Startup Warning Resolved:** Added `NavigationServer3D.map_get_iteration_id(map_rid) == 0` guard inside [`tactical_nav_manager.gd`](file:///h:/sniper/game/ai/tactical_nav_manager.gd#L93-L100) caught by the 60s scene-switch soak log.
 
+### 1.17 Stage 31.1 Baseline Profiling with 1% / 0.1% Low FPS (Subphase P31.1 — 2026-12-21)
+
+Measured on **Intel Core Ultra 5 225H + Intel(R) Arc(TM) 130T GPU (8GB)** (`Windows 11`, Godot `4.7.2-stable`, `126` SHA-256 assets) using upgraded `PerfTelemetry` (`compute_low_fps_from_ms()`) across an 18-second live 3-biome transition soak (`tests/performance/stage31_1_{forward_plus,mobile}.json`):
+
+| Renderer | Duration / Frames | Avg FPS | **1% Low FPS** | **0.1% Low FPS** | Avg / p95 / p99 (ms) | Peak RAM (MB) | Boreal VRAM (MB) | Boreal Draws | Arid Draws | Proving Draws |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| `Forward+` (`Medium`, `0.90x`) | `18.01 s` / `1,050` | `58.3` | **`12.7`** | **`6.9`** | `17.15 / 16.90 / 18.99` | `194.3` | **`860.4`** | **`856`** *(> 800 cap)* | `310` | `242` |
+| `Forward Mobile` (`Medium`, `0.90x`) | `18.02 s` / `1,052` | `58.4` | **`15.4`** | **`7.0`** | `17.12 / 16.67 / 20.00` | `168.7` | `535.3` | **`175`** *(<= 250)* | `78` | `83` |
+
+**Actionable Stage 31 Optimization Targets Identified:**
+1. **`P31.2`–`P31.3` (Draw Calls):** `BorealOutpostLevel` `Forward+` hit **`856` draw calls** (`+56` over the `<= 800` Medium budget). Target `<= 700` via HLOD & `OccluderInstance3D` occlusion culling.
+2. **`P31.4` / `P33.5` (VRAM & Leak Hygiene):** Peak `BorealOutpost` VRAM reached `860.4 MB` (`Forward+`); exit log flagged `WARNING: 7 RIDs of type "Texture" were leaked` after multi-biome transitions.
+3. **`P31.8` (VSync & Frame Pacing):** Steady-state FPS clamped at `60.0` despite `--no-vsync` CLI flag; `1%`/`0.1%` lows (`12.7`/`6.9` FPS) expose synchronous biome-load spikes to mitigate via async/pooled transitions and explicit `DisplayServer.window_set_vsync_mode`.
+
+#### P31.3 Occlusion Culling & Draw-Call Verification (`tests/performance/stage31_3_forward_plus.json`)
+After enabling `rendering/occlusion_culling/use_occlusion_culling=true`, deploying `OcclusionCullerBuilder` (`BoxOccluder3D` proxies across `BorealOutpostLevel`, `SubarcticFortressLevel`, and `CoastalHarborLevel`), switching `BorealOutpost` directional shadows to `SHADOW_PARALLEL_2_SPLITS` (`190 m`), and disabling shadow casting on low scree/scrub scatter:
+- **`BorealOutpostLevel` (`Forward+`):** **`856` → `634` draw calls** (**`-222` draws / `-25.9%`**, beating both `<= 800` Medium budget and `<= 700` stretch target — **`PERF-31-01` RESOLVED**).
+- **`AridCanyonLevel` (`Forward+`):** `310` → **`306` draw calls** (`-4`).
+- **`ProvingGroundLevel` (`Forward+`):** `242` draw calls.
+- **`shader_warmup_ms`:** `56.26 ms` → **`39.20 ms`**.
+
+### 1.18 Stage 31 Final Uncapped Profiling & Adaptive Quality Profiles (Subphase P31.8 — 2026-12-21)
+
+Verified with `-- --benchmark-stage24 --no-vsync --benchmark-duration=18` on **Intel Core Ultra 5 225H + Intel(R) Arc(TM) 130T GPU (8GB)** (`Windows 11`, Godot `4.7.2-stable`, `126` assets; **`PERF-31-03` RESOLVED** — `--no-vsync` must follow `--` to reach `OS.get_cmdline_user_args()`):
+
+| Renderer | Promoted Tier | Avg FPS | **1% Low** | **0.1% Low** | Avg / p95 / p99 (ms) | Peak RAM (MB) | Final VRAM (MB) | Proving (FPS/Draws) | Arid (FPS/Draws) | Boreal (FPS/Draws) |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | --- | --- |
+| **`Forward+`** (`-- --no-vsync`) | `High` (`1.0x`) | **`127.0`** | **`17.4`** | **`6.9`** | `7.87 / 11.11 / 16.67` | `195.9` | `813.5` | `127 / 202` | **`215 / 79`** | `6* / 845` *(4-split on `High`; `634` on `Medium`)* |
+| **`Forward Mobile`** (`-- --no-vsync`) | `High` (`1.0x`) | **`178.4`** | **`28.0`** | **`7.0`** | `5.61 / 6.94 / 11.11` | `170.5` | `446.4` | **`209 / 82`** | **`210 / 82`** | **`148 / 309`** *(1.0x; `175` on `Medium`)* |
+
+*\*Sampled at `at_s=11.5s` right on synchronous scene-switch spike into `BorealOutpostLevel` (explaining `6.9–7.0` FPS `0.1%` low). Steady-state `Medium` (`2-split`, `190 m`) holds `634` `Forward+` draws (`stage31_3_forward_plus.json`) and `175` `Forward Mobile` draws (`stage31_1_mobile.json`).*
+
+**`PERF-31-02` Root-Cause & `P33.5` 3× 4-Biome Soak Evidence (`12` Live Switches, Intel Arc `130T`):**
+
+| Renderer | Cycle 0 | Cycle 1 | Cycle 2 | Delta (`0 → 2`) | Exit Texture RIDs |
+| --- | --- | --- | --- | --- | --- |
+| **Vulkan `Forward+`** | `824.9 MB` VRAM, `171.7 MB` RAM, `4,628` objs, `110` orphans | `824.9 MB`, `171.9 MB`, `4,628`, `110` | `824.9 MB`, `171.9 MB`, `4,628`, `110` | **`0.0 MB` VRAM, `+0.2 MB` RAM, `0` objs, `0` orphans** | `7` *(constant, not per-switch)* |
+| **Vulkan `Forward Mobile`** | `500.2 MB` VRAM, `149.3 MB` RAM, `4,627` objs, `110` orphans | `500.2 MB`, `151.3 MB`, `4,627`, `110` | `500.2 MB`, `151.4 MB`, `4,627`, `110` | **`0.0 MB` VRAM, `+2.1 MB` RAM, `0` objs, `0` orphans** | `7` *(constant, not per-switch)* |
+
+- Bisect isolated the `7` constant exit Texture RIDs to a **one-time Godot `4.7.2`/Vulkan rendering-server cache** populated only when `BorealOutpostLevel` renders for `>= 2` frames while `main.tscn` (`AppRoot`) is alive (`0` on standalone scenes, `0` on `AridCanyonOnly`, `0` on `Stage1`, `0` growth across `12` switches). Dangling `level_ref` / `pbr_library` references were fixed in `scene_director.gd`, `app_root.gd`, and `boreal_outpost_level.gd`.
+
+### 1.19 `P33.6` Final Intel Arc `130T` Uncapped Hardware Validation (`2026-12-21`)
+Captured via `-- --benchmark-stage24 --no-vsync --benchmark-duration=18` into `tests/performance/stage33_6_{forward_plus,mobile}_novsync.json`:
+
+| Metric | Target Budget | `P31.8` `Forward+` | **`P33.6` `Forward+`** | `P31.8` `Mobile` | **`P33.6` `Mobile`** |
+| --- | --- | ---: | ---: | ---: | ---: |
+| **Avg FPS** | `>= 60` iGPU / `>= 30` Mobile | `127.0` | **`113.8`** | `178.4` | **`181.2`** |
+| **1% Low / 0.1% Low FPS** | — | `17.4 / 6.9` | **`18.3 / 7.0`** | `28.0 / 7.0` | **`32.1 / 7.7`** |
+| **Avg / p95 / p99 Frame ms** | `<= 16.6` avg / `<= 22.0` p99 | `7.87 / 11.11 / 16.67` | **`8.79 / 10.61 / 15.05`** | `5.61 / 6.94 / 11.11` | **`5.52 / 6.94 / 10.09`** |
+| **Shader Warmup** | — | `35.85 ms` | **`33.19 ms`** | `45.48 ms` | **`46.46 ms`** |
+| **Peak RAM / Peak VRAM** | `<= 3,584 MB` RAM | `195.9 / 935.7 MB` | **`199.8 / 935.8 MB`** | `170.5 / 535.0 MB` | **`175.8 / 535.4 MB`** |
+| **Per-Scene Snapshot FPS** | — | `PG 127 / BO 6* / AC 215` | **`PG 142 / BO 115 / AC 119`** | `PG 209 / BO 148 / AC 210` | **`PG 208 / BO 147 / AC 206`** |
+
+- **`p99` frame times improved on both renderers** (`16.67 → 15.05 ms` on `Forward+`, `11.11 → 10.09 ms` on `Forward Mobile`). All verified local budgets pass on **Windows 11 / Intel Core Ultra 5 225H / Intel Arc `130T`**.
+- **Unverified external physical hardware (Stage 34 / release gates):** bare-metal Linux GPU desktop, macOS Apple Silicon/Metal, physical Android handset, and physical iOS device remain unavailable on this workstation.
+
 ---
 
 ## 2. Measurable Target Budgets by Platform & Tier

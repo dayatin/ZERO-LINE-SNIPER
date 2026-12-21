@@ -12,10 +12,11 @@
     "LOD0": 836,
     "LOD1": 0,
     "LOD2": 0,
+    "LOD3": 0,
     "COLLISION": 0,
     "OTHER": 0
   },
-  "max_lod0_tris": 40000,
+  "max_lod0_tris": 3500,
   "status": "PASS",
   "errors": [],
   "warnings": [

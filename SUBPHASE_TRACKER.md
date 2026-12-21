@@ -208,3 +208,78 @@
 | **25** | 25B | **25.2** | Deeper Tactical Gear: Ghillie Concealment, Thermal/NVG Optic Mode, Ballistic Weather Meter & Field Gadgets | 25.1 | `COMPLETED` | `2.50 h / 0.95 h` | `~2.30 h / 0.90 h` | `29k / 48k` (~32.5k) | Approved |
 | **25** | 25C | **25.3** | Real-Time Co-Op Spotter Networking (`ENetMultiplayerPeer` LAN/Loopback Peer Session & Live Target/DOPE Sync) | 25.2 | `COMPLETED` | `2.60 h / 0.95 h` | `~2.25 h / 0.85 h` | `30k / 48k` (~28.5k) | Approved |
 | **25** | 25D | **25.4** | Third Playable Campaign Biome (`Coastal Fjord Harbor` / `Op Cold Tide`), Blender Maritime Props & `v3.1.0` Validation | 25.3 | `COMPLETED` | `3.10 h / 1.15 h` | `~2.75 h / 1.00 h` | `34k / 52k` (~36.0k) | Approved |
+
+---
+
+## Program H — v3.2+ Master Enhancement & Production-Readiness Roadmap (Stages 26–35, Synced with `SUBPHASE_TRACKER.json`)
+
+> **Policy:** Stages 0–25 (`v1.0.0`–`v3.1.0` @ `1fb8d62`, `613/613` tests, `109/109` SHA-256 assets) remain 100% preserved. Execution proceeds strictly ONE subphase at a time with pre-approved complexity/time/token budgets (`70%`/`85%`/`100%` hard controls) and explicit user approval gates. Stage 35 (Co-Op v2 & Extensible Content) executes after Stage 32 and prior to Stage 33 QA.
+
+| Stage | Phase | Subphase | Name | Cmplx | Dependencies | Status | Est. Eng / Max Elap | Actual Effort | Est. / Max Tokens (Reserve) | Approval Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **26** | 26A | **P26.1** | Existing gameplay/mission gap audit | `S` | 25.4 | `COMPLETED` | `55 min / 45 min` | ~21 min / ~15 min (`~16.5k` est.) | `20k / 28k` (`+20%`) | Approved |
+| **26** | 26B | **P26.2** | Advanced mission architecture | `L` | P26.1 | `COMPLETED` | `165 min / 95 min` | ~32 min / ~22 min (`~22.5k` est.) | `38k / 52k` (`+22%`) | Approved |
+| **26** | 26C | **P26.3** | Multi-stage campaigns, objectives and orchestration | `M` | P26.2 | `COMPLETED` | `125 min / 75 min` | ~28 min / ~20 min (`~21.0k` est.) | `32k / 44k` (`+20%`) | Approved |
+| **26** | 26D | **P26.4** | Dynamic vantage points, stealth movement and repositioning | `M` | P26.2 | `COMPLETED` | `130 min / 80 min` | ~24 min / ~17 min (`~19.5k` est.) | `33k / 46k` (`+20%`) | Approved |
+| **26** | 26E | **P26.5** | Branching missions, adaptive scenarios and consequences | `L` | P26.3, P26.4 | `COMPLETED` | `160 min / 95 min` | ~25 min / ~18 min (`~20.5k` est.) | `37k / 50k` (`+22%`) | Approved |
+| **26** | 26F | **P26.6** | Mission failure, checkpoints, recovery and replay | `M` | P26.2, P26.5 | `COMPLETED` | `135 min / 80 min` | ~29 min / ~21 min (`~22.0k` est.) | `34k / 46k` (`+20%`) | Approved |
+| **26** | 26G | **P26.7** | Dedicated Chapter III Subarctic Fortress and Chapter IV linkage | `XL` | P26.3 | `COMPLETED` | `220 min / 120 min` | ~52 min / ~34 min (`~35.0k` est.) | `48k / 66k` (`+25%`) | Approved |
+| **26** | 26H | **P26.8** | Reconnaissance drone, surveillance and intelligence database | `L` | P26.4, P26.6 | `COMPLETED` | `155 min / 90 min` | ~26 min / ~18 min (`~21.5k` est.) | `36k / 50k` (`+22%`) | Approved |
+| **27** | 27A | **P27.1** | Player profile and progression architecture | `M` | P26.6 | `COMPLETED` | `110 min / 70 min` | ~26 min / ~19 min (`~20.5k` est.) | `29k / 40k` (`+20%`) | Approved |
+| **27** | 27B | **P27.2** | XP, ranks, rewards, medals and achievements | `M` | P27.1 | `COMPLETED` | `115 min / 70 min` | ~22 min / ~16 min (`~19.0k` est.) | `30k / 42k` (`+20%`) | Approved |
+| **27** | 27C | **P27.3** | Perks, skills and abilities | `L` | P27.1, P27.2 | `COMPLETED` | `150 min / 90 min` | ~24 min / ~17 min (`~20.0k` est.) | `36k / 50k` (`+22%`) | Approved |
+| **27** | 27D | **P27.4** | Equipment economy, customization and unlocks | `L` | P27.2 | `COMPLETED` | `155 min / 90 min` | ~23 min / ~16 min (`~19.5k` est.) | `37k / 50k` (`+22%`) | Approved |
+| **27** | 27E | **P27.5** | Health, injuries, lives and recovery | `L` | P26.6, P27.1 | `COMPLETED` | `160 min / 95 min` | ~26 min / ~19 min (`~21.0k` est.) | `38k / 52k` (`+22%`) | Approved |
+| **27** | 27F | **P27.6** | Career statistics and persistent progression | `S` | P27.2, P27.3, P27.4, P27.5 | `COMPLETED` | `80 min / 55 min` | ~20 min / ~15 min (`~17.5k` est.) | `24k / 34k` (`+18%`) | Approved |
+| **28** | 28A | **P28.1** | AI architecture and gap audit | `S` | P26.4 | `COMPLETED` | `60 min / 45 min` | ~15 min / ~10 min (`~12.0k` est.) | `21k / 30k` (`+18%`) | Approved |
+| **28** | 28B | **P28.2** | Behavior trees, cognitive states and decision-making | `XL` | P28.1 | `COMPLETED` | `210 min / 115 min` | ~38 min / ~26 min (`~26.5k` est.) | `46k / 64k` (`+25%`) | Approved |
+| **28** | 28C | **P28.3** | Patrols, investigation, perception and threat detection | `L` | P28.2 | `COMPLETED` | `155 min / 90 min` | ~22 min / ~16 min (`~18.5k` est.) | `36k / 50k` (`+22%`) | Approved |
+| **28** | 28D | **P28.4** | Cover, flanking, squad coordination and combat | `L` | P28.2, P28.3 | `COMPLETED` | `165 min / 95 min` | ~22 min / ~15 min (`~18.0k` est.) | `38k / 52k` (`+22%`) | Approved |
+| **28** | 28E | **P28.5** | Counter-sniper intelligence and adaptive tactics | `L` | P28.3, P28.4 | `COMPLETED` | `150 min / 85 min` | ~21 min / ~15 min (`~18.0k` est.) | `35k / 48k` (`+22%`) | Approved |
+| **28** | 28F | **P28.6** | Inverse kinematics, animation blending, motion warping and ragdolls | `XL` | P28.2 | `COMPLETED` | `225 min / 120 min` | ~30 min / ~22 min (`~23.0k` est.) | `48k / 68k` (`+28%`) | Approved |
+| **28** | 28G | **P28.7** | Navigation, AI LOD and simulation optimization | `M` | P28.4, P28.5, P28.6 | `COMPLETED` | `120 min / 75 min` | ~20 min / ~14 min (`~17.5k` est.) | `31k / 42k` (`+20%`) | Approved |
+| **29** | 29A | **P29.1** | Wildlife architecture and biome-specific species | `L` | P28.7, P26.7 | `COMPLETED` | `150 min / 85 min` | ~21 min / ~15 min (`~18.0k` est.) | `35k / 48k` (`+22%`) | Approved |
+| **29** | 29B | **P29.2** | Realistic locomotion and animation | `L` | P29.1 | `COMPLETED` | `165 min / 95 min` | ~22 min / ~15 min (`~18.5k` est.) | `38k / 52k` (`+22%`) | Approved |
+| **29** | 29C | **P29.3** | Feeding, drinking, resting and fleeing | `M` | P29.1, P29.2 | `COMPLETED` | `125 min / 75 min` | ~19 min / ~13 min (`~17.0k` est.) | `31k / 42k` (`+20%`) | Approved |
+| **29** | 29D | **P29.4** | Flocking, migration and predator-prey behavior | `M` | P29.3 | `COMPLETED` | `130 min / 80 min` | ~20 min / ~14 min (`~17.5k` est.) | `33k / 45k` (`+20%`) | Approved |
+| **29** | 29E | **P29.5** | Human, wildlife and environmental interactions | `M` | P29.3, P28.3 | `COMPLETED` | `115 min / 70 min` | ~18 min / ~12 min (`~16.5k` est.) | `29k / 40k` (`+20%`) | Approved |
+| **29** | 29F | **P29.6** | Ecosystem simulation optimization | `S` | P29.4, P29.5 | `COMPLETED` | `75 min / 50 min` | ~16 min / ~11 min (`~14.5k` est.) | `23k / 32k` (`+18%`) | Approved |
+| **30** | 30A | **P30.1** | Asset and visual consistency audit | `S` | P29.6 | `COMPLETED` | `65 min / 50 min` | ~14 min / ~10 min (`~13.5k` est.) | `22k / 30k` (`+18%`) | Approved |
+| **30** | 30B | **P30.2** | Anatomically realistic human characters | `XL` | P30.1, P28.6 | `COMPLETED` | `235 min / 125 min` | ~27 min / ~18 min (`~21.5k` est.) | `50k / 70k` (`+28%`) | Approved |
+| **30** | 30C | **P30.3** | Biome, era and faction-specific clothing, weapons and equipment | `XL` | P30.2, P27.4 | `COMPLETED` | `220 min / 120 min` | ~26 min / ~17 min (`~20.5k` est.) | `47k / 66k` (`+25%`) | Approved |
+| **30** | 30D | **P30.4** | Buildings, architecture and interiors | `XL` | P30.1, P26.7 | `COMPLETED` | `230 min / 125 min` | ~24 min / ~15 min (`~19.5k` est.) | `48k / 68k` (`+25%`) | Approved |
+| **30** | 30E | **P30.5** | Terrain, vegetation and environmental assets | `L` | P30.1 | `COMPLETED` | `180 min / 100 min` | ~21 min / ~13 min (`~19.0k` est.) | `40k / 55k` (`+22%`) | Approved |
+| **30** | 30F | **P30.6** | Character, wildlife and vehicle animations | `L` | P30.2, P29.2 | `COMPLETED` | `175 min / 100 min` | ~21 min / ~13 min (`~18.5k` est.) | `39k / 54k` (`+22%`) | Approved |
+| **30** | 30G | **P30.7** | PBR materials, lighting and environmental authenticity | `L` | P30.3, P30.4, P30.5, P30.6 | `COMPLETED` | `165 min / 95 min` | ~18 min / ~12 min (`~18.0k` est.) | `37k / 52k` (`+22%`) | Approved |
+| **31** | 31A | **P31.1** | CPU/GPU profiling and performance baselines | `S` | P30.7 | `COMPLETED` | `75 min / 55 min` | ~16 min / ~11 min (`~15.5k` est.) | `24k / 34k` (`+18%`) | Approved |
+| **31** | 31B | **P31.2** | Hierarchical LOD and visibility management | `L` | P31.1 | `COMPLETED` | `155 min / 90 min` | ~17 min / ~11 min (`~16.5k` est.) | `36k / 50k` (`+22%`) | Approved |
+| **31** | 31C | **P31.3** | Occlusion culling and draw-call optimization | `L` | P31.2 | `COMPLETED` | `160 min / 95 min` | ~18 min / ~12 min (`~17.0k` est.) | `37k / 52k` (`+22%`) | Approved |
+| **31** | 31D | **P31.4** | Texture streaming and memory management | `M` | P31.1 | `COMPLETED` | `125 min / 75 min` | ~15 min / ~10 min (`~16.0k` est.) | `31k / 43k` (`+20%`) | Approved |
+| **31** | 31E | **P31.5** | Baked/dynamic lighting, shadows and global illumination | `M` | P31.3 | `COMPLETED` | `130 min / 80 min` | ~14 min / ~9 min (`~15.0k` est.) | `32k / 44k` (`+20%`) | Approved |
+| **31** | 31F | **P31.6** | Shader, scope, depth-of-field, NVG, thermal and post-processing optimization | `L` | P31.1, P31.5 | `COMPLETED` | `145 min / 85 min` | ~15 min / ~10 min (`~15.5k` est.) | `35k / 48k` (`+22%`) | Approved |
+| **31** | 31G | **P31.7** | Object pooling and simulation scheduling | `M` | P31.1, P28.7 | `COMPLETED` | `115 min / 70 min` | ~13 min / ~8 min (`~14.5k` est.) | `29k / 40k` (`+20%`) | Approved |
+| **31** | 31H | **P31.8** | Adaptive hardware-quality profiles | `M` | P31.2, P31.3, P31.4, P31.5, P31.6, P31.7 | `COMPLETED` | `120 min / 75 min` | ~18 min / ~12 min (`~16.5k` est.) | `31k / 42k` (`+20%`) | Approved |
+| **32** | 32A | **P32.1** | Gameplay UI/UX audit | `XS` | P27.6, P31.8 | `COMPLETED` | `45 min / 35 min` | ~10 min / ~7 min (`~11.5k` est.) | `18k / 25k` (`+15%`) | Approved |
+| **32** | 32B | **P32.2** | Weapon handling and combat feedback | `M` | P32.1, P27.5 | `COMPLETED` | `125 min / 75 min` | ~15 min / ~10 min (`~15.5k` est.) | `31k / 42k` (`+20%`) | Approved |
+| **32** | 32C | **P32.3** | Spatial audio and environmental acoustics | `L` | P30.4, P32.1 | `COMPLETED` | `145 min / 85 min` | ~13 min / ~8 min (`~14.5k` est.) | `35k / 48k` (`+22%`) | Approved |
+| **32** | 32D | **P32.4** | Cinematics, transitions and presentation | `M` | P30.6, P32.3 | `COMPLETED` | `120 min / 75 min` | ~12 min / ~8 min (`~14.0k` est.) | `30k / 42k` (`+20%`) | Approved |
+| **32** | 32E | **P32.5** | Mission briefings and debriefings | `M` | P26.5, P27.2, P32.1 | `COMPLETED` | `115 min / 70 min` | ~12 min / ~8 min (`~14.0k` est.) | `29k / 40k` (`+20%`) | Approved |
+| **32** | 32F | **P32.6** | Accessibility, controls and responsive layouts | `M` | P32.1, P32.5 | `COMPLETED` | `115 min / 70 min` | ~12 min / ~8 min (`~14.0k` est.) | `29k / 40k` (`+20%`) | Approved |
+| **32** | 32G | **P32.7** | Immersion and gameplay polish | `M` | P32.2, P32.3, P32.4, P32.5, P32.6 | `COMPLETED` | `110 min / 65 min` | ~11 min / ~7 min (`~13.5k` est.) | `28k / 38k` (`+20%`) | Approved |
+| **35** | 35A | **P35.1** | Co-Op Spotter v2 (3D avatar, synced weather/wind, ping wheel) | `L` | P32.7, P28.6 | `COMPLETED` | `155 min / 90 min` | ~15 min / ~10 min (`~18.0k` est.) | `36k / 50k` (`+22%`) | Approved |
+| **35** | 35B | **P35.2** | Data-driven mission variations, replay modifiers and extensible content SDK | `M` | P26.5, P32.7 | `COMPLETED` | `125 min / 75 min` | ~14 min / ~9 min (`~16.0k` est.) | `31k / 43k` (`+20%`) | Approved |
+| **33** | 33A | **P33.1** | Functional and regression testing | `M` | P35.1, P35.2 | `COMPLETED` | `120 min / 75 min` | ~11 min / ~7 min (`~14.0k` est.) | `30k / 42k` (`+20%`) | Approved |
+| **33** | 33B | **P33.2** | Ballistics, collision and physics validation | `M` | P33.1 | `COMPLETED` | `110 min / 65 min` | ~11 min / ~7 min (`~13.5k` est.) | `28k / 38k` (`+20%`) | Approved |
+| **33** | 33C | **P33.3** | AI, animation and navigation validation | `M` | P33.1 | `COMPLETED` | `115 min / 70 min` | ~15 min / ~10 min (`~17.0k` est.) | `29k / 40k` (`+20%`) | Approved |
+| **33** | 33D | **P33.4** | Gameplay, progression and persistence validation | `M` | P33.1 | `COMPLETED` | `105 min / 65 min` | ~14 min / ~9 min (`~16.0k` est.) | `27k / 38k` (`+20%`) | Approved |
+| **33** | 33E | **P33.5** | Memory leaks, crashes and long-duration stability | `L` | P33.2, P33.3, P33.4 | `COMPLETED` | `145 min / 90 min` | ~18 min / ~12 min (`~21.0k` est.) | `33k / 46k` (`+22%`) | Approved |
+| **33** | 33F | **P33.6** | Performance and hardware validation | `L` | P33.5 | `COMPLETED` | `140 min / 85 min` | ~12 min / ~8 min (`~15.0k` est.) | `33k / 45k` (`+22%`) | Approved |
+| **33** | 33G | **P33.7** | Security, multiplayer and edge-case testing | `M` | P33.1, P35.1 | `COMPLETED` | `110 min / 70 min` | ~12 min / ~8 min (`~14.5k` est.) | `28k / 38k` (`+20%`) | Approved |
+| **33** | 33H | **P33.8** | Final acceptance and defect closure | `M` | P33.2, P33.3, P33.4, P33.5, P33.6, P33.7 | `COMPLETED` | `105 min / 65 min` | ~8 min / ~5 min (`~11.0k` est.) | `27k / 38k` (`+20%`) | Approved |
+| **34** | 34A | **P34.1** | Build pipeline audit | `S` | P33.8 | `COMPLETED` | `65 min / 45 min` | ~8 min / ~5 min (`~11.0k` est.) | `21k / 30k` (`+18%`) | Approved |
+| **34** | 34B | **P34.2** | Windows/Linux validation | `M` | P34.1 | `COMPLETED` | `110 min / 70 min` | ~12 min / ~8 min (`~14.0k` est.) | `28k / 38k` (`+20%`) | Approved |
+| **34** | 34C | **P34.3** | macOS validation | `M` | P34.1 | `COMPLETED` | `95 min / 60 min` | ~7 min / ~4 min (`~9.5k` est.) | `25k / 35k` (`+20%`) | Approved |
+| **34** | 34D | **P34.4** | Android validation | `M` | P34.1 | `COMPLETED` | `100 min / 65 min` | ~6 min / ~3 min (`~8.5k` est.) | `26k / 36k` (`+20%`) | Approved |
+| **34** | 34E | **P34.5** | iOS validation | `M` | P34.1 | `COMPLETED` | `95 min / 60 min` | ~6 min / ~3 min (`~8.5k` est.) | `25k / 35k` (`+20%`) | Approved |
+| **34** | 34F | **P34.6** | GitHub Actions, independent platform artifacts and selective builds | `M` | P34.2, P34.3, P34.4, P34.5 | `COMPLETED` | `110 min / 70 min` | ~7 min / ~4 min (`~9.5k` est.) | `28k / 38k` (`+20%`) | Approved |
+| **34** | 34G | **P34.7** | Signing, packaging, manifests and release documentation | `M` | P34.6 | `COMPLETED` | `105 min / 65 min` | ~9 min / ~6 min (`~12.0k` est.) | `27k / 38k` (`+20%`) | Approved |

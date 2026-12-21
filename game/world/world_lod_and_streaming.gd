@@ -38,9 +38,15 @@ class AsyncChunkEntry extends RefCounted:
 	var is_loaded: bool = true
 	var desired_loaded: bool = true
 
+class VisibilityEntry extends RefCounted:
+	var node: GeometryInstance3D = null
+	var base_end_m: float = 220.0
+	var fade_margin_m: float = 16.0
+
 var lod_entries: Array[LodInstanceEntry] = []
 var sectors: Array[SectorEntry] = []
 var async_chunks: Array[AsyncChunkEntry] = []
+var visibility_entries: Array[VisibilityEntry] = []
 var _pending_chunk_ids: Array[String] = []
 
 var lod_distance_scale: float = 1.0
@@ -83,6 +89,47 @@ func apply_quality_tier(tier_idx: int) -> void:
 	var idx: int = clampi(tier_idx, 0, TIER_LOD_SCALES.size() - 1)
 	lod_distance_scale = float(TIER_LOD_SCALES[idx])
 	max_async_activations_per_step = 1 if idx >= int(QualityAdapter.Tier.LOW) else 2
+	apply_visibility_ranges(idx)
+
+
+func register_visibility_node(geo: GeometryInstance3D, base_end_m: float = 220.0, fade_margin_m: float = 16.0) -> void:
+	if geo == null:
+		return
+	var ve := VisibilityEntry.new()
+	ve.node = geo
+	ve.base_end_m = maxf(base_end_m, 20.0)
+	ve.fade_margin_m = clampf(fade_margin_m, 2.0, ve.base_end_m * 0.35)
+	visibility_entries.append(ve)
+	geo.visibility_range_end = ve.base_end_m * lod_distance_scale
+	geo.visibility_range_end_margin = ve.fade_margin_m * lod_distance_scale
+	geo.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
+func apply_visibility_ranges(tier_idx: int = -1) -> int:
+	if tier_idx >= 0:
+		var idx: int = clampi(tier_idx, 0, TIER_LOD_SCALES.size() - 1)
+		lod_distance_scale = float(TIER_LOD_SCALES[idx])
+	var updated: int = 0
+	for ve: VisibilityEntry in visibility_entries:
+		if not is_instance_valid(ve.node):
+			continue
+		ve.node.visibility_range_end = ve.base_end_m * lod_distance_scale
+		ve.node.visibility_range_end_margin = ve.fade_margin_m * lod_distance_scale
+		ve.node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		updated += 1
+	return updated
+
+
+func get_visibility_telemetry() -> Dictionary:
+	return {
+		"lod_instances": lod_entries.size(),
+		"sectors": sectors.size(),
+		"async_chunks": async_chunks.size(),
+		"visibility_managed": visibility_entries.size(),
+		"active_hlods": active_hlod_count,
+		"lod_distance_scale": snappedf(lod_distance_scale, 0.01),
+		"lod_switches": lod_switch_count,
+	}
 
 
 func _on_quality_tier_changed(new_tier: int, _name: String, _scale: float) -> void:

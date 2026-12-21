@@ -14,6 +14,10 @@ var vision: VisionPerceptionSensor = VisionPerceptionSensor.new()
 var acoustics: AcousticPerceptionSensor = AcousticPerceptionSensor.new()
 var memory: AiMemoryBlackboard = AiMemoryBlackboard.new()
 var fsm: AiCognitiveStateMachine = AiCognitiveStateMachine.new()
+var behavior_tree: AiBehaviorTree = null
+var bt_context: Dictionary = {}
+var bt_role_name: String = ""
+var current_bt_intent: String = "PATROL_ROUTINE"
 
 var nav_manager: TacticalNavManager = null
 var cover_graph: TacticalCoverGraph = null
@@ -65,6 +69,8 @@ func _exit_tree() -> void:
 func _ensure_rig() -> void:
 	if visual_rig != null:
 		return
+	if is_counter_sniper_role and character_glb_path == "res://assets/characters/chr_enemy_rifleman_v1.glb":
+		character_glb_path = CharacterVisualRig.CHARACTER_PATHS["counter_sniper"]
 	visual_rig = CharacterVisualRig.new()
 	visual_rig.name = "NpcVisualRig"
 	visual_rig.character_glb_path = character_glb_path
@@ -200,6 +206,17 @@ func step_agent(
 	var st: AiCognitiveStateMachine.State = fsm.evaluate_transitions(delta_s, memory, vision.awareness, vision.has_line_of_sight)
 	if st != prev_state:
 		_on_state_entered(st)
+
+	# 3b. Evaluate role-specific Behavior Tree (Subphase P28.2)
+	if behavior_tree == null:
+		var resolved_role: String = bt_role_name if not bt_role_name.is_empty() else ("COUNTER_SNIPER" if is_counter_sniper_role else "PATROL_RIFLEMAN")
+		behavior_tree = TacticalDecisionTreeFactory.build_for_role(resolved_role)
+	bt_context["memory"] = memory
+	bt_context["fsm"] = fsm
+	bt_context["tactical_order"] = tactical_order
+	bt_context["radio_intact"] = squad_coordinator.is_radio_network_active() if squad_coordinator != null else true
+	behavior_tree.step(bt_context, delta_s)
+	current_bt_intent = str(bt_context.get("intent", "PATROL_ROUTINE"))
 
 	# 4. Select state-appropriate target & speed
 	var stance_id: int = PlayerController.Stance.STANDING

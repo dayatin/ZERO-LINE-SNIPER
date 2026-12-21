@@ -10,6 +10,9 @@ enum Kind {
 	INTERACT_OBJECT = 2,
 	REACH_EXFIL = 3,
 	STEALTH_GHOST = 4,
+	RECON_SURVEIL = 5,
+	HOLD_VANTAGE = 6,
+	EXTRACT_INTEL = 7,
 }
 
 enum Priority {
@@ -25,6 +28,9 @@ const KIND_MAP := {
 	"interact_object": Kind.INTERACT_OBJECT,
 	"reach_exfil": Kind.REACH_EXFIL,
 	"stealth_ghost": Kind.STEALTH_GHOST,
+	"recon_surveil": Kind.RECON_SURVEIL,
+	"hold_vantage": Kind.HOLD_VANTAGE,
+	"extract_intel": Kind.EXTRACT_INTEL,
 }
 
 const PRIORITY_MAP := {
@@ -45,6 +51,9 @@ var zone_radius_m: float = 6.0
 var world_pos: Vector3 = Vector3.ZERO
 var unlocks_on_objectives: Array[String] = []
 var consequence_flag: String = ""
+var phase_id: String = ""
+var branch_id: String = ""
+var hold_duration_s: float = 0.0
 var _raw_kind_valid: bool = false
 var _raw_priority_valid: bool = false
 
@@ -69,6 +78,10 @@ static func from_dict(d: Dictionary) -> ObjectiveSpec:
 	spec.require_headshot = bool(d.get("require_headshot", false))
 	spec.zone_radius_m = maxf(float(d.get("zone_radius_m", 6.0)), 1.0)
 	spec.consequence_flag = str(d.get("consequence_flag", "")).strip_edges()
+	spec.phase_id = str(d.get("phase_id", "")).strip_edges()
+	spec.branch_id = str(d.get("branch_id", "")).strip_edges()
+	var default_hold: float = 5.0 if spec.kind == Kind.HOLD_VANTAGE else 0.0
+	spec.hold_duration_s = maxf(float(d.get("hold_duration_s", default_hold)), 0.0)
 
 	var wp: Variant = d.get("world_pos", null)
 	if wp is Array and (wp as Array).size() == 3:
@@ -87,6 +100,8 @@ static func from_dict(d: Dictionary) -> ObjectiveSpec:
 func is_valid() -> bool:
 	if id.is_empty() or title.is_empty() or not _raw_kind_valid or not _raw_priority_valid:
 		return false
-	if kind != Kind.REACH_EXFIL and target_key.is_empty():
+	if kind == Kind.HOLD_VANTAGE and hold_duration_s <= 0.0:
+		return false
+	if not (kind in [Kind.REACH_EXFIL, Kind.HOLD_VANTAGE]) and target_key.is_empty():
 		return false
 	return true

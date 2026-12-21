@@ -96,6 +96,8 @@ func record_acoustic_stimulus(ev: Dictionary) -> void:
 		morale = maxf(morale - 0.12, 0.0)
 	elif kind == "footstep":
 		suspicion = clampf(suspicion + 0.50, 0.0, 1.0)
+	elif kind == "drone_noise":
+		suspicion = clampf(suspicion + 0.48, 0.0, 1.0)
 
 
 func record_forensic_trace(trace_info: Dictionary) -> void:

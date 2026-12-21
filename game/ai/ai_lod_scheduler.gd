@@ -116,6 +116,22 @@ func get_avg_step_ms() -> float:
 	return total_step_ms / maxf(float(step_calls), 1.0)
 
 
+func get_lod_telemetry() -> Dictionary:
+	var total_candidates: int = ticks_executed + ticks_skipped
+	var skip_pct: float = (float(ticks_skipped) / float(total_candidates)) * 100.0 if total_candidates > 0 else 0.0
+	return {
+		"agent_count": slots.size(),
+		"ticks_executed": ticks_executed,
+		"ticks_skipped": ticks_skipped,
+		"skip_ratio_pct": snappedf(skip_pct, 0.1),
+		"avg_step_ms": snappedf(get_avg_step_ms(), 0.001),
+		"max_step_ms": snappedf(max_step_ms, 0.001),
+		"close_count": tier_close_count,
+		"mid_count": tier_mid_count,
+		"far_count": tier_far_count,
+	}
+
+
 func step_all(
 	delta_s: float,
 	viewer_pos: Vector3,
@@ -134,6 +150,7 @@ func step_all(
 
 	var exec_now: int = 0
 	var skip_now: int = 0
+	var far_exec_now: int = 0
 	for slot: AgentLodSlot in slots:
 		if not is_instance_valid(slot.agent):
 			continue
@@ -152,13 +169,16 @@ func step_all(
 			tier_far_count += 1
 			interval = INTERVAL_FAR
 
-		if interval <= 1 or ((frame_counter + slot.phase_offset) % interval == 0):
+		var far_capped: bool = (tier == LodTier.FAR and far_exec_now >= 4)
+		if (not far_capped) and (interval <= 1 or ((frame_counter + slot.phase_offset) % interval == 0)):
 			var dt_accum: float = slot.pending_delta_s
 			slot.pending_delta_s = 0.0
 			slot.agent.step_agent(dt_accum, player_node, foliage)
 			slot.exec_count += 1
 			ticks_executed += 1
 			exec_now += 1
+			if tier == LodTier.FAR:
+				far_exec_now += 1
 		else:
 			ticks_skipped += 1
 			skip_now += 1

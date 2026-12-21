@@ -36,6 +36,28 @@ func get_p99_frame_ms() -> float:
 	return sorted[idx]
 
 
+static func compute_low_fps_from_ms(samples_ms: Array[float], fraction: float) -> float:
+	if samples_ms.is_empty():
+		return 0.0
+	var sorted: Array[float] = samples_ms.duplicate()
+	sorted.sort()
+	var n: int = sorted.size()
+	var slow_count: int = clampi(int(ceil(float(n) * clampf(fraction, 0.0001, 1.0))), 1, n)
+	var sum_ms: float = 0.0
+	for i: int in range(n - slow_count, n):
+		sum_ms += maxf(sorted[i], 0.001)
+	var avg_slow_ms: float = sum_ms / float(slow_count)
+	return 1000.0 / maxf(avg_slow_ms, 0.001)
+
+
+func get_one_percent_low_fps() -> float:
+	return compute_low_fps_from_ms(_frame_times_ms, 0.01)
+
+
+func get_point_one_percent_low_fps() -> float:
+	return compute_low_fps_from_ms(_frame_times_ms, 0.001)
+
+
 func get_avg_frame_ms() -> float:
 	if _frame_times_ms.is_empty():
 		return 0.0
@@ -51,6 +73,8 @@ func get_snapshot() -> Dictionary:
 		"frames_total": _total_frames,
 		"window_samples": _frame_times_ms.size(),
 		"avg_fps": snappedf(1000.0 / maxf(avg_ms, 0.001), 0.1) if avg_ms > 0.0 else 0.0,
+		"one_percent_low_fps": snappedf(get_one_percent_low_fps(), 0.1),
+		"point_one_percent_low_fps": snappedf(get_point_one_percent_low_fps(), 0.1),
 		"avg_frame_ms": snappedf(avg_ms, 0.01),
 		"p95_frame_ms": snappedf(get_p95_frame_ms(), 0.01),
 		"p99_frame_ms": snappedf(get_p99_frame_ms(), 0.01),

@@ -36,6 +36,8 @@ class TrafficVehicle extends RefCounted:
 	var target_speed_mps: float = 6.5
 	var wheel_spin_rad: float = 0.0
 	var front_steer_rad: float = 0.0
+	var suspension_pitch_rad: float = 0.0
+	var suspension_roll_rad: float = 0.0
 	var headlights_on: bool = false
 	var dust_wake_intensity: float = 0.0
 
@@ -245,8 +247,10 @@ func step_traffic(delta_s: float, hour_override: float = -1.0, vis_override: flo
 				tv.brake_reason = ""
 			tv.target_speed_mps = tv.cruise_speed_mps * (1.75 if tv.state == "EVADING" else 1.0)
 
+		var prev_speed_mps: float = tv.current_speed_mps
 		var accel: float = 12.0 if tv.target_speed_mps < tv.current_speed_mps else 4.5
 		tv.current_speed_mps = move_toward(tv.current_speed_mps, tv.target_speed_mps, accel * delta_s)
+		var long_accel: float = (tv.current_speed_mps - prev_speed_mps) / maxf(delta_s, 0.001)
 		var ds: float = tv.current_speed_mps * delta_s
 
 		if ds > 0.0001:
@@ -279,6 +283,14 @@ func step_traffic(delta_s: float, hour_override: float = -1.0, vis_override: flo
 				var p_ag: TacticalNpcAgent = tv.passengers[p_idx]
 				if is_instance_valid(p_ag) and not tv.dismounted:
 					p_ag.position = tv.root_node.position
+
+		var target_susp_pitch: float = clampf(-long_accel * 0.0045, -0.045, 0.045)
+		var target_susp_roll: float = clampf(-tv.front_steer_rad * tv.current_speed_mps * 0.018, -0.055, 0.055)
+		tv.suspension_pitch_rad = lerpf(tv.suspension_pitch_rad, target_susp_pitch, minf(delta_s * 7.0, 1.0))
+		tv.suspension_roll_rad = lerpf(tv.suspension_roll_rad, target_susp_roll, minf(delta_s * 7.0, 1.0))
+		if is_instance_valid(tv.visual_instance):
+			tv.visual_instance.rotation.x = tv.suspension_pitch_rad
+			tv.visual_instance.rotation.z = tv.suspension_roll_rad
 
 		var road_dryness: float = 1.0 - (atmosphere.current_wetness if atmosphere != null else 0.0) * 0.7
 		tv.dust_wake_intensity = clampf((tv.current_speed_mps / 10.0) * road_dryness, 0.0, 1.0)

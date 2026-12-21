@@ -81,3 +81,44 @@ static func smooth_stance_height(current_h: float, target_h: float, delta: float
 static func compute_cover_brace_offset(has_wall_ahead: bool, wall_normal: Vector3, delta: float, cur_offset: Vector3) -> Vector3:
 	var target: Vector3 = (wall_normal.normalized() * 0.16) if has_wall_ahead else Vector3.ZERO
 	return cur_offset.lerp(target, minf(delta * 10.0, 1.0))
+
+
+func begin_cover_snap_warp(
+	p_start: Vector3,
+	p_cover_pos: Vector3,
+	p_cover_normal: Vector3,
+	p_start_yaw: float,
+	p_duration: float = 0.28
+) -> void:
+	active = true
+	warp_mode = "COVER_SNAP"
+	elapsed_s = 0.0
+	duration_s = maxf(p_duration, 0.05)
+	start_pos = p_start
+	target_pos = p_cover_pos
+	apex_pos = p_start.lerp(p_cover_pos, 0.5)
+	current_pos = p_start
+	start_yaw_rad = p_start_yaw
+	var n_flat := Vector3(p_cover_normal.x, 0.0, p_cover_normal.z)
+	if n_flat.length_squared() > 0.001:
+		var nf: Vector3 = n_flat.normalized()
+		target_yaw_rad = atan2(-nf.x, -nf.z)
+	else:
+		target_yaw_rad = p_start_yaw
+	current_yaw_rad = start_yaw_rad
+	normalized_progress = 0.0
+
+
+func step_cover_snap_warp(delta: float) -> Dictionary:
+	if not active or warp_mode != "COVER_SNAP":
+		return {"done": true, "pos": current_pos, "yaw_rad": current_yaw_rad, "progress": 1.0}
+	elapsed_s += maxf(delta, 0.0)
+	normalized_progress = clampf(elapsed_s / duration_s, 0.0, 1.0)
+	var s: float = normalized_progress
+	var ease_t: float = 1.0 - pow(1.0 - s, 3.0)
+	current_pos = start_pos.lerp(target_pos, ease_t)
+	current_yaw_rad = lerp_angle(start_yaw_rad, target_yaw_rad, ease_t)
+	if normalized_progress >= 1.0:
+		active = false
+		return {"done": true, "pos": target_pos, "yaw_rad": target_yaw_rad, "progress": 1.0}
+	return {"done": false, "pos": current_pos, "yaw_rad": current_yaw_rad, "progress": normalized_progress}

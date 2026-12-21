@@ -118,6 +118,12 @@ func _relative_luminance(c: Color) -> float:
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
+func get_scaled_font_size(role: String, scale_mult: float = 1.0, is_touch: bool = false) -> int:
+	var base_sz: int = get_font_size(role, true)
+	var touch_boost: float = 1.12 if is_touch else 1.0
+	return clampi(int(round(float(base_sz) * clampf(scale_mult, 0.85, 1.35) * touch_boost)), 10, 48)
+
+
 func _linearize_channel(v: float) -> float:
 	return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
 

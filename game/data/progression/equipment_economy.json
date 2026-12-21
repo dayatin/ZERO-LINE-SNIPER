@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "meridian_equipment_economy",
+  "starter_items": ["mr762_talon", "p9c_kestrel", "762_match", "9mm_subsonic", "iron_sights", "optic_ffp_4_16"],
+  "items": [
+    {"id": "s90_whisper", "title": "S90 Whisper Integrally Suppressed Rifle", "category": "weapon", "cost_credits": 450, "min_rank": 2, "consumable": false, "sellback_ratio": 0.65},
+    {"id": "optic_ffp_1_8", "title": "LPVO 1-8x24 FFP Optic", "category": "optic", "cost_credits": 220, "min_rank": 2, "consumable": false, "sellback_ratio": 0.70},
+    {"id": "optic_sfp_6_24", "title": "Long-Range 6-24x56 SFP Optic", "category": "optic", "cost_credits": 340, "min_rank": 3, "consumable": false, "sellback_ratio": 0.70},
+    {"id": "762_ap", "title": "7.62x51mm Armor-Piercing Ammunition", "category": "ammo", "cost_credits": 180, "min_rank": 1, "consumable": false, "sellback_ratio": 0.60},
+    {"id": "762_subsonic", "title": "7.62x51mm Subsonic Whisper Rounds", "category": "ammo", "cost_credits": 200, "min_rank": 2, "consumable": false, "sellback_ratio": 0.60},
+    {"id": "coastal_reeds_ghillie", "title": "Coastal Reeds Ghillie Suit", "category": "gear", "cost_credits": 260, "min_rank": 2, "consumable": false, "sellback_ratio": 0.65},
+    {"id": "recon_micro_uav", "title": "Tactical Micro-UAV Recon Drone", "category": "gear", "cost_credits": 380, "min_rank": 2, "consumable": false, "sellback_ratio": 0.65},
+    {"id": "field_medkit", "title": "Trauma Field Medkit", "category": "consumable", "cost_credits": 90, "min_rank": 1, "consumable": true, "sellback_ratio": 0.50},
+    {"id": "hemostatic_bandage", "title": "Hemostatic Tourniquet & Bandage", "category": "consumable", "cost_credits": 45, "min_rank": 1, "consumable": true, "sellback_ratio": 0.50}
+  ]
+}

@@ -13,6 +13,7 @@ var anim_tree: AnimationTree = null
 var playback: AnimationNodeStateMachinePlayback = null
 var loaded_clip_names: Array[String] = []
 var current_state_name: String = "StandingLocomotion"
+var tactical_action_override: String = ""
 var smooth_speed_mps: float = 0.0
 var current_stride_time_scale: float = 1.0
 var breathing_phase_rad: float = 0.0
@@ -148,6 +149,22 @@ func _build_animation_tree(character_root: Node3D) -> void:
 	vault_node.animation = &"Sprint_Fwd"
 	sm.add_node(&"VaultClimb", vault_node)
 
+	var tactical_clips := {
+		&"CoverLeanLeft": &"Cover_Lean_L",
+		&"CoverLeanRight": &"Cover_Lean_R",
+		&"GadgetDeploy": &"Gadget_Deploy",
+		&"SniperBrace": &"Sniper_Brace",
+		&"InjuryLimp": &"Injury_Limp_Walk",
+	}
+	for state_id: StringName in tactical_clips.keys():
+		var clip_name: StringName = tactical_clips[state_id]
+		if loaded_clip_names.has(String(clip_name)):
+			var t_node := AnimationNodeAnimation.new()
+			t_node.animation = clip_name
+			sm.add_node(state_id, t_node)
+			_connect_bidirectional(sm, &"StandingLocomotion", state_id, 0.14)
+			_connect_bidirectional(sm, &"CrouchLocomotion", state_id, 0.14)
+
 	var start_tr := AnimationNodeStateMachineTransition.new()
 	start_tr.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
 	sm.add_transition(&"Start", &"StandingLocomotion", start_tr)
@@ -170,6 +187,18 @@ func _build_animation_tree(character_root: Node3D) -> void:
 	playback = anim_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 
 
+func set_tactical_action(action_name: String) -> bool:
+	var valid := ["CoverLeanLeft", "CoverLeanRight", "GadgetDeploy", "SniperBrace", "InjuryLimp"]
+	if not valid.has(action_name):
+		return false
+	tactical_action_override = action_name
+	return true
+
+
+func clear_tactical_action() -> void:
+	tactical_action_override = ""
+
+
 func update_locomotion(
 	delta: float,
 	stance_id: int,
@@ -190,6 +219,9 @@ func update_locomotion(
 	if traversal_active:
 		target_state = "VaultClimb"
 		ref_clip_speed = 4.0
+	elif not tactical_action_override.is_empty():
+		target_state = tactical_action_override
+		ref_clip_speed = 1.4 if tactical_action_override == "InjuryLimp" else 1.0
 	elif stance_id == 2:
 		target_state = "ProneLocomotion"
 		ref_clip_speed = 0.95

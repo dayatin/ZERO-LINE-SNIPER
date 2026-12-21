@@ -1,0 +1,29 @@
+{
+  "material_id": "mat_frost_concrete",
+  "title": "Rime-Frosted Sub-Arctic Bunker Concrete",
+  "blend_file": "H:\\sniper\\art-source\\materials\\mat_frost_concrete.blend",
+  "blender_version": "4.5.10 LTS",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "textures": {
+    "albedo": "H:\\sniper\\assets\\textures\\materials\\mat_frost_concrete\\mat_frost_concrete_albedo.png",
+    "orm": "H:\\sniper\\assets\\textures\\materials\\mat_frost_concrete\\mat_frost_concrete_orm.png",
+    "normal": "H:\\sniper\\assets\\textures\\materials\\mat_frost_concrete\\mat_frost_concrete_normal.png"
+  },
+  "calibration": {
+    "albedo_srgb_min": 153,
+    "albedo_srgb_max": 231,
+    "ao_min": 0.667,
+    "ao_max": 1.0,
+    "roughness_min": 0.671,
+    "roughness_max": 0.898,
+    "metallic_mean": 0.0,
+    "normal_z_min": 0.867,
+    "normal_z_mean": 0.98
+  },
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

@@ -30,6 +30,11 @@ func run_tests_with_host(host: Node) -> Dictionary:
 			"prefix": "CivilianWorker",
 			"min_surfaces": 6,
 		},
+		{
+			"path": "res://assets/characters/chr_counter_sniper_v1.glb",
+			"prefix": "CounterSniper",
+			"min_surfaces": 6,
+		},
 	]
 
 	var tree: SceneTree = host.get_tree()

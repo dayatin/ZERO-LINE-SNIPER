@@ -1037,3 +1037,680 @@
 - `godot --headless --path game -- --run-tests`: `Passed=613 Failed=0` (`exit 0`, zero warnings/leaks).
 - All 5 Python governance, security, license, provenance (`109` assets), and asset pipeline (`47` `.glb`, `62` `.png`) audits exited `0`.
 - Vulkan GPU Visual QA (`Intel(R) Arc(TM) 130T GPU (8GB)`): [`coastal_harbor_vista_forward_plus.png`](file:///h:/sniper/tests/visual_baseline/subphase_25_4/coastal_harbor_vista_forward_plus.png) (`147` draws) & [`coastal_harbor_vista_mobile.png`](file:///h:/sniper/tests/visual_baseline/subphase_25_4/coastal_harbor_vista_mobile.png) (`50 <= 250` draws) + `--smoke-boot` verified.
+
+
+## [Stage 26 — Subphase P26.1] — 2026-12-21 (v3.2+ Master Enhancement Plan & Gameplay/Mission Gap Audit)
+### Added / Updated
+- Authored [`MASTER_ENHANCEMENT_PLAN.md`](file:///h:/sniper/MASTER_ENHANCEMENT_PLAN.md) establishing the approved `v3.2+` Stages `26`–`35` (`66`-subphase) roadmap, dependency map, calibrated time/token budgets, and production-readiness gates over the preserved `v3.1.0` (`1fb8d62`) baseline.
+- Published code-level audit [`docs/GAMEPLAY_MISSION_AUDIT_V3_2.md`](file:///h:/sniper/docs/GAMEPLAY_MISSION_AUDIT_V3_2.md) documenting verified `v3.1.0` gameplay/mission strengths and exact interface contracts for `P26.2`–`P26.8` (multi-phase/branching missions, unwired `CampaignSaveController` checkpoints, `VantagePointSystem`, missing Chapter III `SubarcticFortressLevel` & unlinked Chapter IV `op_cold_tide`, and `ReconDroneController` / `IntelligenceDatabase`).
+- Registered Stages `26`–`35` (`P26.1`–`P35.2`) in [`SUBPHASE_TRACKER.json`](file:///h:/sniper/SUBPHASE_TRACKER.json) and [`SUBPHASE_TRACKER.md`](file:///h:/sniper/SUBPHASE_TRACKER.md) with `P26.1` marked `COMPLETED` (`Awaiting User Approval`) and `P26.2` marked `PLANNED`.
+- Appended `P26.1` completion and variance record to [`TODO.md`](file:///h:/sniper/TODO.md) (actual `~21 min` eng / `~15 min` elapsed vs `55 min` / `45 min` budget; `~16.5k` est. tokens vs `20k` / `28k` cap).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=613 Failed=0` (`exit 0`, zero regressions).
+- `python tools/validate_enhancement_tracker.py`: `103` enhancement subphases (`Stages 11-35`), valid 8-state enum, DAG clean, synced with `SUBPHASE_TRACKER.md`.
+- `python tools/validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.2] — 2026-12-21 (Advanced Multi-Phase & Branching Mission Architecture)
+### Added / Updated
+- Extended [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd) with `mission_phase_changed`, `mission_branch_activated`, `mission_checkpoint_reached`, `recon_target_surveilled`, and `intel_extracted` signals.
+- Extended [`objective_spec.gd`](file:///h:/sniper/game/gameplay/objective_spec.gd) with `RECON_SURVEIL`, `HOLD_VANTAGE`, and `EXTRACT_INTEL` objective kinds plus optional `phase_id`, `branch_id`, and `hold_duration_s` fields.
+- Extended [`mission_spec.gd`](file:///h:/sniper/game/gameplay/mission_spec.gd) to support `schema_version` `1` & `2` with validated `phases`, `branches`, `vantage_points`, and `checkpoints` arrays while preserving 100% compatibility with all `v3.1.0` missions.
+- Upgraded [`mission_manager.gd`](file:///h:/sniper/game/gameplay/mission_manager.gd) with `CANCELLED` objective status, multi-phase progression & weather/auto-checkpoint phase hooks, conditional branch activation (`on_combat_alert`, `on_objective_completed`, `on_objective_failed`, `on_phase_entered`) with superseded objective cancellation, timed `HOLD_VANTAGE` evaluation, and spatial/objective checkpoint emission.
+- Added [`test_advanced_mission_architecture.gd`](file:///h:/sniper/tests/integration/test_advanced_mission_architecture.gd) (`25` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=638 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.3] — 2026-12-21 (Multi-Stage Campaign Orchestration & Consequence Carry-Over)
+### Added / Updated
+- Extended [`campaign_arc_spec.gd`](file:///h:/sniper/game/gameplay/campaign_arc_spec.gd) with `schema_version` `1`/`2` support, `from_dict()`, `consequence_rules`, multi-prerequisite chapter unlocks (`required_all_previous`, `required_flags`, `forbidden_flags`), `get_chapter()`, and `get_next_recommended_mission()`.
+- Added [`campaign_director.gd`](file:///h:/sniper/game/gameplay/campaign_director.gd) orchestrating chapter unlocks, cross-mission operational modifiers (`garrison_alert_multiplier`, `patrol_reinforcement_delta`, `xp_bonus_multiplier`, `advisories`) from `RegionalPersistence` flags/heat, gated `MissionManager` launches, outcome history, and `to_dict()`/`from_dict()` persistence.
+- Added `campaign_progress_updated` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_campaign_orchestration.gd`](file:///h:/sniper/tests/integration/test_campaign_orchestration.gd) (`20` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=658 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.4] — 2026-12-21 (Dynamic Vantage Points, Nest Heat & Tactical Repositioning)
+### Added / Updated
+- Implemented [`vantage_point_system.gd`](file:///h:/sniper/game/gameplay/vantage_point_system.gd) with `MissionSpec.vantage_points` loading, occupancy tracking, stance/movement-scaled concealment, sway damping, wind-shelter modifiers, loud vs. suppressed/subsonic `nest_heat` accumulation, compromised-nest alternate-vantage recommendation, cooldown recovery, and `to_dict()`/`from_dict()` serialization.
+- Added `vantage_state_changed` and `vantage_compromised` signals to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd) and backward-compatible `vantage_stealth_multiplier` parameter to [`stealth_camouflage_evaluator.gd`](file:///h:/sniper/game/ai/stealth_camouflage_evaluator.gd).
+- Added [`test_vantage_points_and_repositioning.gd`](file:///h:/sniper/tests/integration/test_vantage_points_and_repositioning.gd) (`15` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=673 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.5] — 2026-12-21 (Branching Missions, Adaptive Scenarios & Consequences)
+### Added / Updated
+- Implemented [`adaptive_scenario_director.gd`](file:///h:/sniper/game/gameplay/adaptive_scenario_director.gd) with 4 escalation tiers (`COVERT`, `GUARDED`, `HUNTING`, `LOCKDOWN`), regional heat carryover from `CampaignDirector`, compromised-nest `SquadCoordinator` flanking sweeps, combat-branch lockdown + smoke responses, covert precision streak consequences (`ghost_precision_ops`), and `to_dict()`/`from_dict()` serialization.
+- Added `scenario_adaptation_triggered` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd).
+- Added [`test_branching_adaptive_scenarios.gd`](file:///h:/sniper/tests/integration/test_branching_adaptive_scenarios.gd) (`13` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=686 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.6] — 2026-12-21 (Mission Failure, Atomic Checkpoints, Recovery & Replay)
+### Added / Updated
+- Added `export_checkpoint_state()` and `restore_from_checkpoint()` to [`mission_manager.gd`](file:///h:/sniper/game/gameplay/mission_manager.gd) and backward-compatible `extra_state` / `mission_snapshot` persistence to [`campaign_save_controller.gd`](file:///h:/sniper/game/gameplay/campaign_save_controller.gd).
+- Implemented [`mission_recovery_controller.gd`](file:///h:/sniper/game/gameplay/mission_recovery_controller.gd) wiring `EventBus.mission_checkpoint_reached` auto-saves, `retry_from_checkpoint()` full Mission/Vantage/Adaptive/Player restoration after KIA/timeout, `.bak` corruption recovery, and clean `restart_mission()` operation replay.
+- Added `mission_checkpoint_restored` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_mission_checkpoints_and_recovery.gd`](file:///h:/sniper/tests/integration/test_mission_checkpoints_and_recovery.gd) (`17` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=703 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.7] — 2026-12-21 (Dedicated Chapter III Subarctic Fortress & Chapter IV Campaign Linkage)
+### Added / Updated
+- Built dedicated Chapter III biome level [`subarctic_fortress_level.gd`](file:///h:/sniper/game/world/subarctic_fortress_level.gd) & [`subarctic_fortress.tscn`](file:///h:/sniper/game/scenes/subarctic_fortress.tscn) using `subarctic_snow` terrain, low-snowline [`horizon_vista_ring.gd`](file:///h:/sniper/game/world/horizon_vista_ring.gd) (`snowline_m = 95.0`), `alpine_blizzard` storm atmosphere, twin arctic gale `WindField3D` corridors, fortified outpost + interactive `RadarControlConsole`, overwatch watchtower, `VantagePointSystem` snow-ridge nests, and live `TacticalNpcAgent` garrison.
+- Updated [`op_iron_blizzard.json`](file:///h:/sniper/game/data/missions/op_iron_blizzard.json) to target `subarctic_snow` & `res://scenes/subarctic_fortress.tscn` and linked **`op_cold_tide`** as **Chapter IV — Cold Tide** in [`campaign_meridian_arc.json`](file:///h:/sniper/game/data/campaigns/campaign_meridian_arc.json) (all 4 campaign chapters now have dedicated playable biomes).
+- Wired `subarctic_fortress` / `op_iron_blizzard` across [`scene_director.gd`](file:///h:/sniper/game/core/scene_director.gd), [`main_menu_controller.gd`](file:///h:/sniper/game/ui/main_menu_controller.gd), and [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd).
+- Added [`test_subarctic_fortress_campaign.gd`](file:///h:/sniper/tests/integration/test_subarctic_fortress_campaign.gd) (`18` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=721 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 26 — Subphase P26.8] — 2026-12-21 (Stage 26 Complete — Reconnaissance Drone & Intelligence Database)
+### Added / Updated
+- Implemented [`recon_drone_controller.gd`](file:///h:/sniper/game/gameplay/recon_drone_controller.gd) — tactical micro-UAV with `180 m` tether range, `75 m` ceiling, `18 m` silent altitude threshold, battery drain/auto-recall/recharge, `DAYLIGHT`/`THERMAL` optic scan ranges, and live target tagging emitting `EventBus.recon_target_surveilled` & `EventBus.target_spotted`.
+- Implemented [`intelligence_database.gd`](file:///h:/sniper/game/narrative/intelligence_database.gd) storing discovered target dossiers, elimination confirmations, extracted intel artifacts (`EventBus.intel_extracted`), mission history summaries, and `to_dict()`/`from_dict()` persistence.
+- Added `recon_drone_state_changed` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_recon_drone_and_intel_db.gd`](file:///h:/sniper/tests/integration/test_recon_drone_and_intel_db.gd) (`14` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=735 Failed=0` (`exit 0`, zero warnings/leaks; **+122 tests across Stage 26**).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 27 — Subphase P27.1] — 2026-12-21 (Player Profile & Progression Schema v2 Architecture)
+### Added / Updated
+- Implemented [`player_profile.gd`](file:///h:/sniper/game/gameplay/player_profile.gd) (`profile_schema_version: 2`) unifying callsign, career XP/rank, skill points/perks, requisition credits/owned equipment, earned medals, career statistics, `intel_state`, and `campaign_state` with `sync_from_progression()`, `migrate_from_v1()`, `validate()`, `to_dict()`, and `from_dict()`.
+- Upgraded [`campaign_save_controller.gd`](file:///h:/sniper/game/gameplay/campaign_save_controller.gd) to serialize `profile_v2` alongside backward-compatible v1 keys, automatically migrate legacy `v3.1.0` saves (`migrated_from_v1: true`), and preserve SHA-256 atomic `.bak` recovery.
+- Added [`test_player_profile_architecture.gd`](file:///h:/sniper/tests/integration/test_player_profile_architecture.gd) (`13` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=748 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 27 — Subphase P27.2] — 2026-12-21 (10-Rank Ladder, Tiered Commendation Medals, Rewards & Achievements)
+### Added / Updated
+- Extended [`progression_manager.gd`](file:///h:/sniper/game/gameplay/progression_manager.gd) with a 10-rank operator ladder (preserving Ranks `1`–`6` titles and adding Ranks `7`–`10` up to `Apex Zero Line Commander`), 5 tiered commendation medals (`medal_ghost`, `medal_longshot`, `medal_headhunter`, `medal_spotter`, `medal_campaign_ace`) across `BRONZE`/`SILVER`/`GOLD`/`PLATINUM` with deduplicated tier upgrades and credit payouts, rank-up skill-point (`+1`/rank) & requisition credit (`+150`/rank) rewards, and 4 new achievements (`16` total).
+- Added `medal_awarded` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), updated [`player_profile.gd`](file:///h:/sniper/game/gameplay/player_profile.gd) to sync medals/skill points/credits, authored [`test_xp_ranks_medals_and_rewards.gd`](file:///h:/sniper/tests/integration/test_xp_ranks_medals_and_rewards.gd) (`14` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=762 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 27 — Subphase P27.3] — 2026-12-21 (Data-Driven Perks, Skills & Tactical Abilities)
+### Added / Updated
+- Authored [`perks_catalog.json`](file:///h:/sniper/game/data/progression/perks_catalog.json) (`schema_version: 1`) with `9` tiered perks across **Marksman**, **Fieldcraft**, and **Engineering** branches.
+- Implemented [`skill_perk_controller.gd`](file:///h:/sniper/game/gameplay/skill_perk_controller.gd) enforcing rank, skill-point, prerequisite, and duplicate gates on `PlayerProfile`, computing realistically clamped tactical modifiers (`breath_hold_multiplier`, `ads_sway_multiplier`, `reload_speed_multiplier`, `footstep_noise_multiplier`, `stealth_visibility_multiplier`, `vantage_heat_decay_multiplier`, `medkit_speed_multiplier`, `bleed_rate_multiplier`, `drone_battery_multiplier`, `drone_range_bonus_m`, `extra_gadget_charges`), and supporting `respec_all()` refunds.
+- Added `perk_unlocked` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_perks_and_skills.gd`](file:///h:/sniper/tests/integration/test_perks_and_skills.gd) (`16` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=778 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 27 — Subphase P27.4] — 2026-12-21 (Equipment Economy, Customization & Unlocks)
+### Added / Updated
+- Authored [`equipment_economy.json`](file:///h:/sniper/game/data/progression/equipment_economy.json) (`schema_version: 1`) pricing `9` weapons, optics, specialty rounds, tactical gear, and medical consumables (`field_medkit`, `hemostatic_bandage`) plus `6` protected starter items.
+- Implemented [`equipment_economy_controller.gd`](file:///h:/sniper/game/gameplay/equipment_economy_controller.gd) handling requisition credit purchases, consumable inventory stocking, sellback refunds (blocking starter items), `ProgressionManager` unlock sync, and ownership-validated loadout slot customization.
+- Added `equipment_purchased` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_equipment_economy_and_customization.gd`](file:///h:/sniper/tests/integration/test_equipment_economy_and_customization.gd) (`14` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=792 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 27 — Subphase P27.5] — 2026-12-21 (Health, Localized Injuries, Mission Lives & Field Recovery)
+### Added / Updated
+- Implemented [`player_survival_system.gd`](file:///h:/sniper/game/gameplay/player_survival_system.gd) modeling localized hit-zone trauma (`HEAD`, `TORSO`, `ARM`, `LEG`), movement speed & ADS sway penalties, arterial bleeding scaled by `SkillPerkController.bleed_rate_multiplier`, timed `bandage` & `medkit` treatment scaled by `medkit_speed_multiplier`, difficulty-scaled mission lives (`3`/`2`/`1`) with tactical revive vs. final KIA, and `to_dict()`/`from_dict()` checkpoint serialization.
+- Added `player_injury_updated` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_health_injuries_and_lives.gd`](file:///h:/sniper/tests/integration/test_health_injuries_and_lives.gd) (`16` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=808 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 27 — Subphase P27.6] — 2026-12-21 (Stage 27 Complete — Career Statistics & Persistent Progression)
+### Added / Updated
+- Implemented [`career_statistics_tracker.gd`](file:///h:/sniper/game/gameplay/career_statistics_tracker.gd) recording live shot, survival treatment, and mission telemetry onto `PlayerProfile.career_stats` and computing clamped career KPI dossiers (`accuracy_pct`, `headshot_ratio_pct`, `ghost_rate_pct`, `survival_rate_pct`, `longest_kill_m`, `injuries_treated`, medals/perks/equipment totals).
+- Added Stage 27 end-to-end persistence suite [`test_career_stats_and_persistence.gd`](file:///h:/sniper/tests/integration/test_career_stats_and_persistence.gd) (`11` new checks) exercising `ProgressionManager` + `PlayerProfile` + `SkillPerkController` + `EquipmentEconomyController` + `PlayerSurvivalSystem` + `CareerStatisticsTracker` + `CampaignSaveController` SHA-256 atomic round-trip, registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=819 Failed=0` (`exit 0`, zero warnings/leaks; **+84 tests across Stage 27**, **+206 across Stages 26–27**).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.1] — 2026-12-21 (Human AI & Tactical Combat Architecture Audit)
+### Added / Updated
+- Published [`docs/AI_ARCHITECTURE_AUDIT_V3_2.md`](file:///h:/sniper/docs/AI_ARCHITECTURE_AUDIT_V3_2.md) auditing all `14` scripts in `game/ai/` and character IK/animation/damage modules, documenting preserved working systems and defining exact contracts for `P28.2`–`P28.7` (Behavior Trees, Drone/Tripwire Perception, Cover-Scored Squad Flanking, Adaptive Counter-Sniper Relocation/Flares/Thermal Cloak, `PhysicalBone3D` Ragdolls, and AI LOD).
+### Validated
+- Baseline runtime untouched (`Passed=819 Failed=0`).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.2] — 2026-12-21 (Modular Behavior Trees & Tactical Decision-Making)
+### Added / Updated
+- Implemented [`ai_behavior_tree.gd`](file:///h:/sniper/game/ai/ai_behavior_tree.gd) with deterministic `BTNode`, `BTSelector`, `BTSequence`, `BTCondition`, `BTAction`, `BTInverter`, `BTCooldown`, and `BTUtilitySelector` nodes.
+- Implemented [`tactical_decision_tree_factory.gd`](file:///h:/sniper/game/ai/tactical_decision_tree_factory.gd) generating role-specific tactical behavior trees (`PATROL_RIFLEMAN`, `RADIO_OPERATOR`, `COUNTER_SNIPER`) prioritizing Retreat -> Seek Cover -> Role Combat (including utility-scored flanking and cooldown-gated radio calls) -> Investigation -> Patrol.
+- Wired live Behavior Tree evaluation (`behavior_tree`, `bt_context`, `current_bt_intent`) into [`tactical_npc_agent.gd`](file:///h:/sniper/game/ai/tactical_npc_agent.gd), authored [`test_ai_behavior_trees.gd`](file:///h:/sniper/tests/integration/test_ai_behavior_trees.gd) (`12` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=831 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.3] — 2026-12-21 (Drone/Tripwire Perception & Adaptive Patrol Investigation)
+### Added / Updated
+- Extended [`acoustic_perception_sensor.gd`](file:///h:/sniper/game/ai/acoustic_perception_sensor.gd) (`queue_drone_noise()`) and [`ai_memory_blackboard.gd`](file:///h:/sniper/game/ai/ai_memory_blackboard.gd) (`drone_noise` stimulus) so low-altitude hovering UAVs elevate guard suspicion without omnisciently revealing the sniper, while high-altitude drones stay silent.
+- Extended [`vision_perception_sensor.gd`](file:///h:/sniper/game/ai/vision_perception_sensor.gd) with `evaluate_gadget_beam_detection()` modeling FOV- and weather-attenuated optical laser tripwire spotting.
+- Implemented [`tactical_patrol_investigator.gd`](file:///h:/sniper/game/ai/tactical_patrol_investigator.gd) generating adaptive 4-point search diamonds sized to clue specificity (tight for tripwires/bodies/traces, broad for acoustic cones) with dwell-based sector clearance.
+- Added [`test_ai_perception_and_investigation.gd`](file:///h:/sniper/tests/integration/test_ai_perception_and_investigation.gd) (`10` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=841 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.4] — 2026-12-21 (Cover-Scored Flanking, Bounding Overwatch & Smoke Pushes)
+### Added / Updated
+- Added `find_flank_cover()` to [`tactical_cover_graph.gd`](file:///h:/sniper/game/ai/tactical_cover_graph.gd) scoring threat-shielded cover nodes laterally offset along assigned left/right flank vectors.
+- Extended [`squad_coordinator.gd`](file:///h:/sniper/game/ai/squad_coordinator.gd) with `coordinate_bounding_overwatch()` and `rotate_bounding_roles()` pairing base-of-fire suppressors with non-overlapping cover-reserved flankers and deploying tactical smoke screens when exposed advance lanes lack cover.
+- Added [`test_squad_cover_flanking_and_overwatch.gd`](file:///h:/sniper/tests/integration/test_squad_cover_flanking_and_overwatch.gd) (`7` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=848 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.5] — 2026-12-21 (Counter-Sniper Intelligence & Adaptive Tactics)
+### Added / Updated
+- Upgraded [`counter_sniper_controller.gd`](file:///h:/sniper/game/ai/counter_sniper_controller.gd) with multi-shot acoustic nest triangulation (`record_hostile_shot()` narrowing bearing cone & resetting on sniper reposition `> 15 m`), post-shot & suppression-triggered relocation (`evaluate_relocation()`), anti-NVG illumination flare deployment (`deploy_illumination_flare()` with `18 s` cooldown), and `thermal_baffled_cloak` IR attenuation (`0.28x`).
+- Added `counter_sniper_flare_deployed` signal to [`event_bus.gd`](file:///h:/sniper/game/core/event_bus.gd), authored [`test_counter_sniper_adaptive_tactics.gd`](file:///h:/sniper/tests/integration/test_counter_sniper_adaptive_tactics.gd) (`11` new checks), and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=859 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.6] — 2026-12-21 (PhysicalBone3D Ragdolls, Impulse Transfer & Cover-Snap Motion Warping)
+### Added / Updated
+- Implemented [`ragdoll_physics_controller.gd`](file:///h:/sniper/game/characters/ragdoll_physics_controller.gd) creating lean 8-bone `PhysicalBoneSimulator3D` + `PhysicalBone3D` rigs over canonical 27-bone `Skeleton3D` characters, transferring clamped hit-zone ballistic impulses, auto-settling physics after `settle_timeout_s` (`3.2 s`), and cleaning up cleanly with zero leaked physics RIDs.
+- Bridged `RagdollPhysicsController` into [`character_damage_reactor.gd`](file:///h:/sniper/game/characters/character_damage_reactor.gd) lethal hits (preserving procedural collapse fallback) and added directional cover-snap alignment (`begin_cover_snap_warp()` / `step_cover_snap_warp()`) to [`motion_warper.gd`](file:///h:/sniper/game/characters/motion_warper.gd).
+- Added [`test_ragdolls_ik_and_motion_warping.gd`](file:///h:/sniper/tests/integration/test_ragdolls_ik_and_motion_warping.gd) (`9` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=868 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 28 — Subphase P28.7] — 2026-12-21 (Stage 28 Complete — Navigation, AI LOD & 16-Agent BT Optimization)
+### Added / Updated
+- Extended [`ai_lod_scheduler.gd`](file:///h:/sniper/game/ai/ai_lod_scheduler.gd) with `get_lod_telemetry()` (`agent_count`, `ticks_executed`, `ticks_skipped`, `skip_ratio_pct`, `avg_step_ms`, `max_step_ms`, `close/mid/far` counts) and per-tick distant-agent round-robin capping (`<= 4` far agents/frame).
+- Added `clear_dynamic_obstacles()` lifecycle cleanup to [`tactical_nav_manager.gd`](file:///h:/sniper/game/ai/tactical_nav_manager.gd).
+- Added 16-agent BT/LOD stress & dynamic obstacle suite [`test_ai_lod_and_nav_optimization.gd`](file:///h:/sniper/tests/integration/test_ai_lod_and_nav_optimization.gd) (`8` new checks) registered in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=876 Failed=0` (`exit 0`, zero warnings/leaks; **+57 tests across Stage 28**, **+263 across Stages 26–28**).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.1] — 2026-12-21 (Multi-Biome Wildlife Species Architecture)
+### Added / Updated
+- Authored [`wildlife_species.json`](file:///h:/sniper/game/data/world/wildlife_species.json) (`schema_version: 1`) cataloging `13` biome-specific species across `boreal_alpine`, `arid_canyon`, `subarctic_snow`, and `coastal_harbor` with trophic roles, locomotion speeds, herd/flock sizes, sensory radii, storm shelter flags, and predator-prey graphs.
+- Implemented [`wildlife_species_registry.gd`](file:///h:/sniper/game/world/wildlife_species_registry.gd) with strict schema/trophic validation, biome & role filtering, and `is_predator_of()` queries.
+- Added [`test_wildlife_species_registry.gd`](file:///h:/sniper/tests/integration/test_wildlife_species_registry.gd) (`11` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=887 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.2] — 2026-12-21 (Realistic Multi-Class Wildlife Locomotion & Animation)
+### Added / Updated
+- Implemented [`wildlife_locomotion_controller.gd`](file:///h:/sniper/game/world/wildlife_locomotion_controller.gd) supporting `QUADRUPED` (`IDLE`/`WALK`/`TROT`/`GALLOP`, animation speed scaling, terrain-normal basis alignment), `FLYING` (turn-rate aerodynamic banking, climb `FLAP` vs. level `SOAR`, altitude clamping), and `SWIMMING` (tail undulation, strict subsurface depth clamping, `DART` evasion).
+- Added [`test_wildlife_locomotion.gd`](file:///h:/sniper/tests/integration/test_wildlife_locomotion.gd) (`8` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=895 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.3] — 2026-12-21 (Wildlife Feeding, Drinking, Resting & Fleeing)
+### Added / Updated
+- Implemented [`wildlife_needs_controller.gd`](file:///h:/sniper/game/world/wildlife_needs_controller.gd) simulating utility-driven hunger, thirst, fatigue, storm sheltering (`shelters_in_storm`), and fear override (`FEEDING`, `DRINKING`, `RESTING`, `SHELTERING`, `FLEEING`).
+- Added [`test_wildlife_needs_and_fleeing.gd`](file:///h:/sniper/tests/integration/test_wildlife_needs_and_fleeing.gd) (`7` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=902 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.4] — 2026-12-21 (Flocking, Herd Migration & Predator-Prey Dynamics)
+### Added / Updated
+- Implemented [`ecosystem_behavior_simulator.gd`](file:///h:/sniper/game/world/ecosystem_behavior_simulator.gd) providing 3D boids separation/alignment/cohesion/tether flocking, time-of-day & storm herd migration corridors, and trophic predator-prey `STALK`/`CHASE` evaluation coupled to `WildlifeNeedsController`.
+- Added [`test_ecosystem_flocking_and_predator_prey.gd`](file:///h:/sniper/tests/integration/test_ecosystem_flocking_and_predator_prey.gd) (`9` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=911 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.5] — 2026-12-21 (Human, Wildlife & Environmental Interactions)
+### Added / Updated
+- Implemented [`wildlife_interaction_coupler.gd`](file:///h:/sniper/game/world/wildlife_interaction_coupler.gd) modeling windborne human scent detection (downwind extension vs. upwind attenuation), blizzard/rain masking, and wildlife flush alarm propagation into `EventBus.wildlife_alarm_triggered` and enemy `AcousticPerceptionSensor`s.
+- Added [`test_human_wildlife_interactions.gd`](file:///h:/sniper/tests/integration/test_human_wildlife_interactions.gd) (`6` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=917 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.6] — 2026-12-21 (Ecosystem Simulation Optimization — Stage 29 Complete)
+### Added / Updated
+- Implemented [`ecosystem_lod_scheduler.gd`](file:///h:/sniper/game/world/ecosystem_lod_scheduler.gd) providing distance-tiered wildlife simulation LOD (`NEAR 1x`, `MID 4x`, `FAR 12x`, `CULLED`), quality-tier radius & density scaling (`Ultra` through `Mobile-Battery`), per-tick distant-entity round-robin capping, and step CPU telemetry.
+- Added [`test_ecosystem_lod_optimization.gd`](file:///h:/sniper/tests/integration/test_ecosystem_lod_optimization.gd) (`5` new checks including 48-entity stress validation) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=922 Failed=0` (`+46` tests across Stage 29, `exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 30 — Subphase P30.1] — 2026-12-21 (Asset & Visual Consistency Audit)
+### Added / Updated
+- Published [`ASSET_VISUAL_AUDIT_V3_2.md`](file:///h:/sniper/docs/ASSET_VISUAL_AUDIT_V3_2.md) auditing all `109` SHA-256 assets (`47` `.glb`, `62` `.png`), cataloguing `AUD-30-01`–`AUD-30-08`, and specifying Blender `4.5.10 LTS` contracts for `P30.2`–`P30.7`.
+- Resolved `AUD-30-01`: removed unused dead constant `BOULDER_SCENE_PATH` (`prop_mossy_boulder_v1.glb`) in [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd) and fixed broken `SAND_BOULDER_SCENE_PATH` in [`arid_canyon_level.gd`](file:///h:/sniper/game/world/arid_canyon_level.gd) to load registered `env_boulder_cluster_v1.glb`.
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=922 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 29 — Subphase P29.6] — 2026-12-21 (Ecosystem Simulation Optimization — Stage 29 Complete)
+### Added / Updated
+- Implemented [`ecosystem_lod_scheduler.gd`](file:///h:/sniper/game/world/ecosystem_lod_scheduler.gd) providing distance-tiered wildlife simulation LOD (`NEAR 1x`, `MID 4x`, `FAR 12x`, `CULLED`), quality-tier radius & density scaling (`Ultra` through `Mobile-Battery`), per-tick distant-entity round-robin capping, and step CPU telemetry.
+- Added [`test_ecosystem_lod_optimization.gd`](file:///h:/sniper/tests/integration/test_ecosystem_lod_optimization.gd) (`5` new checks including 48-entity stress validation) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=922 Failed=0` (`+46` tests across Stage 29, `exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 30 — Subphase P30.1] — 2026-12-21 (Asset & Visual Consistency Audit)
+### Added / Updated
+- Published [`ASSET_VISUAL_AUDIT_V3_2.md`](file:///h:/sniper/docs/ASSET_VISUAL_AUDIT_V3_2.md) auditing all `109` SHA-256 assets (`47` `.glb`, `62` `.png`), cataloguing `AUD-30-01`–`AUD-30-08`, and specifying Blender `4.5.10 LTS` contracts for `P30.2`–`P30.7`.
+- Resolved `AUD-30-01`: removed unused dead constant `BOULDER_SCENE_PATH` (`prop_mossy_boulder_v1.glb`) in [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd) and fixed broken `SAND_BOULDER_SCENE_PATH` in [`arid_canyon_level.gd`](file:///h:/sniper/game/world/arid_canyon_level.gd) to load registered `env_boulder_cluster_v1.glb`.
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=922 Failed=0` (`exit 0`, zero warnings/leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 30 — Subphase P30.2] — 2026-12-21 (Anatomically Realistic Human Characters — Counter-Sniper Specialist)
+### Added / Updated
+- Authored Blender `4.5.10 LTS` builder [`build_counter_sniper_character.py`](file:///h:/sniper/tools/blender/build_counter_sniper_character.py) generating `art-source/characters/chr_counter_sniper_v1.blend` and `assets/characters/chr_counter_sniper_v1.glb` (`LOD0=8,284` tris, `LOD0`–`LOD3` + `_COL`, 27-bone `SkeletonProfileHumanoid` rig, ARKit blendshapes, thermal-baffled sniper hood, scrim cape, rolled shooting mat, forearm DOPE sleeve).
+- Registered `chr_counter_sniper_v1` SHA-256 in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) (`110/110` verified assets) and synced to `game/assets/`.
+- Wired `CHARACTER_PATHS["counter_sniper"]` and `Cloak` PBR fabric variation into [`character_visual_rig.gd`](file:///h:/sniper/game/characters/character_visual_rig.gd), automatic `COUNTER_SNIPER` visual rig assignment in [`tactical_npc_agent.gd`](file:///h:/sniper/game/ai/tactical_npc_agent.gd), and added `chr_counter_sniper_v1.glb` validation to [`test_production_character_models.gd`](file:///h:/sniper/tests/integration/test_production_character_models.gd).
+### Validated
+- Blender `validate_asset.py --require-humanoid-rig --max-lod0-tris 12500` (`PASS`), `validate_rig_rom.py` (`PASS`, `0` invalid vertices across `T_POSE`, `CROUCH_AIM`, `PRONE_AIM`, `VAULT_STRIDE`), and Cycles preview visually inspected.
+- `python tests/asset/test_asset_pipeline.py` (`110/110` assets), `godot --headless --import --path game` + `--run-tests` (`Passed=923 Failed=0`, `exit 0`, zero leaks), and all 4 Python governance audits passed.
+
+
+## [Stage 30 — Subphase P30.3] — 2026-12-21 (Biome Uniforms, Maritime Fuel Tank, Recon Drone & Field Gadgets)
+### Added / Updated
+- Authored Blender `4.5.10 LTS` builder [`build_tactical_equipment_kit.py`](file:///h:/sniper/tools/blender/build_tactical_equipment_kit.py) generating `prop_maritime_fuel_tank_v1.glb` (`LOD0=1,724` tris), `prop_recon_drone_v1.glb`, and `prop_field_gadget_kit_v1.glb` (`LOD0`–`LOD2` + `_COL`, Cycles previews inspected, `validate_asset.py` PASS) and registered all 3 in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) (`113/113` assets).
+- Resolved `AUD-30-02` & `AUD-30-04`: replaced the `PierFuelDepot` scaled crate proxy in [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd) with `prop_maritime_fuel_tank_v1.glb`, and added `BIOME_UNIFORM_PRESETS` + `apply_biome_uniform()` to [`character_visual_rig.gd`](file:///h:/sniper/game/characters/character_visual_rig.gd).
+- Added [`test_biome_equipment_and_uniforms.gd`](file:///h:/sniper/tests/integration/test_biome_equipment_and_uniforms.gd) (`5` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `python tests/asset/test_asset_pipeline.py` (`113/113` assets), `godot --headless --import --path game` + `--run-tests` (`Passed=928 Failed=0`, `exit 0`, zero leaks), and all 4 Python governance audits passed.
+
+
+## [Stage 30 — Subphase P30.4] — 2026-12-21 (Sub-Arctic Command Bunker & Lighthouse Interior Gallery)
+### Added / Updated
+- Authored Blender `4.5.10 LTS` builder [`build_subarctic_bunker_asset.py`](file:///h:/sniper/tools/blender/build_subarctic_bunker_asset.py) generating `art-source/environments/env_subarctic_bunker_v1.blend` and `assets/environments/env_subarctic_bunker_v1.glb` (`LOD0=1,916` tris, `7`-part non-blocking walkable `_COL`, sniper embrasures, snow roof cap, interior comms console & locker; Cycles preview visually inspected) and registered in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) (`114/114` assets).
+- Resolved `AUD-30-05`: deployed `env_subarctic_bunker_v1.glb` + `SubarcticBunkerInteriorZone` (`InteriorExposureZone`) into [`subarctic_fortress_level.gd`](file:///h:/sniper/game/world/subarctic_fortress_level.gd) and `HarborLighthouseGalleryZone` into [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd).
+- Added [`test_bunker_and_lighthouse_interiors.gd`](file:///h:/sniper/tests/integration/test_bunker_and_lighthouse_interiors.gd) (`4` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `python tests/asset/test_asset_pipeline.py` (`114/114` assets), `godot --headless --import --path game` + `--run-tests` (`Passed=932 Failed=0`, `exit 0`, zero leaks), and all 4 Python governance audits passed.
+
+
+## [Stage 30 — Subphase P30.5] — 2026-12-21 (Biome Terrain, Vegetation & Environmental Scatter Assets)
+### Added / Updated
+- Authored Blender `4.5.10 LTS` builder [`build_biome_scatter_kit.py`](file:///h:/sniper/tools/blender/build_biome_scatter_kit.py) generating `prop_coastal_basalt_boulder_v1.glb` (`LOD0=644` tris), `prop_arid_scrub_v1.glb` (`LOD0=900` tris), and `prop_snowdrift_berm_v1.glb` (`LOD0=608` tris, `0` errors / `0` warnings, Cycles previews visually inspected; fixed `prop_arid_scrub_v1` stem tilt, decimate degenerate-mesh warning, and snow albedo luminance).
+- Registered all 3 SHA-256 checksums in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) (`117/117` verified assets) and synced to `game/assets/`.
+- Resolved `AUD-30-06`: added batched 1-draw-call `MultiMeshInstance3D` biome scatter into [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd) (`22` coastal basalt boulders), [`arid_canyon_level.gd`](file:///h:/sniper/game/world/arid_canyon_level.gd) (`42` arid scrub clusters), and [`subarctic_fortress_level.gd`](file:///h:/sniper/game/world/subarctic_fortress_level.gd) (`18` sastrugi snowdrift berms).
+- Added [`test_biome_environmental_assets.gd`](file:///h:/sniper/tests/integration/test_biome_environmental_assets.gd) (`6` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `python tests/asset/test_asset_pipeline.py` (`117/117` assets), `godot --headless --import --path game` + `--run-tests` (`Passed=938 Failed=0`, `exit 0`, zero leaks), and all 4 Python governance audits passed.
+
+
+## [Stage 30 — Subphase P30.6] — 2026-12-21 (Expanded Character, Wildlife & Vehicle Animations)
+### Added / Updated
+- Expanded Blender `4.5.10 LTS` builder [`build_humanoid_locomotion_anims.py`](file:///h:/sniper/tools/blender/build_humanoid_locomotion_anims.py) from `8` to `13` cyclic NLA tracks (`Cover_Lean_L`, `Cover_Lean_R`, `Gadget_Deploy`, `Sniper_Brace`, `Injury_Limp_Walk`), re-validated (`27` bones, `0` errors), exported `chr_humanoid_anims_v1.glb` (`314,784` B), and updated SHA-256 in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json).
+- Resolved `AUD-30-07`: wired 5 new state-machine nodes & `set_tactical_action()`/`clear_tactical_action()` in [`locomotion_anim_controller.gd`](file:///h:/sniper/game/characters/locomotion_anim_controller.gd), added `sync_animation_player()` in [`wildlife_locomotion_controller.gd`](file:///h:/sniper/game/world/wildlife_locomotion_controller.gd), and added braking/cornering suspension pitch/roll dive in [`road_traffic_controller.gd`](file:///h:/sniper/game/ai/road_traffic_controller.gd).
+- Added [`test_expanded_animations.gd`](file:///h:/sniper/tests/integration/test_expanded_animations.gd) (`4` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `python tests/asset/test_asset_pipeline.py` (`117/117` assets), `godot --headless --import --path game` + `--run-tests` (`Passed=942 Failed=0`, `exit 0`, zero leaks), and all 4 Python governance audits passed.
+
+
+## [Stage 30 — Subphase P30.7] — 2026-12-21 (Cross-Biome PBR Materials & Authenticity — Stage 30 Complete)
+### Added / Updated
+- Authored Blender `4.5.10 LTS` baker [`build_stage30_pbr_maps.py`](file:///h:/sniper/tools/blender/build_stage30_pbr_maps.py) producing `3` new seamless `1024×1024` Cycles PBR texture families (`mat_wet_basalt`, `mat_frost_concrete`, `mat_desert_fabric` → `9` PNG maps + `.blend` + visually inspected shader-ball previews) and registered all `9` SHA-256 entries in [`PROVENANCE.json`](file:///h:/sniper/assets/PROVENANCE.json) (`126/126` verified assets).
+- Resolved `AUD-30-08`: added all 3 families to [`pbr_library.json`](file:///h:/sniper/game/data/materials/pbr_library.json), bound `mat_wet_basalt` in [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd), `mat_frost_concrete` in [`subarctic_fortress_level.gd`](file:///h:/sniper/game/world/subarctic_fortress_level.gd), and `mat_desert_fabric` in [`character_visual_rig.gd`](file:///h:/sniper/game/characters/character_visual_rig.gd) for `arid_canyon` uniforms.
+- Added [`test_stage30_pbr_authenticity.gd`](file:///h:/sniper/tests/integration/test_stage30_pbr_authenticity.gd) (`5` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `python tests/asset/test_asset_pipeline.py` (`126/126` assets), `godot --headless --import --path game` + `--run-tests` (`Passed=947 Failed=0`, `+25` across Stage 30, `exit 0`, zero leaks), and all 4 Python governance audits passed.
+
+
+## [Stage 31 — Subphase P31.1] — 2026-12-21 (CPU/GPU Profiling & 1% / 0.1% Low FPS Baselines)
+### Added / Updated
+- Extended [`perf_telemetry.gd`](file:///h:/sniper/game/core/perf_telemetry.gd) and [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) with `compute_low_fps_from_ms()`, `get_one_percent_low_fps()`, and `get_point_one_percent_low_fps()`.
+- Captured real Intel Arc `130T` Vulkan multi-biome baselines in `tests/performance/stage31_1_forward_plus.json` & `stage31_1_mobile.json` and documented §1.17 + `PERF-31-01..03` targets in [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md).
+- Added unit verification for `1%`/`0.1%` low FPS math and empty-buffer safety in [`test_thermal_and_perf_budgets.gd`](file:///h:/sniper/tests/unit/test_thermal_and_perf_budgets.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=948 Failed=0` (`exit 0`, zero leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 31 — Subphase P31.2] — 2026-12-21 (Hierarchical LOD & Visibility Management)
+### Added / Updated
+- Extended [`world_lod_and_streaming.gd`](file:///h:/sniper/game/world/world_lod_and_streaming.gd) with `register_visibility_node()`, `apply_visibility_ranges()` (auto-called on `apply_quality_tier()`), and `get_visibility_telemetry()` using `GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF`.
+- Wired scatter/foliage visibility-range culling across [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd), [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd), [`arid_canyon_level.gd`](file:///h:/sniper/game/world/arid_canyon_level.gd), and [`subarctic_fortress_level.gd`](file:///h:/sniper/game/world/subarctic_fortress_level.gd).
+- Added [`test_hlod_visibility_optimization.gd`](file:///h:/sniper/tests/integration/test_hlod_visibility_optimization.gd) (`5` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=953 Failed=0` (`exit 0`, zero leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 31 — Subphase P31.3] — 2026-12-21 (Occlusion Culling & Draw-Call Optimization)
+### Added / Updated
+- Enabled `rendering/occlusion_culling/use_occlusion_culling=true` in [`project.godot`](file:///h:/sniper/game/project.godot) and created [`occlusion_culler_builder.gd`](file:///h:/sniper/game/world/occlusion_culler_builder.gd) generating conservative `BoxOccluder3D` proxies around solid structures, bunkers, cliffs, and containers across [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd), [`subarctic_fortress_level.gd`](file:///h:/sniper/game/world/subarctic_fortress_level.gd), and [`coastal_harbor_level.gd`](file:///h:/sniper/game/world/coastal_harbor_level.gd).
+- Switched `BorealOutpostLevel` directional shadows to `SHADOW_PARALLEL_2_SPLITS` (`190 m`) and disabled shadow casting on low scree & `arid_scrub_mm` scatter.
+- Added [`test_occlusion_culling.gd`](file:///h:/sniper/tests/integration/test_occlusion_culling.gd) (`4` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- Real **Intel Arc `130T` `Forward+`** benchmark (`tests/performance/stage31_3_forward_plus.json`): **`BorealOutpostLevel` draw calls `856` → `634` (`-222` / `-25.9%`, `PERF-31-01` resolved)**, `AridCanyonLevel` `310` → `306`.
+- `godot --headless --path game -- --run-tests`: `Passed=957 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 31 — Subphase P31.4] — 2026-12-21 (Texture Streaming & Memory Management)
+### Added / Updated
+- Upgraded [`pbr_material_library.gd`](file:///h:/sniper/game/world/pbr_material_library.gd) with texture caching (`_texture_cache`), tier-scaled `apply_quality_tier()` filtering, `evict_unused_materials()`, `clear_cache()`, and `get_cache_stats()`.
+- Released procedural decal textures & materials in [`forensic_trace_manager.gd`](file:///h:/sniper/game/world/forensic_trace_manager.gd) `_cleanup_owned_nodes()` and cleared active level PBR caches in [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd) `_exit_tree()` (partial mitigation for `PERF-31-02`; full Vulkan soak confirmation tracked in `P33.5`).
+- Added [`test_texture_memory_management.gd`](file:///h:/sniper/tests/integration/test_texture_memory_management.gd) (`5` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=962 Failed=0` (`exit 0`, zero leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 31 — Subphase P31.5] — 2026-12-21 (Tier-Aware Lighting, Shadows & GI Gating)
+### Added / Updated
+- Added `apply_lighting_tier()` and `get_lighting_tier_snapshot()` in [`atmosphere_controller.gd`](file:///h:/sniper/game/world/atmosphere_controller.gd) scaling `directional_shadow_mode` (`4-split` `ULTRA`/`HIGH`, `2-split` `MEDIUM`, `ORTHOGONAL` `LOW`/`MOBILE_BATTERY`), `directional_shadow_max_distance` (`320/260/190/110/0 m`), renderer-safe SSAO/volumetric fog/SDFGI gating, and live propagation into `PbrMaterialLibrary.apply_quality_tier()`.
+- Added [`test_lighting_and_shadow_tiers.gd`](file:///h:/sniper/tests/integration/test_lighting_and_shadow_tiers.gd) (`4` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=966 Failed=0` (`exit 0`, zero leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 31 — Subphase P31.6] — 2026-12-21 (Shader, Scope, NVG & Thermal Optimization)
+### Added / Updated
+- Extended [`shader_prewarmer.gd`](file:///h:/sniper/game/core/shader_prewarmer.gd) with `CORE_SHADER_PATHS` (all 7 `.gdshader` files) and `prewarm_core_shaders()`.
+- Added `enable_grain` ALU bypass uniform in [`scope_lens.gdshader`](file:///h:/sniper/game/world/shaders/scope_lens.gdshader) and `apply_quality_tier()` in [`scope_overlay.gd`](file:///h:/sniper/game/ui/scope_overlay.gd) scaling PiP `SubViewport` resolution (`512/384/256/0/0`) and disabling NVG/thermal trig grain/scanlines on `LOW`/`MOBILE_BATTERY`.
+- Added [`test_shader_and_scope_optimization.gd`](file:///h:/sniper/tests/integration/test_shader_and_scope_optimization.gd) (`2` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=968 Failed=0` (`exit 0`, zero leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 31 — Subphase P31.7] — 2026-12-21 (Object Pooling & Simulation Scheduling)
+### Added / Updated
+- Implemented [`simulation_scheduler.gd`](file:///h:/sniper/game/core/simulation_scheduler.gd) (`CRITICAL`/`STANDARD`/`LOW` priority tiers, accumulated delta conservation, round-robin budget capping, and `get_scheduler_telemetry()`).
+- Extended [`pool_manager.gd`](file:///h:/sniper/game/core/pool_manager.gd) with hit/miss/release counters and `get_pool_stats()`.
+- Added [`test_simulation_scheduler_and_pooling.gd`](file:///h:/sniper/tests/integration/test_simulation_scheduler_and_pooling.gd) (`2` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=970 Failed=0` (`exit 0`, zero leaks).
+- `python tools/validate_enhancement_tracker.py`, `validate_repo.py`, `audit_security_licenses.py`, and `audit_provenance_and_deps.py`: all exited `0`.
+
+
+## [Stage 31 — Subphase P31.8] — 2026-12-21 (Adaptive Hardware-Quality Profiles — Stage 31 Complete)
+### Added / Updated
+- Added `QualityAdapter.get_profile_summary(tier)` in [`quality_adapter.gd`](file:///h:/sniper/game/platform/contracts/quality_adapter.gd) unifying `render_scale`, `lod_scale`, `shadow_distance_m`, `anisotropic_enabled`, `pip_resolution`, `scope_grain_enabled`, and `target_fps` across all 5 tiers.
+- Resolved `PERF-31-03` and captured uncapped **Intel Arc `130T`** Stage 31 final telemetry (`tests/performance/stage31_8_{forward_plus,mobile}_novsync.json`, [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md) §1.18): **`Forward+` `127.0 avg FPS`** (`17.4` 1% low) and **`Forward Mobile` `178.4 avg FPS`** (`28.0` 1% low).
+- Added [`test_adaptive_quality_profiles.gd`](file:///h:/sniper/tests/integration/test_adaptive_quality_profiles.gd) (`3` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=973 Failed=0` (`+26` across Stage 31, `exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.1] — 2026-12-21 (Gameplay UI/UX Audit)
+### Added / Updated
+- Published [`UX_UI_AUDIT_V3_2.md`](file:///h:/sniper/docs/UX_UI_AUDIT_V3_2.md) auditing all `22` `game/ui/*.gd` scripts (`5,528` LOC), identifying 6 prioritized gaps (`UX-32-01`–`UX-32-06`), and defining contracts for `P32.2`–`P32.7`.
+### Validated
+- Runtime untouched (`Passed=973 Failed=0` baseline preserved).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.2] — 2026-12-21 (Weapon Handling & Trauma HUD Feedback)
+### Added / Updated
+- Implemented [`weapon_handling_feedback.gd`](file:///h:/sniper/game/weapons/weapon_handling_feedback.gd) (damped recoil recovery, stance/suppressor scaling, arm-injury & breath-hold sway, and distinct `HEADSHOT`/`KILL`/`ARMOR_DEFLECT`/`HIT` confirmations).
+- Resolved `UX-32-01`: wired `EventBus.player_injury_updated` into [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd) bottom-left trauma/bleeding/lives readout.
+- Added [`test_weapon_handling_and_hud_feedback.gd`](file:///h:/sniper/tests/integration/test_weapon_handling_and_hud_feedback.gd) (`5` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=978 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.3] — 2026-12-21 (Spatial Audio & Environmental Acoustics)
+### Added / Updated
+- Implemented [`spatial_acoustics_controller.gd`](file:///h:/sniper/game/audio/spatial_acoustics_controller.gd) modeling biome-specific slapback echoes (`boreal_alpine`, `arid_canyon`, `subarctic_snow`, `coastal_harbor`), interior enclosure reverb presets (bunker/cabin/lighthouse/cave), distance air-absorption LPF rolloff, solid-cover occlusion attenuation, and signed horizontal azimuth (`UX-32-02` resolved).
+- Added [`test_spatial_acoustics.gd`](file:///h:/sniper/tests/integration/test_spatial_acoustics.gd) (`4` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=982 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.4] — 2026-12-21 (Cinematics, Transitions & Chapter III Establishing Sweep)
+### Added / Updated
+- Implemented [`transition_cinematic_controller.gd`](file:///h:/sniper/game/cinematics/transition_cinematic_controller.gd) (`FADE_IN`/`HOLD`/`FADE_OUT` envelopes, operation title/subtitle cards, reduced-motion bypass) and authored [`establishing_subarctic_fortress.json`](file:///h:/sniper/game/data/cinematics/establishing_subarctic_fortress.json) (`UX-32-03` resolved).
+- Added [`test_cinematics_and_transitions.gd`](file:///h:/sniper/tests/integration/test_cinematics_and_transitions.gd) (`3` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game` + `--run-tests`: `Passed=985 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.5] — 2026-12-21 (Mission Briefings & Debriefings v3.2)
+### Added / Updated
+- Upgraded [`mission_planning_overlay.gd`](file:///h:/sniper/game/ui/mission_planning_overlay.gd) with `set_tactical_intel_summary()` and automatic phase/branch/vantage count rendering.
+- Upgraded [`mission_debrief_overlay.gd`](file:///h:/sniper/game/ui/mission_debrief_overlay.gd) with `set_career_and_medals_summary()` rendering earned medals, credits, accuracy, and longest-shot KPIs (`UX-32-04` resolved).
+- Added [`test_briefings_and_debriefings_v32.gd`](file:///h:/sniper/tests/integration/test_briefings_and_debriefings_v32.gd) (`2` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=987 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.6] — 2026-12-21 (Accessibility v3.2 & WCAG Verification)
+### Added / Updated
+- Extended [`accessibility_profile.gd`](file:///h:/sniper/game/ui/accessibility_profile.gd) (`schema_version: 2`) with clamped `ui_text_scale` (`0.85–1.35×`) and `reduced_motion` persistence.
+- Added `get_scaled_font_size(role, scale_mult, is_touch)` to [`ui_design_tokens.gd`](file:///h:/sniper/game/ui/ui_design_tokens.gd) (`UX-32-05` resolved).
+- Added [`test_accessibility_v32.gd`](file:///h:/sniper/tests/integration/test_accessibility_v32.gd) (`4` new checks verifying serialization, clamping, scaling, and `>= 4.5:1` WCAG 2.1 AA contrast across all 5 palettes) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=991 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 32 — Subphase P32.7] — 2026-12-21 (Immersion Polish & Stage 32 Closeout)
+### Added / Updated
+- Upgraded [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd) (`UX-32-06` resolved):
+  - Added recon drone HUD readout (`update_drone_hud_status`, `get_drone_hud_text`, `is_drone_hud_visible`) wired to `EventBus.recon_drone_state_changed` and `EventBus.recon_target_surveilled` with low-battery warning colors (`<= 35%` amber, `<= 15%` red) and cutscene hiding.
+  - Added diegetic breath-hold stamina/heartbeat pulse ring (`update_breath_hold_pulse`, `get_breath_hold_state`, `set_reduced_motion`) synced to `PlayerController.is_holding_breath` and `AccessibilityProfile.reduced_motion`.
+  - Added stealth status icon clarity (`○ UNDETECTED`, `? SUSPICIOUS`, `! ALERT SEARCHING`, `▲ COMBAT`).
+- Added [`test_immersion_polish_v32.gd`](file:///h:/sniper/tests/integration/test_immersion_polish_v32.gd) (`15` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1006 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+- **Stage 32 Complete (`7/7` subphases; `UX-32-01`–`UX-32-06` resolved).**
+
+
+## [Stage 35 — Subphase P35.1] — 2026-12-21 (Co-Op Spotter v2)
+### Added / Updated
+- Extended [`spotter_coop_session.gd`](file:///h:/sniper/game/gameplay/spotter_coop_session.gd):
+  - Replicated 3D spotter avatar/stance (`send_avatar_state`, `spawn_or_update_remote_avatar`) instantiating real Blender `chr_operator_sniper_v1.glb` via `CharacterVisualRig` with biome uniforms and crouch/prone posture offsets.
+  - Deterministic weather/wind seed sync (`send_weather_sync`, `apply_weather_sync_to`, auto-sent to joining peers by host) aligning `AtmosphereController` and `WindField3D` gust phase.
+  - Typed tactical pings (`send_tactical_ping`: `ENEMY`, `WIND_CALL`, `COVER`, `EXFIL`).
+  - Hardened `_on_peer_packet` with `MAX_PACKET_BYTES` (`8192`), finite/bounded Vector3 checks, string-length capping, enum validation, sequence ordering, and `rejected_packet_count` telemetry.
+- Added [`ping_wheel_overlay.gd`](file:///h:/sniper/game/ui/ping_wheel_overlay.gd) (desktop mouse/hotkeys `1–4`/`Esc` + touch drag/tap, `reduced_motion` safe) and wired `toggle_ping_wheel()` / cutscene hiding into [`tactical_hud_controller.gd`](file:///h:/sniper/game/ui/tactical_hud_controller.gd).
+- Added [`test_coop_spotter_v2.gd`](file:///h:/sniper/tests/integration/test_coop_spotter_v2.gd) (`6` new checks on ENet loopback) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game && --run-tests`: `Passed=1012 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 35 — Subphase P35.2] — 2026-12-21 (Mission Variations, Modifiers & Content SDK v2)
+### Added / Updated
+- Implemented [`mission_variation_generator.gd`](file:///h:/sniper/game/gameplay/mission_variation_generator.gd) (deterministic seed-based variation generator without mutating base `MissionSpec`, biome weather pools, bounded patrol jitter, 5 replay modifiers with deduplicated reward multipliers & caps).
+- Upgraded [`mod_scenario_validator.gd`](file:///h:/sniper/game/gameplay/mod_scenario_validator.gd) to schema v2 (all 5 campaign scenes & biomes, `replay_modifiers` allowlist, `validate_content_pack()` for `mission`/`weapon`/`biome` manifests, strict security/bounds rejection).
+- Published [`CONTENT_SDK_V2.md`](file:///h:/sniper/docs/CONTENT_SDK_V2.md).
+- Added [`test_mission_variations_and_sdk_v2.gd`](file:///h:/sniper/tests/integration/test_mission_variations_and_sdk_v2.gd) (`15` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+### Validated
+- `godot --headless --import --path game && --run-tests`: `Passed=1027 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+- **Stage 35 Complete (`2/2` subphases).**
+
+
+## [Stage 33 — Subphase P33.1] — 2026-12-21 (Functional & Regression Testing Audit)
+### Added / Updated
+- Audited all `167` test suites (`0` orphans in `test_harness.gd`) and `100` critical subsystem scripts (`gameplay`, `ballistics`, `weapons`, `ai`, `ui`, `audio`, `cinematics`), closing the final `2` unreferenced classes (`ObjectiveSpec`, `AttachmentSpec`) to reach `100/100 (100.0%)` static reference coverage.
+- Added [`test_stage33_functional_regression.gd`](file:///h:/sniper/tests/integration/test_stage33_functional_regression.gd) (`13` new checks covering `ObjectiveSpec`, `AttachmentSpec`, and cross-system Stage 26–35 gameplay flow) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+- Published [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) documenting suite inventory, verification commands, and open items (`NAV-33-01`, `PERF-31-02`, external hardware gates).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1040 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.2] — 2026-12-21 (Ballistics, Collision & Physics Validation)
+### Added / Updated
+- Added [`test_stage33_ballistics_and_physics_validation.gd`](file:///h:/sniper/tests/integration/test_stage33_ballistics_and_physics_validation.gd) (`24` new quantitative checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+- Recorded verified RK4 trajectory curve, step convergence, air density, wind corridor, terminal ballistics, hitbox multiplier, and ragdoll impulse clamping results in [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) (`169` suites, `0` orphans).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1064 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.3] — 2026-12-21 (AI, Animation & Navigation Validation)
+### Added / Updated
+- Tuned [`tactical_nav_manager.gd`](file:///h:/sniper/game/ai/tactical_nav_manager.gd) (`cell_size=0.35`, `agent_radius=0.35`, `region_min_size=4.0`, `edge_max_error=1.6`) and added `navigation/3d/merge_rasterizer_cell_scale=0.5` in [`project.godot`](file:///h:/sniper/game/project.godot) — reduced `NAV-33-01` edge warnings from `4 → 2` (un-suppressed) with zero `agent_radius` precision warnings and intact `1.4 m` doorway pathing.
+- Added [`test_stage33_ai_anim_nav_validation.gd`](file:///h:/sniper/tests/integration/test_stage33_ai_anim_nav_validation.gd) (`7` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+- Updated [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) (`170` suites, `0` orphans).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1071 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.4] — 2026-12-21 (Gameplay, Progression & Persistence Validation)
+### Added / Updated
+- Added [`test_stage33_progression_and_persistence_validation.gd`](file:///h:/sniper/tests/integration/test_stage33_progression_and_persistence_validation.gd) (`16` new checks covering SHA-256 `.bak` corruption recovery, future `save_version` rejection, economy invariants, survival trauma/bleed/lives roundtrips, and checkpoint recovery) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+- Updated [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) (`171` suites, `0` orphans).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1087 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.5] — 2026-12-21 (Memory Leaks & Multi-Biome Soak Stability)
+### Added / Updated
+- Fixed dangling `level_ref`/`pbr_library` references in [`scene_director.gd`](file:///h:/sniper/game/core/scene_director.gd), [`app_root.gd`](file:///h:/sniper/game/core/app_root.gd), and [`boreal_outpost_level.gd`](file:///h:/sniper/game/world/boreal_outpost_level.gd).
+- Executed `3×` 4-biome (`12`-switch) Vulkan soak on Intel Arc `130T` (`Forward+` & `Forward Mobile`), proving `0.0 MB` VRAM delta, `0` ObjectDB delta, and `0` orphan node delta; characterized `PERF-31-02` as a constant one-time `7`-RID Godot `4.7.2`/Vulkan exit warning (zero per-switch leak).
+- Updated [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md) and [`TESTING.md`](file:///h:/sniper/docs/TESTING.md).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1087 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.6] — 2026-12-21 (Final Hardware & Performance Validation)
+### Added / Updated
+- Captured uncapped Intel Arc `130T` Vulkan benchmarks into [`stage33_6_forward_plus_novsync.json`](file:///h:/sniper/tests/performance/stage33_6_forward_plus_novsync.json) (`113.8 avg FPS`, `18.3` 1% low, `15.05 ms` p99) and [`stage33_6_mobile_novsync.json`](file:///h:/sniper/tests/performance/stage33_6_mobile_novsync.json) (`181.2 avg FPS`, `32.1` 1% low, `10.09 ms` p99).
+- Documented comparison against `P31.8` baselines and unavailable external physical devices in [`PERFORMANCE.md`](file:///h:/sniper/docs/PERFORMANCE.md) §1.19.
+### Validated
+- Both Vulkan benchmarks exited `0`; all 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.7] — 2026-12-21 (Security, Multiplayer Fuzz & Edge-Case Testing)
+### Added / Updated
+- Added [`test_stage33_security_and_edge_cases.gd`](file:///h:/sniper/tests/integration/test_stage33_security_and_edge_cases.gd) (`13` new checks) and registered it in [`test_harness.gd`](file:///h:/sniper/game/core/test_harness.gd).
+- Hardened [`storage_adapter.gd`](file:///h:/sniper/game/platform/contracts/storage_adapter.gd#L22-L24) (`SEC-33-01`) to strip `..` and slashes with empty-name fallback.
+- Updated [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) (`172` suites, `0` orphans).
+### Validated
+- `godot --headless --path game -- --run-tests`: `Passed=1100 Failed=0` (`exit 0`, zero leaks).
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.8] — 2026-12-21 (Final Acceptance, Defect Closure & Stage 33 Sign-Off)
+### Added / Updated
+- Reconciled all Stage 26–35 defects (`0` open `P0`/`P1`) and finalized [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) §8 QA sign-off ledger (`172` suites, `1,100/1,100` passing, `100/100` critical refs, verified Intel Arc `130T` telemetry, explicit external hardware caveats).
+- Updated [`SUBPHASE_TRACKER.json`](file:///h:/sniper/SUBPHASE_TRACKER.json) and [`SUBPHASE_TRACKER.md`](file:///h:/sniper/SUBPHASE_TRACKER.md) unlocking Stage 34 (`P34.1` → `PLANNED`).
+### Validated
+- All 4 Python governance audits exited `0`.
+- **Stage 33 Complete (`8/8` subphases).**
+
+
+## [Stage 34 — Subphase P34.1] — 2026-12-21 (Build Pipeline Audit)
+### Added / Updated
+- Published [`BUILD_PIPELINE_AUDIT_V3_2.md`](file:///h:/sniper/docs/BUILD_PIPELINE_AUDIT_V3_2.md) confirming `35/35` local Godot `4.7.2.stable` templates, `5/5` presets, and `import_etc2_astc`/`import_s3tc_bptc` enabled, while cataloguing `REL-34-01` (macOS nested ZIP), `REL-34-02` (tag-push guard bug), `REL-34-03` (`release_pipeline.ps1` defaults), and `REL-34-04` (empty git remote / absent local Android SDK).
+### Validated
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 33 — Subphase P33.8] — 2026-12-21 (Final Acceptance, Defect Closure & Stage 33 Sign-Off)
+### Added / Updated
+- Reconciled all Stage 26–35 defects (`0` open `P0`/`P1`) and finalized [`TESTING.md`](file:///h:/sniper/docs/TESTING.md) §8 QA sign-off ledger (`172` suites, `1,100/1,100` passing, `100/100` critical refs, verified Intel Arc `130T` telemetry, explicit external hardware caveats).
+- Updated [`SUBPHASE_TRACKER.json`](file:///h:/sniper/SUBPHASE_TRACKER.json) and [`SUBPHASE_TRACKER.md`](file:///h:/sniper/SUBPHASE_TRACKER.md) unlocking Stage 34 (`P34.1` → `PLANNED`).
+### Validated
+- All 4 Python governance audits exited `0`.
+- **Stage 33 Complete (`8/8` subphases).**
+
+
+## [Stage 34 — Subphase P34.1] — 2026-12-21 (Build Pipeline Audit)
+### Added / Updated
+- Published [`BUILD_PIPELINE_AUDIT_V3_2.md`](file:///h:/sniper/docs/BUILD_PIPELINE_AUDIT_V3_2.md) confirming `35/35` local Godot `4.7.2.stable` templates, `5/5` presets, and `import_etc2_astc`/`import_s3tc_bptc` enabled, while cataloguing `REL-34-01` (macOS nested ZIP), `REL-34-02` (tag-push guard bug), `REL-34-03` (`release_pipeline.ps1` defaults), and `REL-34-04` (empty git remote / absent local Android SDK).
+### Validated
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 34 — Subphase P34.2] — 2026-12-21 (Windows & Linux Standalone Validation)
+### Added / Updated
+- Exported standalone release builds: `dist/release-v3.2.0/windows/ZeroLine.exe` (`109,127,680` B) + `ZeroLine.pck` (`70,902,804` B) and `dist/release-v3.2.0/linux/ZeroLine.x86_64` (`73,519,416` B, ELF64) + `ZeroLine.pck` (`70,902,804` B).
+- Bundled `LICENSE` & `THIRD_PARTY_NOTICES.md`, generated `SHA256SUMS.txt` & `build-metadata.json`, and verified both bundles via `tools/verify_release_manifest.py`.
+### Validated
+- Windows `ZeroLine.exe`: `Forward+` & `Forward Mobile` GPU `--smoke-boot` (`exit 0`) + standalone `--run-tests` (`exit 0`).
+- Linux `ZeroLine.x86_64` (Podman `debian:bookworm-slim`): **`Passed=1100 Failed=0`** (`exit 0`, zero leaks). *(Bare-metal Linux GUI remains an external gate.)*
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 34 — Subphase P34.3] — 2026-12-21 (macOS Universal Export & Bundle Validation)
+### Added / Updated
+- Exported `dist/release-v3.2.0/macos/ZeroLine-macOS-universal.zip` (`129,722,359` B), bundled `LICENSE` & `THIRD_PARTY_NOTICES.md`, generated `SHA256SUMS.txt` & `build-metadata.json`, and verified via `tools/verify_release_manifest.py` (`unsigned-validation`).
+### Validated
+- Verified internal `Zero Line.app` bundle (`6` ZIP entries): `Info.plist` (`1,768` B), `MacOS/Zero Line` (`170,132,160` B), `Resources/Zero Line.pck` (`70,902,804` B). *(Apple Silicon/Metal runtime & notarization remain external macOS gates; CI nested-ZIP fix `REL-34-01` queued for `P34.6`.)*
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 34 — Subphase P34.4] — 2026-12-21 (Android ARM64 Pack Validation)
+### Added / Updated
+- Exported `dist/release-v3.2.0/android/ZeroLine-arm64.pck` (`70,902,804` B — exact byte match with Win/Linux/macOS), bundled `LICENSE` & `THIRD_PARTY_NOTICES.md`, generated `SHA256SUMS.txt` & `build-metadata.json`, and verified via `tools/verify_release_manifest.py` (`unsigned-validation`).
+### Validated
+- Confirmed `arm64-v8a=true`, `com.zeroline.game`, and `import_etc2_astc=true`. *(OpenJDK 17/Android SDK APK compile, physical handset QA & keystore signing remain external gates.)*
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 34 — Subphase P34.5] — 2026-12-21 (iOS ARM64 Pack Validation)
+### Added / Updated
+- Exported `dist/release-v3.2.0/ios/ZeroLine-ios.pck` (`70,902,852` B), bundled `LICENSE` & `THIRD_PARTY_NOTICES.md`, generated `SHA256SUMS.txt` & `build-metadata.json`, and verified via `tools/verify_release_manifest.py` (`unsigned-validation`).
+### Validated
+- Confirmed `arm64=true`, `com.zeroline.game`, `import_etc2_astc=true`, and `ResponsiveSafeContainer` safe-area margins. *(macOS Xcode archive/IPA, Apple signing & physical iOS device QA remain external gates.)*
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 34 — Subphase P34.6] — 2026-12-21 (GitHub Actions Fixes & Independent Artifacts)
+### Added / Updated
+- Updated [`.github/workflows/build-multiplatform.yml`](file:///h:/sniper/.github/workflows/build-multiplatform.yml):
+  - **`REL-34-01` resolved:** `build-macos` exports to `$RUNNER_TEMP`, unpacks `Zero Line.app` via `ditto -x -k` directly into `dist/macos/`, and removes the temporary `.zip` before `upload-artifact@v4` (**zero nested ZIP**).
+  - **`REL-34-02` resolved:** All 5 build jobs now trigger on both `v*` tag pushes and selective `workflow_dispatch` (`github.event_name == 'push' || inputs.target == 'all' || inputs.target == '<target>'`) with safe `project_path='game'` defaults.
+### Validated
+- `yaml.safe_load` passed (`precheck` + 5 independent platform jobs); `scripts/package_artifact.py` verified safe for unpacked `.app` trees.
+- All 4 Python governance audits exited `0`.
+
+
+## [Stage 34 — Subphase P34.7 & v3.2.0 Program Closeout] — 2026-12-21
+### Added / Updated
+- Resolved `REL-34-03` in [`scripts/release_pipeline.ps1`](file:///h:/sniper/scripts/release_pipeline.ps1#L3-L4) (`$ReleaseVersion = "3.2.0"`, `$ExpectedTestCount = 1100`).
+- Generated and cryptographically verified master `dist/release-v3.2.0/release-manifest.json` across all `5` standalone bundles (`windows`, `linux`, `macos`, `android`, `ios` — `unsigned-validation`).
+- Published [`RELEASE_READINESS.md`](file:///h:/sniper/docs/RELEASE_READINESS.md) documenting complete `v3.2.0` verification, performance, defect closure, and external store-signing/hardware gates.
+### Validated
+- `python tools/verify_release_manifest.py dist/release-v3.2.0`: **`5 bundle(s) SHA-256 verified`**.
+- All 4 Python governance audits exited `0`.
+- **Stage 34 Complete (`7/7` subphases). Zero Line v3.2+ Master Enhancement Program Complete (`66/66` subphases).**
+- **Final User Approval Recorded:** `P34.7` marked `Approved`. All `103/103` enhancement subphases (`66/66` v3.2+) closed cleanly.

@@ -11,6 +11,30 @@ const WEAPON_PATHS := {
 	"p9c_kestrel": "res://assets/weapons/wpn_p9c_kestrel_v1.glb",
 	"s90_whisper": "res://assets/weapons/wpn_s90_whisper_v1.glb",
 }
+const CHARACTER_PATHS := {
+	"operator_sniper": "res://assets/characters/chr_operator_sniper_v1.glb",
+	"enemy_rifleman": "res://assets/characters/chr_enemy_rifleman_v1.glb",
+	"civilian_worker": "res://assets/characters/chr_civilian_worker_v1.glb",
+	"counter_sniper": "res://assets/characters/chr_counter_sniper_v1.glb",
+}
+const BIOME_UNIFORM_PRESETS := {
+	"boreal_alpine": {
+		"operator": Color(0.86, 0.96, 0.84, 1.0),
+		"hostile": Color(0.76, 0.82, 0.80, 1.0),
+	},
+	"arid_canyon": {
+		"operator": Color(1.18, 1.04, 0.78, 1.0),
+		"hostile": Color(1.12, 0.94, 0.70, 1.0),
+	},
+	"subarctic_snow": {
+		"operator": Color(1.28, 1.32, 1.36, 1.0),
+		"hostile": Color(1.18, 1.24, 1.30, 1.0),
+	},
+	"coastal_harbor": {
+		"operator": Color(0.74, 0.84, 0.94, 1.0),
+		"hostile": Color(0.66, 0.76, 0.86, 1.0),
+	},
+}
 
 @export var character_glb_path: String = "res://assets/characters/chr_operator_sniper_v1.glb"
 @export var enable_hit_zones: bool = false
@@ -87,7 +111,7 @@ func ensure_loaded() -> void:
 		apply_appearance_variation(skin_tone_index, hair_tone_index, gear_variant_tint)
 
 
-func apply_appearance_variation(p_skin_idx: int, p_hair_idx: int, p_gear_tint: Color = Color(1.0, 1.0, 1.0, 1.0)) -> void:
+func apply_appearance_variation(p_skin_idx: int, p_hair_idx: int, p_gear_tint: Color = Color(1.0, 1.0, 1.0, 1.0), cloth_mat_id: String = "mat_tactical_fabric") -> void:
 	skin_tone_index = p_skin_idx
 	hair_tone_index = p_hair_idx
 	gear_variant_tint = p_gear_tint
@@ -108,7 +132,9 @@ func apply_appearance_variation(p_skin_idx: int, p_hair_idx: int, p_gear_tint: C
 	var hair_col: Color = hair_palettes[posmod(p_hair_idx, hair_palettes.size())]
 	var pbr := PbrMaterialLibrary.new()
 	var skin_base: StandardMaterial3D = pbr.get_standard_material("mat_human_skin")
-	var cloth_base: StandardMaterial3D = pbr.get_standard_material("mat_tactical_fabric")
+	var cloth_base: StandardMaterial3D = pbr.get_standard_material(cloth_mat_id)
+	if cloth_base == null:
+		cloth_base = pbr.get_standard_material("mat_tactical_fabric")
 
 	for mi: MeshInstance3D in [lod0_mesh, lod1_mesh, lod2_mesh]:
 		if mi == null or mi.mesh == null:
@@ -131,7 +157,8 @@ func apply_appearance_variation(p_skin_idx: int, p_hair_idx: int, p_gear_tint: C
 			elif cloth_base != null and (
 				"Fatigue" in mname or "WolfGray" in mname or "Cargo" in mname or
 				"Parka" in mname or "Denim" in mname or "Rig" in mname or
-				"Pack" in mname or "Ghillie" in mname or "Satchel" in mname or "Beanie" in mname
+				"Pack" in mname or "Ghillie" in mname or "Cloak" in mname or
+				"Satchel" in mname or "Beanie" in mname
 			):
 				out_mat = cloth_base.duplicate() as StandardMaterial3D
 				var src_col: Color = (src_mat as StandardMaterial3D).albedo_color if src_mat is StandardMaterial3D else Color(0.5, 0.5, 0.5)
@@ -144,6 +171,14 @@ func apply_appearance_variation(p_skin_idx: int, p_hair_idx: int, p_gear_tint: C
 				out_mat.uv1_scale = Vector3(3.0, 3.0, 1.0)
 			if out_mat != null:
 				mi.set_surface_override_material(s_idx, out_mat)
+
+
+func apply_biome_uniform(biome_id: String, faction_id: String = "hostile") -> Color:
+	var biome_map: Dictionary = BIOME_UNIFORM_PRESETS.get(biome_id, BIOME_UNIFORM_PRESETS["boreal_alpine"])
+	var tint: Color = biome_map.get(faction_id, biome_map.get("hostile", Color.WHITE))
+	var cloth_id: String = "mat_desert_fabric" if biome_id == "arid_canyon" else "mat_tactical_fabric"
+	apply_appearance_variation(skin_tone_index, hair_tone_index, tint, cloth_id)
+	return tint
 
 
 func _find_lod_mesh(node: Node, suffix: String) -> MeshInstance3D:

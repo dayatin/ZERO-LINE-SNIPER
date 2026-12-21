@@ -183,6 +183,8 @@ func _process_arrival(ev: Dictionary) -> void:
 		cone_deg = 18.0
 	elif kind == "tripwire_blast":
 		cone_deg = 20.0
+	elif kind == "drone_noise":
+		cone_deg = 24.0
 	elif suppressed:
 		cone_deg = 48.0
 
@@ -191,3 +193,27 @@ func _process_arrival(ev: Dictionary) -> void:
 	ev["bearing_cone_deg"] = cone_deg
 	if EventBus != null:
 		EventBus.ai_perception_event.emit(str(ev.get("npc_id", "npc_0")), "acoustic_" + kind, 1.0, origin, cone_deg)
+
+
+func queue_drone_noise(
+	origin: Vector3,
+	drone_noise_radius_m: float,
+	listener_pos: Vector3,
+	weather_masking: float = 1.0,
+	npc_id: String = "npc_0"
+) -> bool:
+	if drone_noise_radius_m <= 0.0:
+		return false
+	var dist: float = origin.distance_to(listener_pos)
+	var eff_radius: float = drone_noise_radius_m * clampf(weather_masking, 0.35, 1.2)
+	if dist > eff_radius:
+		return false
+	pending_sounds.append({
+		"kind": "drone_noise",
+		"origin": origin,
+		"distance_m": dist,
+		"suppressed": false,
+		"deliver_at_s": elapsed_s + dist / 343.0,
+		"npc_id": npc_id,
+	})
+	return true

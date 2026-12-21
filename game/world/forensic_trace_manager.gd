@@ -92,6 +92,14 @@ func _cleanup_owned_nodes() -> void:
 		if is_instance_valid(d) and d.get_parent() == null:
 			d.free()
 	_all_decals.clear()
+	_boot_decal_tex = null
+	_tire_decal_tex = null
+	_scar_decal_tex = null
+	_footprint_mesh = null
+	_footprint_mat = null
+	_footprint_snow_mat = null
+	_footprint_mud_mat = null
+	_tire_track_mat = null
 
 
 func _ensure_pools() -> void:

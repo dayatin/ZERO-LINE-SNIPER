@@ -1,0 +1,25 @@
+{
+  "blend_file": "H:\\sniper\\art-source\\environments\\env_subarctic_bunker_v1.blend",
+  "blender_version": "4.5.10 LTS",
+  "mesh_objects": 10,
+  "materials_checked": [
+    "MAT_Bunker_ArmorSteel",
+    "MAT_Bunker_CommsConsole",
+    "MAT_Bunker_FrostConcrete",
+    "MAT_Bunker_PlinthConcrete",
+    "MAT_Bunker_RoofSnowDrift",
+    "MAT_Bunker_TacticalScreen"
+  ],
+  "triangles": {
+    "LOD0": 1916,
+    "LOD1": 1052,
+    "LOD2": 574,
+    "LOD3": 0,
+    "COLLISION": 84,
+    "OTHER": 0
+  },
+  "max_lod0_tris": 4000,
+  "status": "PASS",
+  "errors": [],
+  "warnings": []
+}

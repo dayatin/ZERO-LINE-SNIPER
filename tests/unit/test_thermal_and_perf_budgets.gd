@@ -53,4 +53,23 @@ func run_tests() -> Dictionary:
 		failed += 1
 		errors.append("PerfTelemetry p99 or VRAM/object snapshot verification failed")
 
+	# 4. PerfTelemetry 1% low and 0.1% low FPS math & empty safety (P31.1)
+	var empty_samples: Array[float] = []
+	var empty_low: float = PerfTelemetry.compute_low_fps_from_ms(empty_samples, 0.01)
+	var samples_200: Array[float] = []
+	for k: int in range(198):
+		samples_200.append(10.0)
+	samples_200.append(25.0)
+	samples_200.append(50.0)
+	var low_1pct: float = PerfTelemetry.compute_low_fps_from_ms(samples_200, 0.01) # slowest 2 avg=37.5ms -> 26.67 FPS
+	var low_01pct: float = PerfTelemetry.compute_low_fps_from_ms(samples_200, 0.001) # slowest 1=50.0ms -> 20.0 FPS
+	var snap_1pct: float = float(snap.get("one_percent_low_fps", 0.0))
+	var snap_01pct: float = float(snap.get("point_one_percent_low_fps", 0.0))
+	var snap_avg: float = float(snap.get("avg_fps", 0.0))
+	if empty_low == 0.0 and absf(low_1pct - 26.6667) < 0.2 and absf(low_01pct - 20.0) < 0.2 and snap_01pct <= snap_1pct and snap_1pct <= snap_avg and snap_1pct > 0.0:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("PerfTelemetry 1%/0.1% low FPS check failed (low1=%.2f low01=%.2f snap=%s)" % [low_1pct, low_01pct, str(snap)])
+
 	return {"passed": passed, "failed": failed, "errors": errors}
